@@ -1,0 +1,137 @@
+"""Exercise the actual split modules with only HA-local assets and simulated forecasts."""
+
+from urllib.parse import urlsplit
+
+from playwright.sync_api import sync_playwright
+
+from tools.preview import WEB, demo
+
+
+def test_activity_planner():
+    sample = demo()
+    assert len(sample["sites"]) == 91
+    assert sum(bool(s.get("region")) for s in sample["sites"].values()) == 19
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch()
+        p = browser.new_page(viewport=dict(width=375, height=900))
+        p.set_default_timeout(5500)
+        errors = []
+        fetched = []
+        p.on("pageerror", lambda e: errors.append(str(e)))
+
+        def respond(route):
+            url = urlsplit(route.request.url)
+            if url.hostname != "home.test":
+                errors.append(url.hostname)
+                return route.abort()
+            if url.path == "/":
+                return route.fulfill(
+                    content_type="text/html",
+                    body="""<beach-watch-cape-town></beach-watch-cape-town><script type="module" src="/ha_beach_watch_cape_town/beach-watch.js?v=0.4.0"></script>""",
+                )
+            asset = url.path.split("/")[-1]
+            fetched.append(asset)
+            return route.fulfill(path=WEB / asset)
+
+        p.route("**/*", respond)
+        p.goto("https://home.test/")
+        p.evaluate(
+            """mock=>{
+        window.card=document.querySelector("beach-watch-cape-town")
+        window.mock=mock
+        card.setConfig({tab:"activities",start:"big-bay"})
+        window.calls=0
+        card.hass={user:{id:"guest"},config:{latitude:-33.92,longitude:18.42},states:{demo:{attributes:{beach_watch_cape_town:true}}},callWS:async()=>{calls++;return mock}}
+        }""",
+            sample,
+        )
+
+        def click(action):
+            p.locator(f'button[data-a="{action}"]').first.click()
+
+        p.locator(".sessionHero").wait_for()
+        assert "activities.js" in fetched
+        assert p.locator("header strong").inner_text() == "Beach Watch ZA"
+        assert p.locator(".week button").count() == 7
+        assert p.locator(".window").count() == 1
+        assert p.locator(".windBars button").count() == 12
+        assert p.locator(".sport option").count() == 13
+        click("sessionDay:6")
+        click("slot:14")
+        assert "23 Dec" in p.locator(".sessionTitle").inner_text()
+        assert "14:00" in p.locator(".sessionTitle").inner_text()
+        click("sessionDay:0")
+        click("dialog:prefs")
+        p.locator("[name=level]").select_option("beginner")
+        assert p.locator("[name=high]").input_value() == "18"
+        p.locator("[name=low]").fill("25")
+        click("savePrefs")
+        assert "range order" in p.locator("output").inner_text()
+        p.locator("[name=low]").fill("12")
+        p.locator("[name=days]").select_option("weekend")
+        click("savePrefs")
+        assert "Outside selected days" in p.locator(".caveat").inner_text()
+        assert p.evaluate("()=>{card.readPrefs();return card.prefs.days}") == "weekend"
+        click("dialog:prefs")
+        click("resetPrefs")
+        assert p.locator(".window").count() == 1
+        click("tab:best")
+        assert p.locator(".rank").count() == 8
+        click("pickSession:gr-wilderness")
+        assert "Weather only" in p.locator(".caveat").inner_text()
+        assert p.locator(".feeds").inner_text() == "2/2"
+        assert p.locator(".window").count() == 1
+        click("dialog:feeds")
+        assert "Cape Town" not in p.locator("dialog").inner_text()
+        click("close")
+        click("dialog:sos")
+        assert p.locator("dialog a[href^='tel:']").count() == 2
+        click("close")
+        assert p.evaluate("""()=>{
+           const k=card.slug, rows=Object.values(mock.air[k].hours), orig=structuredClone(rows)
+           const check=field=>{rows.forEach((r,i)=>Object.assign(r,orig[i],field));return card.plan().reason}
+           const reasons=[check({wind_direction_10m:4}),check({wind_direction_10m:184}),check({weather_code:95}),check({wind_gusts_10m:null})]
+           check({})
+           return reasons
+        }""") == [
+            "Offshore wind component",
+            "Direct onshore wind",
+            "Thunderstorms forecast",
+            "Incomplete forecast",
+        ]
+        assert p.evaluate("""()=>{
+            const k=card.slug; card.activeSport="swim"
+            Object.values(mock.air[k].hours).forEach(r=>Object.assign(r,{wind_speed_10m:12,wind_gusts_10m:18}))
+            const w=card.plan().best
+            return [w.start,w.end]
+        }""") == [570, 1140]
+        for width in (310, 720, 1030):
+            p.set_viewport_size(dict(width=width, height=890))
+            assert (
+                p.evaluate("""()=>{
+                const opts=Array.from(card.el.querySelector(".sport").options,o=>o.value)
+                return opts.filter(id=>{
+                   card.activeSport=id;card.draw()
+                   return card.el.scrollWidth>card.el.clientWidth+1||/NaN|undefined/.test(card.el.innerText)
+                })
+            }""")
+                == []
+            )
+        click("tab:atlas")
+        assert p.evaluate("card.slug") == "gr-wilderness"
+        p.locator(".sea g[stroke-linejoin] path").first.wait_for(state="attached")
+        assert fetched.count("garden.json") == 1 and "shore.json" not in fetched
+        click("zoom:coast")
+        assert p.locator(".layers button").count() == 3
+        assert "City" not in p.locator("main").inner_text()
+        p.locator(".picker select").select_option("tableview")
+        p.locator(".sea g[stroke-linejoin] path").first.wait_for(state="attached")
+        assert fetched.count("shore.json") == 1
+        click("tab:activities")
+        assert "Marker buoy" in p.locator(".caveat").inner_text()
+        assert not p.locator(".window").count()
+        p.evaluate("""()=>{mock.air=null;mock.marine=null;card.draw()}""")
+        assert "Forecast unavailable" in p.locator(".caveat").inner_text()
+        assert p.evaluate("calls") == 1
+        assert not errors
+        browser.close()

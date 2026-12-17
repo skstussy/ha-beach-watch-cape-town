@@ -30,7 +30,7 @@ class Setup:
             vol.Required("beaches", default=defaults.get("beaches", DEFAULT)): s.SelectSelector(
                 s.SelectSelectorConfig(
                     options=[
-                        {"value": k, "label": v["name"]}
+                        {"value": k, "label": v.get("region", "Cape Town") + " · " + v["name"]}
                         for k, v in sorted(options.items(), key=lambda p: p[1]["name"])
                     ],
                     multiple=True,

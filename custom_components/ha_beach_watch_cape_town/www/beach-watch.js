@@ -1,22 +1,26 @@
+import { buildSessions, sports } from "./activities.js?v=0.4.0";
 const root = "/ha_beach_watch_cape_town/",
   city = "https://beachalerts.capetown.gov.za",
   secret = "https://secretcapetown.co.za/cape-town-webcams/",
   meteo = "https://open-meteo.com/en/docs/marine-weather-api";
 const names = {
   coast: "Today",
-  tides: "Tides",
-  best: "Best fit",
-  atlas: "Map",
+  activities: "Activities",
+  tides: "Forecast",
+  best: "Planner",
+  atlas: "Explore",
   guide: "Guide",
-  cams: "Cams",
+  cams: "Live",
 };
 const sources = {
   air: "Weather · Open-Meteo",
   marine: "Marine · Open-Meteo",
-  quality: "City water samples",
-  alerts: "City coastal notices",
+  quality: "Cape Town water samples",
+  alerts: "Cape Town notices",
 };
 const icons = {
+  activities: "M12 2 3 9l9 10 9-10zM12 2v17M3 9h18M12 19q2 4 5 2t5 0",
+  tune: "M3 7h6m5 0h7M3 17h10m5 0h3M14 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0m4 10a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0",
   atlas: "M2 6l7-3 6 3 7-3v15l-7 3-6-3-7 3zM9 3v15m6-12v15",
   bell: "M6 9a6 6 0 0 1 12 0q0 6 3 8H3q3-2 3-8M10 21h4M12 1v2",
   flag: "M5 22V3q3-2 7 0t8 0v10q-4 2-8 0t-7 0",
@@ -122,6 +126,18 @@ const profiles = [
 ];
 const cams = [
   [
+    "Wilderness",
+    "Wilderness Beach · Salinas",
+    "https://www.capetown-webcam.com/garden-route/wilderness-webcam",
+    "Garden Route",
+  ],
+  [
+    "Plettenberg Bay",
+    "Coastal view · earthTV",
+    "https://www.earthtv.com/en/webcam/plettenberg-bay",
+    "Garden Route",
+  ],
+  [
     "Muizenberg",
     "Wave Watchers · Surfers Corner",
     "https://www.youtube.com/watch?v=VuE8e798RuM",
@@ -196,7 +212,9 @@ class Editor extends HTMLElement {
           start: "Opening beach",
           knots: "Show wind in knots",
           compact: "Compact conditions",
-          mode: "Best fit preference",
+          activity: "Opening activity",
+          station: "Optional local wind speed sensor",
+          mode: "Quick comparison preference",
           wind_max: "Maximum wind (km/h, default 35)",
           sea_min: "Minimum sea temperature (°C, default 10)",
         })[s.name];
@@ -231,6 +249,13 @@ class Editor extends HTMLElement {
       },
       { name: "knots", selector: { boolean: {} } },
       { name: "compact", selector: { boolean: {} } },
+      { name: "activity", selector: dropdown(sports) },
+      {
+        name: "station",
+        selector: {
+          entity: { filter: { domain: "sensor", device_class: "wind_speed" } },
+        },
+      },
       { name: "mode", selector: dropdown(modes) },
       { name: "wind_max", selector: { number: { min: 5, max: 60, step: 1 } } },
       { name: "sea_min", selector: { number: { min: 5, max: 26, step: 1 } } },
@@ -355,8 +380,110 @@ const layers = {
   all: ["All sites", "#98b5c7"],
 };
 const shark = (t) => /\bsharks?\b/i.test(t);
-class Planner extends HTMLElement {
+
+const embeddedGarden = null;
+const embeddedShore = null;
+let gardenMap = embeddedGarden,
+  pendingGarden;
+let shore = embeddedShore,
+  pendingShore;
+const project = (lon, lat) => [(lon - 18.5) * 92350, (-34 - lat) * 111195];
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const satellite = (p) =>
+  "https://www.google.com/maps/@?api=1&map_action=map&center=" +
+  encodeURIComponent(p.lat + "," + p.lon) +
+  "&zoom=18&basemap=satellite";
+function shoreline(w, h, cx, cy, scale, reserve, features) {
+  const fills = {
+    land: "#193749",
+    park: "#1c504c",
+    water: "#0c344a",
+    beach: "#ac9370",
+  };
+  let paths = {},
+    names = [];
+  for (let [
+    kind,
+    left,
+    top,
+    right,
+    bottom,
+    path,
+    name,
+    x,
+    y,
+    dx,
+    dy,
+  ] of features) {
+    if (scale < 0.01 && kind !== "land") continue;
+    if (
+      left > cx + w / scale / 2 ||
+      right < cx - w / scale / 2 ||
+      top > cy + h / scale / 2 ||
+      bottom < cy - h / scale / 2
+    )
+      continue;
+    paths[kind] = (paths[kind] || "") + path;
+    if (name && scale > 0.11) {
+      let angle = (Math.atan2(dy, dx) * 180) / Math.PI;
+      if (angle > 90) angle -= 180;
+      if (angle < -90) angle += 180;
+      if (Math.hypot(right - left, bottom - top) * scale > name.length * 6 + 10)
+        names.push([
+          kind,
+          name,
+          w / 2 + (x - cx) * scale,
+          h / 2 + (y - cy) * scale,
+          angle,
+        ]);
+    }
+  }
+  let seen = new Set(),
+    text = "";
+  for (let [kind, name, x, y, angle] of names.sort(
+    (a, b) => Number(b[0] === "main") - Number(a[0] === "main"),
+  )) {
+    if (seen.has(name) || seen.size > 16) continue;
+    let rad = (angle * Math.PI) / 180,
+      size = name.length * 6.9;
+    if (
+      !reserve(
+        x,
+        y,
+        Math.abs(Math.cos(rad)) * size + 13,
+        Math.abs(Math.sin(rad)) * size + 17,
+      )
+    )
+      continue;
+    seen.add(name);
+    text += `<text transform="translate(${x} ${y}) rotate(${angle})" dy="4" class="road ${kind}">${esc(name)}</text>`;
+  }
+  const path = (k, color, width, extra = "") =>
+    paths[k]
+      ? `<path d="${paths[k]}" fill="${fills[k] || "none"}" stroke="${color}" stroke-width="${width / scale}" ${extra}/>`
+      : "";
+  return `<g transform="translate(${w / 2} ${h / 2}) scale(${scale}) translate(${-cx} ${-cy})" stroke-linejoin="round" stroke-linecap="round">
+${path("land", "#35c3c3", 14, 'stroke-opacity=".1"')}
+${path("land", "#57d1d0", 2)}
+${path("park", "none", 0)}${path("water", "#275c72", 1)}${path("beach", "#ebd6a6", 1)}
+${scale > 0.07 ? path("path", "#709799", 1, 'stroke-dasharray="' + 2 / scale + " " + 4 / scale + '"') : ""}
+${path("street", "#345367", scale > 0.23 ? 4 : 2)}
+${path("main", "#102937", scale > 0.23 ? 8 : 5)}${path("main", "#58798b", scale > 0.23 ? 5 : 3)}</g>${text}`;
+}
+
+class Planner extends buildSessions({
+  icon,
+  esc,
+  ext,
+  fmt,
+  compass,
+  date,
+  clock,
+  areas,
+  city,
+}) {
   safety() {
+    if (this.s.region) return this.gardenSafety();
     let a = areas[this.slug] || {};
     return `<section class="watch"><div class="line"><b>Beach patrol</b>${ext(duty, "2026/27 roster")}</div>
 <p class="${a.patrol ? "caution" : ""}">${a.guard ? "10:00–18:00 SAST · " + a.guard + "." : "No exact roster match here."} Check staffing and flags on site.</p>
@@ -406,8 +533,7 @@ ${[
   .join("")}
 <p>Local signs take priority. Facilities and award boundaries can vary along a beach.</p></section>`;
   }
-
-  best() {
+  quickCompare() {
     const d = this.data,
       mode = this.mode || this.c.mode || "gentle",
       max = Number(this.c.wind_max ?? 35),
@@ -431,7 +557,8 @@ ${[
           sun = a?.sun?.[day],
           q = d.quality?.[k],
           reason;
-        if (!d.alerts) reason = "City notices unavailable";
+        if (d.sites[k].region) reason = "Use weather-only session planner";
+        else if (!d.alerts) reason = "City notices unavailable";
         else if (d.alerts.some((n) => !n.sites.length || n.sites.includes(k)))
           reason = "Review City notice";
         else if (q?.flag !== "Green") reason = "Check City sample";
@@ -515,8 +642,8 @@ ${
   devices.length
     ? `<label>Companion App<select name="phone">${devices.map(([k, v]) => `<option value="${esc(k)}" ${k === d.phone ? "selected" : ""}>${esc(v)}</option>`).join("")}</select></label>
 <h4>Beaches</h4>${list("beaches", Object.fromEntries(d.selected.map((k) => [k, d.sites[k].name])), d.phone ? d.watched : [this.slug])}
-<h4>Notify me about</h4>${list("events", d.labels, d.events)}
-<p>Shark notifications cover matching City notice titles only. No live flag feed.</p>`
+<h4>Notify me about</h4>${list("events", Object.fromEntries(Object.entries(d.labels).filter(([event]) => d.selected.some((k) => !d.sites[k].region) || !["sample", "notice", "shark"].includes(event))), d.events)}
+<p>Sample and notice alerts cover Cape Town only. Shark notifications match City titles. No live flag feed.</p>`
     : "<p>Open the Home Assistant Companion App with this user and enable notifications. Give each phone a unique name.</p>"
 }
 <output role="status">${d.demo ? "Preview only · No messages sent" : d.phone && !Object.hasOwn(d.phones, d.phone) ? "Saved phone unavailable" : d.phone ? "Notifications enabled" : "Notifications off"}</output>
@@ -557,154 +684,376 @@ ${
       this.sending = false;
     }
   }
+  centreBeach() {
+    this.centre = project(this.s.lon, this.s.lat);
+    this.zoom = 0;
+    this.pin = this.slug;
+    this.cluster = null;
+  }
+  mapAction(cmd, v) {
+    if (cmd === "layer") {
+      this.layers.has(v) ? this.layers.delete(v) : this.layers.add(v);
+      this.cluster = null;
+      if (!this.layers.has("wc") && this.pin?.startsWith("wc-"))
+        this.pin = this.slug;
+    }
+    if (cmd === "zoom") {
+      this.cluster = null;
+      if (v === "reset") this.centreBeach();
+      else if (v === "coast") {
+        this.zoom = -6;
+        this.centre = this.s.region
+          ? project(22.21, -34.21)
+          : project(18.59, -33.915);
+        this.pin = this.slug;
+      } else this.zoom = clamp(this.zoom + (v === "in" ? 1 : -1), -6, 4);
+    }
+    if (cmd === "pin") {
+      const list = this.groups[v]?.list;
+      if (!list) return;
+      if (list.length > 1) {
+        const coords = list.map((p) => project(p.lon, p.lat));
+        this.centre = [0, 1].map(
+          (i) => coords.reduce((a, b) => a + b[i], 0) / coords.length,
+        );
+        this.zoom = Math.min(4, this.zoom + 2);
+        this.cluster = list.map((p) => p.id);
+      } else this.locate(list[0]);
+    }
+    if (cmd === "locate") this.locate(this.catalogue.find((p) => p.id === v));
+  }
+  locate(p) {
+    if (!p) return;
+    this.cluster = null;
+    this.pin = p.id;
+    if (p.k) this.slug = p.k;
+    this.centre = project(p.lon, p.lat);
+    this.zoom = p.k ? 0 : 1;
+  }
   atlas() {
+    if (!this.centre) this.centreBeach();
+    const gr = !!this.s.region,
+      features = gr ? gardenMap : shore;
     const d = this.data,
-      active = (this.layers ??= new Set(["fav", "alert"])),
-      s = this.s,
-      z = this.zoom || 1,
-      scale = 5.85 * z;
-    const anchor = this.centre || [18.59, -33.915];
-    const xy = (x, y) => [
-      300 + (x - anchor[0]) * 92.35 * scale,
-      260 - (y - anchor[1]) * 111.195 * scale,
-    ];
-    const [cx, cy] = xy(18.78, -33.85),
-      side = 156 * scale;
-    let points = [],
-      toilets = new Set();
-    for (const [k, site] of Object.entries(d.sites)) {
-      let a = areas[k] || {},
-        alerts = d.alerts?.filter((n) => n.sites.includes(k)) || [];
-      let tags = ["alert", "fav", "award", "spot", "chair", "all"].filter(
+      a = (this.layers ??= new Set(["fav", "alert", "wc"]));
+    const w = Math.max(
+        245,
+        Math.floor(this.clientWidth - (this.clientWidth > 570 ? 40 : 26)),
+      ),
+      h = w < 470 ? 364 : clamp(Math.round(w * 0.61), 385, 490);
+    const [cx, cy] = this.centre;
+    const scale = (this.mapScale =
+      this.zoom === -6
+        ? gr
+          ? Math.min((w - 70) / 255000, (h - 66) / 54000)
+          : Math.min((w - 62) / 55500, (h - 66) / 73000)
+        : Math.min(w / 1970, h / 2080) * 2 ** this.zoom);
+    let xy = (x, y) => {
+      const [u, v] = project(x, y);
+      return [w / 2 + (u - cx) * scale, h / 2 + (v - cy) * scale];
+    };
+    let points = (this.catalogue = []),
+      wcs = new Map(),
+      nearby = [];
+    for (const [k, s] of Object.entries(d.sites)) {
+      if (!!s.region !== gr) continue;
+      const info = areas[k] || {},
+        alerts = (d.alerts || []).filter((n) => n.sites.includes(k));
+      const kind = ["alert", "fav", "award", "spot", "chair", "all"].find(
         (t) =>
-          active.has(t) &&
-          (t === "fav"
-            ? d.selected.includes(k)
-            : t === "alert"
-              ? alerts.length
-              : t === "all" || a[t]),
+          a.has(t) &&
+          (t === "alert"
+            ? alerts.length
+            : t === "fav"
+              ? d.selected.includes(k)
+              : t === "all" || info[t]),
       );
-      if (tags.length)
+      if (kind || k === this.slug || (gr && this.zoom === -6))
         points.push({
+          ...s,
           k,
-          name: site.name,
-          detail:
-            alerts.map((n) => n.title).join(" · ") ||
-            [
-              a.award && "Blue Flag · " + a.award,
-              a.spot &&
-                "Spotters · " + (a.season ? "Seasonal · " : "") + a.spot,
-              a.chair && "Beach wheelchair",
-              d.snap[k] &&
-                fmt(d.snap[k].sea_surface_temperature, "°C") + " sea",
-              d.snap[k] && this.wind(d.snap[k].wind_speed_10m) + " wind",
-            ]
-              .filter(Boolean)
-              .join(" · ") ||
-            site.coast,
-          t: tags[0],
-          pos: xy(site.lon, site.lat),
+          id: k,
+          t: kind || (k === this.slug ? "selected" : "all"),
+          alerts,
+          info,
         });
-      if (active.has("wc"))
-        for (let [, name, y, x] of site.wc) {
-          if (toilets.has(x + "," + y)) continue;
-          toilets.add(x + "," + y);
-          points.push({ name, href: map(y, x), t: "wc", pos: xy(x, y) });
-        }
+      for (let [dist, name, lat, lon] of s.wc) {
+        const id = "wc-" + lat + "-" + lon;
+        if (!wcs.has(id)) wcs.set(id, { id, name, lat, lon, t: "wc" });
+        if (k === this.slug) nearby.push({ ...wcs.get(id), dist });
+      }
     }
-    let groups = (this.groups = []);
-    for (let p of points.sort(
-      (a, b) => Number(b.k === this.slug) - Number(a.k === this.slug),
-    )) {
-      let [x, y] = p.pos;
-      if (x < 0 || y < 0 || x > 600 || y > 520) continue;
-      let near = groups.find(
-        (g) =>
-          Math.hypot(g.x - x, g.y - y) < (this.clientWidth < 480 ? 48 : 34),
-      );
-      if (near) near.list.push(p);
-      else groups.push({ x, y, list: [p] });
-    }
-    const labels = [
-      [18.25, -33.68, "TABLE BAY"],
-      [18.65, -34.19, "FALSE BAY"],
-      [18.426, -33.925, "Cape Town"],
-      [18.65, -33.832, "Durbanville"],
-      [18.17, -34.08, "ATLANTIC"],
-      [18.62, -34.048, "Mitchells Plain"],
-    ];
-    let focus =
-      groups.find((g) => g.list.some((p) => (p.href || p.k) === this.pin)) ||
-      groups.find((g) => g.list.some((p) => p.k === this.slug));
-    return `<div class="layers">${Object.entries(layers)
-      .map(
-        ([k, [v, c]]) =>
-          `<button data-a="layer:${k}" aria-pressed="${active.has(k)}"><i style="--dot:${c}"></i>${v}</button>`,
+    if (a.has("wc")) points.push(...wcs.values());
+    let target =
+      points.find((p) => p.id === this.pin) ||
+      points.find((p) => p.k === this.slug);
+    const groups = (this.groups = []),
+      occupied = [
+        [w - 60, 0, w, 152],
+        [0, h - 32, w, h],
+      ];
+    function reserve(x, y, b, d) {
+      const l = x - b / 2,
+        t = y - d / 2,
+        r = x + b / 2,
+        u = y + d / 2;
+      if (
+        l < 5 ||
+        t < 5 ||
+        r > w - 5 ||
+        u > h - 5 ||
+        occupied.some(([a, b, c, d]) => l < c && r > a && t < d && u > b)
       )
-      .join("")}</div>
-<div class="sea"><svg viewBox="0 0 600 520" aria-label="Cape Town coast interactive map" role="group">
-<image href="${root}cape.webp" x="${cx - side / 2}" y="${cy - side / 2}" width="${side}" height="${side}"/>
-${labels
-  .map(([x, y, label]) => {
-    let [u, v] = xy(x, y);
-    return groups.some((g) => Math.abs(g.x - u) < 70 && Math.abs(g.y - v) < 27)
-      ? ""
-      : `<text x="${u}" y="${v}">${label}</text>`;
-  })
-  .join("")}
-${groups
-  .map((g, i) => {
-    let { x, y, list } = g,
-      t = list.some((p) => p.t === "alert") ? "alert" : list[0].t,
-      c = layers[t][1],
-      n = list.length;
-    return `<g role="button" tabindex="0" aria-label="${esc(list.map((p) => p.name).join(", "))}" data-a="pin:${i}" transform="translate(${x},${y})">
-${g === focus ? '<circle r="23" fill="none" stroke="#fff" stroke-width="2"/>' : ""}
-<circle r="19" fill="${c}" opacity=".24"/><circle r="${n > 1 ? 15 : 11}" fill="${c}" stroke="#032236" stroke-width="3"/>
-<text y="6">${n > 1 ? n : t === "alert" ? "!" : t === "wc" ? "•" : ""}</text></g>`;
-  })
-  .join("")}</svg>
-<div class="tools">${[
+        return false;
+      occupied.push([l, t, r, u]);
+      return true;
+    }
+    const priority = (p) =>
+      p === target
+        ? 0
+        : p.k === this.slug
+          ? 1
+          : p.t === "alert"
+            ? 2
+            : p.t === "wc"
+              ? 4
+              : 3;
+    for (const p of points.sort((a, b) => priority(a) - priority(b))) {
+      let [x, y] = xy(p.lon, p.lat);
+      if (x < 0 || x > w || y < 0 || y > h) continue;
+      let g = groups.find((g) => Math.hypot(g.x - x, g.y - y) < 39);
+      let leader = "";
+      if (g && this.zoom >= 0) {
+        const origin = [x, y];
+        const angle = Math.atan2(y - g.y, x - g.x);
+        for (const delta of [0, 1, -1, 2, -2, Math.PI]) {
+          const u = g.x + Math.cos(angle + delta) * 48,
+            v = g.y + Math.sin(angle + delta) * 48;
+          if (
+            groups.some((t) => Math.hypot(t.x - u, t.y - v) < 41) ||
+            !reserve(u, v, 34, 34)
+          )
+            continue;
+          leader =
+            '<path d="M' +
+            origin.join(" ") +
+            "L" +
+            u +
+            " " +
+            v +
+            '" stroke="#abcada" stroke-width="1.5" stroke-dasharray="3 2"/>';
+          x = u;
+          y = v;
+          g = null;
+          break;
+        }
+      }
+      if (g) g.list.push(p);
+      else {
+        groups.push({ x, y, leader, list: [p] });
+        occupied.push([x - 20, y - 21, x + 20, y + 21]);
+      }
+    }
+    const pins =
+      groups.map((g) => g.leader).join("") +
+      groups
+        .map(({ x, y, list }, i) => {
+          const p = list[0],
+            n = list.length,
+            selected = p === target,
+            alert = list.some((o) => o.t === "alert");
+          const colour = alert
+            ? layers.alert[1]
+            : p.t === "selected"
+              ? "#64e4d9"
+              : layers[p.t][1];
+          let name =
+            p.t === "wc"
+              ? w > 410 && this.zoom >= 0
+                ? p.name.replace(/ Public (Toilet|Ablution).*| \(.*/i, "")
+                : ""
+              : p.name;
+          if (n > 1 && !selected) name = "";
+          if (name.length > (w < 390 ? 23 : 32))
+            name = name.slice(0, w < 390 ? 21 : 30) + "…";
+          const width = name.length * 7.1 + 18;
+          let offset =
+            name &&
+            [
+              [0, -38],
+              [0, 38],
+              [width / 2 + 23, 0],
+              [-width / 2 - 23, 0],
+            ].find(([u, v]) => reserve(x + u, y + v, width + 4, 27));
+          return `<g role="button" tabindex="0" aria-label="${esc(list.map((p) => p.name).join(", "))}" data-a="pin:${i}" transform="translate(${x} ${y})">
+      <title>${esc(list.map((p) => p.name).join(" · "))}</title>
+      ${selected ? `<circle r="25" fill="${colour}" fill-opacity=".2"/><circle r="19" fill="none" stroke="#fff" stroke-width="2"/>` : ""}
+      <circle r="20" fill="transparent"/><circle class="centreDot" r="${n > 1 ? 15 : 13}" fill="${colour}" stroke="#052133" stroke-width="2.5"/>
+      ${n > 1 || alert || p.t === "wc" ? `<text class="symbol" y="4">${n > 1 ? n : alert ? "!" : "WC"}</text>` : `<path transform="translate(-9,-9) scale(.75)" d="${icons[p.t === "award" ? "flag" : "coast"]}" stroke="#062339" stroke-width="2.3" stroke-linecap="round" fill="none"/>`}
+      ${offset ? `<g transform="translate(${offset.join(" ")})"><rect x="${-width / 2}" y="-12" height="24" width="${width}" rx="7" fill="#061c2ef5" stroke="${colour}"/><text class="pinLabel" y="4">${esc(name)}</text></g>` : ""}</g>`;
+        })
+        .join("");
+    let base, credit;
+    if (features && (gr || this.zoom >= -2)) {
+      base = shoreline(w, h, cx, cy, scale, reserve, features);
+      if (gr && this.zoom === -6)
+        base +=
+          '<text class="town" x="' +
+          w / 2 +
+          '" y="' +
+          h * 0.82 +
+          '">INDIAN OCEAN</text>';
+      credit = ext(
+        "https://www.openstreetmap.org/copyright",
+        "© OpenStreetMap contributors",
+      );
+    } else {
+      const [x, y] = xy(18.78, -33.85),
+        side = 156000 * scale;
+      base = `<image href="${root}cape.webp" x="${x - side / 2}" y="${y - side / 2}" width="${side}" height="${side}"/>`;
+      for (let [lon, lat, label] of [
+        [18.32, -33.76, "TABLE BAY"],
+        [18.7, -34.22, "FALSE BAY"],
+        [18.46, -33.925, "Cape Town"],
+        [18.66, -33.83, "Durbanville"],
+        [18.77, -34.04, "Somerset West"],
+        [18.38, -34.12, "Noordhoek"],
+      ]) {
+        let [x, y] = xy(lon, lat);
+        if (reserve(x, y, label.length * 8, 22))
+          base += `<text class="town" x="${x}" y="${y}">${label}</text>`;
+      }
+      credit = "Mapzen · USGS · NOAA";
+    }
+    if (gr && !features) {
+      base = "";
+      credit = "Garden Route";
+    }
+    let bar =
+      [5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000]
+        .filter((m) => m * scale < Math.min(93, w * 0.31))
+        .at(-1) || 5;
+    let meta = target.k
+      ? [
+          target.coast,
+          target.info.award && "Blue Flag · " + target.info.award,
+          target.info.chair && "Wheelchair programme",
+          target.info.spot && "Shark Spotters area",
+        ]
+          .filter(Boolean)
+          .join(" · ")
+      : gr
+        ? "Mapped toilet · Check access"
+        : "Public toilet · City facility";
+    let members = points.filter((p) => this.cluster?.includes(p.id));
+    return `<div class="maphead"><div class="switcher"><button data-a="zoom:reset" aria-pressed="${this.zoom >= -2}">Beach</button><button data-a="zoom:coast" aria-pressed="${this.zoom < -2}">Whole coast</button></div><small>${groups.reduce((n, g) => n + g.list.length, 0)} in view</small></div>
+    <div class="sea"><svg viewBox="0 0 ${w} ${h}" aria-label="Map around ${esc(this.s.name)}" role="group">${base}${pins}</svg>
+    <div class="tools">${[
       ["in", "Zoom in", "+"],
       ["out", "Zoom out", "−"],
-      ["reset", "Reset map", "↺"],
+      ["reset", "Centre on beach", icon("guide")],
     ]
       .map(
         ([k, n, c]) =>
-          `<button data-a="zoom:${k}" aria-label="${n}">${c}</button>`,
+          `<button data-a="zoom:${k}" aria-label="${n}" ${(k === "in" && this.zoom === 4) || (k === "out" && this.zoom === -6) ? "disabled" : ""}>${c}</button>`,
       )
       .join("")}</div>
-<small>Mapzen · USGS · NOAA</small></div>
-<div class="line"><b>${points.length} ${points.length === 1 ? "pin" : "pins"} · ${z}×</b><small>Tap a group · Drag to pan</small></div>
-${active.has("alert") && (!d.alerts || d.alerts.some((n) => !n.sites.length)) ? ext(city + "/alerts-dashboard/", "Check unavailable or unmapped notices", "strip warn") : ""}
-${focus ? focus.list.map((p) => (p.href ? ext(p.href, esc(p.name) + " · WC", "row") : `<button data-a="details:${p.k}" class="row"><i style="--dot:${layers[p.t][1]}"></i><span><b>${esc(p.name)}</b><small>${esc(p.detail)}</small></span>${icon("arrow")}</button>`)).join("") : "<p>Choose a layer and tap a pin to see details.</p>"}
-<p>City sampling points · Blue Flag includes pilots. Spotters and wheelchairs show area listings, not current availability.</p>`;
+    <span class="scale" style="width:${bar * scale}px">${bar >= 1000 ? bar / 1000 + " km" : bar + " m"}</span><small>${credit}</small></div>
+    ${(gr || this.zoom >= -2) && !features ? `<small>${this.streetError ? "Street detail unavailable" : "Loading local street detail…"}</small>` : ""}
+    <div class="mapInfo"><div class="caption"><div class="tag">${target.k ? (gr ? "Beach reference point" : "Beach sampling point") : "Public toilet"}</div><b>${esc(target.name)}</b><small>${esc(meta)}</small></div>
+    <div class="maplinks">${ext(satellite(target), "Google Maps · Satellite", "btn satellite")}${ext(map(target.lat, target.lon), "Open pin", "btn")}${target.k ? `<button class="btn" data-a="details:${target.k}">Guide ${icon("arrow", 13)}</button>` : ""}</div></div>
+    ${(target.alerts || []).map((n) => ext(city + "/alerts-dashboard/", icon("alert") + esc(n.title), "strip warn")).join("")}
+    ${members.length > 1 ? `<h4>Zoomed group · Choose a location</h4>${members.map((p) => `<button class="row" data-a="locate:${p.id}">${esc(p.name)}${icon("guide")}</button>`).join("")}` : ""}
+    <div class="layers">${Object.entries(layers)
+      .filter(([k]) => !gr || ["fav", "all", "wc"].includes(k))
+      .map(
+        ([k, [v, c]]) =>
+          `<button data-a="layer:${k}" aria-pressed="${a.has(k)}"><i style="--dot:${c}"></i>${v}</button>`,
+      )
+      .join("")}</div>
+    ${a.has("wc") ? `<h4>Toilets near ${esc(this.s.name)}</h4>${nearby.map((p) => `<div class="facility"><button data-a="locate:${p.id}"><b>WC</b><span>${esc(p.name)}<small>≈ ${p.dist} m straight line · Show on map</small></span></button>${ext(map(p.lat, p.lon), "Pin", "btn")}</div>`).join("") || "<p>No mapped toilet listed within 1.2 km.</p>"}` : ""}
+    ${!gr && a.has("alert") && (!d.alerts || d.alerts.some((n) => !n.sites.length)) ? ext(city + "/alerts-dashboard/", "Check unavailable or unmapped notices", "strip warn") : ""}
+    <p>Drag to pan. Tap a group to zoom. The selected beach stays visible with layers off. ${gr ? "Coastal points are approximate. Check access locally." : "Sampling points can be offshore. Check access locally. Blue Flag includes pilots."}</p>`;
   }
   pan() {
     const el = this.el.querySelector(".sea>svg");
     if (!el) return;
+    if (
+      this.s.region &&
+      !gardenMap &&
+      !this.streetError &&
+      !this.loadingShore
+    ) {
+      this.loadingShore = true;
+      pendingGarden ??= fetch(root + "garden.json?v=0.4.0")
+        .then((r) => {
+          if (!r.ok) throw Error("Map unavailable");
+          return r.json();
+        })
+        .then((d) => {
+          if (!Array.isArray(d.features)) throw Error("Missing geometry");
+          gardenMap = d.features;
+        });
+      pendingGarden
+        .catch(() => {
+          this.streetError = true;
+          pendingGarden = null;
+        })
+        .finally(() => {
+          this.loadingShore = false;
+          if (this.isConnected && this.tab === "atlas" && !this.dialog)
+            this.draw();
+        });
+    }
+    if (!this.s.region && !shore && !this.streetError && !this.loadingShore) {
+      this.loadingShore = true;
+      pendingShore ??= fetch(root + "shore.json?v=0.4.0")
+        .then((r) => {
+          if (!r.ok) throw Error("Shore data unavailable");
+          return r.json();
+        })
+        .then((d) => {
+          if (!Array.isArray(d.features)) throw Error("Missing geometry");
+          shore = d.features;
+        });
+      pendingShore
+        .catch(() => {
+          this.streetError = true;
+          pendingShore = null;
+        })
+        .finally(() => {
+          this.loadingShore = false;
+          if (this.isConnected && this.tab === "atlas" && !this.dialog)
+            this.draw();
+        });
+    }
     el.onpointerdown = (e) => {
-      if (!e.isPrimary) return;
-      let x = e.clientX,
-        y = e.clientY,
-        base = this.centre || [18.59, -33.915],
-        scale = ((this.zoom || 1) * 5.85 * el.clientWidth) / 600,
-        moved = false;
+      if (!e.isPrimary || e.button !== 0) return;
+      const [cx, cy] = this.centre,
+        scale = this.mapScale;
+      let moved = false;
       el.onpointermove = (v) => {
-        let dx = v.clientX - x,
-          dy = v.clientY - y;
+        let dx = v.clientX - e.clientX,
+          dy = v.clientY - e.clientY;
         if (!v.isPrimary || (Math.hypot(dx, dy) < 6 && !moved)) return;
         el.setPointerCapture(e.pointerId);
         moved = true;
-        el.style.transform = `translate(${dx}px,${dy}px)`;
+        el.style.transform = "translate(" + dx + "px," + dy + "px)";
         this.centre = [
-          Math.max(18.32, Math.min(18.88, base[0] - dx / scale / 92.35)),
-          Math.max(-34.24, Math.min(-33.58, base[1] + dy / scale / 111.195)),
+          this.s.region
+            ? clamp(cx - dx / scale, 205000, 475000)
+            : clamp(cx - dx / scale, -18500, 40000),
+          this.s.region
+            ? clamp(cy - dy / scale, -5600, 56000)
+            : clamp(cy - dy / scale, -50000, 32000),
         ];
       };
       el.onpointerup = el.onpointercancel = () => {
         el.onpointermove = null;
-        if (moved) this.draw();
+        if (moved) {
+          this.cluster = null;
+          this.draw();
+        }
       };
     };
   }
@@ -719,12 +1068,22 @@ class Beach extends Planner {
   constructor() {
     super();
     this.attachShadow({ mode: "open" });
-    this.shadowRoot.innerHTML = `<link rel="stylesheet" href="${root}beach.css?v=0.2.0"><ha-card></ha-card>`;
+    this.shadowRoot.innerHTML = `<link rel="stylesheet" href="${root}beach.css?v=0.4.0"><ha-card></ha-card>`;
     this.el = this.shadowRoot.querySelector("ha-card");
     this.el.addEventListener("click", (e) =>
       this.click(e.target.closest("[data-a]")?.dataset.a),
     );
     this.el.addEventListener("change", (e) => {
+      if (e.target.matches("select.sport")) {
+        this.activeSport = e.target.value;
+        this.chosenHour = null;
+        this.draw();
+        return;
+      }
+      if (e.target.matches(".preferences select[name=level]")) {
+        this.preset(e.target.value);
+        return;
+      }
       if (e.target.matches(".picker select")) this.choose(e.target.value);
     });
     this.el.addEventListener("keydown", (e) => {
@@ -744,6 +1103,11 @@ class Beach extends Planner {
   }
   setConfig(c) {
     this.c = c;
+    this.centre = null;
+    this.activeSport = c.activity;
+    this.chosenHour = null;
+    this.outing = null;
+    this.quick = false;
     this.mode = null;
     this.next = null;
     this.tab = Object.hasOwn(names, c.tab) ? c.tab : "coast";
@@ -759,6 +1123,23 @@ class Beach extends Planner {
   }
   set hass(h) {
     this.h = h;
+    if (this.profileUser !== (h.user?.id || "demo")) {
+      this.profileUser = h.user?.id || "demo";
+      this.user = h.user?.id;
+      this.key = null;
+      this.dialog = null;
+      this.data = null;
+      this.readPrefs();
+      this.draw();
+    }
+    if (
+      this.tab === "cams" &&
+      this.c?.station &&
+      this.lastStation !== h.states[this.c.station]
+    ) {
+      this.lastStation = h.states[this.c.station];
+      if (!this.dialog) this.draw();
+    }
     const sensor = Object.values(h.states).find(
       (s) => s.attributes.beach_watch_cape_town,
     );
@@ -781,7 +1162,18 @@ class Beach extends Planner {
     }
   }
   connectedCallback() {
+    this.resize ??= new ResizeObserver((entries) => {
+      let width = entries[0].contentRect.width;
+      if (width !== this.atlasWidth) {
+        this.atlasWidth = width;
+        if (this.tab === "atlas" && width && !this.dialog) this.draw();
+      }
+    });
+    this.resize.observe(this.el);
     if (this.key) this.fetchData();
+  }
+  disconnectedCallback() {
+    this.resize?.disconnect();
   }
   async fetchData() {
     if (this.busy) {
@@ -801,7 +1193,7 @@ class Beach extends Planner {
       }
     } catch (e) {
       this.data = null;
-      this.error = e.message || "Unable to load Beach Watch";
+      this.error = e.message || "Unable to load Beach Watch ZA";
     } finally {
       this.busy = false;
       if (this.pending) {
@@ -809,7 +1201,7 @@ class Beach extends Planner {
         this.fetchData();
       }
       if (
-        this.dialog !== "bell" ||
+        !["bell", "prefs"].includes(this.dialog) ||
         !this.data ||
         !this.el.querySelector("dialog")
       )
@@ -818,14 +1210,12 @@ class Beach extends Planner {
   }
   choose(s) {
     if (!Object.hasOwn(this.data.sites, s)) return;
+    this.streetError = false;
     this.slug = s;
+    this.chosenHour = null;
     this.day = 0;
     if (this.tab === "atlas") {
-      this.pin = s;
-      this.centre = [this.s.lon, this.s.lat];
-      this.zoom = 4;
-      this.layers ??= new Set(["fav", "alert"]);
-      this.layers.add("all");
+      this.centreBeach();
     } else if (!this.data.selected.includes(s)) this.tab = "guide";
     this.expanded = true;
     this.draw();
@@ -833,6 +1223,20 @@ class Beach extends Planner {
   click(a) {
     if (!a) return;
     let [cmd, v] = a.split(":");
+    if (cmd === "savePrefs" || cmd === "resetPrefs")
+      return this.savePrefs(cmd === "resetPrefs");
+    if (cmd === "compare") this.quick = v === "quick";
+    if (cmd === "slot") this.chosenHour = Number(v);
+    if (cmd === "sessionDay") {
+      this.outing = Number(v);
+      this.chosenHour = null;
+    }
+    if (cmd === "pickSession") {
+      this.outing = this.sessionIndex;
+      this.tab = "activities";
+      this.slug = v;
+      this.chosenHour = null;
+    }
     if (cmd === "retry") return this.fetchData();
     if (cmd === "push") return this.push(v);
     if (cmd === "mode") this.mode = v;
@@ -846,37 +1250,20 @@ class Beach extends Planner {
       this.tab = "guide";
       this.slug = v;
     }
-    if (cmd === "layer") {
-      this.layers.has(v) ? this.layers.delete(v) : this.layers.add(v);
-      this.pin = null;
-    }
-    if (cmd === "zoom") {
-      if (v === "in" && this.pin && this.data.sites[this.pin])
-        this.centre = [this.s.lon, this.s.lat];
-      if (v === "reset") {
-        this.zoom = 1;
-        this.centre = null;
-        this.pin = null;
-      } else
-        this.zoom = Math.min(
-          32,
-          Math.max(1, (this.zoom || 1) * (v === "in" ? 2 : 0.5)),
-        );
-    }
-    if (cmd === "pin") {
-      let p = this.groups[v]?.list[0];
-      if (!p) return;
-      this.pin = p.href || p.k;
-      if (p.k) this.slug = p.k;
-    }
+    if (["zoom", "pin", "layer", "locate"].includes(cmd))
+      this.mapAction(cmd, v);
     if (cmd === "site") return this.choose(v);
     if (cmd === "tab") {
+      if (v === "atlas" && this.tab !== "atlas") {
+        this.centreBeach();
+        this.streetError = false;
+      }
       this.tab = v;
       if (v === "best") this.next = null;
       this.expanded = true;
       this.day = 0;
       if (
-        ["coast", "tides"].includes(v) &&
+        ["coast", "tides", "activities", "best"].includes(v) &&
         !this.data.selected.includes(this.slug)
       )
         this.slug = this.data.selected[0];
@@ -916,6 +1303,13 @@ class Beach extends Planner {
     return (this.marine?.turns || []).filter((t) => t.time > this.now);
   }
   advice() {
+    if (this.s.region)
+      return ext(
+        this.s.source,
+        icon("alert") +
+          `<span><b>Garden Route · Check local updates</b><small>Weather and marine forecasts only. No live closure, water test or flag feed.</small></span>`,
+        "strip warn",
+      );
     let d = this.data,
       q = d.quality?.[this.slug],
       notes = d.alerts?.filter(
@@ -1011,26 +1405,27 @@ ${!d ? `<path stroke="#ffd697" d="M${nowX} 16V135"/><circle cx="${nowX}" cy="${1
 ${[0, 4, 8, 12, 16, 20, 23].map((i) => `<text x="${20 + i * 24}" y="153">${String(i).padStart(2, "0")}h</text>`).join("")}</svg>`
       : "<p>Sea level unavailable for this day.</p>";
     return `<div class="line"><b>${esc(this.s.name)}</b><span>${date(day)} · SAST</span></div>
-<div class="days">${["Today", "Tomorrow", "Day 3"].map((v, i) => `<button aria-pressed="${i === d}" data-a="day:${i}">${v}</button>`).join("")}</div>
+${this.days(d, "day")}
 <section><div class="line"><b>Tide estimates</b><small>${!d ? fmt(this.r.sea_level_height_msl, " m MSL", 2) : "m MSL"}</small></div>
 ${chart}
 <div class="turns">${turns.map((t) => `<div><small>${t.kind === "High" ? "↑" : "↓"} ${t.kind}</small><b>${clock(t.time)}</b><small>${fmt(t.level, " m", 2)}</small></div>`).join("")}</div>
 <p>Modelled sea level relative to mean sea level. Approximate turns only. Unsuitable for navigation or judging access.</p></section>
 <div class="line"><b>Hourly outlook</b><small>Marine grid ≈ ${dist} km away</small></div>
-<div class="table"><table><thead><tr><th>SAST</th><th>Sea °C</th><th>Wave</th><th>Swell</th><th>Wind</th><th>UV</th></tr></thead><tbody>
+<div class="table"><table><thead><tr><th>SAST</th><th>Sea °C</th><th>Wave</th><th>Swell</th><th>Wind</th><th>Gust</th><th>Wind wave</th><th>Current →</th><th>UV</th></tr></thead><tbody>
 ${times
   .map((t) => {
     let v = sea?.hours[t] || {},
       a = air?.hours[t] || {};
-    return `<tr class="${t.slice(0, 13) === this.now.slice(0, 13) ? "now" : ""}"><td>${clock(t)}</td><td>${fmt(v.sea_surface_temperature, "°")}</td><td>${fmt(v.wave_height, " m")}</td><td>${fmt(v.swell_wave_height, " m")}<small>${compass(v.swell_wave_direction)} · ${fmt(v.swell_wave_period, " s")}</small></td><td>${this.wind(a.wind_speed_10m)}<small>${compass(a.wind_direction_10m)}</small></td><td>${fmt(a.uv_index)}</td></tr>`;
+    return `<tr class="${t.slice(0, 13) === this.now.slice(0, 13) ? "now" : ""}"><td>${clock(t)}</td><td>${fmt(v.sea_surface_temperature, "°")}</td><td>${fmt(v.wave_height, " m")}</td><td>${fmt(v.swell_wave_height, " m")}<small>${compass(v.swell_wave_direction)} · ${fmt(v.swell_wave_period, " s")}</small></td><td>${this.wind(a.wind_speed_10m)}<small>${compass(a.wind_direction_10m)}</small></td><td>${this.wind(a.wind_gusts_10m)}</td><td>${fmt(v.wind_wave_height, " m")}<small>${compass(v.wind_wave_direction)} · ${fmt(v.wind_wave_period, " s")}</small></td><td>${fmt(v.ocean_current_velocity, " km/h")}<small>${compass(v.ocean_current_direction)}</small></td><td>${fmt(a.uv_index)}</td></tr>`;
   })
   .join("")}</tbody></table></div>`;
   }
   guide() {
+    if (this.s.region) return this.gardenGuide();
     const s = this.s,
       profile = profiles.find(([prefix]) => this.slug.startsWith(prefix));
-    return `<div class="line"><b>${esc(s.name)}</b>${ext(map(s.lat, s.lon), "Map", "btn")}</div>
-<p>${esc(s.coast)} · City monitoring point · ${Math.abs(s.lat)}° S, ${s.lon}° E</p>
+    return `<div class="line"><b>${esc(s.name)}</b><button class="btn" data-a="tab:atlas">Map ${icon("atlas", 15)}</button></div>
+<div class="maplinks">${ext(satellite(s), "Google Maps · Satellite", "btn satellite")}${ext(map(s.lat, s.lon), "Open pin", "btn")}</div><p>${esc(s.coast)} · City monitoring point · ${Math.abs(s.lat)}° S, ${s.lon}° E</p>
 ${profile ? `<p>${profile[2]} ${ext(beachInfo + profile[1] + "/", "City facilities")}</p>` : ext(beachInfo, "City facilities directory", "row")}
 ${this.advice()}${this.safety()}${this.facilities()}
 <section><b>Nearby public toilets</b><p>City locations within 1.2 km, measured in a straight line. Opening hours and access may vary.</p>
@@ -1038,51 +1433,74 @@ ${s.wc.map(([dist, n, y, x]) => ext(map(y, x), `<span>${esc(n)}<small>≈ ${dist
 ${ext("https://www.capetown.gov.za/local-and-communities/see-all-city-facilities/our-service-facilities/public-toilets/", "Public toilet directory")}</section>
 ${ext(city + "/" + this.slug + "/", "City beach information & lifeguard schedule", "row")}
 ${ext(city + "/water-quality-guidelines", "Understanding sample results", "row")}
-${!this.data.selected.includes(this.slug) ? "<p>To forecast this site, add it under Settings → Devices & services → Beach Watch Cape Town → Configure. Conditions and Tides open your first favourite.</p>" : ""}
+${!this.data.selected.includes(this.slug) ? "<p>To forecast this site, add it under Settings → Devices & services → Beach Watch ZA → Configure. Today and Forecast open your first favourite.</p>" : ""}
 ${this.sos()}`;
   }
+
+  gardenSafety() {
+    const s = this.s;
+    return `<section class="watch"><div class="line"><b>${esc(s.district)} · Beach patrol</b>${ext(s.source, "Area guide")}</div><p>${esc(s.roster || "No verified duty hours here. Check local information and lifeguard flags.")}${s.roster ? " · SAST · Schedule only. Check staffing on site." : ""}</p>${s.kite ? ext(s.kite, "Wind sports spot guide") : ""}${s.district === "Bitou" ? ext("https://sharkspotters.org.za/", "Shark Spotters · Confirm local flags") : ""}</section>`;
+  }
+  gardenGuide() {
+    let s = this.s;
+    return `<div class="line"><b>${esc(s.name)}</b><button class="btn" data-a="tab:atlas">Explore map</button></div><p>${esc(s.district)} · Garden Route · Approximate coastal point</p><div class="maplinks">${ext(satellite(s), "Google Maps · Satellite", "btn satellite")}${ext(map(s.lat, s.lon), "Open pin", "btn")}</div>
+    ${this.advice()}${this.gardenSafety()}
+    <section><b>Nearby toilets</b><p>OpenStreetMap · Straight-line distance. Access, fees and hours unverified.</p>${s.wc.map(([dist, n, y, x]) => ext(map(y, x), esc(n) + " · ≈ " + dist + " m", "row")).join("") || "No mapped toilet within 1.2 km."}</section>
+    ${!this.data.selected.includes(this.slug) ? "<p>Add this beach in the integration’s Configure menu for forecasts.</p>" : ""}
+    ${this.sos()}`;
+  }
   sos() {
+    const gr = this.data?.sites?.[this.slug]?.region;
+
     return `<section class="rescue"><div class="line"><b>Emergency contacts</b>${icon("sos")}</div>
 ${[
   ["NSRI · Sea Rescue", "087 094 9774"],
   ["National · mobile", "112"],
-  ["City emergency", "021 480 7700"],
-  ["City · landline", "107"],
+  ...(!gr && this.data
+    ? [
+        ["City emergency", "021 480 7700"],
+        ["City · landline", "107"],
+      ]
+    : []),
 ]
   .map(
     ([label, tel]) =>
       `<a class="row" href="tel:${tel.replaceAll(" ", "")}">${label}<b>${icon("phone", 15)} ${tel}</b></a>`,
   )
   .join("")}
-<p>Give your actual location and nearest landmark. Beach map pins mark sampling sites. ${ext("https://www.nsri.org.za/rescue/", "NSRI")} · ${ext("https://www.capetown.gov.za/general/contact-us/", "City")}</p></section>`;
+<p>Give your actual location and nearest landmark. Beach pins are approximate reference points. ${ext("https://www.nsri.org.za/rescue/", "NSRI")}${!gr && this.data ? " · " + ext("https://www.capetown.gov.za/general/contact-us/", "City") : ""}</p></section>`;
   }
   cams() {
     const coast = this.s.coast;
-    return `<b>Coastal cameras</b><p>Open the host’s page for its latest view. Some feeds are snapshots or may be offline.</p>${[
-      coast,
-      coast === "Atlantic" ? "False Bay" : "Atlantic",
-    ]
-      .map(
-        (group) =>
-          `<h4>${group}</h4>${cams
-            .filter((c) => c[3] === group)
-            .map(([name, desc, url]) =>
-              ext(
-                url,
-                icon("cams") +
-                  `<span><b>${name}</b><small>${desc}</small></span>`,
-                "strip",
-              ),
-            )
-            .join("")}`,
-      )
-      .join("")}
-${ext(secret, "Full guide · Secret Cape Town", "row")}`;
+    return (
+      this.station() +
+      `<div class="tag">Wind stations · External</div>${ext("https://wind2speed.africa/", "Wind2Speed · South Africa", "row")}${this.s.region ? "" : ext("https://mac-wind.appspot.com/", "Milnerton Aquatic Club", "row") + ext("https://kitesurfcapetown.co.za/weather-forecast/", "Blouberg windsock & webcam", "row")}<h4>Coastal cameras</h4><p>Open the host’s page for its latest view. Some feeds are snapshots or may be offline.</p>${[
+        coast,
+        ...["Atlantic", "False Bay", "Garden Route"].filter((c) => c !== coast),
+      ]
+        .map(
+          (group) =>
+            `<h4>${group}</h4>${cams
+              .filter((c) => c[3] === group)
+              .map(([name, desc, url]) =>
+                ext(
+                  url,
+                  icon("cams") +
+                    `<span><b>${name}</b><small>${desc}</small></span>`,
+                  "strip",
+                ),
+              )
+              .join("")}`,
+        )
+        .join("")}
+${ext(secret, "Full guide · Secret Cape Town", "row")}`
+    );
   }
   status() {
     const d = this.data;
     return (
       Object.entries(sources)
+        .filter(([k]) => !this.s.region || ["air", "marine"].includes(k))
         .map(([k, name]) => {
           const h = d.health[k] || {};
           return `<div class="row"><span><b>${name}</b><small>${h.last ? when(local(h.last)) + " SAST" : "Awaiting first reading"} · ${h.minutes} min</small><small>${esc(h.error || "")}</small></span>${d[k] != null ? "Online" : "Unavailable"}</div>`;
@@ -1095,7 +1513,7 @@ ${ext(secret, "Full guide · Secret Cape Town", "row")}`;
     if (!this.c || !this.h) return;
     let d = this.data;
     if (!d) {
-      this.el.innerHTML = `<main><b>Beach Watch Cape Town</b><p>${esc(this.error || (this.key ? "Loading…" : "Check the integration and connection"))}</p>${this.key && this.error ? '<button data-a="retry">Retry</button>' : ""}${this.sos()}</main>`;
+      this.el.innerHTML = `<main><b>Beach Watch ZA</b><p>${esc(this.error || (this.key ? "Loading…" : "Check the integration and connection"))}</p>${this.key && this.error ? '<button data-a="retry">Retry</button>' : ""}${this.sos()}</main>`;
       return;
     }
     if (
@@ -1112,8 +1530,12 @@ ${ext(secret, "Full guide · Secret Cape Town", "row")}`;
         )
         .join("");
     const compact = this.c.compact && !this.expanded;
-    const ok = Object.keys(sources).filter((k) => d[k] != null).length;
-    this.el.innerHTML = `<header><img alt="" src="${root}icon.png"><div><strong>${esc(this.c.title || "Beach Watch")}</strong><small>CAPE TOWN</small></div><button class="feeds ${ok === 4 ? "" : "warn"}" data-a="dialog:feeds" aria-label="Data sources"><i></i>${ok}/4</button><button class="bell ${d.phone ? "on" : ""}" aria-label="Phone alerts" data-a="dialog:bell">${icon("bell")}</button><button class="help" data-a="dialog:sos">${icon("sos", 17)} SOS</button></header>
+    const applicable = Object.keys(sources).filter(
+        (k) => !this.s.region || ["air", "marine"].includes(k),
+      ),
+      total = applicable.length,
+      ok = applicable.filter((k) => d[k] != null).length;
+    this.el.innerHTML = `<header><img alt="" src="${root}icon.png"><div><strong>${esc(this.c.title || "Beach Watch ZA")}</strong><small>${this.s.region ? "GARDEN ROUTE" : "CAPE TOWN"}</small></div><button class="feeds ${ok === total ? "" : "warn"}" data-a="dialog:feeds" aria-label="Data sources"><i></i>${ok}/${total}</button><button class="bell ${d.phone ? "on" : ""}" aria-label="Phone alerts" data-a="dialog:bell">${icon("bell")}</button><button class="help" data-a="dialog:sos">${icon("sos", 17)} SOS</button></header>
 ${
   compact
     ? ""
@@ -1125,15 +1547,30 @@ ${
         .join("")}</nav>`
 }
 <main>
-<div class="picker">${icon("guide")}<select aria-label="Choose beach"><optgroup label="Forecast favourites">${select(d.selected)}</optgroup><optgroup label="All other sites · guide only">${select(
-      Object.keys(d.sites)
-        .filter((k) => !d.selected.includes(k))
-        .sort((a, b) => d.sites[a].name.localeCompare(d.sites[b].name)),
-    )}</optgroup></select></div>
-${ok < 4 ? '<button class="strip warn" data-a="dialog:feeds">Some sources unavailable · View status</button>' : ""}
+<div class="picker">${icon("guide")}<select aria-label="Choose beach"><optgroup label="Forecast favourites">${select(d.selected)}</optgroup>${[
+      "Cape Town",
+      "Garden Route",
+    ]
+      .map(
+        (region) =>
+          `<optgroup label="${region} · guide & map">${select(
+            Object.keys(d.sites)
+              .filter(
+                (k) =>
+                  !d.selected.includes(k) &&
+                  (d.sites[k].region || "Cape Town") === region,
+              )
+              .sort((a, b) => d.sites[a].name.localeCompare(d.sites[b].name)),
+          )}</optgroup>`,
+      )
+      .join("")}</select></div>
+${ok < total ? '<button class="strip warn" data-a="dialog:feeds">Some sources unavailable · View status</button>' : ""}
 ${
   compact || this.tab === "coast"
     ? this.hero() +
+      (compact
+        ? ""
+        : `<button data-a="tab:activities" class="sessionTease">${icon("activities", 23)}<span><b>${sports[this.activity]}</b><small>View wind, waves and session windows</small></span>${icon("arrow")}</button>`) +
       this.advice() +
       (compact ? "" : this.safety()) +
       (compact
@@ -1147,8 +1584,8 @@ ${
     : this[this.tab]()
 }
 ${!compact && this.c.compact ? '<button data-a="compact">Collapse</button>' : ""}</main>
-<footer>${ext(city, "City of Cape Town")} · ${ext(meteo, "Open-Meteo")} · ${ext("https://doi.org/10.48670/moi-00016", "Copernicus Marine")}<br>ECMWF · NOAA · DWD · Forecasts in SAST</footer>
-${this.dialog ? `<dialog aria-label="${this.dialog === "bell" ? "Phone alerts" : this.dialog === "sos" ? "Emergency contacts" : "Data sources"}"><div class="line"><b>${this.dialog === "bell" ? "Phone alerts" : this.dialog === "sos" ? "Cape Town" : "Data sources"}</b><button data-a="close" aria-label="Close">${icon("close")}</button></div>${this.dialog === "bell" ? this.bell() : this.dialog === "sos" ? this.sos() : this.status()}</dialog>` : ""}`;
+<footer>${this.s.region ? ext(this.s.source, "Garden Route · Area guide") : ext(city, "City of Cape Town")} · ${ext(meteo, "Open-Meteo")} · ${ext("https://doi.org/10.48670/moi-00016", "Copernicus Marine")}<br>ECMWF · NOAA · DWD · Forecasts in SAST</footer>
+${this.dialog ? `<dialog aria-label="${this.dialog === "prefs" ? "Activity preferences" : this.dialog === "bell" ? "Phone alerts" : this.dialog === "sos" ? "Emergency contacts" : "Data sources"}"><div class="line"><b>${this.dialog === "prefs" ? "Activity preferences" : this.dialog === "bell" ? "Phone alerts" : this.dialog === "sos" ? "Sea rescue" : "Data sources"}</b><button data-a="close" aria-label="Close">${icon("close")}</button></div>${this.dialog === "prefs" ? this.preferences() : this.dialog === "bell" ? this.bell() : this.dialog === "sos" ? this.sos() : this.status()}</dialog>` : ""}`;
     this.pan();
     this.el.querySelector("dialog")?.showModal();
     if (this.tab === "tides" && !this.day) {
@@ -1163,7 +1600,8 @@ if (!customElements.get("beach-watch-cape-town")) {
   customElements.define("beach-watch-cape-town", Beach);
   (window.customCards ??= []).push({
     type: "beach-watch-cape-town",
-    name: "Beach Watch Cape Town",
-    description: "Compare beaches, explore the coast and set phone alerts.",
+    name: "Beach Watch ZA",
+    description:
+      "Plan activities in Cape Town and the Garden Route, explore beaches and set phone alerts.",
   });
 }

@@ -1,10 +1,10 @@
 {
-  "title": "Beach Watch Cape Town",
+  "title": "Beach Watch ZA",
   "config": {
     "step": {
       "user": {
-        "title": "Cape Town beach forecasts",
-        "description": "Choose 1 to 8 favourites. City reports and facilities cover the full directory. Forecasts are free for personal, non-commercial use. Larger intervals make fewer requests.",
+        "title": "Cape Town & Garden Route forecasts",
+        "description": "Choose 1 to 8 favourites. Mix both coasts. City alerts and water tests only cover Cape Town. Forecasts are free for personal, non-commercial use. Larger intervals make fewer requests.",
         "data": {
           "beaches": "Favourite beaches",
           "air": "Weather refresh (minutes)",
@@ -18,14 +18,14 @@
       "choose": "Select one to eight different beaches."
     },
     "abort": {
-      "already_configured": "Beach Watch is already set up. Choose Configure to edit your favourites."
+      "already_configured": "Beach Watch ZA is already set up. Choose Configure to edit your favourites."
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Cape Town beach forecasts",
-        "description": "Choose 1 to 8 favourites. City reports and facilities cover the full directory. Forecasts are free for personal, non-commercial use. Larger intervals make fewer requests.",
+        "title": "Cape Town & Garden Route forecasts",
+        "description": "Choose 1 to 8 favourites. Mix both coasts. City alerts and water tests only cover Cape Town. Forecasts are free for personal, non-commercial use. Larger intervals make fewer requests.",
         "data": {
           "beaches": "Favourite beaches",
           "air": "Weather refresh (minutes)",

@@ -1,0 +1,361 @@
+{
+  "gr-witsand": {
+    "name": "Witsand · Breede River coast",
+    "lon": 20.85653,
+    "lat": -34.4219,
+    "district": "Hessequa",
+    "region": "Garden Route",
+    "coast": "Garden Route",
+    "wc": [
+      [
+        130,
+        "Mapped toilet 1",
+        -34.421694,
+        20.855151
+      ]
+    ],
+    "source": "https://explorersgardenroute.co.za/witsand/"
+  },
+  "gr-stilbaai": {
+    "name": "Stilbaai · Lappiesbaai",
+    "lon": 21.42967,
+    "lat": -34.37351,
+    "district": "Hessequa",
+    "region": "Garden Route",
+    "coast": "Garden Route",
+    "wc": [
+      [
+        280,
+        "Mapped toilet 1",
+        -34.373294,
+        21.426647
+      ],
+      [
+        340,
+        "Mapped toilet 2",
+        -34.37405,
+        21.426047
+      ]
+    ],
+    "source": "https://explorersgardenroute.co.za/"
+  },
+  "gr-dana": {
+    "name": "Dana Bay",
+    "lon": 22.0565,
+    "lat": -34.20564,
+    "district": "Mossel Bay",
+    "region": "Garden Route",
+    "coast": "Garden Route",
+    "wc": [
+      [
+        890,
+        "Mapped toilet 1",
+        -34.205284,
+        22.046909
+      ]
+    ],
+    "source": "https://visitmosselbay.co.za/"
+  },
+  "gr-santos": {
+    "name": "Santos Beach · Mossel Bay",
+    "lon": 22.13809,
+    "lat": -34.17765,
+    "district": "Mossel Bay",
+    "region": "Garden Route",
+    "coast": "Garden Route",
+    "wc": [
+      [
+        150,
+        "Mapped toilet 1",
+        -34.178921,
+        22.138505
+      ],
+      [
+        170,
+        "Mapped toilet 2",
+        -34.177039,
+        22.136354
+      ],
+      [
+        240,
+        "Mapped toilet 3",
+        -34.17639,
+        22.135977
+      ]
+    ],
+    "source": "https://visitmosselbay.co.za/"
+  },
+  "gr-diaz": {
+    "name": "Diaz Beach",
+    "lon": 22.11453,
+    "lat": -34.13605,
+    "district": "Mossel Bay",
+    "region": "Garden Route",
+    "coast": "Garden Route",
+    "wc": [],
+    "source": "https://visitmosselbay.co.za/"
+  },
+  "gr-hartenbos": {
+    "name": "Hartenbos",
+    "lon": 22.1264,
+    "lat": -34.11391,
+    "district": "Mossel Bay",
+    "region": "Garden Route",
+    "coast": "Garden Route",
+    "wc": [
+      [
+        880,
+        "Mapped toilet 1",
+        -34.115343,
+        22.117086
+      ],
+      [
+        1120,
+        "Mapped toilet 2",
+        -34.122765,
+        22.120516
+      ]
+    ],
+    "source": "https://visitmosselbay.co.za/",
+    "kite": "https://lets-kite.com/en/spots/7594/kitesurf/hartenbos"
+  },
+  "gr-herolds": {
+    "name": "Herolds Bay",
+    "lon": 22.39195,
+    "lat": -34.05492,
+    "district": "George",
+    "region": "Garden Route",
+    "coast": "Garden Route",
+    "wc": [
+      [
+        200,
+        "Mapped toilet 1",
+        -34.0536,
+        22.393377
+      ],
+      [
+        400,
+        "Mapped toilet 2",
+        -34.055176,
+        22.38763
+      ]
+    ],
+    "source": "https://www.george.gov.za/protection-services/disaster-management/lifeguards-on-public-beaches-and-public-swimming-pools/",
+    "roster": "1–13 Dec 2026 · 09:00–17:00 / 14 Dec 2026 to 31 Jan 2027 · 07:00–19:00"
+  },
+  "gr-victoria": {
+    "name": "Victoria Bay",
+    "lon": 22.54923,
+    "lat": -34.00453,
+    "district": "George",
+    "region": "Garden Route",
+    "coast": "Garden Route",
+    "wc": [
+      [
+        80,
+        "Mapped toilet 1",
+        -34.004584,
+        22.548344
+      ],
+      [
+        160,
+        "Mapped toilet 2",
+        -34.003843,
+        22.547758
+      ],
+      [
+        250,
+        "Mapped toilet 3",
+        -34.006522,
+        22.548026
+      ]
+    ],
+    "source": "https://www.george.gov.za/protection-services/disaster-management/lifeguards-on-public-beaches-and-public-swimming-pools/",
+    "roster": "1–13 Dec 2026 · 09:00–17:00 / 14 Dec 2026 to 31 Jan 2027 · 07:00–19:00"
+  },
+  "gr-wilderness": {
+    "name": "Wilderness Main Beach",
+    "lon": 22.57979,
+    "lat": -33.9965,
+    "district": "George",
+    "region": "Garden Route",
+    "coast": "Garden Route",
+    "wc": [
+      [
+        280,
+        "Mapped toilet 1",
+        -33.995348,
+        22.58249
+      ]
+    ],
+    "source": "https://www.george.gov.za/protection-services/disaster-management/lifeguards-on-public-beaches-and-public-swimming-pools/",
+    "roster": "1–13 Dec 2026 · 09:00–17:00 / 14 Dec 2026 to 31 Jan 2027 · 07:00–19:00",
+    "kite": "https://lets-kite.com/en/spots/7612/kitesurf/wilderness"
+  },
+  "gr-kleinkrantz": {
+    "name": "Kleinkrantz",
+    "lon": 22.65173,
+    "lat": -34.00579,
+    "district": "George",
+    "region": "Garden Route",
+    "coast": "Garden Route",
+    "wc": [],
+    "source": "https://www.george.gov.za/protection-services/disaster-management/lifeguards-on-public-beaches-and-public-swimming-pools/"
+  },
+  "gr-myoli": {
+    "name": "Myoli · Sedgefield",
+    "lon": 22.80404,
+    "lat": -34.03539,
+    "district": "Knysna",
+    "region": "Garden Route",
+    "coast": "Garden Route",
+    "wc": [
+      [
+        750,
+        "Mapped toilet 1",
+        -34.030936,
+        22.797973
+      ]
+    ],
+    "source": "https://www.nsri.org.za/2026/12/nsri-lifeguards-on-duty-at-knysna-and-sedgefield-beaches-as-the-holiday-season-begins/"
+  },
+  "gr-buffalo": {
+    "name": "Buffalo Bay",
+    "lon": 22.95957,
+    "lat": -34.08622,
+    "district": "Knysna",
+    "region": "Garden Route",
+    "coast": "Garden Route",
+    "wc": [],
+    "source": "https://www.nsri.org.za/2026/12/nsri-lifeguards-on-duty-at-knysna-and-sedgefield-beaches-as-the-holiday-season-begins/"
+  },
+  "gr-brenton": {
+    "name": "Brenton-on-Sea",
+    "lon": 23.02303,
+    "lat": -34.07445,
+    "district": "Knysna",
+    "region": "Garden Route",
+    "coast": "Garden Route",
+    "wc": [
+      [
+        360,
+        "Mapped toilet 1",
+        -34.073194,
+        23.019408
+      ]
+    ],
+    "source": "https://www.nsri.org.za/2026/12/nsri-lifeguards-on-duty-at-knysna-and-sedgefield-beaches-as-the-holiday-season-begins/"
+  },
+  "gr-knysna": {
+    "name": "Knysna Beach",
+    "lon": 23.06321,
+    "lat": -34.0819,
+    "district": "Knysna",
+    "region": "Garden Route",
+    "coast": "Garden Route",
+    "wc": [],
+    "source": "https://www.nsri.org.za/2026/12/nsri-lifeguards-on-duty-at-knysna-and-sedgefield-beaches-as-the-holiday-season-begins/"
+  },
+  "gr-robberg": {
+    "name": "Robberg Beach · Plettenberg Bay",
+    "lon": 23.37207,
+    "lat": -34.07744,
+    "district": "Bitou",
+    "region": "Garden Route",
+    "coast": "Garden Route",
+    "wc": [
+      [
+        120,
+        "Mapped toilet 1",
+        -34.076476,
+        23.371467
+      ]
+    ],
+    "source": "https://www.bitou.gov.za/"
+  },
+  "gr-central": {
+    "name": "Central Beach · Plettenberg Bay",
+    "lon": 23.37848,
+    "lat": -34.0583,
+    "district": "Bitou",
+    "region": "Garden Route",
+    "coast": "Garden Route",
+    "wc": [
+      [
+        90,
+        "Mapped toilet 1",
+        -34.05904,
+        23.377981
+      ],
+      [
+        420,
+        "Mapped toilet 2",
+        -34.062038,
+        23.378304
+      ]
+    ],
+    "source": "https://www.bitou.gov.za/"
+  },
+  "gr-lookout": {
+    "name": "Lookout Beach · Plettenberg Bay",
+    "lon": 23.37837,
+    "lat": -34.05084,
+    "district": "Bitou",
+    "region": "Garden Route",
+    "coast": "Garden Route",
+    "wc": [
+      [
+        910,
+        "Mapped toilet 1",
+        -34.05904,
+        23.377981
+      ],
+      [
+        920,
+        "Mapped toilet 2",
+        -34.042739,
+        23.376523
+      ]
+    ],
+    "source": "https://www.bitou.gov.za/"
+  },
+  "gr-keurbooms": {
+    "name": "Keurboomstrand",
+    "lon": 23.42221,
+    "lat": -34.01452,
+    "district": "Bitou",
+    "region": "Garden Route",
+    "coast": "Garden Route",
+    "wc": [],
+    "source": "https://www.bitou.gov.za/"
+  },
+  "gr-valley": {
+    "name": "Nature’s Valley",
+    "lon": 23.55791,
+    "lat": -33.98277,
+    "district": "Bitou",
+    "region": "Garden Route",
+    "coast": "Garden Route",
+    "wc": [
+      [
+        240,
+        "Mapped toilet 1",
+        -33.982486,
+        23.555332
+      ],
+      [
+        790,
+        "Mapped toilet 2",
+        -33.980859,
+        23.566199
+      ],
+      [
+        970,
+        "Mapped toilet 3",
+        -33.985058,
+        23.547749
+      ]
+    ],
+    "source": "https://www.bitou.gov.za/"
+  }
+}

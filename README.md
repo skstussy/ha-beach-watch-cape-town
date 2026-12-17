@@ -1,30 +1,31 @@
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="custom_components/ha_beach_watch_cape_town/brand/dark_logo.png"><img src="custom_components/ha_beach_watch_cape_town/brand/logo.png" alt="Beach Watch Cape Town" width="560"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="custom_components/ha_beach_watch_cape_town/brand/dark_logo.png"><img src="custom_components/ha_beach_watch_cape_town/brand/logo.png" alt="Beach Watch ZA" width="560"></picture></p>
 <p align="center">
 <a href="https://github.com/skstussy/ha-beach-watch-cape-town/releases/latest"><img src="https://img.shields.io/github/v/release/skstussy/ha-beach-watch-cape-town?color=007e80" alt="Latest release"></a>
 <a href="https://github.com/skstussy/ha-beach-watch-cape-town/actions/workflows/validate.yml"><img src="https://github.com/skstussy/ha-beach-watch-cape-town/actions/workflows/validate.yml/badge.svg" alt="Validation"></a>
 <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=skstussy&repository=ha-beach-watch-cape-town&category=integration"><img src="https://img.shields.io/badge/HACS-Custom-41BDF5" alt="Open in HACS"></a>
 </p>
 
-# Beach Watch Cape Town
+# Beach Watch ZA
 
-Compare wind, water temperature and swell before heading to the coast. Check tide estimates, read City notices, find a nearby toilet and open a webcam from one Home Assistant card. **No YAML, API keys or paid plans** for personal, non-commercial use.
+**Beach Watch ZA v0.4.0** brings Cape Town and the Garden Route together in one dashboard. Compare conditions, choose an activity and find a daylight window across your favourite beaches. Check tide estimates, read City notices, find a nearby toilet and open a webcam from one Home Assistant card. **No YAML, API keys or paid plans** for personal, non-commercial use.
 
-[User manual](docs/MANUAL.md) · [Sources and limitations](docs/SOURCES.md) · [Download interactive demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/0.2.0/beach-watch-cape-town-preview.html) · [Releases](https://github.com/skstussy/ha-beach-watch-cape-town/releases)
+[User manual](docs/MANUAL.md) · [Sources and limitations](docs/SOURCES.md) · [Releases](https://github.com/skstussy/ha-beach-watch-cape-town/releases)
 
-<p align="center"><img width="640" src="docs/coast.png" alt="Cape Town conditions, City notice, dated sample result and comparison of favourites"></p>
+<p align="center"><img width="640" src="docs/activities.png" alt="Kitesurfing outlook at Big Bay with wind, swell and hourly gusts"></p>
 
 *Screenshots and the offline demo use fictional conditions. Webcam, map, phone and source links open real external destinations.*
 
 ## What you get
 
 - **Today** compares up to eight favourites. View modelled sea and air temperatures, swell height, period and direction, wind, gusts, UV, rain probability, sunrise and sunset.
-- **Tides** plots three days of sea-level estimates. See approximate high and low turns plus an hourly wind and wave table in South African time.
-- **Best fit** compares daylight forecasts for your favourites. Pick a wind preference or warmer water and set your own limits in the visual editor.
-- **Map** shows clustered, selectable pins on a local terrain map. Switch favourites, City notices, Blue Flag sites, Shark Spotters areas, wheelchairs, toilets and all sites on or off separately.
-- **Guide** covers 72 City monitoring sites, including tidal pools. View dated water samples, 365-day classification, coastal notices, map links and emergency contacts. The directory includes nearby public toilets for 64 sites.
-- **Cams** opens nine external views around Cape Town, organised by coast with help from [Secret Cape Town](https://secretcapetown.co.za/cape-town-webcams/).
+- **Activities** adds 13 profiles, from kitesurfing to shore photography. Compare hourly wind and gusts against the estimated shoreline, inspect currents and wind waves and save personal filters.
+- **Forecast** plots seven days of sea-level estimates. See approximate high and low turns plus an hourly wind and wave table in South African time.
+- **Planner** ranks continuous daylight windows for your favourites. Quick comparison keeps the original Cape Town hourly ranking. Pick a wind preference or warmer water and set your own limits in the visual editor.
+- **Explore** opens on the chosen beach with offline street detail, a whole-coast overview and selectable groups. Focus a nearby toilet or open a close-up in Google Maps. Switch favourites, City notices, Blue Flag sites, Shark Spotters areas, wheelchairs, toilets and all sites on or off separately.
+- **Guide** covers 72 City monitoring sites and 19 Garden Route locations from Witsand to Nature’s Valley. City data applies to Cape Town only. View dated water samples, 365-day classification, coastal notices, map links and emergency contacts. The directory includes nearby public toilets for 64 City sites and separate OpenStreetMap facilities where mapped along the Garden Route.
+- **Live** shows an optional HA wind sensor and links to wind stations and 11 external camera views, organised by coast with help from [Secret Cape Town](https://secretcapetown.co.za/cape-town-webcams/).
 - **Phone alerts** lets you pick your Companion App phone, beaches and events. Includes a test button and a separate filter for shark-related City notices. Alerts start off.
-- **Automations** offers 17 sensors and eight device triggers per favourite.
+- **Automations** offers 17 sensors and eight device triggers per Cape Town favourite. Garden Route favourites have 15 sensors and five triggers, excluding City samples and notices.
 
 <p align="center"><img width="47%" src="docs/atlas.png" alt="Layer controls and grouped Cape Town beach locations"> <img width="47%" src="docs/best.png" alt="Best daylight forecast by beach"></p>
 
@@ -32,12 +33,20 @@ The guide covers 2026/27 lifeguard hours, patrol-only areas, Blue Flag awards an
 
 <p align="center"><img width="47%" src="docs/tides.png" alt="Tide estimates and hourly forecast"> <img width="47%" src="docs/guide.png" alt="Beach facilities and contact information"></p>
 
+## Try the interactive demo
+
+[Download the offline demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/0.4.0/Beach-Watch-ZA-0.4.0.html) and open it in your browser. Switch from Big Bay to Wilderness Main Beach to compare regions. Garden Route coverage includes forecasts, tides, local maps and area guides. Check local sources for water quality, flags and restrictions.
+
+## Upgrade from Beach Watch Cape Town
+
+Update the existing integration in HACS, restart Home Assistant and refresh the dashboard. Your card, favourite beaches, notification preferences, polling settings and automations keep their existing identifiers. The GitHub repository, integration folder and card type retain their original names for compatibility. To add Garden Route forecasts, use **Settings → Devices & services → Beach Watch ZA → Configure**.
+
 ## Install
 
 1. [Open in HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=skstussy&repository=ha-beach-watch-cape-town&category=integration) or choose **HACS → ⋮ → Custom repositories**. Add `https://github.com/skstussy/ha-beach-watch-cape-town` as an **Integration**.
-2. Download **Beach Watch Cape Town**, restart Home Assistant Core and refresh the browser.
-3. Choose **Settings → Devices & services → Add integration → Beach Watch Cape Town**. Confirm your favourites and refresh intervals.
-4. Edit a dashboard and choose **Add card → By card → Beach Watch Cape Town**. Save. The card registers automatically.
+2. Download **Beach Watch ZA**, restart Home Assistant Core and refresh the browser.
+3. Choose **Settings → Devices & services → Add integration → Beach Watch ZA**. Confirm your favourites and refresh intervals.
+4. Edit a dashboard and choose **Add card → By card → Beach Watch ZA**. Save. The card registers automatically.
 
 Requires Home Assistant 2026.4 or newer. See the [manual](docs/MANUAL.md) for manual installation, the compact layout and visual automations.
 
@@ -47,7 +56,7 @@ Requires Home Assistant 2026.4 or newer. See the [manual](docs/MANUAL.md) for ma
 
 ## Credits and support
 
-An independent community integration. City of Cape Town coastal data and public facility locations, [Open-Meteo](https://open-meteo.com/) weather and marine forecasts, Copernicus Marine Service, ECMWF, DWD and NOAA. See [attribution, usage terms and privacy](docs/SOURCES.md). The [MIT licence](LICENSE) applies to the code.
+An independent community integration. Local street map [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under ODbL. City of Cape Town coastal data and public facility locations, [Open-Meteo](https://open-meteo.com/) weather and marine forecasts, Copernicus Marine Service, ECMWF, DWD and NOAA. See [attribution, usage terms and privacy](docs/SOURCES.md). The [MIT licence](LICENSE) applies to the code.
 
 Found an issue? [Report it here](https://github.com/skstussy/ha-beach-watch-cape-town/issues). Please remove addresses, tokens and personal details from logs.
 

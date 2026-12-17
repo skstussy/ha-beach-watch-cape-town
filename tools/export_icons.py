@@ -24,8 +24,8 @@ def export():
         page = browser.new_page()
         for name, source, width in (
             ("brand/icon", ICON, 128),
-            ("brand/logo", WORDMARK, 822),
-            ("brand/dark_logo", DARK, 822),
+            ("brand/logo", WORDMARK, 680),
+            ("brand/dark_logo", DARK, 680),
             ("www/icon", ICON, 128),
         ):
             sizes = [(1, "")] if name.startswith("www") else [(2, ""), (4, "@2x")]
@@ -40,7 +40,7 @@ def export():
             """<style>body{margin:0}section{display:flex;height:193px;align-items:center;justify-content:center;gap:26px}section+section{background:#091929}i{width:1px;height:64px;background:#94a4bb55}</style>"""
             + "".join(
                 "<section>"
-                + logo.replace('width="822" height="128"', 'width="536" height="84"')
+                + logo.replace('width="680" height="128"', 'width="446" height="84"')
                 + "<i></i>"
                 + "".join(
                     ICON.replace('width="128" height="128"', f'width="{s}" height="{s}"')

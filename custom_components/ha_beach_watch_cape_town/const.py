@@ -1,11 +1,11 @@
-"""Cape Town coverage and conservative refresh limits (minutes)."""
+"""Cape Town and Garden Route coverage and conservative refresh limits (minutes)."""
 
 import json
 from pathlib import Path
 
 DOMAIN = "ha_beach_watch_cape_town"
-NAME = "Beach Watch Cape Town"
-VERSION = "0.2.0"
+NAME = "Beach Watch ZA"
+VERSION = "0.4.0"
 DEFAULT = [
     "tableview",
     "big-bay",
@@ -31,9 +31,18 @@ FIELDS = {
         "uv_index",
         "precipitation_probability",
         "weather_code",
+        "apparent_temperature",
+        "visibility",
+        "cloud_cover",
+        "precipitation",
     ],
     "marine": [
         "wave_height",
+        "wind_wave_height",
+        "wind_wave_period",
+        "wind_wave_direction",
+        "ocean_current_velocity",
+        "ocean_current_direction",
         "swell_wave_height",
         "swell_wave_period",
         "swell_wave_direction",
@@ -44,7 +53,14 @@ FIELDS = {
 
 
 def catalogue():
-    return json.loads(Path(__file__).with_name("sites.json").read_text("utf-8"))
+    def load(name):
+        return json.loads(Path(__file__).with_name(name + ".json").read_text("utf-8"))
+
+    sites = {**load("sites"), **load("garden")}
+    for k, value in load("facing").items():
+        if k in sites:
+            sites[k]["facing"] = value
+    return sites
 
 
 TRIGGERS = {

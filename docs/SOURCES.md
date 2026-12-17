@@ -19,6 +19,16 @@ The defaults schedule about 84 HTTP requests per day under continuous operation.
 
 Beach Watch adapts the forecasts by selecting grid hours, rounding, converting wind units, and deriving turning points from hourly sea_level_height_msl. It estimates the timing of each local extremum with a three-point quadratic fit or the midpoint of a short level plateau. It uses the central sample for height. No missing values are filled. Sea level includes ocean and atmospheric effects. This is not an official astronomical tide prediction, chart datum or surf observation. Use [South African Navy Hydrographic Office publications](https://www.sanho.co.za/products/nautical_publications.htm) for official tide tables.
 
+## Activities and Garden Route
+
+Seven forecast days and one historical day travel in the same two Open-Meteo batches. Wind direction and wave direction indicate where they come from. Current direction indicates travel and speed is in km/h. Currents, visibility and wave estimates are model fields. They cannot establish surf, rip current or underwater visibility conditions. Relative wind angles use simplified coastal geometry at several distances. Irregular coasts may have no angle. Daylight and tide estimates, a mean lunar cycle and local preference scores are calculated on the device.
+
+The [NSRI kite guide](https://www.nsri.org.za/support-us/kiteboarders/), [Cape Town Kite Club](https://www.capetownkiteclub.com/spot-guide), and spot references for [Hartenbos](https://lets-kite.com/en/spots/7594/kitesurf/hartenbos) and [Wilderness](https://lets-kite.com/en/spots/7612/kitesurf/wilderness) provide context. Verify permissions and launch zones locally. Wind presets and scores are app examples. No organisation certifies these settings. Review [City guidance after rainfall](https://www.capetown.gov.za/explore-and-enjoy/nature-and-outdoors/our-precious-biodiversity/coastal-water-quality/).
+
+The Garden Route directory includes Witsand, Stilbaai, Dana Bay, Santos, Diaz, Hartenbos, Herolds Bay, Victoria Bay, Wilderness, Kleinkrantz, Myoli, Buffalo Bay, Brenton, Knysna, Robberg, Central, Lookout, Keurbooms and Nature’s Valley. Reference points are approximate. [George Municipality](https://www.george.gov.za/protection-services/disaster-management/lifeguards-on-public-beaches-and-public-swimming-pools/) lists seasonal lifeguard hours for Herolds Bay, Victoria Bay and Wilderness. Other area links include [Knysna and Sedgefield](https://www.nsri.org.za/2026/12/nsri-lifeguards-on-duty-at-knysna-and-sedgefield-beaches-as-the-holiday-season-begins/), [Mossel Bay](https://visitmosselbay.co.za/) and [Bitou](https://www.bitou.gov.za/). No live patrol, closure, shark flag or water sample service is assumed here.
+
+Personal filters live in browser storage keyed by HA user. The optional home radius uses coordinates already in the HA frontend. No home location goes to weather or map providers. The optional sensor is read from existing HA state.
+
 ## City records
 
 Site names, codes, public sampling coordinates, enterococci readings and classifications come from [City of Cape Town Beach Alerts](https://beachalerts.capetown.gov.za/). Read the [water-quality guidelines](https://beachalerts.capetown.gov.za/water-quality-guidelines) and [important information](https://beachalerts.capetown.gov.za/important-information). A single sample and a 365-day classification cover different periods. Do not treat any result as current swimming clearance.
@@ -49,3 +59,11 @@ The following sources were reviewed on 17 December 2026. These reference notes a
 ## Notifications
 
 Home Assistant stores opt-in preferences locally by user ID, including the selected phone entry, beaches and event keys. The card offers only uniquely matched mobile notification services registered to that user. Delivery rechecks access and uses Home Assistant's existing Companion App notification service. Messages can include beach names, City notice titles and forecast readings. Your phone's notification settings and push service apply. Switching alerts off clears the saved selection.
+
+## Offline street map
+
+Street geometry, paths, land, beaches, parks and water in `www/shore.json` and `www/garden.json`, the Garden Route coastal and toilet points in `garden.json` and shoreline estimates in `facing.json` are derived from [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright), distributed under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The derived database is included in full in the release. The MIT code licence does not cover this data. The City sampling sites and toilets are separate overlays. Data was extracted from [Geofabrik South Africa](https://download.geofabrik.de/africa/south-africa.html) on 17 December 2026.
+
+The card loads a local file on first opening the map. No street tiles, external geocoder or additional provider polling are used. Street detail is limited to the beach areas, with simplified geometry and incomplete roads away from the coast. The wide Cape Town view uses local terrain. Google receives the selected public coordinates only when you open a [Google Maps URL](https://developers.google.com/maps/documentation/urls/get-started). Satellite requests use zoom 18. Actual zoom and imagery depend on Google's coverage and your device.
+
+To rebuild, install NumPy and Shapely in a development environment and run `python tools/coast_map.py path/to/south-africa-latest.osm.pbf`. Run the same command with `tools/garden_map.py` for the Garden Route, then `python tools/bearings.py` for both sets of coastal bearings. The included reader expects a trusted Geofabrik PBF with zlib blocks and dense nodes. No build dependencies are required in Home Assistant.

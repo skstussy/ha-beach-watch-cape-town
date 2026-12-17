@@ -56,10 +56,11 @@ class Client:
                     "longitude": ",".join(str(sites[k]["lon"]) for k in selected),
                     "hourly": ",".join(FIELDS[kind]),
                     "timezone": "Africa/Johannesburg",
-                    "forecast_days": "4",
+                    "forecast_days": "7",
+                    "past_days": "1",
                 }
                 if kind == "marine":
-                    params.update(past_days="1", cell_selection="sea")
+                    params["cell_selection"] = "sea"
                 else:
                     params["daily"] = "sunrise,sunset"
             self.requests[kind] = self.requests.get(kind, 0) + 1

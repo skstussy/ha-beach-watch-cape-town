@@ -36,7 +36,12 @@ async def async_setup_entry(hass, entry, async_add_entities):
     rt = entry.runtime_data
     async_add_entities(
         [BeachSensor(rt, None, "overview")]
-        + [BeachSensor(rt, slug, k) for slug in rt.selected for k in FIELDS]
+        + [
+            BeachSensor(rt, slug, k)
+            for slug in rt.selected
+            for k in FIELDS
+            if not (slug.startswith("gr-") and k in {"advisories", "sample"})
+        ]
     )
 
 
@@ -53,7 +58,7 @@ class BeachSensor(SensorEntity):
             identifiers={(DOMAIN, slug or DOMAIN)},
             name=NAME + " · " + rt.sites[slug]["name"] if slug else NAME,
             manufacturer="skstussy",
-            model="Cape Town coast",
+            model=(rt.sites[slug].get("region", "Cape Town coast") if slug else NAME),
             entry_type=DeviceEntryType.SERVICE,
         )
         self._attr_name, icon, unit = FIELDS[k] if slug else ("Online feeds", "beach", None)

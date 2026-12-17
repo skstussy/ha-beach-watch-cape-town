@@ -1,6 +1,10 @@
-# Beach Watch Cape Town · User manual
+# Beach Watch ZA · User manual
 
 [Installation](#installation) · [Dashboard](#dashboard) · [Automations](#automations) · [Sources](SOURCES.md)
+
+[Download the v0.4.0 demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/0.4.0/Beach-Watch-ZA-0.4.0.html) and open it in your browser for an interactive walkthrough with fictional forecasts. Pick Wilderness Main Beach or Hartenbos in the beach selector to try the Garden Route. The sample distance uses a central Cape Town reference. The demo does not connect to Home Assistant.
+
+**Already using Beach Watch Cape Town?** Update the existing HACS download, restart Core and refresh the dashboard. Keep the existing integration and cards. The default name changes to Beach Watch ZA. Custom titles are preserved. Choose **Configure** to add beaches from the Garden Route.
 
 ## Installation
 
@@ -8,8 +12,8 @@ Use [HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=skstussy
 
 For a manual installation, download the numbered ZIP from [Releases](https://github.com/skstussy/ha-beach-watch-cape-town/releases). Extract into the Home Assistant configuration directory so the manifest is at `custom_components/ha_beach_watch_cape_town/manifest.json`. Restart Core. The optional HTML preview is a separate offline demo.
 
-1. Choose **Settings → Devices & services → Add integration** and search for **Beach Watch Cape Town**.
-2. Choose one to eight favourites. The defaults cover Tableview, Big Bay, Camps Bay Central, Muizenberg Surfers Corner, Fish Hoek Beach and Strand Lifesaving Club. Names follow the City monitoring sites.
+1. Choose **Settings → Devices & services → Add integration** and search for **Beach Watch ZA**.
+2. Choose one to eight favourites. The defaults cover Tableview, Big Bay, Camps Bay Central, Muizenberg Surfers Corner, Fish Hoek Beach and Strand Lifesaving Club. To include the Garden Route, type **Garden Route** in the favourites selector. Combine the two regions in any order. Existing installations keep their selections.
 3. Confirm the refresh intervals. Home Assistant shares one configuration across your cards. Revisit **Configure** to change favourites or intervals. Changing the favourite list changes the active devices. Review automations that use removed sites.
 4. Wait for the four sources to load. A source can be unavailable while the other views continue working.
 
@@ -17,7 +21,7 @@ For a manual installation, download the numbered ZIP from [Releases](https://git
 
 For a dedicated sidebar page choose **Settings → Dashboards → Add dashboard**, create an empty dashboard called **Beach Watch** and enable the sidebar entry. You can also use an existing dashboard.
 
-Choose **Edit dashboard → Add card → By card** and search for **Beach Watch Cape Town**. In a Sections view, a wide section and automatic card height work well. Use the card editor to choose an opening beach, a starting tab, a custom title or wind in knots. The compact view includes the key readings and advisories. Tap **Explore beaches** for the full card. Wind sensors keep km/h as their native unit.
+Choose **Edit dashboard → Add card → By card** and search for **Beach Watch ZA**. In a Sections view, a wide section and automatic card height work well. Use the card editor to choose an opening beach, a starting tab, a custom title or wind in knots. The compact view includes the key readings and advisories. Tap **Explore beaches** for the full card. Wind sensors keep km/h as their native unit.
 
 <p align="center"><img width="330" src="mobile.png" alt="Example phone layout"></p>
 
@@ -27,13 +31,30 @@ Pick a forecast favourite or tap a comparison row. The four reading tiles open t
 
 The sample badge shows the City's classification on the printed sample date. The annual label summarises a different period. Tap the sample to see the City record, including sampling history. Beach-specific notices link to the [City's alert board](https://beachalerts.capetown.gov.za/alerts-dashboard/). Review the full board for wider notices. A blank notice area cannot guarantee the absence of hazards.
 
-### Tides
+### Activities
 
-Select **Today**, **Tomorrow** or **Day 3**. The gold indicator marks today's forecast hour. High and low times are derived from the sea-level curve and rounded to ten minutes. Positive and negative heights use mean sea level as their reference. The actual local waterline can be different. Use official tide tables for activities dependent on water depth or access.
+Pick a favourite, choose an activity and select a day. After sunset, the planner starts on tomorrow. The large reading is for the **hour printed above the beach name**. It opens on the first hour of the strongest matching window, or the current hour or noon if none match. Tap a wind bar or either arrow to inspect another hour. The window summary below is for the full day and stays put while you explore.
 
-Scroll the hourly list vertically or sideways on small displays. The distance above the table is from the City's sampling point to the returned marine grid point. Two nearby beaches can share data. Tidal pools do not have separate temperature forecasts.
+![Kitesurfing outlook with wind dial, session times and gusts](activities.png)
 
-### Best fit
+- **Kitesurfing and windsurfing** show sustained wind and gusts in knots regardless of the Today unit. The orange dot is the wind source. The arrow shows where it blows. The teal half faces out to sea and the sand line approximates the shore. Spread is the difference between gust and sustained wind. Confirm actual conditions on site. The filter excludes unverified angles, offshore components and direct onshore winds. Only Big Bay, Tableview, Melkbosstrand, Wilderness Main Beach and Hartenbos are candidates for these profiles. No pin represents a launch site.
+- **Surfing, swimming, stand-up paddling, kayaking and snorkelling** use separate limits. Check swell and locally generated wind waves separately. Visibility is atmospheric. The current estimate is for the offshore grid and cannot detect rip currents. Swimming uses dated lifeguard schedules where available. Always confirm the flags and actual staffing.
+- **Fishing, beach running and dog walking** include tide information. Dog walking needs a known zone and hours. Verify signs, leash rules, permits and local restrictions.
+- **Family outings, photography and whale watching** are shore activities. Compare the air temperature, light near sunrise and sunset, cloud cover and visibility. The moon estimate is approximate. Wildlife sightings are never guaranteed.
+
+**Filters** saves preferences separately for each activity, HA user and browser. Try a preset, adjust sustained wind, gusts, swell, period, sea temperature, rain or tide, then choose days, hours, minimum duration and facilities. Presets are editable examples. Zero disables the radius filter, otherwise distance is measured in a straight line from the HA home location. **Reset** restores defaults for the selected activity. Opening activity and optional wind sensor are in the visual card editor. A sensor appears under **Live** and does not change the ranking or trigger extra polls.
+
+### Forecast
+
+Select any of the seven days. The gold indicator marks today's forecast hour. High and low times are derived from the sea-level curve and rounded to ten minutes. Positive and negative heights use mean sea level as their reference. The actual local waterline can be different. Use official tide tables for activities dependent on water depth or access.
+
+Scroll the hourly list vertically or sideways on small displays. The distance above the table is from the beach reference point to the returned marine grid point. Two nearby beaches can share data. Tidal pools do not have separate temperature forecasts.
+
+### Planner
+
+**Session planner** compares all forecast favourites for the active day and activity. Tap a result for its hourly detail. Results show continuous daylight windows in SAST, starting no earlier than the latest card snapshot. A score out of 100 measures preference fit. Different activities weigh wind, gusts, waves, light and weather differently. Missing required forecasts and thunderstorm hours are excluded. A matching Cape Town notice or unavailable notices block matches there. Water activities also need a green City sample there, which may be old. Garden Route results use weather and marine data only. Confirm local notices, water quality, flags and access independently.
+
+**Quick comparison** retains the Cape Town one-hour ranking.
 
 Choose **Light wind**, **Warm water** or **Breezy**. Tap **Tomorrow** to plan ahead. After sunset the view starts on tomorrow. Set the opening preference, maximum wind (default 35 km/h) and minimum sea temperature (default 10°C) in the visual card editor. These limits affect this card's ranking only. Switching modes on the dashboard is temporary.
 
@@ -43,13 +64,15 @@ A good forecast match cannot confirm water quality, lifeguard presence or swimmi
 
 ![Example of the forecast picker](best.png)
 
-### Map
+### Explore
 
-Select a layer to toggle it. Favourites and notices start on. A pin can belong to several layers. Coral takes priority for notices. A number groups nearby locations. Tap it to see the list below, then choose a beach to open its guide or a WC to open the external map. Drag to pan, use **+** or **−** for zoom and **↺** to return to the full coast. Pick a site in the top selector to centre it and turn on all sites. Pin totals cover the enabled layers, including places outside the current view.
+**Beach** opens at the selected coastal reference point. Pick another beach above the map to move there without changing layers. Drag to pan, use **+** or **−** to zoom and tap the location button to return to the selected beach. **Whole coast** shows the entire directory region. Tap a numbered group to zoom closer and choose from the locations below the map.
 
-Blue Flag includes pilot areas. Spotters and wheelchairs mark beaches in a programme, not the exact spotter station or chair location. Pins represent sample sites, so one beach can have several. The map uses bundled terrain and no tile service.
+**Google Maps · Satellite** opens a close-up centred on the selected position. **Open pin** opens a coordinate marker. Both links work for beaches and toilets. Use the toilet list to focus the map on a named facility, or use **Pin** to go directly to its coordinates. Distances are straight-line estimates. Sampling points can be offshore. Never use a sample pin as an entrance or a driving destination.
 
-![Local map and layer buttons](atlas.png)
+Garden Route maps offer favourites, toilets and all sites. Toilet locations there come from OpenStreetMap and may have restricted access. In Cape Town, favourites, notices and toilets start on. Toggle the other layers independently. The selected beach remains a reference point even with layers off. Coral marks City notices. The count shows visible locations including those inside groups. Blue Flag includes pilots. Spotters and wheelchairs indicate area programmes. Roads and shoreline are simplified local reference data. Confirm access and routes on site.
+
+![Beach close-up with local street detail and Google Maps links](atlas.png)
 
 ### Guide and SOS
 
@@ -58,15 +81,15 @@ Blue Flag includes pilot areas. Spotters and wheelchairs mark beaches in a progr
 **Plan your visit** distinguishes full Blue Flag awards from pilot sites. Use the dog-zone chart to check boundaries, dates and leash requirements. Parking opens a nearby search. Where a beach wheelchair is listed, ask lifeguards about availability and assistance. Missing coverage means the guide could not confirm a detail.
 
 
-The selector includes a second group for all other sites. Selecting one opens its guide, or centres it in Map. Add the site through **Configure** to see forecasts and sensors for it. Opening Today or Tides from a guide-only site returns to the first favourite.
+The selector groups the rest of the directory by region. Selecting one opens its guide, or centres it in Explore. Add the site through **Configure** to see forecasts and sensors for it. Opening Today or Forecast from a guide-only site returns to the first favourite.
 
-Tap **Map** to see the sampling location. This point can be in the water. Toilet links open individual facility positions on Google Maps. Each guide shows up to three City facilities within 1.2 km. Distances are straight lines. Entrances, walking paths, charges, accessibility and opening hours can vary. Follow the City links for updated local information.
+Tap **Explore** to see the sampling location inside the card. This point can be in the water. Toilet links open individual facility positions on Google Maps. Cape Town guides show up to three City facilities within 1.2 km. Distances are straight lines. Entrances, walking paths, charges, accessibility and opening hours can vary. Follow the City links for updated local information.
 
-**SOS** opens contacts. Selecting a number hands it to your device's phone handler. The card does not dial automatically or transmit your location. Give responders your actual location, nearest landmark and any rescue buoy identifier. Check the [NSRI](https://www.nsri.org.za/rescue/) and [City](https://www.capetown.gov.za/general/contact-us/) for emergency details.
+**SOS** opens national contacts and includes City contacts for Cape Town only. Selecting a number hands it to your device's phone handler. The card does not dial automatically or transmit your location. Give responders your actual location, nearest landmark and any rescue buoy identifier. Check the [NSRI](https://www.nsri.org.za/rescue/) and [City](https://www.capetown.gov.za/general/contact-us/) for emergency details.
 
-### Cams
+### Live
 
-The selected coastline appears first. The nine links open independent host pages, including both Muizenberg views. Some show still images, older footage or a wider area. Check the timestamp. If a camera moves, open the [original directory](https://secretcapetown.co.za/cape-town-webcams/).
+The selected coastline appears first. The camera links open independent host pages, including both Muizenberg views. Some show still images, older footage or a wider area. Check the timestamp. If a camera moves, open the [original directory](https://secretcapetown.co.za/cape-town-webcams/).
 
 ![Webcam directory preview](cams.png)
 
@@ -78,6 +101,8 @@ The selected coastline appears first. The nine links open independent host pages
 4. The first reading establishes a baseline. Alerts arrive on changes while Home Assistant runs. The integration does not send a catch-up summary. The offline demo never sends messages.
 
 The shark filter matches “shark” or “sharks” in new City notice titles linked to the beach. Selecting both notice options produces one push per beach per update. This cannot detect every incident. It does not subscribe to a live Shark Spotters service. City notices refresh every 30 minutes by default and may be published late. Use official warnings at the beach.
+
+Garden Route favourites support wind, swell, UV and tide changes. City events apply only to Cape Town. Personal activity filters affect the dashboard only.
 
 ## Automations
 

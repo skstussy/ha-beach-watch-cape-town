@@ -83,7 +83,7 @@ def samples(raw, sites):
     results = {}
     for b in raw["beaches"]:
         slug = b["detailUrl"].strip("/")
-        if slug not in sites or b["code"] != sites[slug]["code"]:
+        if slug.startswith("gr-") or slug not in sites or b["code"] != sites[slug]["code"]:
             continue
         stamp = b.get("lastSampleDate")
         if not stamp:
@@ -120,7 +120,7 @@ def notices(page, sites):
         if not title:
             raise ValueError("Missing advisory title")
         links = set(re.findall(r'href="/([a-z0-9-]+)/?"', article))
-        matched = sorted(links.intersection(sites))
+        matched = sorted(k for k in links.intersection(sites) if not k.startswith("gr-"))
         text = " ".join(unescape(re.sub("<[^>]*>", " ", title[1])).split())[:240]
         if not text:
             raise ValueError("Missing advisory title")
@@ -141,10 +141,10 @@ def current(data, slug, now):
     if upcoming and readings.get("sea_level_height_msl") is not None:
         readings["tide"] = "Rising" if upcoming[0]["kind"] == "High" else "Falling"
     quality = (data.get("quality") or {}).get(slug)
-    if quality:
+    if quality and not slug.startswith("gr-"):
         readings["sample"] = quality["flag"]
         readings["sample_date"] = quality["date"]
-    if data.get("alerts") is not None:
+    if not slug.startswith("gr-") and data.get("alerts") is not None:
         readings["notices"] = [a["title"] for a in data["alerts"] if slug in a["sites"]]
         readings["advisories"] = len(readings["notices"])
     return readings

@@ -38,9 +38,8 @@ async def test_install(hass, hass_ws_client, hass_admin_user):
             value = {"tableview": dict(flag="Green", date="2026-10-01")}
         else:
             value = {
-                "tableview": dict(
-                    hours={stamp: {"sea_surface_temperature": 17, "wind_speed_10m": 14}}
-                )
+                k: dict(hours={stamp: {"sea_surface_temperature": 17, "wind_speed_10m": 14}})
+                for k in selected
             }
         return value, now
 
@@ -48,14 +47,25 @@ async def test_install(hass, hass_ws_client, hass_admin_user):
         entries = hass.config_entries
         result = await entries.flow.async_init(DOMAIN, context={"source": "user"})
         assert result["type"] == FlowResultType.FORM
-        config = dict(beaches=["tableview"], air=60, marine=180, alerts=30, quality=360)
+        config = dict(
+            beaches=["tableview", "gr-wilderness"], air=60, marine=180, alerts=30, quality=360
+        )
         result = await entries.flow.async_configure(result["flow_id"], config)
         entry = result["result"]
         await hass.async_block_till_done(wait_background_tasks=True)
         assert entry.state == ConfigEntryState.LOADED
+        assert entry.title == "Beach Watch ZA"
         devices = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
         beach = next(d for d in devices if (DOMAIN, "tableview") in d.identifiers)
         assert len(await device_trigger.async_get_triggers(hass, beach.id)) == len(TRIGGERS)
+        garden = next(d for d in devices if (DOMAIN, "gr-wilderness") in d.identifiers)
+        assert {t["type"] for t in await device_trigger.async_get_triggers(hass, garden.id)} == {
+            "rising",
+            "falling",
+            "wind",
+            "uv",
+            "swell",
+        }
         client = await hass_ws_client(hass)
         await client.send_json({"type": DOMAIN + "/dashboard", "id": 1})
         response = await client.receive_json()
@@ -71,7 +81,7 @@ async def test_install(hass, hass_ws_client, hass_admin_user):
                     if s.entity_id.startswith("sensor.beach_watch")
                 ]
             )
-            == 18
+            == 33
         )
         assert data["phones"] == {phone.entry_id: "Test phone"}
 

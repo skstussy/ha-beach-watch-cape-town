@@ -9,7 +9,7 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 
 from .config_flow import vol
-from .const import DOMAIN, TRIGGERS
+from .const import DOMAIN, NAME, TRIGGERS
 
 TRIGGER_SCHEMA = DEVICE_TRIGGER_BASE_SCHEMA.extend({vol.Required("type"): vol.In(TRIGGERS)})
 
@@ -25,16 +25,21 @@ def beach(hass, device_id):
 
 
 async def async_get_triggers(hass, device_id):
-    if not beach(hass, device_id):
+    slug = beach(hass, device_id)
+    if not slug:
         return []
-    return [dict(platform="device", domain=DOMAIN, device_id=device_id, type=k) for k in TRIGGERS]
+    return [
+        dict(platform="device", domain=DOMAIN, device_id=device_id, type=k)
+        for k in TRIGGERS
+        if not (slug.startswith("gr-") and k in {"shark", "notice", "sample"})
+    ]
 
 
 async def async_attach_trigger(hass, config, action, trigger_info):
     slug = beach(hass, config["device_id"])
     if not slug:
         raise InvalidDeviceAutomationConfig("Unknown beach")
-    job = HassJob(action, "Beach Watch")
+    job = HassJob(action, NAME)
 
     @callback
     def check(site, kind, values):

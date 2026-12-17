@@ -55,8 +55,15 @@ def test_batch():
 
 def test_directory():
     sites = catalogue()
-    assert len(sites) == 72 and set(DEFAULT) <= sites.keys()
-    assert sum(bool(s["wc"]) for s in sites.values()) == 64
+    assert len(sites) == 91 and set(DEFAULT) <= sites.keys()
+    assert sum(bool(s["wc"]) for s in sites.values() if not s.get("region")) == 64
+    assert len([s for s in sites.values() if s.get("region")]) == 19
+    reading = current(
+        {"alerts": [], "quality": {"gr-wilderness": {"flag": "Green", "date": "2026-12-01"}}},
+        "gr-wilderness",
+        NOW,
+    )
+    assert not {"sample", "sample_date", "notices", "advisories"}.intersection(reading)
     for site in sites.values():
         assert len(site["wc"]) <= 3
         assert all(0 <= w[0] <= 1200 and "demolished" not in w[1].lower() for w in site["wc"])

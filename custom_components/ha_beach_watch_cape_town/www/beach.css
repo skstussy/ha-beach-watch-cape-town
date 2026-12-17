@@ -718,10 +718,16 @@ i[style] {
 }
 .sea {
   position: relative;
-  background: #071724;
+  background: radial-gradient(
+    ellipse at 58% 20%,
+    #105068,
+    #082b41 68%,
+    #061e31
+  );
   overflow: hidden;
   border-radius: 16px;
-  border: 1px solid #34536a;
+  border: 1px solid #36586b;
+  isolation: isolate;
 }
 .sea > svg {
   display: block;
@@ -733,49 +739,170 @@ i[style] {
   cursor: grabbing;
 }
 .sea text {
-  fill: #bed9e6;
   text-anchor: middle;
-  font: 600 14px system-ui;
+  font: 600 12px system-ui;
+  fill: #f1faff;
+}
+.sea .town,
+.sea .road {
+  fill: #b9d1de;
+  font: 500 11px system-ui;
   paint-order: stroke;
-  stroke: #081c2b;
-  stroke-width: 4px;
+  stroke: #10283a;
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+.sea .town {
+  font-weight: 650;
   letter-spacing: 1px;
 }
-.sea g {
+.sea .main {
+  fill: #e0f1ff;
+  font-weight: 600;
+}
+.sea .symbol {
+  fill: #082338;
+  font-size: 11px;
+  font-weight: 800;
+}
+.sea g[role] {
   cursor: pointer;
 }
-.sea g:focus-visible circle,
-.sea g:hover circle {
-  stroke: #fff;
+.sea g:hover > .centreDot,
+.sea g:focus-visible > .centreDot {
+  stroke: white;
 }
-.sea g text {
-  stroke: none;
-  fill: #0a1d2b;
-  font: bold 16px system-ui;
-  letter-spacing: 0;
+.sea small,
+.scale {
+  position: absolute;
+  bottom: 6px;
+  font: 10px/16px system-ui;
+  background: #061d2ce0;
+  color: #c4ddea;
+  border-radius: 5px;
+  padding: 1px 5px;
 }
 .sea small {
-  position: absolute;
-  left: 10px;
-  bottom: 7px;
-  font-size: 10px;
-  color: #d1e1ed;
-  text-shadow: 0 0 5px #061626;
+  right: 6px;
+}
+.sea small a {
+  color: #cde2e9;
+}
+.sea small svg {
+  display: none;
+}
+.scale {
+  left: 12px;
+  text-align: center;
+  border: 1.5px solid #aecbdb;
+  border-top: 0;
+  white-space: nowrap;
 }
 .tools {
   position: absolute;
-  right: 9px;
-  top: 9px;
+  right: 10px;
+  top: 10px;
   display: grid;
   gap: 5px;
 }
 .tools button {
-  background: #041c2eee;
-  border: 1px solid #365770;
-  width: 36px;
-  height: 36px;
-  font-size: 19px;
+  background: #051e30f5;
+  border: 1px solid #49667a;
+  width: 38px;
+  height: 38px;
+  font-size: 21px;
   color: var(--teal);
+  box-shadow: 0 2px 7px #0416204d;
+}
+.tools button:disabled {
+  opacity: 0.55;
+}
+.maphead,
+.mapInfo,
+.maplinks,
+.facility,
+.switcher {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.maphead,
+.mapInfo,
+.facility {
+  justify-content: space-between;
+}
+.maphead {
+  margin-bottom: 10px;
+}
+.maphead small {
+  font-size: 11px;
+}
+.switcher {
+  border-radius: 13px;
+  background: #051521;
+  padding: 3px;
+  gap: 0;
+  border: 1px solid #264458;
+}
+.switcher button {
+  color: #aac4d4;
+  font-weight: 600;
+  font-size: 12px;
+  padding: 9px 14px;
+}
+.switcher button[aria-pressed="true"] {
+  color: #d5fffc;
+  background: #15424c;
+  box-shadow: inset 0 0 0 1px #26948f;
+}
+.mapInfo {
+  padding: 16px 0 8px;
+  flex-wrap: wrap;
+  gap: 13px;
+}
+.mapInfo .caption {
+  flex: 1 1 190px;
+}
+.caption b {
+  display: block;
+  font-size: 19px;
+  margin: 3px 0;
+}
+.maplinks {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.maplinks .btn {
+  font-size: 12px;
+  padding: 9px 12px;
+  white-space: nowrap;
+}
+.maplinks .satellite {
+  background: #6ce6d7;
+  color: #062636;
+  border-color: transparent;
+  font-weight: 750;
+}
+.facility {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--edge);
+}
+.facility button {
+  text-align: left;
+  padding: 7px 4px;
+}
+.facility b {
+  font-size: 11px;
+  color: #062636;
+  background: #d5ecf3;
+  border-radius: 7px;
+  padding: 5px;
+}
+.facility span {
+  font-size: 13px;
+}
+.facility small {
+  margin-top: 4px;
 }
 form label {
   display: flex;
@@ -831,8 +958,15 @@ output {
   nav button {
     font-size: 11px;
   }
-  .sea text {
-    font-size: 19px;
+  .switcher button {
+    padding: 8px 10px;
+  }
+  .maplinks .btn {
+    padding: 8px 10px;
+    font-size: 11px;
+  }
+  .mapInfo .caption {
+    flex-basis: 100%;
   }
   .rank.first b {
     font-size: 18px;
@@ -869,4 +1003,507 @@ output {
 }
 .sea > svg {
   width: 100%;
+}
+@container (max-width:345px) {
+  .maphead small {
+    display: none;
+  }
+  .maplinks .btn {
+    padding: 7px 9px;
+  }
+  .caption b {
+    font-size: 16px;
+  }
+}
+/* Activity planner */
+.sportHead,
+.sportHead label,
+.sessionHero,
+.sessionNav,
+.week,
+.window,
+.key,
+.caveat,
+.subtabs,
+.plotKey {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.sportHead label,
+.sessionTease {
+  background: linear-gradient(115deg, #134251, #103044);
+  border: 1px solid #23606d;
+  border-radius: 12px;
+  padding: 0 13px;
+  color: var(--teal);
+  flex: 1;
+}
+.sportHead .btn,
+.sessionNav button {
+  min-height: 44px;
+  border-radius: 12px;
+}
+.sport {
+  background: transparent;
+}
+.sport option {
+  background: #123347;
+}
+.sportHead select {
+  font-size: 16px;
+}
+.week,
+.sessionNav,
+.subtabs {
+  margin: 12px 0;
+  gap: 6px;
+}
+.week button,
+.subtabs button,
+.sessionNav button {
+  flex: 1;
+  font-weight: 650;
+  font-size: 13px;
+  background: #102b3c;
+  border: 1px solid #214357;
+  color: #bed1de;
+  padding: 10px 4px;
+}
+.week button {
+  flex-direction: column;
+  gap: 1px;
+  font-size: 12px;
+  padding: 6px 2px;
+}
+.week b {
+  font-size: 17px;
+}
+.week button[aria-pressed="true"],
+.subtabs button[aria-pressed="true"] {
+  background: #17484e;
+  color: #89f7e0;
+  border-color: #3eb4ad;
+}
+.week button:hover,
+.sessionNav button:hover,
+.subtabs button:hover,
+.windBars button:hover {
+  background: #1b485b;
+}
+.sessionHero {
+  min-height: clamp(208px, 27cqw, 272px);
+  padding: clamp(15px, 3cqw, 36px);
+  justify-content: space-between;
+  position: relative;
+  isolation: isolate;
+  background: #10405a url("coast.svg") center/cover;
+  border-radius: 17px;
+  overflow: hidden;
+}
+.sessionHero.sailing {
+  background-image: url("session.svg");
+  background-position: 56% center;
+}
+.sessionHero:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    90deg,
+    #021929f5,
+    #022238bd 23%,
+    #02233800 48%,
+    #02233800 66%,
+    #08304b87 100%
+  );
+  box-shadow: inset 0 0 0 1px #ffffff20;
+  border-radius: inherit;
+}
+.sessionTitle {
+  text-shadow: 0 2px 10px #071824aa;
+}
+.sessionTitle h2 {
+  font-size: clamp(21px, 3.3cqw, 36px);
+  margin: 4px 0;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+  max-width: 39cqw;
+}
+.knots {
+  font-size: clamp(52px, 7.5cqw, 80px);
+  font-weight: 750;
+  letter-spacing: -0.055em;
+  line-height: 1.25;
+}
+.knots span {
+  font-size: 18px;
+  margin-left: 8px;
+  letter-spacing: 0;
+}
+.sessionTitle strong {
+  font-size: 17px;
+  color: #97ffeb;
+}
+.sessionTitle small {
+  color: #f2f9ff;
+  margin-top: 2px;
+}
+.dial {
+  width: clamp(110px, 24cqw, 196px);
+  filter: drop-shadow(0 5px 14px #08233270);
+}
+.needle {
+  transform-origin: 90px 90px;
+  transform: rotate(var(--angle));
+}
+.key {
+  color: var(--muted);
+  justify-content: center;
+  font-size: 12px;
+  gap: 6px;
+  padding: 11px 0;
+}
+.key i,
+.key span,
+.plotKey span:before {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  background: #ffaf79;
+  border-radius: 9px;
+  flex: none;
+}
+.key span {
+  margin-left: 11px;
+  background: #328ca6;
+  border: 1px solid #6fd9e7;
+}
+.caveat {
+  background: #372e2b;
+  color: #ffce97;
+  border: 1px solid #755337;
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 13px;
+  margin: 0 0 12px;
+}
+.sessionStats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.sessionStats div {
+  padding: 12px 15px;
+  background: linear-gradient(135deg, #12334a, #10283b);
+  border-radius: 13px;
+  border: 1px solid var(--edge);
+}
+.sessionStats b {
+  display: block;
+  font-size: clamp(19px, 3cqw, 25px);
+  margin: 1px 0;
+  letter-spacing: -0.035em;
+}
+.sessionStats small:first-child {
+  color: #aee3eb;
+  font-weight: 550;
+}
+.window {
+  background: linear-gradient(115deg, #114246, #123346);
+  border: 1px solid #236368;
+  justify-content: space-between;
+  border-radius: 15px;
+  margin-top: 13px;
+  padding: 16px 20px;
+}
+.window b {
+  display: block;
+  font-size: 26px;
+  margin: 3px 0;
+  letter-spacing: -0.03em;
+}
+.score {
+  text-align: center;
+  flex: none;
+  border-left: 1px solid #ffffff21;
+  padding-left: 20px;
+}
+.score strong {
+  display: block;
+  font-size: 32px;
+  color: var(--teal);
+  line-height: 1.15;
+}
+.score.fair strong,
+.score.low strong {
+  color: #ffdb99;
+}
+.window small,
+.sessionTease small {
+  color: #bfd6dc;
+}
+.sessionNav button {
+  color: var(--teal);
+}
+.sessionNav button:first-child {
+  flex: 1.55;
+}
+.plotKey {
+  margin: 8px 0 15px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.plotKey span:before {
+  content: "";
+  background: var(--teal);
+  margin-right: 6px;
+}
+.plotKey span + span:before {
+  background: #ffbd82;
+}
+.plotKey small {
+  margin-left: auto;
+}
+.windBars {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 3px;
+}
+.windBars button {
+  display: flex;
+  flex-flow: column;
+  gap: 5px;
+  padding: 6px 0;
+  font-size: 13px;
+  border: 1px solid transparent;
+}
+.windBars button[aria-pressed="true"] {
+  border-color: #3cc5b5;
+}
+.windBars strong {
+  color: #ffbd82;
+}
+.windBars b {
+  color: var(--teal);
+}
+.windBars span {
+  display: block;
+  height: 94px;
+  width: 42%;
+  max-width: 28px;
+  background: #081e2c;
+  position: relative;
+  border-radius: 6px;
+}
+.windBars i {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #ffbd82;
+  border-radius: 5px 5px 2px 2px;
+}
+.windBars i + i {
+  background: linear-gradient(#63ebd8, #128aa1);
+}
+.windPlot .line button {
+  font-size: 19px;
+  background: #15374b;
+  width: 44px;
+  height: 39px;
+}
+.station b {
+  display: block;
+  margin: 6px 0;
+}
+.brief p {
+  line-height: 1.65;
+  color: #c1d5df;
+}
+.sessionTease {
+  width: 100%;
+  margin: 12px 0;
+  gap: 13px;
+  padding: 13px 15px;
+  text-align: left;
+}
+.sessionTease span {
+  flex: 1;
+}
+.preferences .fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+.preferences .fields label {
+  display: block;
+  color: #b9d3e2;
+  font-size: 13px;
+}
+.preferences .fields :is(input, select) {
+  display: block;
+  width: 100%;
+  border: 1px solid #2b5166;
+  font: inherit;
+  font-size: 16px;
+  padding: 8px 9px;
+  border-radius: 9px;
+  background: #0a2234;
+  color: #fff;
+  height: 44px;
+  margin-top: 4px;
+}
+.preferences .actions {
+  position: sticky;
+  bottom: 0;
+  background: #0a2234;
+  padding: 9px;
+  border-radius: 13px;
+}
+@container (max-width:710px) {
+  nav button {
+    flex-direction: column;
+    gap: 4px;
+    padding: 11px 0;
+    font-size: 12px;
+  }
+  .sessionHero.sailing {
+    background-position: 49% center;
+  }
+  .sessionHero:before {
+    background: linear-gradient(
+      90deg,
+      #021929ea,
+      #041f33ab 32%,
+      #082c420d 55%,
+      #07273830
+    );
+  }
+  .sessionStats div {
+    padding: 11px;
+  }
+}
+@container (max-width:570px) {
+  .sessionTitle h2 {
+    max-width: 46cqw;
+  }
+  .sessionStats {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+  }
+  .sessionStats div {
+    padding: 8px 12px;
+  }
+  .week,
+  .sessionNav {
+    gap: 4px;
+  }
+  .week button {
+    font-size: 10px;
+  }
+  .sessionNav button {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .windBars {
+    gap: 0;
+  }
+  .windBars button,
+  .windBars small,
+  .key {
+    font-size: 11px;
+  }
+  .key {
+    gap: 4px;
+  }
+  .window {
+    padding: 14px;
+  }
+  .score {
+    padding-left: 13px;
+  }
+  .sessionHero.sailing {
+    background-position: 48% center;
+  }
+  .sessionTitle strong {
+    font-size: 15px;
+  }
+  .sessionTitle small {
+    font-size: 11px;
+  }
+  nav button {
+    font-size: 10px;
+  }
+}
+@container (max-width:410px) {
+  .sessionHero.sailing {
+    background-position: 46% center;
+  }
+  .sessionHero:before {
+    background:
+      linear-gradient(90deg, #021929f0, #041f33a6 36%, #082c420d 66%),
+      linear-gradient(0deg, #05213295, transparent 48%);
+  }
+  .sessionHero {
+    padding: 13px 11px;
+    min-height: 185px;
+  }
+  .sessionTitle .tag {
+    letter-spacing: 0.5px;
+  }
+  .dial {
+    width: 29cqw;
+    align-self: flex-end;
+  }
+  .knots span {
+    font-size: 14px;
+    margin-left: 5px;
+  }
+  .sessionNav button:first-child {
+    flex: 2;
+  }
+  .sessionNav button {
+    font-size: 11px;
+  }
+  .key {
+    font-size: 10px;
+  }
+  .key span {
+    margin-left: 4px;
+  }
+  nav button {
+    font-size: 9px;
+  }
+  .sportHead label {
+    padding: 0 7px;
+    gap: 3px;
+  }
+  .sportHead select {
+    font-size: 14px;
+  }
+}
+@container (max-width:355px) {
+  .sessionNav svg {
+    display: none;
+  }
+  .windPlot {
+    padding: 10px 5px;
+  }
+  .sessionStats div {
+    padding: 8px;
+  }
+  .key {
+    font-size: 9px;
+  }
+  .week button {
+    font-size: 9px;
+  }
+  nav button {
+    font-size: 8.7px;
+  }
+  .sessionHero .tag {
+    font-size: 8px;
+  }
 }

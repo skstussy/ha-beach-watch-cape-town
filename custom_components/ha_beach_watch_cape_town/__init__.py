@@ -1,4 +1,4 @@
-"""Beach Watch Cape Town. One installation and one request per source per cycle."""
+"""Beach Watch ZA. One installation and one request per source per cycle."""
 
 import logging
 from datetime import UTC, datetime, timedelta
@@ -68,7 +68,7 @@ class Runtime:
             from .dashboard import send
 
             self.entry.async_create_background_task(
-                self.hass, send(self.hass, self, events), "Beach Watch notifications"
+                self.hass, send(self.hass, self, events), f"{NAME} notifications"
             )
         for event in events:
             async_dispatcher_send(self.hass, DOMAIN + "_event", *event)
@@ -92,6 +92,9 @@ async def async_setup_entry(hass, entry):
     from homeassistant.helpers.event import async_track_time_change
     from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 
+    # Keep custom entry names, entity IDs and the existing integration domain.
+    if entry.title == "Beach Watch Cape Town":
+        hass.config_entries.async_update_entry(entry, title=NAME)
     rt = entry.runtime_data = Runtime(hass, entry, await hass.async_add_executor_job(catalogue))
 
     @callback
@@ -115,7 +118,7 @@ async def async_setup_entry(hass, entry):
         async_track_time_change(hass, update, minute=list(range(0, 60, 10)), second=0)
     )
     for k, coord in rt.feeds.items():
-        entry.async_create_background_task(hass, coord.async_refresh(), f"Beach Watch {k}")
+        entry.async_create_background_task(hass, coord.async_refresh(), f"{NAME} {k}")
     return True
 
 

@@ -11,7 +11,7 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import slugify
 
 from .config_flow import vol
-from .const import DOMAIN, TRIGGERS
+from .const import DOMAIN, NAME, TRIGGERS
 
 PREFS = DOMAIN + "_preferences"
 _LOGGER = logging.getLogger(__name__)
@@ -39,7 +39,7 @@ def allowed(hass, user):
 
 
 def message(site, kind, row):
-    title = "Beach Watch · " + site
+    title = f"{NAME} · {site}"
     if kind in ("notice", "shark"):
         body = (
             "City notice · "
@@ -102,9 +102,7 @@ async def handle(hass, connection, msg):
     user = connection.user
     entries = hass.config_entries.async_loaded_entries(DOMAIN)
     if not entries or not allowed(hass, user):
-        connection.send_error(
-            msg["id"], "unavailable", "Beach Watch unavailable or permission denied."
-        )
+        connection.send_error(msg["id"], "unavailable", f"{NAME} unavailable or permission denied.")
         return
     rt = entries[0].runtime_data
     devices = phones(hass, user)
@@ -127,7 +125,7 @@ async def handle(hass, connection, msg):
                 "notify",
                 target[1],
                 {
-                    "title": "Beach Watch · Test",
+                    "title": f"{NAME} · Test",
                     "message": "Your test notification arrived. No alert settings were changed.",
                 },
                 blocking=True,
