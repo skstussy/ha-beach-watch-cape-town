@@ -596,3 +596,277 @@ footer a {
     font-size: 13px;
   }
 }
+.bell {
+  flex: none;
+  width: 37px;
+  height: 37px;
+  background: #143448;
+  border: 1px solid #305166;
+  border-radius: 50%;
+}
+.bell.on {
+  color: #ffcf8a;
+}
+nav button {
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12px;
+  padding: 12px 1px;
+}
+nav button[aria-pressed="true"] {
+  background: linear-gradient(#0d2536, #144150);
+}
+.watch,
+.facilities {
+  margin: 12px 0;
+  background: linear-gradient(125deg, #113245, #0d2639);
+}
+.watch .line a {
+  font-size: 12px;
+}
+.watch .caution {
+  color: #ffcd92;
+}
+summary {
+  display: flex;
+  align-items: center;
+  color: var(--teal);
+  gap: 9px;
+  border-top: 1px solid var(--edge);
+  padding-top: 12px;
+  cursor: pointer;
+}
+summary small {
+  margin-left: auto;
+}
+details[open] summary small {
+  visibility: hidden;
+}
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 12px;
+  padding: 6px 0;
+  flex-wrap: wrap;
+}
+i[style] {
+  background: var(--dot);
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #ffffff42;
+  flex: none;
+}
+.rank {
+  width: 100%;
+  display: block;
+  text-align: left;
+  border-bottom: 1px solid var(--edge);
+  border-radius: 0;
+  padding: 14px 10px;
+}
+.rank strong {
+  font-size: 14px;
+  color: #ffdb9b;
+  white-space: nowrap;
+}
+.rank .line {
+  margin: 3px 0 5px;
+}
+.rank small + small {
+  margin-top: 3px;
+}
+.rank.first {
+  padding: 22px 19px;
+  border-radius: 16px;
+  border: 1px solid #307078;
+  background:
+    linear-gradient(100deg, #0b303cef, #093647df 51%, #08456165),
+    url(coast.svg) center/cover;
+}
+.rank.first .line {
+  margin: 11px 0 9px;
+}
+.rank.first b {
+  font-size: 21px;
+}
+.rank.first small {
+  color: #e2f5f5;
+}
+.layers,
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0;
+}
+.layers button {
+  color: var(--muted);
+  border: 1px solid var(--edge);
+  font-size: 12px;
+  padding: 8px 11px;
+  border-radius: 22px;
+}
+.layers button[aria-pressed="true"] {
+  color: #edffff;
+  border-color: #36938e;
+  background: #11383e;
+}
+.layers button[aria-pressed="false"] i {
+  background: transparent;
+}
+.sea {
+  position: relative;
+  background: #071724;
+  overflow: hidden;
+  border-radius: 16px;
+  border: 1px solid #34536a;
+}
+.sea > svg {
+  display: block;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+.sea > svg:active {
+  cursor: grabbing;
+}
+.sea text {
+  fill: #bed9e6;
+  text-anchor: middle;
+  font: 600 14px system-ui;
+  paint-order: stroke;
+  stroke: #081c2b;
+  stroke-width: 4px;
+  letter-spacing: 1px;
+}
+.sea g {
+  cursor: pointer;
+}
+.sea g:focus-visible circle,
+.sea g:hover circle {
+  stroke: #fff;
+}
+.sea g text {
+  stroke: none;
+  fill: #0a1d2b;
+  font: bold 16px system-ui;
+  letter-spacing: 0;
+}
+.sea small {
+  position: absolute;
+  left: 10px;
+  bottom: 7px;
+  font-size: 10px;
+  color: #d1e1ed;
+  text-shadow: 0 0 5px #061626;
+}
+.tools {
+  position: absolute;
+  right: 9px;
+  top: 9px;
+  display: grid;
+  gap: 5px;
+}
+.tools button {
+  background: #041c2eee;
+  border: 1px solid #365770;
+  width: 36px;
+  height: 36px;
+  font-size: 19px;
+  color: var(--teal);
+}
+form label {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 14px;
+  min-height: 38px;
+}
+form select {
+  border-radius: 10px;
+  padding: 10px;
+  width: 60%;
+}
+form input {
+  accent-color: var(--teal);
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+form h4 {
+  padding-top: 14px;
+  border-top: 1px solid var(--edge);
+  margin: 12px 0 7px;
+}
+output {
+  color: #ffda97;
+  font-size: 13px;
+}
+.actions {
+  justify-content: flex-end;
+}
+@container (max-width:430px) {
+  header {
+    padding: 11px 9px;
+    gap: 5px;
+  }
+  .bell {
+    height: 34px;
+    width: 34px;
+  }
+  .feeds,
+  .help {
+    padding: 6px 8px;
+  }
+  .layers button {
+    font-size: 11px;
+    padding: 8px;
+  }
+  .tools button {
+    height: 32px;
+    width: 32px;
+  }
+  nav button {
+    font-size: 11px;
+  }
+  .sea text {
+    font-size: 19px;
+  }
+  .rank.first b {
+    font-size: 18px;
+  }
+}
+@container (max-width:350px) {
+  header img {
+    display: none;
+  }
+  .feeds i {
+    display: none;
+  }
+  .layers {
+    gap: 4px;
+  }
+  .rank.first {
+    padding: 15px;
+  }
+}
+
+.row > i + span {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.rank.first strong {
+  padding: 4px 9px;
+  background: #092336e8;
+  border-radius: 10px;
+}
+.rank.first {
+  background:
+    linear-gradient(100deg, #0b303cf5, #093647df 52%, #08456170),
+    url("coast.svg") center/cover;
+}
+.sea > svg {
+  width: 100%;
+}

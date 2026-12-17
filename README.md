@@ -9,7 +9,7 @@
 
 Compare wind, water temperature and swell before heading to the coast. Check tide estimates, read City notices, find a nearby toilet and open a webcam from one Home Assistant card. **No YAML, API keys or paid plans** for personal, non-commercial use.
 
-[User manual](docs/MANUAL.md) · [Sources and limitations](docs/SOURCES.md) · [Download interactive demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/0.1.0/beach-watch-cape-town-preview.html) · [Releases](https://github.com/skstussy/ha-beach-watch-cape-town/releases)
+[User manual](docs/MANUAL.md) · [Sources and limitations](docs/SOURCES.md) · [Download interactive demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/0.2.0/beach-watch-cape-town-preview.html) · [Releases](https://github.com/skstussy/ha-beach-watch-cape-town/releases)
 
 <p align="center"><img width="640" src="docs/coast.png" alt="Cape Town conditions, City notice, dated sample result and comparison of favourites"></p>
 
@@ -17,11 +17,18 @@ Compare wind, water temperature and swell before heading to the coast. Check tid
 
 ## What you get
 
-- **Conditions** compares up to eight favourites. View modelled sea and air temperatures, swell height, period and direction, wind, gusts, UV, rain probability, sunrise and sunset.
+- **Today** compares up to eight favourites. View modelled sea and air temperatures, swell height, period and direction, wind, gusts, UV, rain probability, sunrise and sunset.
 - **Tides** plots three days of sea-level estimates. See approximate high and low turns plus an hourly wind and wave table in South African time.
-- **Beach guide** covers 72 City monitoring sites, including tidal pools. View dated water samples, 365-day classification, coastal notices, map links and emergency contacts. The directory includes nearby public toilets for 64 sites.
-- **Webcams** opens nine external views around Cape Town, organised by coast with help from [Secret Cape Town](https://secretcapetown.co.za/cape-town-webcams/).
-- **Automations** offers 17 sensors and seven device triggers per favourite. Use the visual automation editor to notify your phone when the City posts a new beach notice, for example.
+- **Best fit** compares daylight forecasts for your favourites. Pick a wind preference or warmer water and set your own limits in the visual editor.
+- **Map** shows clustered, selectable pins on a local terrain map. Switch favourites, City notices, Blue Flag sites, Shark Spotters areas, wheelchairs, toilets and all sites on or off separately.
+- **Guide** covers 72 City monitoring sites, including tidal pools. View dated water samples, 365-day classification, coastal notices, map links and emergency contacts. The directory includes nearby public toilets for 64 sites.
+- **Cams** opens nine external views around Cape Town, organised by coast with help from [Secret Cape Town](https://secretcapetown.co.za/cape-town-webcams/).
+- **Phone alerts** lets you pick your Companion App phone, beaches and events. Includes a test button and a separate filter for shark-related City notices. Alerts start off.
+- **Automations** offers 17 sensors and eight device triggers per favourite.
+
+<p align="center"><img width="47%" src="docs/atlas.png" alt="Layer controls and grouped Cape Town beach locations"> <img width="47%" src="docs/best.png" alt="Best daylight forecast by beach"></p>
+
+The guide covers 2026/27 lifeguard hours, patrol-only areas, Blue Flag awards and pilots, dog zones and access notes where available. Use the [Shark Spotters guide](https://sharkspotters.org.za/safety/spotting/flag-system/) to interpret flags on site. **No live flag feed.** Your existing refresh intervals stay in effect.
 
 <p align="center"><img width="47%" src="docs/tides.png" alt="Tide estimates and hourly forecast"> <img width="47%" src="docs/guide.png" alt="Beach facilities and contact information"></p>
 

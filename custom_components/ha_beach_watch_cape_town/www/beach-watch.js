@@ -3,10 +3,12 @@ const root = "/ha_beach_watch_cape_town/",
   secret = "https://secretcapetown.co.za/cape-town-webcams/",
   meteo = "https://open-meteo.com/en/docs/marine-weather-api";
 const names = {
-  coast: "Conditions",
+  coast: "Today",
   tides: "Tides",
-  guide: "Beach guide",
-  cams: "Webcams",
+  best: "Best fit",
+  atlas: "Map",
+  guide: "Guide",
+  cams: "Cams",
 };
 const sources = {
   air: "Weather · Open-Meteo",
@@ -15,6 +17,10 @@ const sources = {
   alerts: "City coastal notices",
 };
 const icons = {
+  atlas: "M2 6l7-3 6 3 7-3v15l-7 3-6-3-7 3zM9 3v15m6-12v15",
+  bell: "M6 9a6 6 0 0 1 12 0q0 6 3 8H3q3-2 3-8M10 21h4M12 1v2",
+  flag: "M5 22V3q3-2 7 0t8 0v10q-4 2-8 0t-7 0",
+  best: "M12 2l2.8 6.4 7 .7-5.2 4.8 1.5 7-6.1-3.6-6.1 3.6 1.5-7L2 9l7-.6z",
   coast:
     "M2 15q3-3 5 0t5 0 5 0 5 0M2 19q3-3 5 0t5 0 5 0 5 0M5 11a7 7 0 0 1 14 0",
   tides: "M2 13Q6-2 12 13t10 0M2 19h5M17 5h5",
@@ -190,6 +196,9 @@ class Editor extends HTMLElement {
           start: "Opening beach",
           knots: "Show wind in knots",
           compact: "Compact conditions",
+          mode: "Best fit preference",
+          wind_max: "Maximum wind (km/h, default 35)",
+          sea_min: "Minimum sea temperature (°C, default 10)",
         })[s.name];
       f.addEventListener("value-changed", (e) => {
         this.c = { ...e.detail.value, type: this.c.type };
@@ -222,12 +231,485 @@ class Editor extends HTMLElement {
       },
       { name: "knots", selector: { boolean: {} } },
       { name: "compact", selector: { boolean: {} } },
+      { name: "mode", selector: dropdown(modes) },
+      { name: "wind_max", selector: { number: { min: 5, max: 60, step: 1 } } },
+      { name: "sea_min", selector: { number: { min: 5, max: 26, step: 1 } } },
     ];
     this.form.hass = this.h;
     this.form.data = this.c;
   }
 }
-class Beach extends HTMLElement {
+
+const [duty, dogs, awards] = [
+  "https://beachalerts.capetown.gov.za/media/a1od5gjo/ctbeaches_lifeguard_duty_schedule.pdf",
+  "https://www.capetown.gov.za/media/yzcj40m4/dogs_and_-horses_on-ctbeaches.pdf",
+  "https://www.capetown.gov.za/media-and-news/eight-cape-town-beaches-earn-blue-flag-status-with-four-more-named-pilot-sites/",
+];
+const spotting =
+    "https://www.capetown.gov.za/city-connect/activities-and-programmes/nature-and-environment/shark-spotters-programme/",
+  chairs =
+    "https://www.capetown.gov.za/media-and-news/ten-new-free-to-use-beach-wheelchairs-deployed-at-nine-beaches/",
+  spotters = "https://sharkspotters.org.za/safety/";
+const areas = {};
+function mark(keys, details) {
+  for (const k of keys.split(" ")) areas[k] = { ...areas[k], ...details };
+}
+mark(
+  "silwerstroomstrand silwerstroomstrand-tidal-pool big-bay camps-bay-north camps-bay-central camps-bay-south camps-bay-tidal-pool clifton-fourth-beach maidens-cove-north-sandy-cove maidens-cove-tidal-pool-west-inside maidens-cove-tidal-pool-east-inside fish-hoek-beach gordons-bay-bikini-beach gordons-bay-east-beach gordons-bay-milkwoods hout-bay-mariners-wharf hout-bay-chapmans-peak monwabisi-beach monwabisi-tidal-pool llandudno macassar-beach melkbosstrand milnerton-lighthouse muizenberg-surfers-corner muizenberg-pavilion mnandi-beach st-james-tidal-pool dangers-beach strand-lifesaving-club blue-waters-resort strandfontein-beach strandfontein-tidal-pool",
+  { guard: "Designated area only" },
+);
+mark("clifton-second-beach lagoon-beach tableview", {
+  guard: "Patrol only · No designated swimming area",
+  patrol: true,
+});
+mark("clovelly-beach sunrise-beach-parking-area", {
+  guard: "Station from 1 Dec · patrol only before then",
+});
+mark("kalk-bay-harbour-beach", { guard: "December start date unconfirmed" });
+mark("kogel-bay-beach", {
+  guard:
+    "Caves / Dappat se Gat patrol only · No designated swimming area there",
+  patrol: true,
+});
+mark(
+  "gordons-bay-bikini-beach camps-bay-central camps-bay-north camps-bay-south clifton-fourth-beach fish-hoek-beach llandudno melkbosstrand muizenberg-surfers-corner muizenberg-pavilion silwerstroomstrand",
+  { award: "Full award" },
+);
+mark(
+  "hout-bay-chapmans-peak big-bay strand-lifesaving-club strandfontein-beach",
+  { award: "Pilot site" },
+);
+mark(
+  "hout-bay-chapmans-peak hout-bay-mariners-wharf maidens-cove-north-sandy-cove melkbosstrand strandfontein-beach camps-bay-central camps-bay-north camps-bay-south silwerstroomstrand gordons-bay-bikini-beach fish-hoek-beach muizenberg-surfers-corner muizenberg-pavilion",
+  { chair: true },
+);
+mark(
+  "muizenberg-surfers-corner muizenberg-pavilion st-james-tidal-pool kalk-bay-harbour-beach kalk-bay-tidal-pool",
+  { spot: "08:00–18:00" },
+);
+mark("fish-hoek-beach fish-hoek-beach-jager-walk", {
+  spot: "Summer 07:00–18:45 · Winter 08:00–18:00",
+});
+mark("kogel-bay-beach", {
+  spot: "Caves · Summer 08:00–18:00 · Winter 08:00–17:00",
+});
+mark("clovelly-beach", { spot: "10:00–17:00", season: true });
+mark("monwabisi-beach", { spot: "08:00–18:00", season: true });
+mark(
+  "silwerstroomstrand bakoven-beach beta-beach big-bay small-bay gordons-bay-bikini-beach blue-waters-resort maidens-cove-north-sandy-cove queens-beach-gully rocklands-beach seaforth-beach strand-lifesaving-club strand-pipe-surfing strandfontein-beach three-anchor-bay-beach",
+  { dog: "Dogs prohibited" },
+);
+mark("clifton-second-beach clifton-fourth-beach", {
+  dog: "No dogs Nov–Mar · off leash otherwise",
+});
+mark(
+  "clovelly-beach dangers-beach glencairn-beach lagoon-beach long-beach-kommetjie simons-town-long-beach tableview mouille-point-beach",
+  { dog: "Off leash in the marked beach zone" },
+);
+mark("windmill-beach", { dog: "Leash on paths · off leash on sand" });
+mark("fish-hoek-beach fish-hoek-beach-jager-walk", {
+  dog: "Main beach prohibited · off leash from lighthouse towards Clovelly",
+});
+mark("fishermans-beach", { dog: "Leash required" });
+mark("llandudno glen-beach", {
+  dog: "No dogs 09:00–18:00 Nov–Mar · off leash otherwise",
+});
+mark("camps-bay-central camps-bay-north camps-bay-south", {
+  dog: "No dogs in Blue Flag or tidal pool areas. Elsewhere excluded 09:00–18:00 Nov–Mar.",
+});
+mark("muizenberg-surfers-corner muizenberg-pavilion", {
+  dog: "City zone chart excludes dogs 09:00–18:00 Nov–Mar. Leash otherwise. Local hours may differ.",
+});
+mark("hout-bay-chapmans-peak hout-bay-mariners-wharf", {
+  dog: "No dogs at either end · off leash in middle section",
+});
+mark("sunrise-beach-parking-area", {
+  dog: "Off leash east of lifesaving building",
+});
+mark("melkbosstrand", {
+  dog: "Main beach from 5th Ave to Slabbert se Klippe · no dogs 09:00–19:00 Dec–Mar, leash otherwise",
+});
+mark("tableview", {
+  park: "Car parks along the seafront path",
+  access: "Partial access",
+});
+mark("big-bay", { park: "City lists parking" });
+mark("camps-bay-north camps-bay-central camps-bay-south", {
+  park: "Limited beachfront parking",
+  access: "Partial access",
+});
+mark("fish-hoek-beach", { park: "Beach Road area", access: "Partial access" });
+mark("muizenberg-surfers-corner", {
+  park: "Beach Road area",
+  access: "City lists disability access",
+});
+mark("strand-lifesaving-club", { park: "Parking listed for Strand Beach" });
+const modes = { gentle: "Light wind", warm: "Warm water", breeze: "Breezy" };
+const layers = {
+  fav: ["Favourites", "#64e4d9"],
+  alert: ["Notices", "#ff927c"],
+  award: ["Blue Flag", "#6fbaff"],
+  spot: ["Spotters", "#ffce79"],
+  chair: ["Wheelchairs", "#d6a1ff"],
+  wc: ["Toilets", "#e5f3f5"],
+  all: ["All sites", "#98b5c7"],
+};
+const shark = (t) => /\bsharks?\b/i.test(t);
+class Planner extends HTMLElement {
+  safety() {
+    let a = areas[this.slug] || {};
+    return `<section class="watch"><div class="line"><b>Beach patrol</b>${ext(duty, "2026/27 roster")}</div>
+<p class="${a.patrol ? "caution" : ""}">${a.guard ? "10:00–18:00 SAST · " + a.guard + "." : "No exact roster match here."} Check staffing and flags on site.</p>
+<details><summary>${icon("flag")} Shark Spotters <small>Flag guide ⌄</small></summary>
+<p>${a.spot ? "Area schedule · " + a.spot + (a.season ? " · Oct–Apr weekends, public and school holidays" : "") : "No matched area schedule"}. ${ext(spotting, "City programme")}</p>
+<p>Live flag unknown. Check at the beach. City notices may be delayed. No flag means no spotter on duty.</p>
+${[
+  ["#fff", "White + siren", "Shark seen · leave water immediately"],
+  ["#ff8278", "Red", "High shark alert"],
+  ["#060c12", "Black", "Poor visibility for spotting"],
+  ["#63d6a1", "Green", "Good visibility for spotting"],
+]
+  .map(
+    ([c, k, v]) =>
+      `<div class="legend"><i style="--dot:${c}"></i><b>${k}</b>${v}</div>`,
+  )
+  .join("")}
+<div class="line">${ext(spotters + "spotting/flag-system/", "Flag meanings")}${ext(spotters + "shark-sightings/", "Sightings")}</div>
+<p>Shark Spotters updates · ${ext("https://www.facebook.com/SharkSpotters/", "Facebook")} · ${ext("https://twitter.com/SharkSpotters", "X")}</p></details></section>`;
+  }
+  facilities() {
+    const a = areas[this.slug] || {},
+      dog = this.slug.includes("tidal-pool") ? "No dogs at tidal pools" : a.dog;
+    return `<section class="facilities"><div class="tag">Plan your visit · Beach area</div>
+${[
+  [awards, "Blue Flag · 2026/27", a.award || "No matched designation"],
+  [
+    "https://www.google.com/maps/search/?api=1&query=" +
+      encodeURIComponent(
+        "Parking near " + this.s.name + ", Cape Town, South Africa",
+      ),
+    "Parking search",
+    a.park || "Check parking nearby",
+  ],
+  [
+    a.chair ? chairs : beachInfo,
+    "Accessibility",
+    [a.access, a.chair ? "Ask lifeguards about a beach wheelchair" : null]
+      .filter(Boolean)
+      .join(" · ") || "Confirm access with the City",
+  ],
+  [dogs, "Dog zones", dog || "Check City zone boundaries"],
+]
+  .map(([url, k, v]) =>
+    ext(url, `<span><b>${k}</b><small>${v}</small></span>`, "row"),
+  )
+  .join("")}
+<p>Local signs take priority. Facilities and award boundaries can vary along a beach.</p></section>`;
+  }
+
+  best() {
+    const d = this.data,
+      mode = this.mode || this.c.mode || "gentle",
+      max = Number(this.c.wind_max ?? 35),
+      min = Number(this.c.sea_min ?? 10);
+    if (this.next == null) {
+      const ends = d.selected
+        .map((k) => d.air?.[k]?.sun?.[this.now.slice(0, 10)]?.[1])
+        .filter(Boolean);
+      this.next = ends.length && ends.every((t) => t <= this.now) ? 1 : 0;
+    }
+    const day = new Date(
+      Date.parse(this.now.slice(0, 10) + "T00:00Z") +
+        (this.next || 0) * 86400000,
+    )
+      .toISOString()
+      .slice(0, 10);
+    let rows = d.selected
+      .map((k) => {
+        let a = d.air?.[k],
+          m = d.marine?.[k],
+          sun = a?.sun?.[day],
+          q = d.quality?.[k],
+          reason;
+        if (!d.alerts) reason = "City notices unavailable";
+        else if (d.alerts.some((n) => !n.sites.length || n.sites.includes(k)))
+          reason = "Review City notice";
+        else if (q?.flag !== "Green") reason = "Check City sample";
+        else if (!sun?.[0] || !sun[1] || !m?.hours)
+          reason = "Forecast incomplete";
+        let pick,
+          daylight = false,
+          complete = false;
+        if (!reason)
+          for (let [t, h] of Object.entries(a.hours)) {
+            if (
+              !t.startsWith(day) ||
+              t.slice(0, 13) < this.now.slice(0, 13) ||
+              t < sun[0] ||
+              t >= sun[1] ||
+              this.now >= sun[1]
+            )
+              continue;
+            daylight = true;
+            let {
+                wind_speed_10m: w,
+                precipitation_probability: p,
+                uv_index: u,
+                weather_code: c,
+              } = h || {},
+              { sea_surface_temperature: f, swell_wave_height: s } =
+                m.hours[t] || {};
+            if (![w, p, u, c, f, s].every(Number.isFinite)) continue;
+            complete = true;
+            if (w > max || f < min || c >= 95) continue;
+            const score =
+              Math.abs(w - (mode === "breeze" ? 25 : 0)) *
+                (mode === "warm" ? 0.65 : 1.8) +
+              p * 0.7 +
+              u * 2 +
+              s * 5 -
+              (mode === "warm" ? 6 : 1) * f;
+            if (!pick || score < pick.score) pick = { t, w, p, u, f, s, score };
+          }
+        return {
+          k,
+          pick,
+          reason:
+            reason ||
+            (!pick
+              ? !daylight
+                ? "No remaining daylight"
+                : !complete
+                  ? "Forecast incomplete"
+                  : "Outside preferences or storms"
+              : ""),
+        };
+      })
+      .sort(
+        (a, b) => (a.pick?.score ?? Infinity) - (b.pick?.score ?? Infinity),
+      );
+    return `<div class="line"><b>Best beach ${this.next ? "tomorrow" : "today"}</b><button class="btn" data-a="next">${this.next ? "Today" : "Tomorrow"} ${icon("arrow", 13)}</button></div>
+<div class="days">${Object.entries(modes)
+      .map(
+        ([v, l]) =>
+          `<button data-a="mode:${v}" aria-pressed="${v === mode}">${l}</button>`,
+      )
+      .join("")}</div>
+<p>Wind ≤ ${this.wind(max)} · Water ≥ ${min}°C · Edit limits in card settings.</p>
+${!rows[0]?.pick ? "<section>No matching daylight forecasts. Check the reasons below or change days.</section>" : ""}
+${rows.map(({ k, pick: r, reason }, i) => `<button data-a="${r ? "forecast" : "details"}:${k}" class="rank ${i === 0 && r ? "first" : ""}">${i === 0 && r ? '<div class="tag">Closest forecast match</div>' : ""}<div class="line"><b>${esc(d.sites[k].name)}</b>${r ? "<strong>" + (r.t.slice(0, 13) === this.now.slice(0, 13) ? "This hour" : clock(r.t)) + "</strong>" : icon("arrow", 14)}</div>${r ? `<small>${fmt(r.f, "°C")} sea · ${this.wind(r.w)} wind · ${fmt(r.s, " m")} swell</small><small>Rain ${fmt(r.p, "%", 0)} · UV ${fmt(r.u, "", 1)}</small>` : `<small>${reason}</small>`}</button>`).join("")}
+<p>Best daylight hour per favourite · SAST. Prefers lower rain, UV and swell. Breezy targets ${this.wind(25)}. City notices and missing or non-green samples exclude sites. A forecast match does not assess swimming safety.</p>`;
+  }
+  bell() {
+    const d = this.data,
+      devices = Object.entries(d.phones || {}),
+      list = (key, choices, on) =>
+        Object.entries(choices)
+          .map(
+            ([k, v]) =>
+              `<label><input type="checkbox" name="${key}" value="${esc(k)}" ${on.includes(k) ? "checked" : ""}>${esc(v)}</label>`,
+          )
+          .join("");
+    return `<form><p>Changes only · New subscriptions start silently. City notices can be delayed. Never rely on these alerts for emergencies.</p>
+${
+  devices.length
+    ? `<label>Companion App<select name="phone">${devices.map(([k, v]) => `<option value="${esc(k)}" ${k === d.phone ? "selected" : ""}>${esc(v)}</option>`).join("")}</select></label>
+<h4>Beaches</h4>${list("beaches", Object.fromEntries(d.selected.map((k) => [k, d.sites[k].name])), d.phone ? d.watched : [this.slug])}
+<h4>Notify me about</h4>${list("events", d.labels, d.events)}
+<p>Shark notifications cover matching City notice titles only. No live flag feed.</p>`
+    : "<p>Open the Home Assistant Companion App with this user and enable notifications. Give each phone a unique name.</p>"
+}
+<output role="status">${d.demo ? "Preview only · No messages sent" : d.phone && !Object.hasOwn(d.phones, d.phone) ? "Saved phone unavailable" : d.phone ? "Notifications enabled" : "Notifications off"}</output>
+<div class="actions">${devices.length ? '<button type="button" data-a="push:test">Test</button><button type="button" class="btn" data-a="push:save">Save alerts</button>' : ""}${d.phone ? '<button type="button" class="help" data-a="push:off">Turn off</button>' : ""}</div></form>`;
+  }
+  async push(action) {
+    const f = this.el.querySelector("form"),
+      out = f.querySelector("output"),
+      info = new FormData(f),
+      user = this.user;
+    if (this.sending) return;
+    if (this.data.demo) {
+      out.textContent = "Preview only · No messages sent";
+      return;
+    }
+    this.sending = true;
+    try {
+      const d = await this.h.callWS({
+        type: "ha_beach_watch_cape_town/dashboard",
+        action,
+        phone: info.get("phone") || "",
+        beaches: info.getAll("beaches"),
+        events: info.getAll("events"),
+      });
+      if (user !== this.user) return;
+      if (action === "test") out.textContent = "Test sent to Home Assistant";
+      else {
+        this.data = d;
+        this.draw();
+        let output = this.el.querySelector("output");
+        if (output)
+          output.textContent =
+            action === "off" ? "Notifications off" : "Alerts saved";
+      }
+    } catch (e) {
+      out.textContent = e.message || "Could not apply settings";
+    } finally {
+      this.sending = false;
+    }
+  }
+  atlas() {
+    const d = this.data,
+      active = (this.layers ??= new Set(["fav", "alert"])),
+      s = this.s,
+      z = this.zoom || 1,
+      scale = 5.85 * z;
+    const anchor = this.centre || [18.59, -33.915];
+    const xy = (x, y) => [
+      300 + (x - anchor[0]) * 92.35 * scale,
+      260 - (y - anchor[1]) * 111.195 * scale,
+    ];
+    const [cx, cy] = xy(18.78, -33.85),
+      side = 156 * scale;
+    let points = [],
+      toilets = new Set();
+    for (const [k, site] of Object.entries(d.sites)) {
+      let a = areas[k] || {},
+        alerts = d.alerts?.filter((n) => n.sites.includes(k)) || [];
+      let tags = ["alert", "fav", "award", "spot", "chair", "all"].filter(
+        (t) =>
+          active.has(t) &&
+          (t === "fav"
+            ? d.selected.includes(k)
+            : t === "alert"
+              ? alerts.length
+              : t === "all" || a[t]),
+      );
+      if (tags.length)
+        points.push({
+          k,
+          name: site.name,
+          detail:
+            alerts.map((n) => n.title).join(" · ") ||
+            [
+              a.award && "Blue Flag · " + a.award,
+              a.spot &&
+                "Spotters · " + (a.season ? "Seasonal · " : "") + a.spot,
+              a.chair && "Beach wheelchair",
+              d.snap[k] &&
+                fmt(d.snap[k].sea_surface_temperature, "°C") + " sea",
+              d.snap[k] && this.wind(d.snap[k].wind_speed_10m) + " wind",
+            ]
+              .filter(Boolean)
+              .join(" · ") ||
+            site.coast,
+          t: tags[0],
+          pos: xy(site.lon, site.lat),
+        });
+      if (active.has("wc"))
+        for (let [, name, y, x] of site.wc) {
+          if (toilets.has(x + "," + y)) continue;
+          toilets.add(x + "," + y);
+          points.push({ name, href: map(y, x), t: "wc", pos: xy(x, y) });
+        }
+    }
+    let groups = (this.groups = []);
+    for (let p of points.sort(
+      (a, b) => Number(b.k === this.slug) - Number(a.k === this.slug),
+    )) {
+      let [x, y] = p.pos;
+      if (x < 0 || y < 0 || x > 600 || y > 520) continue;
+      let near = groups.find(
+        (g) =>
+          Math.hypot(g.x - x, g.y - y) < (this.clientWidth < 480 ? 48 : 34),
+      );
+      if (near) near.list.push(p);
+      else groups.push({ x, y, list: [p] });
+    }
+    const labels = [
+      [18.25, -33.68, "TABLE BAY"],
+      [18.65, -34.19, "FALSE BAY"],
+      [18.426, -33.925, "Cape Town"],
+      [18.65, -33.832, "Durbanville"],
+      [18.17, -34.08, "ATLANTIC"],
+      [18.62, -34.048, "Mitchells Plain"],
+    ];
+    let focus =
+      groups.find((g) => g.list.some((p) => (p.href || p.k) === this.pin)) ||
+      groups.find((g) => g.list.some((p) => p.k === this.slug));
+    return `<div class="layers">${Object.entries(layers)
+      .map(
+        ([k, [v, c]]) =>
+          `<button data-a="layer:${k}" aria-pressed="${active.has(k)}"><i style="--dot:${c}"></i>${v}</button>`,
+      )
+      .join("")}</div>
+<div class="sea"><svg viewBox="0 0 600 520" aria-label="Cape Town coast interactive map" role="group">
+<image href="${root}cape.webp" x="${cx - side / 2}" y="${cy - side / 2}" width="${side}" height="${side}"/>
+${labels
+  .map(([x, y, label]) => {
+    let [u, v] = xy(x, y);
+    return groups.some((g) => Math.abs(g.x - u) < 70 && Math.abs(g.y - v) < 27)
+      ? ""
+      : `<text x="${u}" y="${v}">${label}</text>`;
+  })
+  .join("")}
+${groups
+  .map((g, i) => {
+    let { x, y, list } = g,
+      t = list.some((p) => p.t === "alert") ? "alert" : list[0].t,
+      c = layers[t][1],
+      n = list.length;
+    return `<g role="button" tabindex="0" aria-label="${esc(list.map((p) => p.name).join(", "))}" data-a="pin:${i}" transform="translate(${x},${y})">
+${g === focus ? '<circle r="23" fill="none" stroke="#fff" stroke-width="2"/>' : ""}
+<circle r="19" fill="${c}" opacity=".24"/><circle r="${n > 1 ? 15 : 11}" fill="${c}" stroke="#032236" stroke-width="3"/>
+<text y="6">${n > 1 ? n : t === "alert" ? "!" : t === "wc" ? "•" : ""}</text></g>`;
+  })
+  .join("")}</svg>
+<div class="tools">${[
+      ["in", "Zoom in", "+"],
+      ["out", "Zoom out", "−"],
+      ["reset", "Reset map", "↺"],
+    ]
+      .map(
+        ([k, n, c]) =>
+          `<button data-a="zoom:${k}" aria-label="${n}">${c}</button>`,
+      )
+      .join("")}</div>
+<small>Mapzen · USGS · NOAA</small></div>
+<div class="line"><b>${points.length} ${points.length === 1 ? "pin" : "pins"} · ${z}×</b><small>Tap a group · Drag to pan</small></div>
+${active.has("alert") && (!d.alerts || d.alerts.some((n) => !n.sites.length)) ? ext(city + "/alerts-dashboard/", "Check unavailable or unmapped notices", "strip warn") : ""}
+${focus ? focus.list.map((p) => (p.href ? ext(p.href, esc(p.name) + " · WC", "row") : `<button data-a="details:${p.k}" class="row"><i style="--dot:${layers[p.t][1]}"></i><span><b>${esc(p.name)}</b><small>${esc(p.detail)}</small></span>${icon("arrow")}</button>`)).join("") : "<p>Choose a layer and tap a pin to see details.</p>"}
+<p>City sampling points · Blue Flag includes pilots. Spotters and wheelchairs show area listings, not current availability.</p>`;
+  }
+  pan() {
+    const el = this.el.querySelector(".sea>svg");
+    if (!el) return;
+    el.onpointerdown = (e) => {
+      if (!e.isPrimary) return;
+      let x = e.clientX,
+        y = e.clientY,
+        base = this.centre || [18.59, -33.915],
+        scale = ((this.zoom || 1) * 5.85 * el.clientWidth) / 600,
+        moved = false;
+      el.onpointermove = (v) => {
+        let dx = v.clientX - x,
+          dy = v.clientY - y;
+        if (!v.isPrimary || (Math.hypot(dx, dy) < 6 && !moved)) return;
+        el.setPointerCapture(e.pointerId);
+        moved = true;
+        el.style.transform = `translate(${dx}px,${dy}px)`;
+        this.centre = [
+          Math.max(18.32, Math.min(18.88, base[0] - dx / scale / 92.35)),
+          Math.max(-34.24, Math.min(-33.58, base[1] + dy / scale / 111.195)),
+        ];
+      };
+      el.onpointerup = el.onpointercancel = () => {
+        el.onpointermove = null;
+        if (moved) this.draw();
+      };
+    };
+  }
+}
+class Beach extends Planner {
   static getConfigElement() {
     return document.createElement("beach-watch-cape-town-editor");
   }
@@ -237,24 +719,33 @@ class Beach extends HTMLElement {
   constructor() {
     super();
     this.attachShadow({ mode: "open" });
-    this.shadowRoot.innerHTML = `<link rel="stylesheet" href="${root}beach.css?v=0.1.0"><ha-card></ha-card>`;
+    this.shadowRoot.innerHTML = `<link rel="stylesheet" href="${root}beach.css?v=0.2.0"><ha-card></ha-card>`;
     this.el = this.shadowRoot.querySelector("ha-card");
     this.el.addEventListener("click", (e) =>
       this.click(e.target.closest("[data-a]")?.dataset.a),
     );
     this.el.addEventListener("change", (e) => {
-      if (e.target.matches("select")) this.choose(e.target.value);
+      if (e.target.matches(".picker select")) this.choose(e.target.value);
+    });
+    this.el.addEventListener("keydown", (e) => {
+      if (["Enter", " "].includes(e.key) && e.target.matches("g[data-a]")) {
+        e.preventDefault();
+        this.click(e.target.dataset.a);
+      }
     });
     this.el.addEventListener(
       "cancel",
       () => {
         this.dialog = null;
+        setTimeout(() => this.draw(), 0);
       },
       true,
     );
   }
   setConfig(c) {
     this.c = c;
+    this.mode = null;
+    this.next = null;
     this.tab = Object.hasOwn(names, c.tab) ? c.tab : "coast";
     this.slug = c.start;
     this.expanded = false;
@@ -274,8 +765,14 @@ class Beach extends HTMLElement {
     if (!sensor || h.connected === false || sensor.state === "unavailable") {
       this.key = null;
       this.data = null;
+      this.dialog = null;
       this.draw();
       return;
+    }
+    if (this.user !== h.user?.id) {
+      this.dialog = null;
+      this.data = null;
+      this.draw();
     }
     if (sensor !== this.key || this.user !== h.user?.id) {
       this.key = sensor;
@@ -292,12 +789,13 @@ class Beach extends HTMLElement {
       return;
     }
     this.busy = true;
-    const key = this.key;
+    const key = this.key,
+      user = this.user;
     try {
       const d = await this.h.callWS({
         type: "ha_beach_watch_cape_town/dashboard",
       });
-      if (this.key === key) {
+      if (this.key === key && user === this.user) {
         this.data = d;
         this.error = null;
       }
@@ -310,14 +808,25 @@ class Beach extends HTMLElement {
         this.pending = false;
         this.fetchData();
       }
-      this.draw();
+      if (
+        this.dialog !== "bell" ||
+        !this.data ||
+        !this.el.querySelector("dialog")
+      )
+        this.draw();
     }
   }
   choose(s) {
     if (!Object.hasOwn(this.data.sites, s)) return;
     this.slug = s;
     this.day = 0;
-    if (!this.data.selected.includes(s)) this.tab = "guide";
+    if (this.tab === "atlas") {
+      this.pin = s;
+      this.centre = [this.s.lon, this.s.lat];
+      this.zoom = 4;
+      this.layers ??= new Set(["fav", "alert"]);
+      this.layers.add("all");
+    } else if (!this.data.selected.includes(s)) this.tab = "guide";
     this.expanded = true;
     this.draw();
   }
@@ -325,9 +834,45 @@ class Beach extends HTMLElement {
     if (!a) return;
     let [cmd, v] = a.split(":");
     if (cmd === "retry") return this.fetchData();
+    if (cmd === "push") return this.push(v);
+    if (cmd === "mode") this.mode = v;
+    if (cmd === "next") this.next = this.next ? 0 : 1;
+    if (cmd === "forecast") {
+      this.tab = "tides";
+      this.slug = v;
+      this.day = this.next || 0;
+    }
+    if (cmd === "details") {
+      this.tab = "guide";
+      this.slug = v;
+    }
+    if (cmd === "layer") {
+      this.layers.has(v) ? this.layers.delete(v) : this.layers.add(v);
+      this.pin = null;
+    }
+    if (cmd === "zoom") {
+      if (v === "in" && this.pin && this.data.sites[this.pin])
+        this.centre = [this.s.lon, this.s.lat];
+      if (v === "reset") {
+        this.zoom = 1;
+        this.centre = null;
+        this.pin = null;
+      } else
+        this.zoom = Math.min(
+          32,
+          Math.max(1, (this.zoom || 1) * (v === "in" ? 2 : 0.5)),
+        );
+    }
+    if (cmd === "pin") {
+      let p = this.groups[v]?.list[0];
+      if (!p) return;
+      this.pin = p.href || p.k;
+      if (p.k) this.slug = p.k;
+    }
     if (cmd === "site") return this.choose(v);
     if (cmd === "tab") {
       this.tab = v;
+      if (v === "best") this.next = null;
       this.expanded = true;
       this.day = 0;
       if (
@@ -376,7 +921,7 @@ class Beach extends HTMLElement {
       notes = d.alerts?.filter(
         (a) => a.sites.includes(this.slug) || !a.sites.length,
       );
-    return `${notes?.map((n) => ext(city + "/alerts-dashboard/", icon("alert") + `<span><b>${n.sites.length ? "City coastal notice" : "City notice · Check affected sites"}</b><small>${esc(n.title)}</small></span>`, "strip warn")).join("") || ""}
+    return `${notes?.map((n) => ext(city + "/alerts-dashboard/", icon("alert") + `<span><b>${shark(n.title) ? "Shark notice · City" : n.sites.length ? "City coastal notice" : "City notice · Check affected sites"}</b><small>${esc(n.title)}</small></span>`, "strip warn")).join("") || ""}
 ${!notes ? ext(city + "/alerts-dashboard/", "City notices unavailable · Check City alerts", "strip warn") : ""}
 ${ext(city + "/" + this.slug + "/", icon("water") + `<span><b>Water sample · ${date(q?.date)} ${q?.date?.slice(0, 4) || ""}</b><small>${q ? fmt(q.count, " cfu/100 ml", 0) + " · 365 days " + esc(q.annual || "unrated") : "Results unavailable"}</small></span><strong class="flag ${["Green", "Red", "Amber"].includes(q?.flag) ? q.flag : ""}">${esc(q?.flag || "Unknown")}</strong>`, "strip")}
 <p class="fine">Samples describe past conditions. Check ${ext(city + "/alerts-dashboard/", "City alerts")} and beach flags before entering the water.</p>`;
@@ -487,7 +1032,7 @@ ${times
     return `<div class="line"><b>${esc(s.name)}</b>${ext(map(s.lat, s.lon), "Map", "btn")}</div>
 <p>${esc(s.coast)} · City monitoring point · ${Math.abs(s.lat)}° S, ${s.lon}° E</p>
 ${profile ? `<p>${profile[2]} ${ext(beachInfo + profile[1] + "/", "City facilities")}</p>` : ext(beachInfo, "City facilities directory", "row")}
-${this.advice()}
+${this.advice()}${this.safety()}${this.facilities()}
 <section><b>Nearby public toilets</b><p>City locations within 1.2 km, measured in a straight line. Opening hours and access may vary.</p>
 ${s.wc.map(([dist, n, y, x]) => ext(map(y, x), `<span>${esc(n)}<small>≈ ${dist} m · Open map</small></span>`, "row")).join("") || "<p>No nearby pin in the City directory.</p>"}
 ${ext("https://www.capetown.gov.za/local-and-communities/see-all-city-facilities/our-service-facilities/public-toilets/", "Public toilet directory")}</section>
@@ -556,8 +1101,7 @@ ${ext(secret, "Full guide · Secret Cape Town", "row")}`;
     if (
       !Object.hasOwn(d.sites, this.slug) ||
       (!d.selected.includes(this.slug) &&
-        this.tab !== "guide" &&
-        this.tab !== "cams")
+        !["guide", "cams", "atlas"].includes(this.tab))
     )
       this.slug = d.selected[0];
     const select = (keys) =>
@@ -569,7 +1113,7 @@ ${ext(secret, "Full guide · Secret Cape Town", "row")}`;
         .join("");
     const compact = this.c.compact && !this.expanded;
     const ok = Object.keys(sources).filter((k) => d[k] != null).length;
-    this.el.innerHTML = `<header><img alt="" src="${root}icon.png"><div><strong>${esc(this.c.title || "Beach Watch")}</strong><small>CAPE TOWN</small></div><button class="feeds ${ok === 4 ? "" : "warn"}" data-a="dialog:feeds" aria-label="Data sources"><i></i>${ok}/4</button><button class="help" data-a="dialog:sos">${icon("sos", 17)} SOS</button></header>
+    this.el.innerHTML = `<header><img alt="" src="${root}icon.png"><div><strong>${esc(this.c.title || "Beach Watch")}</strong><small>CAPE TOWN</small></div><button class="feeds ${ok === 4 ? "" : "warn"}" data-a="dialog:feeds" aria-label="Data sources"><i></i>${ok}/4</button><button class="bell ${d.phone ? "on" : ""}" aria-label="Phone alerts" data-a="dialog:bell">${icon("bell")}</button><button class="help" data-a="dialog:sos">${icon("sos", 17)} SOS</button></header>
 ${
   compact
     ? ""
@@ -591,6 +1135,7 @@ ${
   compact || this.tab === "coast"
     ? this.hero() +
       this.advice() +
+      (compact ? "" : this.safety()) +
       (compact
         ? '<button class="row" data-a="tab:coast">Explore beaches →</button>'
         : `<div class="line"><b>Compare favourites</b><small>Sea · Wind · Swell</small></div>${d.selected
@@ -603,7 +1148,8 @@ ${
 }
 ${!compact && this.c.compact ? '<button data-a="compact">Collapse</button>' : ""}</main>
 <footer>${ext(city, "City of Cape Town")} · ${ext(meteo, "Open-Meteo")} · ${ext("https://doi.org/10.48670/moi-00016", "Copernicus Marine")}<br>ECMWF · NOAA · DWD · Forecasts in SAST</footer>
-${this.dialog ? `<dialog aria-label="${this.dialog === "sos" ? "Emergency contacts" : "Data sources"}"><div class="line"><b>${this.dialog === "sos" ? "Cape Town" : "Data sources"}</b><button data-a="close" aria-label="Close">${icon("close")}</button></div>${this.dialog === "sos" ? this.sos() : this.status()}</dialog>` : ""}`;
+${this.dialog ? `<dialog aria-label="${this.dialog === "bell" ? "Phone alerts" : this.dialog === "sos" ? "Emergency contacts" : "Data sources"}"><div class="line"><b>${this.dialog === "bell" ? "Phone alerts" : this.dialog === "sos" ? "Cape Town" : "Data sources"}</b><button data-a="close" aria-label="Close">${icon("close")}</button></div>${this.dialog === "bell" ? this.bell() : this.dialog === "sos" ? this.sos() : this.status()}</dialog>` : ""}`;
+    this.pan();
     this.el.querySelector("dialog")?.showModal();
     if (this.tab === "tides" && !this.day) {
       const table = this.el.querySelector(".table"),
@@ -618,6 +1164,6 @@ if (!customElements.get("beach-watch-cape-town")) {
   (window.customCards ??= []).push({
     type: "beach-watch-cape-town",
     name: "Beach Watch Cape Town",
-    description: "Tides, swell, beach notices, public toilets and webcams.",
+    description: "Compare beaches, explore the coast and set phone alerts.",
   });
 }

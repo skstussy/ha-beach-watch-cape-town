@@ -176,6 +176,10 @@ def changes(previous, snapshot):
                 elif field == "sample_date" and value > last[field]:
                     events.append((slug, "sample", values))
                 elif field == "notices" and set(value) - set(last[field]):
-                    events.append((slug, "notice", values))
+                    added = sorted(set(value) - set(last[field]))
+                    events.append((slug, "notice", dict(values, new_notices=added)))
+                    shark = [t for t in added if re.search(r"\bsharks?\b", t, re.I)]
+                    if shark:
+                        events.append((slug, "shark", dict(values, new_notices=shark)))
             last[field] = value
     return events

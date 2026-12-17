@@ -19,10 +19,49 @@ def test_visual_card(tmp_path):
 
         for width in (720, 375, 310):
             p.set_viewport_size({"width": width, "height": 900})
-            for view in ("coast", "tides", "guide", "cams"):
+            for view in ("coast", "tides", "guide", "atlas", "best", "cams"):
                 click("tab:" + view)
                 assert p.locator("ha-card").evaluate("e=>e.scrollWidth<=e.clientWidth+1")
         assert p.locator(".strip[href]").count() == 9
+        click("tab:atlas")
+        assert p.locator("svg image").count() == 1
+        click("layer:wc")
+        click("layer:all")
+        click("zoom:in")
+        p.locator(".sea g").first.press("Enter")
+        assert p.locator("button.row,a.row").count() > 0
+        click("zoom:reset")
+        click("tab:best")
+        assert p.locator(".rank.first").count() == 1
+        assert "Review City notice" in p.locator(".rank").first.locator("xpath=..").inner_text()
+        click("mode:warm")
+        click("next")
+        click("dialog:bell")
+        assert p.locator("form input").count() == 14
+        click("push:test")
+        assert "Preview" in p.locator("output").inner_text()
+        click("close")
+        p.evaluate(
+            """()=>{mock.demo=false;card.h.callWS=async m=>{window.sent=m;return {...mock,phone:m.action==="off"?null:m.phone,watched:m.beaches,events:m.events}}}"""
+        )
+        click("dialog:bell")
+        click("push:save")
+        assert p.evaluate("sent.beaches") == ["tableview"]
+        assert "Alerts saved" in p.locator("output").inner_text()
+        click("push:off")
+        assert p.evaluate("sent.action") == "off"
+        click("close")
+        p.evaluate("""()=>{card.data.now=mock.now="2026-12-17T21:00:00+02:00"}""")
+        click("tab:best")
+        assert "Best beach tomorrow" in p.locator("main").inner_text()
+        p.evaluate("""()=>{card.setConfig({sea_min:26})}""")
+        click("tab:best")
+        assert p.locator(".rank.first").count() == 0
+        click("tab:guide")
+        p.locator(".picker select").select_option("fish-hoek-beach")
+        p.locator("summary").click()
+        assert "Full award" in p.locator("main").inner_text()
+        assert "07:00" in p.locator("details").inner_text()
         click("tab:tides")
         click("day:2")
         assert p.locator("tbody tr").count() == 24
@@ -40,7 +79,7 @@ def test_visual_card(tmp_path):
         click("site:big-bay")
         assert "Big Bay" in p.locator(".hero").inner_text()
         p.evaluate(
-            """()=>{mock.alerts=null;mock.marine=null;mock.snap={};card.setConfig({knots:true,compact:true})}"""
+            """()=>{card.data.alerts=null;card.data.marine=null;card.data.snap={};card.setConfig({knots:true,compact:true})}"""
         )
         assert "unavailable" in p.locator("main").inner_text()
         click("tab:coast")
@@ -50,7 +89,9 @@ def test_visual_card(tmp_path):
             p.evaluate(
                 """()=>{const e=card.constructor.getConfigElement();e.setConfig({});e.hass=card.h;return e.querySelector("ha-form").schema.length}"""
             )
-            == 5
+            == 8
         )
+        click("tab:best")
+        assert p.locator(".rank.first").count() == 0
         assert not errors
         b.close()

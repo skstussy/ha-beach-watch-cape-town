@@ -34,3 +34,18 @@ Local notes are summarised from the City's [beach directory](https://www.capetow
 The [Secret Cape Town webcam guide](https://secretcapetown.co.za/cape-town-webcams/) informed the external camera links. Camera operators retain all rights. The integration does not relay or record video. Availability and viewpoint can change. Maps, camera pages, City information and other external links open only when selected.
 
 Home Assistant requests public City data and sends the selected sampling coordinates to Open-Meteo. These are public beach positions. No GPS permission, analytics or home address is required. Providers see normal connection metadata such as your server IP. The card requests public forecast information from Home Assistant using the authenticated dashboard connection. The offline preview simulates the feeds.
+
+
+## Seasonal data and location layers
+
+The following sources were reviewed on 17 December 2026. These reference notes are bundled with the card and do not cause background requests.
+
+- [City lifeguard roster](https://beachalerts.capetown.gov.za/media/a1od5gjo/ctbeaches_lifeguard_duty_schedule.pdf) for 2026/27. Times refer to designated areas or patrols during the published season. Staffing and exact boundaries require local confirmation.
+- [City Blue Flag announcement](https://www.capetown.gov.za/media-and-news/eight-cape-town-beaches-earn-blue-flag-status-with-four-more-named-pilot-sites/) for 2026/27. Eight beaches were awarded full status and four were named pilots. A designation describes the beach area, not the current sample result.
+- [Shark Spotters programme hours](https://www.capetown.gov.za/city-connect/activities-and-programmes/nature-and-environment/shark-spotters-programme/), [flag system](https://sharkspotters.org.za/safety/spotting/flag-system/) and [sightings](https://sharkspotters.org.za/safety/shark-sightings/). No reliable public, keyless live flag endpoint was verified. The shark alert filter uses the same City notices as the existing coastal trigger. It can miss reports or include unrelated mentions.
+- [City dog zones](https://www.capetown.gov.za/media/yzcj40m4/dogs_and_-horses_on-ctbeaches.pdf), [beach wheelchair programme](https://www.capetown.gov.za/media-and-news/ten-new-free-to-use-beach-wheelchairs-deployed-at-nine-beaches/) and [Surfer’s Corner facilities](https://www.capetown.gov.za/explore-and-enjoy/see-all-city-facilities/our-recreational-facilities/beaches/surfer-s-corner-beach/). The citywide dog chart and some individual facility pages give different seasonal hours. Check signs on arrival.
+- Local Cape relief derived from [Mapzen Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) with GMTED2010 and SRTM from USGS and ETOPO1 from NOAA. See [terrain attribution](https://github.com/tilezen/joerd/blob/master/docs/attribution.md). The base image is shared with Water Watch ZA.
+
+## Notifications
+
+Home Assistant stores opt-in preferences locally by user ID, including the selected phone entry, beaches and event keys. The card offers only uniquely matched mobile notification services registered to that user. Delivery rechecks access and uses Home Assistant's existing Companion App notification service. Messages can include beach names, City notice titles and forecast readings. Your phone's notification settings and push service apply. Switching alerts off clears the saved selection.

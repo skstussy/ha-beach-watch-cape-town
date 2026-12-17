@@ -9,6 +9,7 @@ pytest.importorskip("pytest_homeassistant_custom_component")
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import device_registry as dr
+from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.ha_beach_watch_cape_town import device_trigger
 from custom_components.ha_beach_watch_cape_town.const import DOMAIN, TRIGGERS
@@ -16,7 +17,18 @@ from custom_components.ha_beach_watch_cape_town.model import SAST
 
 
 @pytest.mark.usefixtures("enable_custom_integrations")
-async def test_install(hass, hass_ws_client):
+async def test_install(hass, hass_ws_client, hass_admin_user):
+    phone = MockConfigEntry(
+        domain="mobile_app", data={"device_name": "Test phone", "user_id": hass_admin_user.id}
+    )
+    phone.add_to_hass(hass)
+    received = []
+
+    async def collect(call):
+        received.append(call.data)
+
+    hass.services.async_register("notify", "mobile_app_test_phone", collect)
+
     async def read(self, kind, sites, selected):
         now = datetime.now(UTC)
         stamp = now.astimezone(SAST).strftime("%Y-%m-%dT%H:00")
@@ -61,5 +73,29 @@ async def test_install(hass, hass_ws_client):
             )
             == 18
         )
+        assert data["phones"] == {phone.entry_id: "Test phone"}
+
+        async def request(i, action, **fields):
+            await client.send_json(
+                {"type": DOMAIN + "/dashboard", "id": i, "action": action, **fields}
+            )
+            return (await client.receive_json())["success"]
+
+        assert not await request(2, "test", phone="another")
+        assert await request(3, "test", phone=phone.entry_id)
+        assert not await request(4, "test", phone=phone.entry_id)
+        assert await request(
+            5, "save", phone=phone.entry_id, events=["notice", "shark"], beaches=["tableview"]
+        )
+        feed = entry.runtime_data.feeds["alerts"]
+        row = dict(sites=["tableview"], title="Shark sighting")
+        feed.async_set_updated_data([row])
+        feed.async_set_updated_data([row])
+        await hass.async_block_till_done(wait_background_tasks=True)
+        assert len(received) == 2 and "Shark sighting" in received[-1]["message"]
+        assert await request(6, "off")
+        feed.async_set_updated_data([dict(row, title="New notice")])
+        await hass.async_block_till_done(wait_background_tasks=True)
+        assert len(received) == 2
         assert (await entries.options.async_init(entry.entry_id))["type"] == FlowResultType.FORM
         assert await entries.async_unload(entry.entry_id)

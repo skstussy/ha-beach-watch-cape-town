@@ -17,14 +17,14 @@ async def async_setup(hass, config):
     from homeassistant.components.http import StaticPathConfig
     from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
-    from .dashboard import register
+    from .dashboard import setup
 
     await hass.http.async_register_static_paths(
         [StaticPathConfig(f"/{DOMAIN}", str(Path(__file__).parent / "www"), False)]
     )
     add_extra_js_url(hass, f"/{DOMAIN}/beach-watch.js?v={VERSION}")
     hass.data[DOMAIN] = Client(async_get_clientsession(hass))
-    register(hass)
+    await setup(hass)
     return True
 
 
@@ -40,6 +40,7 @@ class Runtime:
         self.snap = {}
         self.baseline = {}
         self.revision = 0
+        self.last_test = {}
         self.client = hass.data[DOMAIN]
 
     async def read(self, kind):
@@ -62,7 +63,14 @@ class Runtime:
 
         data = self.data()
         self.snap = {slug: current(data, slug, now) for slug in self.selected}
-        for event in changes(self.baseline, self.snap):
+        events = changes(self.baseline, self.snap)
+        if events:
+            from .dashboard import send
+
+            self.entry.async_create_background_task(
+                self.hass, send(self.hass, self, events), "Beach Watch notifications"
+            )
+        for event in events:
             async_dispatcher_send(self.hass, DOMAIN + "_event", *event)
         self.revision += 1
         async_dispatcher_send(self.hass, DOMAIN + "_update")

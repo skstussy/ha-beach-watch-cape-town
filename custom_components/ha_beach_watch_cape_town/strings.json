@@ -47,7 +47,8 @@
       "swell": "Swell reaches 2 m",
       "uv": "UV index reaches 6",
       "sample": "New City water sample",
-      "notice": "New City coastal notice"
+      "notice": "New City coastal notice",
+      "shark": "Shark-related City notice"
     }
   }
 }

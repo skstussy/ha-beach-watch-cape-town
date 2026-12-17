@@ -9,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from custom_components.ha_beach_watch_cape_town.const import DEFAULT, INTERVALS, catalogue  # noqa: E402
+from custom_components.ha_beach_watch_cape_town.const import DEFAULT, INTERVALS, TRIGGERS, catalogue  # noqa: E402
 from custom_components.ha_beach_watch_cape_town.model import SAST, current, turns  # noqa: E402
 
 WEB = ROOT / "custom_components/ha_beach_watch_cape_town/www"
@@ -54,6 +54,11 @@ def demo():
         alerts=[dict(title="Example only · Marker buoy near the wreck", sites=["tableview"])],
     )
     return dict(
+        demo=True,
+        phones={"test": "Demo phone"},
+        watched=[],
+        labels=TRIGGERS,
+        events=["notice", "shark", "wind"],
         sites=sites,
         now=now.isoformat(),
         selected=selected,
@@ -77,8 +82,12 @@ def render(data=None):
         )
 
     css = css.replace("coast.svg", uri("coast.svg", "svg+xml"))
-    js = js.replace("${root}icon.png", uri("icon.png", "png")).replace(
-        '<link rel="stylesheet" href="${root}beach.css?v=0.1.0">', "<style>" + css + "</style>"
+    js = (
+        js.replace("${root}cape.webp", uri("cape.webp", "webp"))
+        .replace("${root}icon.png", uri("icon.png", "png"))
+        .replace(
+            '<link rel="stylesheet" href="${root}beach.css?v=0.2.0">', "<style>" + css + "</style>"
+        )
     )
     return (
         """<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Beach Watch Cape Town · Demo</title>
@@ -110,7 +119,7 @@ if __name__ == "__main__":
         p.on("pageerror", lambda e: print(e))
         p.goto(f.as_uri())
         p.set_default_timeout(3500)
-        for name in ("coast", "guide", "cams", "tides", "mobile"):
+        for name in ("coast", "guide", "cams", "tides", "best", "atlas", "mobile"):
             if name == "mobile":
                 p.set_viewport_size({"width": 375, "height": 940})
             tab = "coast" if name == "mobile" else name
@@ -121,4 +130,6 @@ if __name__ == "__main__":
             p.on("pageerror", lambda e: print(e))
             p.set_content(render(json.loads((dest / "live.json").read_text(encoding="utf8"))))
             p.locator("ha-card").screenshot(path=dest / "real.png")
+            p.locator('button[data-a="tab:best"]').click()
+            p.locator("ha-card").screenshot(path=dest / "real-best.png")
         b.close()
