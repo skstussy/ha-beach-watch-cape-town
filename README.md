@@ -7,7 +7,7 @@
 
 # Beach Watch ZA
 
-**Beach Watch ZA v0.4.0** brings Cape Town and the Garden Route together in one dashboard. Compare conditions, choose an activity and find a daylight window across your favourite beaches. Check tide estimates, read City notices, find a nearby toilet and open a webcam from one Home Assistant card. **No YAML, API keys or paid plans** for personal, non-commercial use.
+**Beach Watch ZA v0.4.1** brings Cape Town and the Garden Route together in one dashboard. Compare conditions, choose an activity and find a daylight window across your favourite beaches. Check tide estimates, read City notices, find a nearby toilet and open a webcam from one Home Assistant card. **No YAML, API keys or paid plans** for personal, non-commercial use.
 
 [User manual](docs/MANUAL.md) · [Sources and limitations](docs/SOURCES.md) · [Releases](https://github.com/skstussy/ha-beach-watch-cape-town/releases)
 
@@ -33,9 +33,13 @@ The guide covers 2026/27 lifeguard hours, patrol-only areas, Blue Flag awards an
 
 <p align="center"><img width="47%" src="docs/tides.png" alt="Tide estimates and hourly forecast"> <img width="47%" src="docs/guide.png" alt="Beach facilities and contact information"></p>
 
+![Garden Route relief map with favourite beaches and forecast summaries](docs/garden-route.png)
+
+The Garden Route overview fits the dashboard width. Filter the map to your favourites or show all 19 beaches, toggle toilets independently and tap a beach below the map to zoom in. Forecast summaries use the readings already loaded for your favourites.
+
 ## Try the interactive demo
 
-[Download the offline demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/0.4.0/Beach-Watch-ZA-0.4.0.html) and open it in your browser. Switch from Big Bay to Wilderness Main Beach to compare regions. Garden Route coverage includes forecasts, tides, local maps and area guides. Check local sources for water quality, flags and restrictions.
+[Download the offline demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/0.4.1/Beach-Watch-ZA-0.4.1.html) and open it in your browser. Switch from Big Bay to Wilderness Main Beach to compare regions. Garden Route coverage includes forecasts, tides, local maps and area guides. Check local sources for water quality, flags and restrictions.
 
 ## Upgrade from Beach Watch Cape Town
 

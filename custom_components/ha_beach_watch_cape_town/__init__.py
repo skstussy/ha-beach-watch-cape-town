@@ -87,6 +87,33 @@ class Runtime:
         )
 
 
+def _remove_stale_beaches(hass, entry, runtime):
+    """Reconcile registered beaches with saved selections, independent of feed availability."""
+    from homeassistant.helpers import device_registry as dr
+    from homeassistant.helpers import entity_registry as er
+
+    devices = dr.async_get(hass)
+    entities = er.async_get(hass)
+    stale = runtime.sites.keys() - set(runtime.selected)
+    for device in list(dr.async_entries_for_config_entry(devices, entry.entry_id)):
+        # Do not remove the hub, merged devices or records owned by other integrations.
+        if len(device.identifiers) != 1:
+            continue
+        domain, slug = next(iter(device.identifiers))
+        if domain != DOMAIN or slug not in stale:
+            continue
+        owner = getattr(device, "config_entry_id", None)
+        if owner is None:
+            if set(device.config_entries) != {entry.entry_id}:
+                continue
+        elif owner != entry.entry_id:
+            continue
+        attached = er.async_entries_for_device(entities, device.id, include_disabled_entities=True)
+        if any(e.config_entry_id != entry.entry_id or e.platform != DOMAIN for e in attached):
+            continue
+        devices.async_remove_device(device.id)
+
+
 async def async_setup_entry(hass, entry):
     from homeassistant.core import callback
     from homeassistant.helpers.event import async_track_time_change
@@ -114,6 +141,7 @@ async def async_setup_entry(hass, entry):
         )
         entry.async_on_unload(coord.async_add_listener(update))
     await hass.config_entries.async_forward_entry_setups(entry, ["sensor"])
+    _remove_stale_beaches(hass, entry, rt)
     entry.async_on_unload(
         async_track_time_change(hass, update, minute=list(range(0, 60, 10)), second=0)
     )

@@ -2,7 +2,7 @@
 
 [Installation](#installation) · [Dashboard](#dashboard) · [Automations](#automations) · [Sources](SOURCES.md)
 
-[Download the v0.4.0 demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/0.4.0/Beach-Watch-ZA-0.4.0.html) and open it in your browser for an interactive walkthrough with fictional forecasts. Pick Wilderness Main Beach or Hartenbos in the beach selector to try the Garden Route. The sample distance uses a central Cape Town reference. The demo does not connect to Home Assistant.
+[Download the v0.4.1 demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/0.4.1/Beach-Watch-ZA-0.4.1.html) and open it in your browser for an interactive walkthrough with fictional forecasts. Pick Wilderness Main Beach or Hartenbos in the beach selector to try the Garden Route. The sample distance uses a central Cape Town reference. The demo does not connect to Home Assistant.
 
 **Already using Beach Watch Cape Town?** Update the existing HACS download, restart Core and refresh the dashboard. Keep the existing integration and cards. The default name changes to Beach Watch ZA. Custom titles are preserved. Choose **Configure** to add beaches from the Garden Route.
 
@@ -14,7 +14,7 @@ For a manual installation, download the numbered ZIP from [Releases](https://git
 
 1. Choose **Settings → Devices & services → Add integration** and search for **Beach Watch ZA**.
 2. Choose one to eight favourites. The defaults cover Tableview, Big Bay, Camps Bay Central, Muizenberg Surfers Corner, Fish Hoek Beach and Strand Lifesaving Club. To include the Garden Route, type **Garden Route** in the favourites selector. Combine the two regions in any order. Existing installations keep their selections.
-3. Confirm the refresh intervals. Home Assistant shares one configuration across your cards. Revisit **Configure** to change favourites or intervals. Changing the favourite list changes the active devices. Review automations that use removed sites.
+3. Confirm the refresh intervals. Home Assistant shares one configuration across your cards. Revisit **Configure** to change favourites or intervals. Beach Watch removes devices and their sensors for deselected beaches on a configuration reload or restart. This includes old entries left behind by earlier releases. Check automations that refer to a removed beach. Re-select the beach to track it again.
 4. Wait for the four sources to load. A source can be unavailable while the other views continue working.
 
 ## Dashboard
@@ -70,7 +70,11 @@ A good forecast match cannot confirm water quality, lifeguard presence or swimmi
 
 **Google Maps · Satellite** opens a close-up centred on the selected position. **Open pin** opens a coordinate marker. Both links work for beaches and toilets. Use the toilet list to focus the map on a named facility, or use **Pin** to go directly to its coordinates. Distances are straight-line estimates. Sampling points can be offshore. Never use a sample pin as an entrance or a driving destination.
 
-Garden Route maps offer favourites, toilets and all sites. Toilet locations there come from OpenStreetMap and may have restricted access. In Cape Town, favourites, notices and toilets start on. Toggle the other layers independently. The selected beach remains a reference point even with layers off. Coral marks City notices. The count shows visible locations including those inside groups. Blue Flag includes pilots. Spotters and wheelchairs indicate area programmes. Roads and shoreline are simplified local reference data. Confirm access and routes on site.
+For the Garden Route choose **Whole coast** for the shaded relief map. **Favourites** shows your forecast beaches. Turn on **All sites** for all 19, including beaches without a forecast. The selected beach stays visible even when both filters are off. **Toilets** starts off in the regional overview and can be switched independently. Once changed, its setting follows you between zoom levels. The count separates beaches from toilets.
+
+Swipe the strip below the map to browse visible beaches from west to east. Forecast favourites show sea temperature and wind. Choose a beach to open the street view, or tap a group of pins and pick a specific location. Zoom in to pan. Use the centre button to return to the selected beach.
+
+Toilet locations there come from OpenStreetMap and may have restricted access. In Cape Town, favourites, notices and toilets start on. Toggle the other layers independently. The selected beach remains a reference point even with layers off. Coral marks City notices. The count shows visible locations including those inside groups. Blue Flag includes pilots. Spotters and wheelchairs indicate area programmes. Roads and shoreline are simplified local reference data. Confirm access and routes on site.
 
 ![Beach close-up with local street detail and Google Maps links](atlas.png)
 

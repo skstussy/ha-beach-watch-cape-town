@@ -587,15 +587,22 @@ ${finite(dir) ? `<g class="needle" style="--angle:${dir}deg"><path d="M90 139 75
       else if (plan.notes?.length)
         warnings.push(...plan.notes.map((n) => n.title));
       else if (!plan.notes) warnings.push("City notices unavailable.");
+      let windReason = "";
       if (r.shore.off && windSport(this.activity))
-        warnings.push("Offshore component · Excluded from session matches.");
-      if (
+        windReason = "Offshore wind component";
+      else if (
         kiters.includes(this.activity) &&
         r.shore.delta !== null &&
         r.shore.delta <= 30
       )
-        warnings.push("Direct onshore wind · Excluded from session matches.");
-      if (plan.reason && !warnings.includes(plan.reason))
+        windReason = "Direct onshore wind";
+      if (windReason)
+        warnings.push(windReason + " · Excluded from session matches.");
+      if (
+        plan.reason &&
+        plan.reason !== windReason &&
+        !(plan.reason === "City notices unavailable" && !plan.notes)
+      )
         warnings.push(plan.reason);
       return warnings.length
         ? `<div class="caveat">${icon("alert", 18)}<span>${warnings.map(esc).join("<br>")}</span></div>`

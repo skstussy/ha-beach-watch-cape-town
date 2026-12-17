@@ -27,7 +27,7 @@ def test_activity_planner():
             if url.path == "/":
                 return route.fulfill(
                     content_type="text/html",
-                    body="""<beach-watch-cape-town></beach-watch-cape-town><script type="module" src="/ha_beach_watch_cape_town/beach-watch.js?v=0.4.0"></script>""",
+                    body="""<beach-watch-cape-town></beach-watch-cape-town><script type="module" src="/ha_beach_watch_cape_town/beach-watch.js?v=0.4.1"></script>""",
                 )
             asset = url.path.split("/")[-1]
             fetched.append(asset)
@@ -99,6 +99,19 @@ def test_activity_planner():
             "Thunderstorms forecast",
             "Incomplete forecast",
         ]
+        for angle, phrase in [(184, "Direct onshore wind"), (4, "Offshore wind component")]:
+            warnings = p.evaluate(
+                """angle=>{
+                const a=mock.air[card.slug],orig=structuredClone(a.hours)
+                Object.values(a.hours).forEach(r=>r.wind_direction_10m=angle)
+                card.draw()
+                const message=card.el.querySelector(".caveat").innerText
+                a.hours=orig
+                return message
+            }""",
+                angle,
+            )
+            assert warnings.count(phrase) == 1 and "Excluded from session matches" in warnings
         assert p.evaluate("""()=>{
             const k=card.slug; card.activeSport="swim"
             Object.values(mock.air[k].hours).forEach(r=>Object.assign(r,{wind_speed_10m:12,wind_gusts_10m:18}))
@@ -124,6 +137,50 @@ def test_activity_planner():
         click("zoom:coast")
         assert p.locator(".layers button").count() == 3
         assert "City" not in p.locator("main").inner_text()
+        # The HA host can be inline. Use the actual card width for SVG hit boxes.
+        p.evaluate("card.style.display='inline'")
+
+        def check_map(total):
+            p.wait_for_function(
+                """total=>{
+              const el=card.el,svg=el.querySelector(".sea>svg")
+              return svg && Math.abs(svg.viewBox.baseVal.width-svg.clientWidth)<4 &&
+                el.querySelectorAll(".shoreStop").length===total
+            }""",
+                arg=total,
+            )
+            assert p.locator(".overviewCount").inner_text().startswith(f"{total} beach")
+            assert p.locator(".sea image").count() == 1
+            assert p.evaluate("card.el.scrollWidth <= card.el.clientWidth+1")
+
+        check_map(2)
+        assert "Wilderness" in p.locator(".shoreRail").inner_text()
+        assert "Hartenbos" in p.locator(".shoreRail").inner_text()
+        assert p.locator(".sea .centreDot").count() == 2
+        assert "WC" not in p.locator(".overviewCount").inner_text()
+        click("layer:all")
+        check_map(19)
+        click("layer:wc")
+        assert "24 WC" in p.locator(".overviewCount").inner_text()
+        click("layer:wc")
+        click("layer:all")
+        check_map(2)
+        click("layer:fav")
+        check_map(1)
+        click("layer:fav")
+        for width in (310, 375, 720, 1030):
+            p.set_viewport_size({"width": width, "height": 920})
+            check_map(2)
+            assert p.locator(".sea").bounding_box()["height"] < 360
+        click("locate:gr-hartenbos")
+        assert "Hartenbos" in p.locator(".mapInfo").inner_text()
+        click("zoom:coast")
+        check_map(2)
+        click("zoom:in")
+        assert p.locator(".sea .relief").count() == 1
+        click("zoom:reset")
+        assert p.locator(".sea .relief").count() == 0
+        assert "garden-relief.webp" in fetched
         p.locator(".picker select").select_option("tableview")
         p.locator(".sea g[stroke-linejoin] path").first.wait_for(state="attached")
         assert fetched.count("shore.json") == 1

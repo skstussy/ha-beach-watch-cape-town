@@ -1,4 +1,4 @@
-import { buildSessions, sports } from "./activities.js?v=0.4.0";
+import { buildSessions, sports } from "./activities.js?v=0.4.1";
 const root = "/ha_beach_watch_cape_town/",
   city = "https://beachalerts.capetown.gov.za",
   secret = "https://secretcapetown.co.za/cape-town-webcams/",
@@ -393,6 +393,73 @@ const satellite = (p) =>
   "https://www.google.com/maps/@?api=1&map_action=map&center=" +
   encodeURIComponent(p.lat + "," + p.lon) +
   "&zoom=18&basemap=satellite";
+// Offline hillshade in the same metre grid as the streets. Trace only the
+// open coastline, excluding the two northern corners of the OSM crop.
+let gardenEdge;
+function gardenBackdrop(features, w, h, cx, cy, scale) {
+  const sx = w / 2 - cx * scale,
+    sy = h / 2 - cy * scale;
+  if (!gardenEdge) {
+    const land = features.find((f) => f[0] === "land");
+    if (land) {
+      const nodes = land[5].slice(1).split(" ");
+      const north = nodes.findIndex((p) => p.endsWith("," + land[2]));
+      if (north >= 0) {
+        const edge = nodes
+          .slice(north)
+          .concat(nodes.slice(0, north))
+          .filter((p) => !p.endsWith("," + land[2]));
+        gardenEdge = "M" + edge.join(" ");
+      }
+    }
+  }
+  return `<g class="relief" pointer-events="none">
+  <image href="${root}garden-relief.webp" x="${sx + 135000 * scale}" y="${sy - 120000 * scale}" width="${410000 * scale}" height="${220000 * scale}" preserveAspectRatio="none"/>
+  <g transform="translate(${sx} ${sy}) scale(${scale})" stroke-linejoin="round" fill="none">
+  ${gardenEdge ? `<path d="${gardenEdge}" stroke="#67ffde" stroke-opacity=".16" stroke-width="${7 / scale}"/><path d="${gardenEdge}" stroke="#a0ede1" stroke-width="${1.1 / scale}"/>` : ""}</g>
+  </g>`;
+}
+
+function gardenLabels(sites, xy, reserve, w, h, scale) {
+  let labels = "";
+  for (const [k, name] of [
+    ["knysna", "Knysna"],
+    ["santos", "Mossel Bay"],
+    ["stilbaai", "Stilbaai"],
+    ["central", "Plettenberg Bay"],
+    ["witsand", "Witsand"],
+    ["wilderness", "Wilderness"],
+    ["valley", "Nature\u2019s Valley"],
+    ["myoli", "Sedgefield"],
+    ["herolds", "Herolds Bay"],
+  ]) {
+    const s = sites["gr-" + k];
+    if (!s) continue;
+    const [x, y] = xy(s.lon, s.lat);
+    if (reserve(x, y - 14, name.length * 6.8 + 6, 19))
+      labels += `<text class="place" x="${x}" y="${y - 10}">${name}</text>`;
+  }
+  const ox = w * 0.55,
+    oy = h * 0.77;
+  if (scale < 0.01 && reserve(ox, oy, 140, 18))
+    labels += `<text class="ocean" x="${ox}" y="${oy + 4}">INDIAN OCEAN</text>`;
+  return labels;
+}
+
+function beachRail(points, target, data, wind) {
+  const beaches = points.filter((p) => p.k).sort((a, b) => a.lon - b.lon);
+  if (!beaches.length) return "";
+  return `<div class="shoreRail" role="group" aria-label="Beaches in view, west to east">${beaches
+    .map((p) => {
+      const v = data.snap[p.k],
+        temp = v?.sea_surface_temperature;
+      return `<button class="shoreStop" data-a="locate:${p.id}" aria-label="Zoom to ${esc(p.name)}" aria-current="${p.id === target.id}">
+    <span>${esc(p.name.split(" · ")[0])}</span>
+    <small>${v ? `<b>${fmt(temp, "°C")}</b> · ${wind(v.wind_speed_10m)}` : esc(p.district) + " · Map"}</small></button>`;
+    })
+    .join("")}</div>`;
+}
+
 function shoreline(w, h, cx, cy, scale, reserve, features) {
   const fills = {
     land: "#193749",
@@ -692,6 +759,10 @@ ${
   }
   mapAction(cmd, v) {
     if (cmd === "layer") {
+      if (this.s.region && v === "wc") {
+        if (this.zoom <= -3 && !this.explicitWC) this.layers.delete("wc");
+        this.explicitWC = true;
+      }
       this.layers.has(v) ? this.layers.delete(v) : this.layers.add(v);
       this.cluster = null;
       if (!this.layers.has("wc") && this.pin?.startsWith("wc-"))
@@ -703,7 +774,7 @@ ${
       else if (v === "coast") {
         this.zoom = -6;
         this.centre = this.s.region
-          ? project(22.21, -34.21)
+          ? project(22.19, -34.12)
           : project(18.59, -33.915);
         this.pin = this.slug;
       } else this.zoom = clamp(this.zoom + (v === "in" ? 1 : -1), -6, 4);
@@ -726,7 +797,11 @@ ${
     if (!p) return;
     this.cluster = null;
     this.pin = p.id;
-    if (p.k) this.slug = p.k;
+    if (p.k) {
+      this.slug = p.k;
+      this.chosenHour = null;
+      this.chartOrigin = null;
+    }
     this.centre = project(p.lon, p.lat);
     this.zoom = p.k ? 0 : 1;
   }
@@ -735,19 +810,45 @@ ${
     const gr = !!this.s.region,
       features = gr ? gardenMap : shore;
     const d = this.data,
-      a = (this.layers ??= new Set(["fav", "alert", "wc"]));
+      overview = gr && this.zoom === -6,
+      regional = gr && this.zoom <= -3;
+    const a = new Set((this.layers ??= new Set(["fav", "alert", "wc"])));
+    // Default to a clean regional overview until facilities are requested.
+    if (regional && !this.explicitWC) a.delete("wc");
+    const cardWidth =
+      this.el.clientWidth || this.atlasWidth || this.clientWidth || 360;
     const w = Math.max(
-        245,
-        Math.floor(this.clientWidth - (this.clientWidth > 570 ? 40 : 26)),
-      ),
-      h = w < 470 ? 364 : clamp(Math.round(w * 0.61), 385, 490);
+      245,
+      Math.floor(cardWidth - (cardWidth > 570 ? 40 : 26)),
+    );
+    const h = overview
+      ? Math.min(
+          clamp(Math.round(w * 0.41), 188, 348),
+          Math.floor((w - 56) * 0.83),
+        )
+      : regional
+        ? clamp(Math.round(w * 0.49), 238, 376)
+        : w < 470
+          ? 364
+          : clamp(Math.round(w * 0.61), 385, 490);
+    const localScale = Math.min(w / 1970, h / 2080);
+    const fit = Math.min((w - 56) / 255000, (h - 72) / 56000);
+    const scale = (this.mapScale = regional
+      ? fit * (localScale / 4 / fit) ** ((this.zoom + 6) / 4)
+      : this.zoom === -6
+        ? Math.min((w - 62) / 55500, (h - 66) / 73000)
+        : localScale * 2 ** this.zoom);
+    if (overview) this.centre = project(22.19, -34.12);
+    // Keep the entire viewport on the bundled hillshade while zooming or panning.
+    if (regional) {
+      const dx = w / (2 * scale),
+        dy = h / (2 * scale);
+      this.centre = [
+        clamp(this.centre[0], 135000 + dx, 545000 - dx),
+        clamp(this.centre[1], -120000 + dy, 100000 - dy),
+      ];
+    }
     const [cx, cy] = this.centre;
-    const scale = (this.mapScale =
-      this.zoom === -6
-        ? gr
-          ? Math.min((w - 70) / 255000, (h - 66) / 54000)
-          : Math.min((w - 62) / 55500, (h - 66) / 73000)
-        : Math.min(w / 1970, h / 2080) * 2 ** this.zoom);
     let xy = (x, y) => {
       const [u, v] = project(x, y);
       return [w / 2 + (u - cx) * scale, h / 2 + (v - cy) * scale];
@@ -768,12 +869,12 @@ ${
               ? d.selected.includes(k)
               : t === "all" || info[t]),
       );
-      if (kind || k === this.slug || (gr && this.zoom === -6))
+      if (kind || k === this.slug)
         points.push({
           ...s,
           k,
           id: k,
-          t: kind || (k === this.slug ? "selected" : "all"),
+          t: kind || "selected",
           alerts,
           info,
         });
@@ -789,7 +890,7 @@ ${
       points.find((p) => p.k === this.slug);
     const groups = (this.groups = []),
       occupied = [
-        [w - 60, 0, w, 152],
+        regional ? [0, 0, 42, 49] : [w - 60, 0, w, 152],
         [0, h - 32, w, h],
       ];
     function reserve(x, y, b, d) {
@@ -813,7 +914,7 @@ ${
         ? 0
         : p.k === this.slug
           ? 1
-          : p.t === "alert"
+          : p.t === "alert" || (regional && p.t === "fav")
             ? 2
             : p.t === "wc"
               ? 4
@@ -873,7 +974,12 @@ ${
                 ? p.name.replace(/ Public (Toilet|Ablution).*| \(.*/i, "")
                 : ""
               : p.name;
-          if (n > 1 && !selected) name = "";
+          if (regional && p.k)
+            name = name
+              .split(" · ")[0]
+              .replace(" Main Beach", "")
+              .replace(" Beach", "");
+          if (n > 1 && !selected && (!regional || p.t === "wc")) name = "";
           if (name.length > (w < 390 ? 23 : 32))
             name = name.slice(0, w < 390 ? 21 : 30) + "…";
           const width = name.length * 7.1 + 18;
@@ -884,6 +990,14 @@ ${
               [0, 38],
               [width / 2 + 23, 0],
               [-width / 2 - 23, 0],
+              ...(regional
+                ? [
+                    [width / 2 - 12, -35],
+                    [12 - width / 2, -35],
+                    [width / 2 - 12, 35],
+                    [12 - width / 2, 35],
+                  ]
+                : []),
             ].find(([u, v]) => reserve(x + u, y + v, width + 4, 27));
           return `<g role="button" tabindex="0" aria-label="${esc(list.map((p) => p.name).join(", "))}" data-a="pin:${i}" transform="translate(${x} ${y})">
       <title>${esc(list.map((p) => p.name).join(" · "))}</title>
@@ -895,14 +1009,10 @@ ${
         .join("");
     let base, credit;
     if (features && (gr || this.zoom >= -2)) {
-      base = shoreline(w, h, cx, cy, scale, reserve, features);
-      if (gr && this.zoom === -6)
-        base +=
-          '<text class="town" x="' +
-          w / 2 +
-          '" y="' +
-          h * 0.82 +
-          '">INDIAN OCEAN</text>';
+      base = regional
+        ? gardenBackdrop(features, w, h, cx, cy, scale) +
+          gardenLabels(d.sites, xy, reserve, w, h, scale)
+        : shoreline(w, h, cx, cy, scale, reserve, features);
       credit = ext(
         "https://www.openstreetmap.org/copyright",
         "© OpenStreetMap contributors",
@@ -930,7 +1040,10 @@ ${
       credit = "Garden Route";
     }
     let bar =
-      [5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000]
+      [
+        5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000,
+        100000,
+      ]
         .filter((m) => m * scale < Math.min(93, w * 0.31))
         .at(-1) || 5;
     let meta = target.k
@@ -946,9 +1059,10 @@ ${
         ? "Mapped toilet · Check access"
         : "Public toilet · City facility";
     let members = points.filter((p) => this.cluster?.includes(p.id));
-    return `<div class="maphead"><div class="switcher"><button data-a="zoom:reset" aria-pressed="${this.zoom >= -2}">Beach</button><button data-a="zoom:coast" aria-pressed="${this.zoom < -2}">Whole coast</button></div><small>${groups.reduce((n, g) => n + g.list.length, 0)} in view</small></div>
-    <div class="sea"><svg viewBox="0 0 ${w} ${h}" aria-label="Map around ${esc(this.s.name)}" role="group">${base}${pins}</svg>
-    <div class="tools">${[
+    const visible = groups.flatMap((g) => g.list);
+    const count = visible.filter((p) => p.k).length,
+      facilities = visible.length - count;
+    const controls = `<div class="tools">${[
       ["in", "Zoom in", "+"],
       ["out", "Zoom out", "−"],
       ["reset", "Centre on beach", icon("guide")],
@@ -957,23 +1071,29 @@ ${
         ([k, n, c]) =>
           `<button data-a="zoom:${k}" aria-label="${n}" ${(k === "in" && this.zoom === 4) || (k === "out" && this.zoom === -6) ? "disabled" : ""}>${c}</button>`,
       )
-      .join("")}</div>
-    <span class="scale" style="width:${bar * scale}px">${bar >= 1000 ? bar / 1000 + " km" : bar + " m"}</span><small>${credit}</small></div>
-    ${(gr || this.zoom >= -2) && !features ? `<small>${this.streetError ? "Street detail unavailable" : "Loading local street detail…"}</small>` : ""}
-    <div class="mapInfo"><div class="caption"><div class="tag">${target.k ? (gr ? "Beach reference point" : "Beach sampling point") : "Public toilet"}</div><b>${esc(target.name)}</b><small>${esc(meta)}</small></div>
-    <div class="maplinks">${ext(satellite(target), "Google Maps · Satellite", "btn satellite")}${ext(map(target.lat, target.lon), "Open pin", "btn")}${target.k ? `<button class="btn" data-a="details:${target.k}">Guide ${icon("arrow", 13)}</button>` : ""}</div></div>
-    ${(target.alerts || []).map((n) => ext(city + "/alerts-dashboard/", icon("alert") + esc(n.title), "strip warn")).join("")}
-    ${members.length > 1 ? `<h4>Zoomed group · Choose a location</h4>${members.map((p) => `<button class="row" data-a="locate:${p.id}">${esc(p.name)}${icon("guide")}</button>`).join("")}` : ""}
-    <div class="layers">${Object.entries(layers)
+      .join("")}</div>`;
+    const toggles = `<div class="layers">${Object.entries(layers)
       .filter(([k]) => !gr || ["fav", "all", "wc"].includes(k))
       .map(
         ([k, [v, c]]) =>
           `<button data-a="layer:${k}" aria-pressed="${a.has(k)}"><i style="--dot:${c}"></i>${v}</button>`,
       )
-      .join("")}</div>
+      .join("")}</div>`;
+    return `<div class="maphead ${regional ? "regionHead" : ""}"><div class="switcher"><button data-a="zoom:reset" aria-pressed="${this.zoom >= -2}">Beach</button><button data-a="zoom:coast" aria-pressed="${this.zoom < -2}">Whole coast</button></div>${regional ? controls : `<small>${visible.length} in view</small>`}</div>
+    ${regional ? toggles : ""}
+    <div class="sea ${regional ? "wide" : ""} ${overview ? "overview" : ""}"><svg viewBox="0 0 ${w} ${h}" aria-label="${overview ? "Garden Route coast" : "Map around " + esc(this.s.name)}" role="group">${base}${pins}</svg>
+    ${regional ? '<span class="north" aria-label="North is up">N<svg viewBox="0 0 18 20"><path fill="#e4fffc" d="M9 1 17 19 9 14 1 19Z"/><path fill="#52cfbf" d="M9 1 17 19 9 14Z"/></svg></span>' : controls}
+    <span class="scale" style="width:${bar * scale}px">${bar >= 1000 ? bar / 1000 + " km" : bar + " m"}</span><small>${regional ? "Mapzen · " : ""}${credit}</small></div>
+    ${regional ? `<div class="overviewCount"><b>${count} ${count === 1 ? "beach" : "beaches"} in view${facilities ? " · " + facilities + " WC" : ""}</b><small>${count > 1 ? "West → East" : "Garden Route"}</small></div>${beachRail(visible, target, d, (v) => this.wind(v))}` : ""}
+    ${(gr || this.zoom >= -2) && !features ? `<small>${this.streetError ? "Street detail unavailable" : "Loading local street detail…"}</small>` : ""}
+    <div class="mapInfo"><div class="caption"><div class="tag">${target.k ? (gr ? "Beach reference point" : "Beach sampling point") : "Public toilet"}</div><b>${esc(target.name)}</b><small>${esc(meta)}</small></div>
+    <div class="maplinks">${ext(satellite(target), "Google Maps · Satellite", "btn satellite")}${ext(map(target.lat, target.lon), "Open pin", "btn")}${target.k ? `<button class="btn" data-a="details:${target.k}">Guide ${icon("arrow", 13)}</button>` : ""}</div></div>
+    ${(target.alerts || []).map((n) => ext(city + "/alerts-dashboard/", icon("alert") + esc(n.title), "strip warn")).join("")}
+    ${members.length > 1 ? `<h4>Zoomed group · Choose a location</h4>${members.map((p) => `<button class="row" data-a="locate:${p.id}">${esc(p.name)}${icon("guide")}</button>`).join("")}` : ""}
+    ${regional ? "" : toggles}
     ${a.has("wc") ? `<h4>Toilets near ${esc(this.s.name)}</h4>${nearby.map((p) => `<div class="facility"><button data-a="locate:${p.id}"><b>WC</b><span>${esc(p.name)}<small>≈ ${p.dist} m straight line · Show on map</small></span></button>${ext(map(p.lat, p.lon), "Pin", "btn")}</div>`).join("") || "<p>No mapped toilet listed within 1.2 km.</p>"}` : ""}
     ${!gr && a.has("alert") && (!d.alerts || d.alerts.some((n) => !n.sites.length)) ? ext(city + "/alerts-dashboard/", "Check unavailable or unmapped notices", "strip warn") : ""}
-    <p>Drag to pan. Tap a group to zoom. The selected beach stays visible with layers off. ${gr ? "Coastal points are approximate. Check access locally." : "Sampling points can be offshore. Check access locally. Blue Flag includes pilots."}</p>`;
+    <p>${overview ? "Zoom in to pan." : "Drag to pan."} Tap a group to zoom. The selected beach stays visible with layers off. ${gr ? "Coastal points are approximate. Check access locally." : "Sampling points can be offshore. Check access locally. Blue Flag includes pilots."}</p>`;
   }
   pan() {
     const el = this.el.querySelector(".sea>svg");
@@ -985,7 +1105,7 @@ ${
       !this.loadingShore
     ) {
       this.loadingShore = true;
-      pendingGarden ??= fetch(root + "garden.json?v=0.4.0")
+      pendingGarden ??= fetch(root + "garden.json?v=0.4.1")
         .then((r) => {
           if (!r.ok) throw Error("Map unavailable");
           return r.json();
@@ -1007,7 +1127,7 @@ ${
     }
     if (!this.s.region && !shore && !this.streetError && !this.loadingShore) {
       this.loadingShore = true;
-      pendingShore ??= fetch(root + "shore.json?v=0.4.0")
+      pendingShore ??= fetch(root + "shore.json?v=0.4.1")
         .then((r) => {
           if (!r.ok) throw Error("Shore data unavailable");
           return r.json();
@@ -1027,6 +1147,7 @@ ${
             this.draw();
         });
     }
+    if (this.s.region && this.zoom === -6) return;
     el.onpointerdown = (e) => {
       if (!e.isPrimary || e.button !== 0) return;
       const [cx, cy] = this.centre,
@@ -1068,7 +1189,7 @@ class Beach extends Planner {
   constructor() {
     super();
     this.attachShadow({ mode: "open" });
-    this.shadowRoot.innerHTML = `<link rel="stylesheet" href="${root}beach.css?v=0.4.0"><ha-card></ha-card>`;
+    this.shadowRoot.innerHTML = `<link rel="stylesheet" href="${root}beach.css?v=0.4.1"><ha-card></ha-card>`;
     this.el = this.shadowRoot.querySelector("ha-card");
     this.el.addEventListener("click", (e) =>
       this.click(e.target.closest("[data-a]")?.dataset.a),

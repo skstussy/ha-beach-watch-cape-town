@@ -9,6 +9,7 @@ pytest.importorskip("pytest_homeassistant_custom_component")
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.ha_beach_watch_cape_town import device_trigger
@@ -107,5 +108,47 @@ async def test_install(hass, hass_ws_client, hass_admin_user):
         feed.async_set_updated_data([dict(row, title="New notice")])
         await hass.async_block_till_done(wait_background_tasks=True)
         assert len(received) == 2
-        assert (await entries.options.async_init(entry.entry_id))["type"] == FlowResultType.FORM
+        registry = dr.async_get(hass)
+        entities = er.async_get(hass)
+
+        def active():
+            return {d.id for d in dr.async_entries_for_config_entry(registry, entry.entry_id)}
+
+        def sensors(device):
+            return {
+                e.entity_id
+                for e in er.async_entries_for_device(
+                    entities, device.id, include_disabled_entities=True
+                )
+            }
+
+        original = active()
+        assert len(original) == 3
+        kept = sensors(beach)
+        removed = sensors(garden)
+        assert len(removed) == 15 and len(kept) == 17
+
+        async def choose(beaches):
+            form = await entries.options.async_init(entry.entry_id)
+            assert form["type"] == FlowResultType.FORM
+            result = await entries.options.async_configure(
+                form["flow_id"], dict(config, beaches=beaches)
+            )
+            assert result["type"] == FlowResultType.CREATE_ENTRY
+            await hass.async_block_till_done(wait_background_tasks=True)
+            assert entry.state == ConfigEntryState.LOADED
+
+        await choose(["tableview"])
+        assert active() == original - {garden.id}
+        assert sensors(beach) == kept
+        assert all(entities.async_get(eid) is None for eid in removed)
+        await choose(["tableview", "gr-wilderness"])
+        assert active() == original
+        assert sensors(garden) == removed
+        # Reproduce an upgrade with a stale device already in the registry.
+        entries.async_update_entry(entry, options=dict(config, beaches=["gr-wilderness"]))
+        assert await entries.async_reload(entry.entry_id)
+        await hass.async_block_till_done(wait_background_tasks=True)
+        assert active() == original - {beach.id}
+        assert sensors(garden) == removed
         assert await entries.async_unload(entry.entry_id)

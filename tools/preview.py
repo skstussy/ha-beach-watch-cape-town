@@ -116,9 +116,10 @@ def render(data=None):
     css = css.replace("session.svg", uri("session.svg", "svg+xml"))
     js = (
         js.replace("${root}cape.webp", uri("cape.webp", "webp"))
+        .replace("${root}garden-relief.webp", uri("garden-relief.webp", "webp"))
         .replace("${root}icon.png", uri("icon.png", "png"))
         .replace(
-            '<link rel="stylesheet" href="${root}beach.css?v=0.4.0">', "<style>" + css + "</style>"
+            '<link rel="stylesheet" href="${root}beach.css?v=0.4.1">', "<style>" + css + "</style>"
         )
     )
     if (WEB / "shore.json").exists():
@@ -152,7 +153,7 @@ if __name__ == "__main__":
     dest = ROOT / "dist"
     dest.mkdir(exist_ok=True)
     (ROOT / "docs").mkdir(exist_ok=True)
-    f = dest / "Beach-Watch-ZA-0.4.0.html"
+    f = dest / "Beach-Watch-ZA-0.4.1.html"
     f.write_text(render(), encoding="utf8")
     with sync_playwright() as pw:
         b = pw.chromium.launch()
@@ -175,6 +176,12 @@ if __name__ == "__main__":
         p.locator('nav button[data-a="tab:atlas"]').click()
         p.set_viewport_size({"width": 375, "height": 940})
         p.locator("ha-card").screenshot(path=dest / "phone-atlas.png")
+        p.locator('[data-a="zoom:coast"]').click()
+        p.locator("ha-card").screenshot(path=dest / "gr-mobile.png")
+        p.set_viewport_size({"width": 750, "height": 980})
+        p.locator("ha-card").screenshot(path=ROOT / "docs/garden-route.png")
+        p.locator('[data-a="layer:all"]').click()
+        p.locator("ha-card").screenshot(path=dest / "gr-all.png")
         if (dest / "live4.json").exists():
             p = b.new_page(viewport={"width": 680, "height": 920})
             p.on("pageerror", lambda e: print(e))
