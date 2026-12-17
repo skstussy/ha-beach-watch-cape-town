@@ -1,0 +1,79 @@
+// Local, decorative illustrations. Site groups share a silhouette, not a geographic view.
+function headland(site) {
+  if (!site.region && site.coast === "Atlantic")
+    return `<g transform="translate(133 14) scale(.8 .91)">
+<path fill="url(#rock)" d="M-176 166Q52 105 192 124L312 117l46 13 41-12 24-16 11-20 8 13 24 11 18-21 7-12 20 1 11-2 34 2 17-1 11 2 10 27 18 13 26 16 18 1 13-15 10-4 16-25 5 4 11 20 12 8 11 13 31-11 15 5 20 12 22 4v53H0Z"/>
+<path fill="var(--shade)" d="m321 157 97-36 16-39-7 36 32 12 34-56-9 39 17 13 14-46-4 46 18 3 12-48 2 46 12-18 2-25 11 43 15-51 5 46 63 22 39-24 15-32-6 41 30 11 33-12 41 15v31H300Z"/>
+</g>`;
+  if (["West Coast", "Northern Cape"].includes(site.region))
+    return `<path fill="url(#rock)" d="M320 157Q467 136 561 146T705 134Q761 121 821 127V160Z"/>
+<path fill="var(--shade)" d="M623 158l69-14 18-7 24-2 19 4 18-5 42 3v26Z"/>
+<g transform="translate(727 135)"><path fill="#e5e6cf" d="M-9 1l4-44H5L9 1Z"/><path fill="#b84542" d="M-7-20H7l1 11H-8Zm2-21H5l1 11H-6Z"/><path fill="var(--ink)" d="M-9-42h18v-4H-9Zm1-14 8-7 8 7Z"/><path fill="#ffdf98" d="M-5-55H5v9H-5Z"/><path d="M-6-50l-148-15L-6-47Z" fill="#fff7c9" opacity=".25"/></g>`;
+  if (site.region === "KwaZulu-Natal" && site.district === "eThekwini")
+    return `<path fill="url(#rock)" d="M440 156Q535 115 630 129L800 108V164H440Z"/>
+<path fill="var(--shade)" d="M567 159v-18h13v-22h12v21h12v-7h16v-29h9v-4h5v41h11v-19h19v-9h17v22h12V84h6v-7h3v7h7v49h12v-15h5V95h11v31h16v-19h22v21h25v35Z"/>
+<path d="M592 126V145M629 110V145M697 91V144M705 102V149M732 100V150M768 111V150" stroke="#ffc692" opacity=".7" stroke-width="3" stroke-dasharray="2 5"/>
+<path d="M637 166H800m-156 1v8m24-8v8m24-8v8m24-8v8m24-8v8m24-8v8" stroke="var(--ink)" stroke-width="3" transform="translate(0 -18)"/>`;
+  const dunes = site.region?.startsWith("K");
+  return `<path fill="url(#rock)" d="${dunes ? "M300 160Q440 115 601 139T800 95V165H300Z" : "M310 160L470 122 510 125 575 99 606 92 631 114 671 122 712 102 740 78 763 76 800 57V165H310Z"}"/>
+<path fill="var(--shade)" d="M350 159Q480 125 536 132T625 144L672 135 713 131 755 115 773 116 800 107V164Z"/>
+<path fill="var(--ink)" d="M666 161L706 147 721 148 730 135 776 124 800 127V165Z"/>`;
+}
+
+export function lightAt(now, sun) {
+  const rise = sun?.[0]?.slice(0, 16),
+    set = sun?.[1]?.slice(0, 16);
+  if (!rise || !set || rise >= set) return "unknown";
+  return now >= rise && now < set ? "day" : "night";
+}
+
+export function panorama(site, light, code) {
+  const night = light === "night",
+    clear = light !== "unknown" && code != null && code <= 2;
+  const sky = night
+    ? ["#071938", "#344576", "#ab7898"]
+    : clear
+      ? ["#1877af", "#5ec9de", "#ffe3ac"]
+      : ["#34536e", "#8eaec3", "#e5dcd1"];
+  const sea = night
+    ? ["#285782", "#146279", "#071f3c"]
+    : ["#2d8dac", "#26c3b4", "#065580"];
+  const gradient = (id, cols) =>
+    `<linearGradient id="${id}" x2="0" y2="1">${cols.map((c, i) => `<stop offset="${i / (cols.length - 1)}" stop-color="${c}"/>`).join("")}</linearGradient>`;
+  const stars = Array.from(
+    { length: 39 },
+    (_, i) =>
+      `<circle cx="${405 + ((i * 137) % 390)}" cy="${8 + ((i * i * 19) % 97)}" r="${i % 6 === 0 ? 1.5 : 0.76}"/>`,
+  ).join("");
+  return `<svg class="panorama" aria-hidden="true" viewBox="0 0 800 270" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    ${gradient("sky", sky)}${gradient("ocean", sea)}${gradient("rock", night ? ["#52527a", "#182853"] : ["#508199", "#24516c"])}
+    <radialGradient id="halo"><stop stop-color="#fff2b9" stop-opacity=".64"/><stop offset="1" stop-color="#ffefb5" stop-opacity="0"/></radialGradient>
+    <pattern id="ripples" width="164" height="34" patternUnits="userSpaceOnUse"><path fill="none" stroke="#cdfbff" stroke-linecap="round" d="M4 5h16m10 0h8m40 9h52m12 0h6m-90 10h27m-61 6h19"/></pattern>
+  </defs>
+  <path d="M0 0H800V162H0Z" fill="url(#sky)"/>
+  ${
+    clear
+      ? `<g fill="#eefbff">${night ? stars : ""}<circle cx="672" cy="63" r="104" fill="url(#halo)" opacity="${night ? 0.46 : 1}"/>
+  ${night ? '<path d="M685 38a26 26 0 1 0 12 38 28 28 0 0 1-12-38Z"/>' : '<circle cx="672" cy="63" r="33" fill="#fff5c2"/>'}</g>`
+      : ""
+  }
+  <g fill="#f1f9ff" opacity="${night ? 0.17 : 0.48}"><path d="M347 62q90-14 121-7l31-7 64 9 51 1-84 5ZM615 88l95-9 81 5-57 6ZM700 40q67-12 104-6v6Z"/>
+  ${clear && code === 0 ? "" : '<path d="M422 47q50-27 88-17 20-16 59-6 46-2 74 17l49 6ZM549 76q43-18 70-13 35-16 83-6 26-15 65-7l45 16-60-1Z"/>'}</g>
+  <path fill="var(--shade)" opacity=".38" d="M260 165l112-44 79-12 53 18 72-16 32-14 20 7 35 18 65-17 41-17 31-1v79Z"/>
+  ${headland(site)}
+  <path d="M0 160Q476 162 527 149L599 154 651 151 719 155 800 145V164H0Z" fill="var(--ink)"/>
+  <path stroke="#ffda99" stroke-dasharray="1 5 2 7 1 3" stroke-width="2" d="M475 156 575 154 675 157 799 150M661 159H787" opacity="${night ? 1 : 0.55}"/>
+  <path fill="url(#ocean)" d="M0 160H800V270H0Z"/>
+  <path fill="url(#ripples)" opacity=".24" d="M0 162H800V237H0Z"/>
+  <path fill="${night ? "#accbff" : "#ffe7ad"}" opacity="${clear ? 0.78 : 0.27}" d="M638 161h69l-33 4 49 3-90 2 47 3-62 1 99 4-58 2 31 3-85 2 47 4 59 1-41 3-52-1 87 5-99 3 54-10-95-4 76-6-44-5 39-3Z"/>
+  <g class="boat" transform="translate(566 181)"><path fill="var(--ink)" d="M-19-3h36L12 1h-25Z"/><path fill="#fff5dc" d="M0-5v-32L-16-6ZM3-5V-28L13-6Z"/></g>
+  <g fill="var(--foam)"><path opacity=".65" d="M315 202Q450 174 592 201T805 183Q729 222 589 205Q452 180 315 202"/>
+  <path fill="var(--surf)" d="M0 227Q348 179 496 211T800 211V270H0Z"/>
+  <path d="M300 217Q373 189 501 210T800 205Q682 254 484 213T300 217"/>
+  <path opacity=".45" d="M458 216Q610 253 770 225Q650 257 510 226Z"/>
+  <path fill="var(--sand)" d="M427 270Q506 246 606 252T800 225V270Z"/>
+  <path d="M414 270Q511 242 605 248T800 221V228Q738 259 602 254T420 270Z"/></g>
+  ${night ? "" : '<path fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round" d="M558 36q8-1 11 5 4-7 12-8M530 49q6-1 9 4 3-5 8-5M731 69q5-1 7 3 3-5 8-4"/>'}
+  </svg>`;
+}

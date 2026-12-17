@@ -7,17 +7,17 @@
 
 # Beach Watch ZA
 
-**Beach Watch ZA v0.5.1** covers 160 selected coastal locations across South Africa’s four coastal provinces. Compare conditions, choose an activity and find a daylight window across your favourite beaches. Check tide estimates, read City notices, find a nearby toilet and open a webcam from one Home Assistant card. **No YAML, API keys or paid plans** for personal, non-commercial use.
+**Beach Watch ZA v0.6.0** covers 160 selected coastal locations across South Africa’s four coastal provinces. Compare conditions, choose an activity and find a daylight window across your favourite beaches. Check tide estimates, read City notices, find a nearby toilet and open a webcam from one Home Assistant card. **No YAML, API keys or paid plans** for personal, non-commercial use.
 
 [User manual](docs/MANUAL.md) · [Sources and limitations](docs/SOURCES.md) · [Releases](https://github.com/skstussy/ha-beach-watch-cape-town/releases)
 
-<p align="center"><img width="640" src="docs/activities.png" alt="Kitesurfing outlook at Big Bay with wind, swell and hourly gusts"></p>
+<p align="center"><img width="47%" src="docs/coast.png" alt="Today at Big Bay with 12-hour trends and a countdown to high tide"> <img width="47%" src="docs/night.png" alt="Evening forecast at Big Bay with the next tide after midnight"></p>
 
 *Screenshots and the offline demo use fictional conditions. Webcam, map, phone and source links open real external destinations.*
 
 ## What you get
 
-- **Today** compares up to eight favourites. View modelled sea and air temperatures, swell height, period and direction, wind, gusts, UV, rain probability, sunrise and sunset.
+- **Today** compares up to eight favourites. Switch beaches with the arrows, follow 12-hour trends for tide height, swell, wind and UV, or tap the tide countdown to see the next turn. View modelled sea and air temperatures, swell height, period and direction, wind, gusts, UV, rain probability, sunrise and sunset.
 - **Activities** adds 13 profiles, from kitesurfing to shore photography. Compare hourly wind and gusts against the estimated shoreline, inspect currents and wind waves and save personal filters.
 - **Forecast** plots seven days of sea-level estimates. See approximate high and low turns plus an hourly wind and wave table in South African time.
 - **Planner** ranks continuous daylight windows for your favourites. Quick comparison keeps the original Cape Town hourly ranking. Pick a wind preference or warmer water and set your own limits in the visual editor.
@@ -41,7 +41,7 @@ Each regional overview fits the dashboard width. Filter the map to your favourit
 
 ## Try the interactive demo
 
-[Download the v0.5.1 demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/0.5.1/Beach-Watch-ZA-0.5.1.html) and open the HTML file in your browser. The demo uses fictional forecasts with one favourite in each of eight regions. Choose **Explore → Whole coast → All sites** to see all the locations in your region. Switch beaches from the picker at the top.
+[Download the v0.6.0 demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/0.6.0/Beach-Watch-ZA-0.6.0.html) and open the HTML file in your browser. Try **Day**, **Night** and **Overcast night** above the card. The demo uses fictional forecasts with one favourite in each of eight regions. Choose **Explore → Whole coast → All sites** to see all the locations in your region. Switch beaches from the picker at the top.
 
 Outside Cape Town, check local sources for water quality, flags and restrictions. The guide links to the eThekwini water results for Durban beaches.
 

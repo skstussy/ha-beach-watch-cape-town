@@ -109,7 +109,8 @@ def render(data=None):
         "const {sports,buildSessions}=(()=>{"
         + activities
         + "\nreturn {sports,buildSessions}})();\n"
-        + js.split(";", 1)[1]
+        + (WEB / "panorama.js").read_text("utf8").replace("export ", "")
+        + js.split(";", 2)[2]
     )
     garden = json.loads((WEB / "garden.json").read_text("utf8"))["features"]
     js = js.replace(
@@ -146,7 +147,7 @@ def render(data=None):
         .replace("${root}garden-relief.webp", uri("garden-relief.webp", "webp"))
         .replace("${root}icon.png", uri("icon.png", "png"))
         .replace(
-            '<link rel="stylesheet" href="${root}beach.css?v=0.5.1">', "<style>" + css + "</style>"
+            '<link rel="stylesheet" href="${root}beach.css?v=0.6.0">', "<style>" + css + "</style>"
         )
     )
     if (WEB / "shore.json").exists():
@@ -174,15 +175,50 @@ card.setConfig({tab:"activities",start:"big-bay",activity:"kite"});card.hass={co
     )
 
 
+def review_preview():
+    """Switch sample snapshots locally, without changing the integration or fetching data."""
+    sample = demo(national=True)
+    variants = []
+    for hour, minute, code in [(9, 30, 0), (21, 15, 0), (23, 37, 3)]:
+        now = datetime.fromisoformat(sample["now"]).replace(hour=hour, minute=minute)
+        values = {k: current(sample, k, now) for k in sample["selected"]}
+        for reading in values.values():
+            reading["weather_code"] = code
+        variants.append({"now": now.isoformat(), "snap": values})
+    controls = """
+<style>aside button{border:1px solid #395f75;background:#102a3e;border-radius:18px;color:white;padding:8px 14px;cursor:pointer}
+aside button[aria-pressed=true]{background:#74eadb;color:#062737}aside div{margin-top:8px}</style>
+<div><button aria-pressed="true">Day</button> <button aria-pressed="false">Night</button> <button aria-pressed="false">Overcast night</button></div>"""
+    script = (
+        """<script>
+const variants="""
+        + json.dumps(variants, allow_nan=False).replace("<", "\\u003c")
+        + """;
+const choices=document.querySelectorAll("aside button");
+choices.forEach((button,i)=>button.onclick=()=>{
+    choices.forEach(b=>b.setAttribute("aria-pressed",String(b===button)));
+    Object.assign(mock,variants[i]);
+    card.click("tab:coast");
+});
+</script>"""
+    )
+    return (
+        render(sample)
+        .replace('tab:"activities"', 'tab:"coast"')
+        .replace("</aside>", controls + "</aside>")
+        .replace("</html>", script + "</html>")
+    )
+
+
 if __name__ == "__main__":
     from playwright.sync_api import sync_playwright
 
     dest = ROOT / "dist"
     dest.mkdir(exist_ok=True)
     (ROOT / "docs").mkdir(exist_ok=True)
-    f = dest / "Beach-Watch-ZA-0.5.1.html"
+    f = dest / "Beach-Watch-ZA-0.6.0.html"
     f.write_text(
-        render(demo(national=True)).replace('start:"big-bay"', 'start:"kzn-umdloti"'),
+        review_preview(),
         encoding="utf8",
     )
     with sync_playwright() as pw:
@@ -191,6 +227,16 @@ if __name__ == "__main__":
         p.on("pageerror", lambda e: print(e))
         p.goto(f.as_uri())
         p.set_default_timeout(10000)
+        p.locator("ha-card").screenshot(path=dest / "today.png")
+        p.get_by_role("button", name="Night", exact=True).click()
+        p.locator("ha-card").screenshot(path=dest / "night.png")
+        p.get_by_role("button", name="Overcast night").click()
+        p.set_viewport_size({"width": 375, "height": 900})
+        p.locator("ha-card").screenshot(path=dest / "overcast.png")
+        p.get_by_role("button", name="Day", exact=True).click()
+        p.set_viewport_size({"width": 720, "height": 960})
+        p.locator(".picker select").select_option("kzn-umdloti")
+        p.locator('nav button[data-a="tab:activities"]').click()
         p.locator("ha-card").screenshot(path=dest / "kzn-planner.png")
         p.locator('nav button[data-a="tab:atlas"]').click()
         p.locator('[data-a="zoom:coast"]').click()

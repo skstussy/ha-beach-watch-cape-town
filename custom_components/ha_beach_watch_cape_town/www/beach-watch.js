@@ -1,4 +1,5 @@
-import { buildSessions, sports } from "./activities.js?v=0.5.1";
+import { buildSessions, sports } from "./activities.js?v=0.6.0";
+import { lightAt, panorama } from "./panorama.js?v=0.6.0";
 const root = "/ha_beach_watch_cape_town/",
   city = "https://beachalerts.capetown.gov.za",
   secret = "https://secretcapetown.co.za/cape-town-webcams/",
@@ -19,6 +20,18 @@ const sources = {
   alerts: "Cape Town notices",
 };
 const icons = {
+  moon: "M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12Z",
+  rise: "M2 18h20M6 15a6 6 0 0 1 12 0M12 6V1m-3 3 3-3 3 3M3 9l1 1m16 0 1-1M6 21h12",
+  set: "M2 18h20M6 15a6 6 0 0 1 12 0M12 1v5m-3-3 3 3 3-3M3 9l1 1m16 0 1-1M6 21h12",
+  partly:
+    "M5 12a5 5 0 1 1 9-4M9 1v1M1 9h1m1-6 1 1m11 0 1-1M7 20a4 4 0 1 1 1-8 6 6 0 0 1 11 1 3.5 3.5 0 0 1 0 7Z",
+  mist: "M3 7h17M5 12h17M2 17h17",
+  cloud: "M6 18a4.5 4.5 0 0 1 0-9 6 6 0 0 1 12 1 4 4 0 1 1 0 8Z",
+  rain: "M6 14a4 4 0 0 1 0-8 6 6 0 0 1 12 1 3.5 3.5 0 0 1 0 7ZM7 17l-1 3m6-3-1 5m6-5-1 3",
+  storm:
+    "M6 14a4 4 0 0 1 0-8 6 6 0 0 1 12 1 3.5 3.5 0 0 1 0 7M13 10l-4 6h6l-5 6",
+  snow: "M12 2v20M3 7l18 10M3 17 21 7M9 4l3 3 3-3M9 20l3-3 3 3",
+
   activities: "M12 2 3 9l9 10 9-10zM12 2v17M3 9h18M12 19q2 4 5 2t5 0",
   tune: "M3 7h6m5 0h7M3 17h10m5 0h3M14 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0m4 10a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0",
   atlas: "M2 6l7-3 6 3 7-3v15l-7 3-6-3-7 3zM9 3v15m6-12v15",
@@ -90,6 +103,62 @@ const weather = (c) =>
                   : c < 95
                     ? "Showers"
                     : "Thunderstorms";
+const weatherSymbol = (code, light) => {
+  if (code == null) return "";
+  if (code === 0)
+    return light === "unknown"
+      ? ""
+      : icon(light === "night" ? "moon" : "sun", 18);
+  return icon(
+    code < 3 && light === "day"
+      ? "partly"
+      : code <= 3
+        ? "cloud"
+        : code < 50
+          ? "mist"
+          : code >= 95
+            ? "storm"
+            : code >= 70 && code < 80
+              ? "snow"
+              : "rain",
+    19,
+  );
+};
+
+// Treat the provider's local hour keys as a uniform SAST timeline on every client.
+function trend(hours, field, now) {
+  const start = Date.parse(now.slice(0, 13) + ":00Z");
+  const values = Array.from(
+    { length: 13 },
+    (_, i) =>
+      hours?.[new Date(start + i * 3600000).toISOString().slice(0, 16)]?.[
+        field
+      ],
+  );
+  if (!values.every(Number.isFinite)) return "";
+  const floor =
+    field === "sea_level_height_msl" ? Math.min(-0.2, ...values) : 0;
+  const range = Math.max(0.2, ...values) - floor;
+  const y = (v) => (32 - (27 * (v - floor)) / range).toFixed(1);
+  const line = values
+    .map((v, i) => (i ? "L" : "M") + (i * 12 + 4) + " " + y(v))
+    .join(" ");
+  return `<svg class="trend" viewBox="0 0 152 36" aria-hidden="true" preserveAspectRatio="none">
+ <defs><linearGradient id="fade-${field}" x2="0" y2="1"><stop stop-color="currentColor" stop-opacity=".34"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs>
+ <path fill="url(#fade-${field})" d="${line}V36H4Z"/><path fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round" d="${line}"/><circle fill="currentColor" cx="4" cy="${y(values[0])}" r="3"/></svg>`;
+}
+function untilTurn(now, time) {
+  const minutes =
+    (Date.parse(time.slice(0, 16) + "Z") - Date.parse(now + "Z")) / 60000;
+  const hours = Math.floor(minutes / 60),
+    remainder = minutes % 60;
+  return (
+    "in " +
+    [hours && hours + "h", remainder && remainder + "m"]
+      .filter(Boolean)
+      .join(" ")
+  );
+}
 const beachInfo =
   "https://www.capetown.gov.za/see-all-city-facilities/our-recreational-facilities/beaches/";
 const profiles = [
@@ -1256,7 +1325,7 @@ ${
     const key = mapKey(this.s);
     if (!maps[key] && !this.streetError && !this.loadingShore) {
       this.loadingShore = true;
-      pendingMaps[key] ??= fetch(root + key + ".json?v=0.5.1")
+      pendingMaps[key] ??= fetch(root + key + ".json?v=0.6.0")
         .then((r) => {
           if (!r.ok) throw Error("Map unavailable");
           return r.json();
@@ -1326,7 +1395,7 @@ class Beach extends Planner {
   constructor() {
     super();
     this.attachShadow({ mode: "open" });
-    this.shadowRoot.innerHTML = `<link rel="stylesheet" href="${root}beach.css?v=0.5.1"><ha-card></ha-card>`;
+    this.shadowRoot.innerHTML = `<link rel="stylesheet" href="${root}beach.css?v=0.6.0"><ha-card></ha-card>`;
     this.el = this.shadowRoot.querySelector("ha-card");
     this.el.addEventListener("click", (e) =>
       this.click(e.target.closest("[data-a]")?.dataset.a),
@@ -1526,6 +1595,16 @@ class Beach extends Planner {
       )
         this.slug = this.data.selected[0];
     }
+    if (cmd === "turn") {
+      const next = this.upcoming[0];
+      this.expanded = true;
+      this.tab = "tides";
+      this.day = next
+        ? (Date.parse(next.time.slice(0, 10)) -
+            Date.parse(this.now.slice(0, 10))) /
+          86400000
+        : 0;
+    }
     if (cmd === "day") this.day = Number(v);
     if (cmd === "dialog") this.dialog = v;
     if (cmd === "close") {
@@ -1579,20 +1658,18 @@ ${ext(city + "/" + this.slug + "/", icon("water") + `<span><b>Water sample · ${
 <p class="fine">Samples describe past conditions. Check ${ext(city + "/alerts-dashboard/", "City alerts")} and beach flags before entering the water.</p>`;
   }
   hero() {
-    let s = this.s,
-      r = this.r,
+    const { s, r, now, air, marine } = this,
       t = this.upcoming[0],
-      sun = this.air?.sun[this.now.slice(0, 10)];
-    return `<div class="hero"><div class="tag">${esc(s.coast)} · ${clock(this.now)} SAST</div>
-<h2>${esc(s.name)}</h2><div class="temp">${fmt(r.sea_surface_temperature, "°", 1)}<span>Sea °C · model</span></div>
-<div class="line">${icon("sun", 16)} ${fmt(r.temperature_2m, "°C")} · ${weather(r.weather_code)}</div>
-<div class="sunline">↑ ${clock(sun?.[0])} &nbsp; ↓ ${clock(sun?.[1])}</div></div>
-<div class="grid">${[
+      sun = air?.sun?.[now.slice(0, 10)],
+      light = lightAt(now, sun),
+      code = r.weather_code;
+    const tiles = [
       [
         "tides",
-        (r.tide || "Tide") + " · est.",
-        t ? clock(t.time) : "—",
-        t ? t.kind + " · " + date(t.time) : "No turn data",
+        r.tide ? "Tide · " + r.tide.toLowerCase() : "Tide",
+        t ? "≈ " + clock(t.time) : "—",
+        t ? t.kind + " " + untilTurn(now, t.time) : "No turn data",
+        trend(marine?.hours, "sea_level_height_msl", now),
       ],
       [
         "coast",
@@ -1601,25 +1678,32 @@ ${ext(city + "/" + this.slug + "/", icon("water") + `<span><b>Water sample · ${
         compass(r.swell_wave_direction) +
           " · " +
           fmt(r.swell_wave_period, " s"),
+        trend(marine?.hours, "swell_wave_height", now),
       ],
       [
         "wind",
         "Wind · " + compass(r.wind_direction_10m),
         this.wind(r.wind_speed_10m),
         "Gust " + this.wind(r.wind_gusts_10m),
+        trend(air?.hours, "wind_speed_10m", now),
       ],
       [
         "sun",
         "UV index",
         fmt(r.uv_index),
         "Rain " + fmt(r.precipitation_probability, "%", 0),
+        trend(air?.hours, "uv_index", now),
       ],
-    ]
-      .map(
-        ([ic, k, v, x]) =>
-          `<button data-a="tab:tides"><small>${icon(ic, 16)}${k}</small><b>${v}</b><small>${x}</small></button>`,
-      )
-      .join("")}</div>`;
+    ];
+    return `<div class="hero" data-light="${light}">${panorama(s, light, code)}
+      <div class="tag">${esc(s.coast)} · ${clock(now)} SAST</div>
+      <h2>${esc(s.name)}</h2>
+      <div class="temp">${fmt(r.sea_surface_temperature, "°", 1)}<span>Sea °C<small>Modelled</small></span></div>
+      <div class="line">${weatherSymbol(code, light)} ${fmt(r.temperature_2m, "°C")} air · ${weather(code)}</div>
+      ${sun?.[0] && sun[1] ? `<div class="sunline"><span>${icon("rise", 17)} Sunrise <b>${clock(sun[0])}</b></span><span>${icon("set", 17)} Sunset <b>${clock(sun[1])}</b></span></div>` : ""}
+    </div>
+    <div class="outlook"><b>Conditions</b><button data-a="tab:tides">${tiles.some((t) => t[4]) ? "12h trends · " : ""}Forecast ${icon("arrow", 15)}</button></div>
+    <div class="grid">${tiles.map(([ic, k, v, x, plot]) => `<button data-a="${ic === "tides" ? "turn" : "tab:tides"}"><small>${icon(ic, 17)}${k}</small><b>${v}</b><small>${x}</small>${plot}</button>`).join("")}</div>`;
   }
   tides() {
     const d = this.day || 0,
@@ -1642,31 +1726,32 @@ ${ext(city + "/" + this.slug + "/", icon("water") + `<span><b>Water sample · ${
     );
     const levels = times.map((t) => sea?.hours[t]?.sea_level_height_msl);
     const turns = (sea?.turns || []).filter((t) => t.time.startsWith(day));
-    const lo = Math.min(-0.2, ...levels),
-      hi = Math.max(0.2, ...levels);
-    let path = levels
-      .map(
-        (v, i) =>
-          (i ? "L" : "M") +
-          (20 + i * 24) +
-          " " +
-          (126 - ((v - lo) / (hi - lo)) * 98),
-      )
+    const nextTurn = this.upcoming[0];
+    const lo = Math.min(-0.2, ...levels, ...turns.map((t) => t.level)),
+      hi = Math.max(0.2, ...levels, ...turns.map((t) => t.level));
+    const x = (hour) => 22 + hour * 23;
+    const y = (value) => 124 - ((value - lo) / (hi - lo)) * 92;
+    const hourAt = (time) =>
+      Number(time.slice(11, 13)) + Number(time.slice(14, 16)) / 60;
+    const path = levels
+      .map((value, i) => (i ? "L" : "M") + x(i) + " " + y(value))
       .join(" ");
-    const nowX = 20 + Number(this.now.slice(11, 13)) * 24;
+    const hour = Number(this.now.slice(11, 13));
     const chart = levels.every(Number.isFinite)
-      ? `<svg class="chart" viewBox="0 0 592 158" role="img" aria-label="Estimated hourly sea level in metres relative to mean sea level">
+      ? `<svg class="chart" viewBox="0 0 596 160" role="img" aria-label="Estimated hourly sea level in metres relative to mean sea level. Dots mark tide turns.${d ? "" : " Gold marks the current hour."}">
 <defs><linearGradient id="fill" x2="0" y2="1"><stop stop-color="#37d8dd" stop-opacity=".45"/><stop offset="1" stop-color="#2ca2c5" stop-opacity=".04"/></linearGradient></defs>
-<path stroke="#478594" stroke-opacity=".5" stroke-dasharray="4 5" d="M20 ${126 + (lo / (hi - lo)) * 98}H572"/>
-<path fill="url(#fill)" d="${path}V135H20Z"/><path d="${path}" fill="none" stroke="#55e1da" stroke-width="3" stroke-linejoin="round"/>
-${!d ? `<path stroke="#ffd697" d="M${nowX} 16V135"/><circle cx="${nowX}" cy="${126 - ((levels[Number(this.now.slice(11, 13))] - lo) / (hi - lo)) * 98}" fill="#ffce84" stroke="#102334" stroke-width="2" r="6"/>` : ""}
-${[0, 4, 8, 12, 16, 20, 23].map((i) => `<text x="${20 + i * 24}" y="153">${String(i).padStart(2, "0")}h</text>`).join("")}</svg>`
+${[0, 4, 8, 12, 16, 20, 23].map((i) => `<path stroke="#89cadd" opacity=".11" d="M${x(i)} 19V134"/><text x="${x(i)}" y="155">${String(i).padStart(2, "0")}h</text>`).join("")}
+<path stroke="#80a8b5" stroke-opacity=".56" stroke-dasharray="4 5" d="M22 ${y(0)}H574"/>
+<path fill="url(#fill)" d="${path}V134H22Z"/><path d="${path}" fill="none" stroke="#55e1da" stroke-width="3" stroke-linejoin="round"/>
+${turns.map((t) => `<circle class="turn" cx="${x(hourAt(t.time))}" cy="${y(t.level)}" r="5" fill="#102a3e" stroke="#91fcf2" stroke-width="2.5"><title>${t.kind} · ${clock(t.time)} · ${fmt(t.level, " m", 2)}</title></circle>`).join("")}
+${!d ? `<path stroke="#ffd697" d="M${x(hour)} 16V134"/><circle cx="${x(hour)}" cy="${y(levels[hour])}" fill="#ffce84" stroke="#102334" stroke-width="2" r="6"/>` : ""}
+</svg>`
       : "<p>Sea level unavailable for this day.</p>";
     return `<div class="line"><b>${esc(this.s.name)}</b><span>${date(day)} · SAST</span></div>
 ${this.days(d, "day")}
 <section><div class="line"><b>Tide estimates</b><small>${!d ? fmt(this.r.sea_level_height_msl, " m MSL", 2) : "m MSL"}</small></div>
 ${chart}
-<div class="turns">${turns.map((t) => `<div><small>${t.kind === "High" ? "↑" : "↓"} ${t.kind}</small><b>${clock(t.time)}</b><small>${fmt(t.level, " m", 2)}</small></div>`).join("")}</div>
+<div class="turns">${turns.map((t) => `<div class="${t === nextTurn ? "upNext" : ""}"><small>${t.kind === "High" ? "↑" : "↓"} ${t.kind}</small><b>${clock(t.time)}</b><small>${fmt(t.level, " m", 2)}</small></div>`).join("")}</div>
 <p>Modelled sea level relative to mean sea level. Approximate turns only. Unsuitable for navigation or judging access.</p></section>
 <div class="line"><b>Hourly outlook</b><small>Marine grid ≈ ${dist} km away</small></div>
 <div class="table"><table><thead><tr><th>SAST</th><th>Sea °C</th><th>Wave</th><th>Swell</th><th>Wind</th><th>Gust</th><th>Wind wave</th><th>Current →</th><th>UV</th></tr></thead><tbody>
@@ -1792,6 +1877,13 @@ ${ext(secret, "Full guide · Secret Cape Town", "row")}`
         )
         .join("");
     const compact = this.c.compact && !this.expanded;
+    const position = d.selected.indexOf(this.slug);
+    const step = (delta, label) =>
+      `<button data-a="site:${d.selected[(position + delta + d.selected.length) % d.selected.length]}" aria-label="${label} favourite">${icon("arrow", 17)}</button>`;
+    const shortcuts =
+      !compact && position >= 0 && d.selected.length > 1
+        ? step(-1, "Previous") + step(1, "Next")
+        : "";
     const applicable = Object.keys(sources).filter(
         (k) => !this.s.region || ["air", "marine"].includes(k),
       ),
@@ -1831,7 +1923,7 @@ ${
               .sort((a, b) => d.sites[a].name.localeCompare(d.sites[b].name)),
           )}</optgroup>`,
       )
-      .join("")}</select></div>
+      .join("")}</select>${shortcuts}</div>
 ${ok < total ? '<button class="strip warn" data-a="dialog:feeds">Some sources unavailable · View status</button>' : ""}
 ${
   compact || this.tab === "coast"
@@ -1843,10 +1935,10 @@ ${
       (compact ? "" : this.safety()) +
       (compact
         ? '<button class="row" data-a="tab:coast">Explore beaches →</button>'
-        : `<div class="line"><b>Compare favourites</b><small>Sea · Wind · Swell</small></div>${d.selected
+        : `<div class="line"><b>Compare favourites</b></div><div class="compare columnLabels"><span>Beach</span><span>Sea</span><span>Wind</span><span>Swell</span></div>${d.selected
             .map((k) => {
               let v = d.snap[k] || {};
-              return `<button class="row compare" data-a="site:${k}"><span>${esc(d.sites[k].name)}${v.advisories ? " ⚠" : ""}</span><b>${fmt(v.sea_surface_temperature, "°")}</b><span>${this.wind(v.wind_speed_10m)}</span><span>${fmt(v.swell_wave_height, " m")}</span>${icon("arrow", 15)}</button>`;
+              return `<button class="row compare" aria-current="${this.slug === k}" data-a="site:${k}"><span>${esc(d.sites[k].name)}${v.advisories ? " ⚠" : ""}</span><b>${fmt(v.sea_surface_temperature, "°")}</b><span>${this.wind(v.wind_speed_10m)}</span><span>${fmt(v.swell_wave_height, " m")}</span>${icon("arrow", 15)}</button>`;
             })
             .join("")}`)
     : this[this.tab]()

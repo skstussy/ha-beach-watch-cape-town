@@ -2,7 +2,7 @@
 
 [Installation](#installation) · [Dashboard](#dashboard) · [Automations](#automations) · [Sources](SOURCES.md)
 
-[Download the v0.5.1 demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/0.5.1/Beach-Watch-ZA-0.5.1.html) and open the HTML file in a browser. It opens at Umdloti North with fictional values. The eight sample favourites include one per region. For the full directory choose **Explore**, pick a beach and tap **Whole coast** and **All sites**. Select a numbered group to zoom in or tap a beach in the list below the map.
+[Download the v0.6.0 demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/0.6.0/Beach-Watch-ZA-0.6.0.html) and open the HTML file in a browser. It opens on **Today** at Big Bay with fictional values. Use **Day**, **Night** or **Overcast night** above the card to change the sample conditions. These controls appear only in the demo. The eight sample favourites include one per region. For the full directory choose **Explore**, pick a beach and tap **Whole coast** and **All sites**. Select a numbered group to zoom in or tap a beach in the list below the map.
 
 The demo uses central Cape Town as its reference for distances. It runs offline and does not connect to Home Assistant. External links open their own websites.
 
@@ -29,7 +29,11 @@ Choose **Edit dashboard → Add card → By card** and search for **Beach Watch 
 
 ### Today
 
-Pick a forecast favourite or tap a comparison row. The four reading tiles open the hourly outlook. The time is the latest dashboard snapshot in SAST. Model values refer to the corresponding hour. Wind and swell directions indicate where they come from. Swell period is measured in seconds. The combined significant wave height can differ from swell height and from waves breaking on the sand.
+Pick a forecast favourite or tap a comparison row. In the full card, the arrows beside the picker cycle through your saved favourites. The illustrated scene reflects the coast, local daylight and forecast conditions. Open **Live** for webcam links.
+
+The four trend lines start at the current forecast hour and span the next 12 hours. Each line has its own scale and appears only with a complete set of hourly values. Tap the tide tile to open the day of the next estimated high or low, including tomorrow when the turn falls after midnight. Tap swell, wind or UV to open today's hourly outlook.
+
+The time is the latest dashboard snapshot in SAST. Model values refer to the corresponding hour. Wind and swell directions indicate where they come from. Swell period is measured in seconds. The combined significant wave height can differ from swell height and from waves breaking on the sand.
 
 The sample badge shows the City's classification on the printed sample date. The annual label summarises a different period. Tap the sample to see the City record, including sampling history. Beach-specific notices link to the [City's alert board](https://beachalerts.capetown.gov.za/alerts-dashboard/). Review the full board for wider notices. A blank notice area cannot guarantee the absence of hazards.
 
@@ -48,7 +52,7 @@ Pick a favourite, choose an activity and select a day. After sunset, the planner
 
 ### Forecast
 
-Select any of the seven days. The gold indicator marks today's forecast hour. High and low times are derived from the sea-level curve and rounded to ten minutes. Positive and negative heights use mean sea level as their reference. The actual local waterline can be different. Use official tide tables for activities dependent on water depth or access.
+Select any of the seven days. The gold indicator marks today's forecast hour. Outlined dots mark estimated high and low tides. The next turn is highlighted below the graph. Scroll the hourly table sideways to see more readings while keeping the time visible. High and low times are derived from the sea-level curve and rounded to ten minutes. Positive and negative heights use mean sea level as their reference. The actual local waterline can be different. Use official tide tables for activities dependent on water depth or access.
 
 Scroll the hourly list vertically or sideways on small displays. The distance above the table is from the beach reference point to the returned marine grid point. Two nearby beaches can share data. Tidal pools do not have separate temperature forecasts.
 

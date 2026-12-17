@@ -121,6 +121,72 @@ def test_visual_card(tmp_path):
         b.close()
 
 
+def test_today_sast_and_missing_feeds(tmp_path):
+    from tools.preview import review_preview
+
+    file = tmp_path / "review.html"
+    file.write_text(review_preview(), encoding="utf8")
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch()
+        p = browser.new_page(viewport={"width": 375, "height": 880}, timezone_id="America/New_York")
+        p.set_default_timeout(5000)
+        errors = []
+        external = []
+        p.on("pageerror", lambda error: errors.append(str(error)))
+        p.route("https://**/*", lambda route: (external.append(route.request.url), route.abort()))
+        p.goto(file.as_uri())
+        hero = p.locator(".hero")
+        assert hero.get_attribute("data-light") == "day"
+        assert p.locator(".trend").count() == 4
+        assert "High in 2h 30m" in p.locator(".grid").inner_text()
+        day_icon = hero.locator(".line path").get_attribute("d")
+        p.get_by_label("Previous favourite").click()
+        assert "Port Nolloth" in hero.inner_text()
+        p.get_by_label("Next favourite").click()
+        assert "Big Bay" in hero.inner_text()
+        p.get_by_role("button", name="Night", exact=True).click()
+        assert hero.get_attribute("data-light") == "night"
+        assert hero.locator(".line path").get_attribute("d") != day_icon
+        assert p.locator(".trend").count() == 4
+        p.get_by_role("button", name="Overcast night").click()
+        assert "Overcast" in hero.inner_text()
+        assert not hero.locator('circle[r="33"]').count()
+        assert "High in 53m" in p.locator(".grid").inner_text()
+        p.locator(".grid button").first.click()
+        assert "00:30" in p.locator(".turns .upNext").inner_text()
+        assert p.locator(".turn").count() == p.locator(".turns div").count()
+        p.get_by_role("button", name="Day", exact=True).click()
+        for stamp, expected in [
+            ("05:27", "night"),
+            ("05:28", "day"),
+            ("19:53", "day"),
+            ("19:54", "night"),
+        ]:
+            p.evaluate("""t=>{mock.now='2026-12-17T'+t+':00+02:00';card.draw()}""", stamp)
+            assert hero.get_attribute("data-light") == expected
+        for width in (310, 375, 610, 720, 1030):
+            p.set_viewport_size({"width": width, "height": 900})
+            assert p.evaluate("""()=>mock.selected.every(k=>{
+                card.choose(k)
+                const root=card.shadowRoot;
+                const labels=root.querySelectorAll('.columnLabels span');
+                const row=root.querySelector('.compare.row');
+                return [...root.querySelectorAll('nav button,.grid button,ha-card')].every(e=>e.scrollWidth<=e.clientWidth+1)
+                && [...labels].every((e,i)=>Math.abs(e.getBoundingClientRect().right-row.children[i].getBoundingClientRect().right)<2);
+            })""")
+        p.evaluate(
+            """()=>{mock.air[card.slug].hours['2026-12-18T03:00'].uv_index=null;card.draw()}"""
+        )
+        assert p.locator(".trend").count() == 3
+        p.evaluate("""()=>{mock.air=null;mock.marine=null;mock.snap={};card.draw()}""")
+        assert hero.get_attribute("data-light") == "unknown"
+        assert "Forecast unavailable" in hero.inner_text()
+        assert not p.locator(".trend,.sunline").count()
+        assert "NaN" not in p.locator("ha-card").inner_text()
+        assert not errors and not external
+        browser.close()
+
+
 def test_local_shore_fetch():
     """HA serves one local geometry file lazily. Exercise every directory entry."""
     from tools.preview import WEB
