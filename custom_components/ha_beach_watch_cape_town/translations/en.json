@@ -1,0 +1,53 @@
+{
+  "title": "Beach Watch Cape Town",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Cape Town beach forecasts",
+        "description": "Choose 1 to 8 favourites. City reports and facilities cover the full directory. Forecasts are free for personal, non-commercial use. Larger intervals make fewer requests.",
+        "data": {
+          "beaches": "Favourite beaches",
+          "air": "Weather refresh (minutes)",
+          "marine": "Marine refresh (minutes)",
+          "alerts": "City coastal notices (minutes)",
+          "quality": "Water sample results (minutes)"
+        }
+      }
+    },
+    "error": {
+      "choose": "Select one to eight different beaches."
+    },
+    "abort": {
+      "already_configured": "Beach Watch is already set up. Choose Configure to edit your favourites."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Cape Town beach forecasts",
+        "description": "Choose 1 to 8 favourites. City reports and facilities cover the full directory. Forecasts are free for personal, non-commercial use. Larger intervals make fewer requests.",
+        "data": {
+          "beaches": "Favourite beaches",
+          "air": "Weather refresh (minutes)",
+          "marine": "Marine refresh (minutes)",
+          "alerts": "City coastal notices (minutes)",
+          "quality": "Water sample results (minutes)"
+        }
+      }
+    },
+    "error": {
+      "choose": "Select one to eight different beaches."
+    }
+  },
+  "device_automation": {
+    "trigger_type": {
+      "rising": "Estimated tide starts rising",
+      "falling": "Estimated tide starts falling",
+      "wind": "Wind reaches 35 km/h",
+      "swell": "Swell reaches 2 m",
+      "uv": "UV index reaches 6",
+      "sample": "New City water sample",
+      "notice": "New City coastal notice"
+    }
+  }
+}

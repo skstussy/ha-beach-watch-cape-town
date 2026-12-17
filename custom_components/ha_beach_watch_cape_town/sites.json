@@ -1,0 +1,1602 @@
+{
+  "silwerstroomstrand-tidal-pool": {
+    "name": "Silwerstroomstrand Tidal Pool",
+    "lat": -33.59123,
+    "lon": 18.36005,
+    "code": "XCN08",
+    "coast": "Atlantic",
+    "wc": []
+  },
+  "silwerstroomstrand": {
+    "name": "Silwerstroomstrand",
+    "lat": -33.58729,
+    "lon": 18.36009,
+    "code": "XCN14",
+    "coast": "Atlantic",
+    "wc": []
+  },
+  "melkbosstrand": {
+    "name": "Melkbosstrand",
+    "lat": -33.72719,
+    "lon": 18.44077,
+    "code": "XCN07",
+    "coast": "Atlantic",
+    "wc": [
+      [
+        310,
+        "Melkbos Ablution Public Toilet",
+        -33.72908,
+        18.43837
+      ]
+    ]
+  },
+  "big-bay": {
+    "name": "Big Bay",
+    "lat": -33.7938,
+    "lon": 18.45667,
+    "code": "XCN12",
+    "coast": "Atlantic",
+    "wc": [
+      [
+        90,
+        "Big Bay Public Toilet (Sea Rescue)",
+        -33.79316,
+        18.45729
+      ],
+      [
+        270,
+        "Blue Peter Public Toilet",
+        -33.79598,
+        18.45804
+      ],
+      [
+        640,
+        "Ons Huisie Public Ablution",
+        -33.79918,
+        18.45918
+      ]
+    ]
+  },
+  "small-bay": {
+    "name": "Small Bay",
+    "lat": -33.79915,
+    "lon": 18.45822,
+    "code": "CN37",
+    "coast": "Atlantic",
+    "wc": [
+      [
+        90,
+        "Ons Huisie Public Ablution",
+        -33.79918,
+        18.45918
+      ],
+      [
+        350,
+        "Blue Peter Public Toilet",
+        -33.79598,
+        18.45804
+      ],
+      [
+        670,
+        "Big Bay Public Toilet (Sea Rescue)",
+        -33.79316,
+        18.45729
+      ]
+    ]
+  },
+  "tableview": {
+    "name": "Tableview",
+    "lat": -33.82303,
+    "lon": 18.4761,
+    "code": "XCN06",
+    "coast": "Atlantic",
+    "wc": [
+      [
+        580,
+        "Dolphin Beach (Marine Drive) Public Toilet",
+        -33.82731,
+        18.47976
+      ],
+      [
+        820,
+        "Witsand Public Ablution",
+        -33.81626,
+        18.47258
+      ]
+    ]
+  },
+  "milnerton-lighthouse": {
+    "name": "Milnerton Lighthouse",
+    "lat": -33.88135,
+    "lon": 18.48665,
+    "code": "XCN04",
+    "coast": "Atlantic",
+    "wc": [
+      [
+        40,
+        "Lighthouse (Woodbridge) Public Toilet",
+        -33.88146,
+        18.48704
+      ]
+    ]
+  },
+  "lagoon-beach": {
+    "name": "Lagoon Beach",
+    "lat": -33.89222,
+    "lon": 18.48183,
+    "code": "CN22",
+    "coast": "Atlantic",
+    "wc": [
+      [
+        40,
+        "Lagoon Beach Public Toilet",
+        -33.89227,
+        18.48225
+      ]
+    ]
+  },
+  "mouille-point-beach": {
+    "name": "Mouille Point Beach",
+    "lat": -33.89918,
+    "lon": 18.40758,
+    "code": "CN04",
+    "coast": "Atlantic",
+    "wc": [
+      [
+        820,
+        "Moulle Point Lighthouse Public Toilet",
+        -33.90179,
+        18.39925
+      ],
+      [
+        830,
+        "Bay Road Public Toilet",
+        -33.90611,
+        18.41095
+      ],
+      [
+        1130,
+        "Three Anchor Bay Public Toilet",
+        -33.90558,
+        18.39803
+      ]
+    ]
+  },
+  "three-anchor-bay-beach": {
+    "name": "Three Anchor Bay Beach",
+    "lat": -33.90611,
+    "lon": 18.39798,
+    "code": "CN36",
+    "coast": "Atlantic",
+    "wc": [
+      [
+        60,
+        "Three Anchor Bay Public Toilet",
+        -33.90558,
+        18.39803
+      ],
+      [
+        490,
+        "Moulle Point Lighthouse Public Toilet",
+        -33.90179,
+        18.39925
+      ],
+      [
+        670,
+        "Rocklands Park Public Toilet",
+        -33.90943,
+        18.39193
+      ]
+    ]
+  },
+  "rocklands-beach": {
+    "name": "Rocklands Beach",
+    "lat": -33.90852,
+    "lon": 18.39337,
+    "code": "CN06C",
+    "coast": "Atlantic",
+    "wc": [
+      [
+        170,
+        "Rocklands Park Public Toilet",
+        -33.90943,
+        18.39193
+      ],
+      [
+        540,
+        "Three Anchor Bay Public Toilet",
+        -33.90558,
+        18.39803
+      ],
+      [
+        920,
+        "Milton Beach Public Toilet",
+        -33.91473,
+        18.38682
+      ]
+    ]
+  },
+  "milton-beach-tidal-pool": {
+    "name": "Milton Beach Tidal Pool",
+    "lat": -33.91445,
+    "lon": 18.38619,
+    "code": "CN18I",
+    "coast": "Atlantic",
+    "wc": [
+      [
+        70,
+        "Milton Beach Public Toilet",
+        -33.91473,
+        18.38682
+      ],
+      [
+        770,
+        "Rocklands Park Public Toilet",
+        -33.90943,
+        18.39193
+      ],
+      [
+        930,
+        "Sunset Beach Public Toilet",
+        -33.92082,
+        18.37969
+      ]
+    ]
+  },
+  "queens-beach-tidal-pool": {
+    "name": "Queen's Beach Tidal Pool",
+    "lat": -33.92109,
+    "lon": 18.37869,
+    "code": "CN34",
+    "coast": "Atlantic",
+    "wc": [
+      [
+        100,
+        "Sunset Beach Public Toilet",
+        -33.92082,
+        18.37969
+      ],
+      [
+        130,
+        "Queen's Beach Public Toilet",
+        -33.92197,
+        18.37777
+      ],
+      [
+        410,
+        "Saunder's Rock Public Toilet",
+        -33.92463,
+        18.37753
+      ]
+    ]
+  },
+  "queens-beach-gully": {
+    "name": "Queen's Beach Gully",
+    "lat": -33.92136,
+    "lon": 18.37826,
+    "code": "CN35",
+    "coast": "Atlantic",
+    "wc": [
+      [
+        80,
+        "Queen's Beach Public Toilet",
+        -33.92197,
+        18.37777
+      ],
+      [
+        150,
+        "Sunset Beach Public Toilet",
+        -33.92082,
+        18.37969
+      ],
+      [
+        370,
+        "Saunder's Rock Public Toilet",
+        -33.92463,
+        18.37753
+      ]
+    ]
+  },
+  "saunders-rocks-tidal-pool-outside": {
+    "name": "Saunders Rocks Tidal Pool Outside",
+    "lat": -33.92422,
+    "lon": 18.37719,
+    "code": "CN16O",
+    "coast": "Atlantic",
+    "wc": [
+      [
+        60,
+        "Saunder's Rock Public Toilet",
+        -33.92463,
+        18.37753
+      ],
+      [
+        260,
+        "Queen's Beach Public Toilet",
+        -33.92197,
+        18.37777
+      ],
+      [
+        440,
+        "Sunset Beach Public Toilet",
+        -33.92082,
+        18.37969
+      ]
+    ]
+  },
+  "saunders-rocks-tidal-pool": {
+    "name": "Saunders Rocks Tidal Pool",
+    "lat": -33.92433,
+    "lon": 18.37705,
+    "code": "CN16I",
+    "coast": "Atlantic",
+    "wc": [
+      [
+        60,
+        "Saunder's Rock Public Toilet",
+        -33.92463,
+        18.37753
+      ],
+      [
+        270,
+        "Queen's Beach Public Toilet",
+        -33.92197,
+        18.37777
+      ],
+      [
+        460,
+        "Sunset Beach Public Toilet",
+        -33.92082,
+        18.37969
+      ]
+    ]
+  },
+  "clifton-second-beach": {
+    "name": "Clifton Second Beach",
+    "lat": -33.93751,
+    "lon": 18.37661,
+    "code": "CN42",
+    "coast": "Atlantic",
+    "wc": [
+      [
+        140,
+        "Clifton 1st Beach Public Toilet",
+        -33.93662,
+        18.37764
+      ],
+      [
+        460,
+        "Clifton 4th Beach Public Toilet (Lower)",
+        -33.94129,
+        18.37456
+      ],
+      [
+        540,
+        "Clifton 4th Beach Public Toilet (Upper)",
+        -33.94198,
+        18.37439
+      ]
+    ]
+  },
+  "clifton-fourth-beach": {
+    "name": "Clifton Fourth Beach",
+    "lat": -33.94062,
+    "lon": 18.37442,
+    "code": "CN09",
+    "coast": "Atlantic",
+    "wc": [
+      [
+        80,
+        "Clifton 4th Beach Public Toilet (Lower)",
+        -33.94129,
+        18.37456
+      ],
+      [
+        150,
+        "Clifton 4th Beach Public Toilet (Upper)",
+        -33.94198,
+        18.37439
+      ],
+      [
+        350,
+        "Maiden's Cove Lower (Braai Area) Public Toilet",
+        -33.9437,
+        18.37351
+      ]
+    ]
+  },
+  "maidens-cove-north-sandy-cove": {
+    "name": "Maidens Cove North Sandy Cove",
+    "lat": -33.94339,
+    "lon": 18.37228,
+    "code": "CN10",
+    "coast": "Atlantic",
+    "wc": [
+      [
+        120,
+        "Maiden's Cove Lower (Braai Area) Public Toilet",
+        -33.9437,
+        18.37351
+      ],
+      [
+        250,
+        "Clifton 4th Beach Public Toilet (Upper)",
+        -33.94198,
+        18.37439
+      ],
+      [
+        280,
+        "Maiden's Cove Middle (Braai Area) Public Toilet",
+        -33.94473,
+        18.37486
+      ]
+    ]
+  },
+  "maidens-cove-tidal-pool-west-inside": {
+    "name": "Maidens Cove Tidal Pool West Inside",
+    "lat": -33.94489,
+    "lon": 18.37335,
+    "code": "CN19I",
+    "coast": "Atlantic",
+    "wc": [
+      [
+        130,
+        "Maiden's Cove Lower (Braai Area) Public Toilet",
+        -33.9437,
+        18.37351
+      ],
+      [
+        140,
+        "Maiden's Cove Middle (Braai Area) Public Toilet",
+        -33.94473,
+        18.37486
+      ],
+      [
+        260,
+        "Upper Maidens Cove Public Toilet",
+        -33.94433,
+        18.37611
+      ]
+    ]
+  },
+  "maidens-cove-tidal-pool-east-inside": {
+    "name": "Maidens Cove Tidal Pool East Inside",
+    "lat": -33.9452,
+    "lon": 18.37467,
+    "code": "CN20I",
+    "coast": "Atlantic",
+    "wc": [
+      [
+        60,
+        "Maiden's Cove Middle (Braai Area) Public Toilet",
+        -33.94473,
+        18.37486
+      ],
+      [
+        160,
+        "Upper Maidens Cove Public Toilet",
+        -33.94433,
+        18.37611
+      ],
+      [
+        200,
+        "Maiden's Cove Lower (Braai Area) Public Toilet",
+        -33.9437,
+        18.37351
+      ]
+    ]
+  },
+  "glen-beach": {
+    "name": "Glen Beach",
+    "lat": -33.94689,
+    "lon": 18.37772,
+    "code": "CN31",
+    "coast": "Atlantic",
+    "wc": [
+      [
+        320,
+        "Upper Maidens Cove Public Toilet",
+        -33.94433,
+        18.37611
+      ],
+      [
+        360,
+        "Maiden's Cove Middle (Braai Area) Public Toilet",
+        -33.94473,
+        18.37486
+      ],
+      [
+        530,
+        "Maiden's Cove Lower (Braai Area) Public Toilet",
+        -33.9437,
+        18.37351
+      ]
+    ]
+  },
+  "camps-bay-north": {
+    "name": "Camps Bay North",
+    "lat": -33.94884,
+    "lon": 18.37795,
+    "code": "CN30",
+    "coast": "Atlantic",
+    "wc": [
+      [
+        470,
+        "The Camp / The Drive  Public Toilet",
+        -33.95267,
+        18.38003
+      ],
+      [
+        480,
+        "Camps Bay Pump Station Public Toilet",
+        -33.95311,
+        18.37693
+      ],
+      [
+        530,
+        "Upper Maidens Cove Public Toilet",
+        -33.94433,
+        18.37611
+      ]
+    ]
+  },
+  "camps-bay-central": {
+    "name": "Camps Bay Central",
+    "lat": -33.95092,
+    "lon": 18.37711,
+    "code": "CN41",
+    "coast": "Atlantic",
+    "wc": [
+      [
+        240,
+        "Camps Bay Pump Station Public Toilet",
+        -33.95311,
+        18.37693
+      ],
+      [
+        330,
+        "The Camp / The Drive  Public Toilet",
+        -33.95267,
+        18.38003
+      ],
+      [
+        430,
+        "Camps Bay Tidal Pool Public Toilet",
+        -33.9547,
+        18.3763
+      ]
+    ]
+  },
+  "camps-bay-south": {
+    "name": "Camps Bay South",
+    "lat": -33.95263,
+    "lon": 18.37566,
+    "code": "CN11",
+    "coast": "Atlantic",
+    "wc": [
+      [
+        130,
+        "Camps Bay Pump Station Public Toilet",
+        -33.95311,
+        18.37693
+      ],
+      [
+        240,
+        "Camps Bay Tidal Pool Public Toilet",
+        -33.9547,
+        18.3763
+      ],
+      [
+        400,
+        "The Camp / The Drive  Public Toilet",
+        -33.95267,
+        18.38003
+      ]
+    ]
+  },
+  "camps-bay-tidal-pool": {
+    "name": "Camps Bay Tidal Pool",
+    "lat": -33.95505,
+    "lon": 18.37518,
+    "code": "CN12A",
+    "coast": "Atlantic",
+    "wc": [
+      [
+        110,
+        "Camps Bay Tidal Pool Public Toilet",
+        -33.9547,
+        18.3763
+      ],
+      [
+        270,
+        "Camps Bay Pump Station Public Toilet",
+        -33.95311,
+        18.37693
+      ],
+      [
+        520,
+        "The Camp / The Drive  Public Toilet",
+        -33.95267,
+        18.38003
+      ]
+    ]
+  },
+  "barley-bay": {
+    "name": "Barley Bay",
+    "lat": -33.95765,
+    "lon": 18.37688,
+    "code": "CN14",
+    "coast": "Atlantic",
+    "wc": [
+      [
+        330,
+        "Camps Bay Tidal Pool Public Toilet",
+        -33.9547,
+        18.3763
+      ],
+      [
+        500,
+        "Camps Bay Pump Station Public Toilet",
+        -33.95311,
+        18.37693
+      ],
+      [
+        630,
+        "The Camp / The Drive  Public Toilet",
+        -33.95267,
+        18.38003
+      ]
+    ]
+  },
+  "beta-beach": {
+    "name": "Beta Beach",
+    "lat": -33.95956,
+    "lon": 18.3745,
+    "code": "CN40",
+    "coast": "Atlantic",
+    "wc": [
+      [
+        430,
+        "Bakoven Public Toilet",
+        -33.96324,
+        18.3732
+      ],
+      [
+        570,
+        "Camps Bay Tidal Pool Public Toilet",
+        -33.9547,
+        18.3763
+      ],
+      [
+        750,
+        "Camps Bay Pump Station Public Toilet",
+        -33.95311,
+        18.37693
+      ]
+    ]
+  },
+  "bakoven-beach": {
+    "name": "Bakoven Beach",
+    "lat": -33.9605,
+    "lon": 18.37307,
+    "code": "CN21",
+    "coast": "Atlantic",
+    "wc": [
+      [
+        300,
+        "Bakoven Public Toilet",
+        -33.96324,
+        18.3732
+      ],
+      [
+        710,
+        "Camps Bay Tidal Pool Public Toilet",
+        -33.9547,
+        18.3763
+      ],
+      [
+        900,
+        "Camps Bay Pump Station Public Toilet",
+        -33.95311,
+        18.37693
+      ]
+    ]
+  },
+  "cosy-bay": {
+    "name": "Cosy Bay",
+    "lat": -33.98212,
+    "lon": 18.36155,
+    "code": "CN39",
+    "coast": "Atlantic",
+    "wc": []
+  },
+  "oudekraal": {
+    "name": "Oudekraal",
+    "lat": -33.98723,
+    "lon": 18.34967,
+    "code": "XCN09",
+    "coast": "Atlantic",
+    "wc": []
+  },
+  "llandudno": {
+    "name": "Llandudno",
+    "lat": -34.00781,
+    "lon": 18.34104,
+    "code": "XCN03",
+    "coast": "Atlantic",
+    "wc": [
+      [
+        100,
+        "Llandudno Public Toilet 2",
+        -34.00701,
+        18.34154
+      ],
+      [
+        120,
+        "Llandudno Public Toilet 1",
+        -34.00683,
+        18.34162
+      ]
+    ]
+  },
+  "hout-bay-mariners-wharf": {
+    "name": "Hout Bay Mariners Wharf",
+    "lat": -34.04742,
+    "lon": 18.34918,
+    "code": "HB13",
+    "coast": "Atlantic",
+    "wc": [
+      [
+        1100,
+        "Hout Bay Main Beach Public Toilet (Chappies)",
+        -34.04751,
+        18.36107
+      ]
+    ]
+  },
+  "hout-bay-chapmans-peak": {
+    "name": "Hout Bay Chapmans Peak",
+    "lat": -34.04741,
+    "lon": 18.36033,
+    "code": "XCN10",
+    "coast": "Atlantic",
+    "wc": [
+      [
+        70,
+        "Hout Bay Main Beach Public Toilet (Chappies)",
+        -34.04751,
+        18.36107
+      ]
+    ]
+  },
+  "noordhoek-beach-hoek": {
+    "name": "Noordhoek Beach (Hoek)",
+    "lat": -34.09751,
+    "lon": 18.35243,
+    "code": "CS40",
+    "coast": "Atlantic",
+    "wc": []
+  },
+  "long-beach-kommetjie": {
+    "name": "Long Beach Kommetjie",
+    "lat": -34.13677,
+    "lon": 18.32829,
+    "code": "XCN02",
+    "coast": "Atlantic",
+    "wc": [
+      [
+        60,
+        "Surf Way Public Toilet (Long Beach)",
+        -34.13729,
+        18.32821
+      ],
+      [
+        650,
+        "Die Kom (Kommetjie) Public Toilet",
+        -34.14168,
+        18.32443
+      ],
+      [
+        970,
+        "Wireless (Klein Slangkop) Public toilet",
+        -34.13141,
+        18.33661
+      ]
+    ]
+  },
+  "scarborough-beach": {
+    "name": "Scarborough Beach",
+    "lat": -34.19989,
+    "lon": 18.37189,
+    "code": "XCN11",
+    "coast": "Atlantic",
+    "wc": []
+  },
+  "millers-point-tidal-pool": {
+    "name": "Miller's Point Tidal Pool",
+    "lat": -34.2314,
+    "lon": 18.47605,
+    "code": "CS37",
+    "coast": "False Bay",
+    "wc": [
+      [
+        50,
+        "Miller's Point Tidal Pool Public Toilet",
+        -34.23183,
+        18.47584
+      ],
+      [
+        130,
+        "Miller's Point Public Toilet",
+        -34.23261,
+        18.476
+      ],
+      [
+        170,
+        "Miller's Point Slipway Public Toilet",
+        -34.23052,
+        18.47459
+      ]
+    ]
+  },
+  "fishermans-beach": {
+    "name": "Fishermans Beach",
+    "lat": -34.20597,
+    "lon": 18.45839,
+    "code": "XCS12",
+    "coast": "False Bay",
+    "wc": [
+      [
+        80,
+        "Froggy Pond Public Toilet",
+        -34.20535,
+        18.4579
+      ],
+      [
+        590,
+        "Windmill Public Toilet",
+        -34.20109,
+        18.4558
+      ]
+    ]
+  },
+  "windmill-beach": {
+    "name": "Windmill Beach",
+    "lat": -34.20105,
+    "lon": 18.45634,
+    "code": "CS36",
+    "coast": "False Bay",
+    "wc": [
+      [
+        50,
+        "Windmill Public Toilet",
+        -34.20109,
+        18.4558
+      ],
+      [
+        500,
+        "Froggy Pond Public Toilet",
+        -34.20535,
+        18.4579
+      ],
+      [
+        1140,
+        "Seaforth Public Toilet",
+        -34.19473,
+        18.44664
+      ]
+    ]
+  },
+  "boulders-beach": {
+    "name": "Boulders Beach",
+    "lat": -34.19797,
+    "lon": 18.45222,
+    "code": "XCS32",
+    "coast": "False Bay",
+    "wc": [
+      [
+        480,
+        "Windmill Public Toilet",
+        -34.20109,
+        18.4558
+      ],
+      [
+        630,
+        "Seaforth Public Toilet",
+        -34.19473,
+        18.44664
+      ],
+      [
+        970,
+        "Froggy Pond Public Toilet",
+        -34.20535,
+        18.4579
+      ]
+    ]
+  },
+  "seaforth-beach": {
+    "name": "Seaforth Beach",
+    "lat": -34.19394,
+    "lon": 18.44664,
+    "code": "XCS13",
+    "coast": "False Bay",
+    "wc": [
+      [
+        90,
+        "Seaforth Public Toilet",
+        -34.19473,
+        18.44664
+      ],
+      [
+        1160,
+        "Windmill Public Toilet",
+        -34.20109,
+        18.4558
+      ],
+      [
+        1180,
+        "Simon's Town Public Toilet",
+        -34.1933,
+        18.43391
+      ]
+    ]
+  },
+  "simons-town-long-beach": {
+    "name": "Simons Town Long Beach",
+    "lat": -34.18742,
+    "lon": 18.42656,
+    "code": "XCS14",
+    "coast": "False Bay",
+    "wc": [
+      [
+        60,
+        "Long Beach Public Toilet (Simon's Town)",
+        -34.18775,
+        18.42599
+      ],
+      [
+        790,
+        "The Pier Public Toilet",
+        -34.19267,
+        18.43225
+      ],
+      [
+        940,
+        "Simon's Town Public Toilet",
+        -34.1933,
+        18.43391
+      ]
+    ]
+  },
+  "glencairn-tidal-pool": {
+    "name": "Glencairn Tidal Pool",
+    "lat": -34.16256,
+    "lon": 18.43207,
+    "code": "CS38",
+    "coast": "False Bay",
+    "wc": [
+      [
+        290,
+        "Glencairn Public Toilet",
+        -34.16005,
+        18.43116
+      ]
+    ]
+  },
+  "glencairn-beach": {
+    "name": "Glencairn Beach",
+    "lat": -34.15982,
+    "lon": 18.43218,
+    "code": "XCS15",
+    "coast": "False Bay",
+    "wc": [
+      [
+        100,
+        "Glencairn Public Toilet",
+        -34.16005,
+        18.43116
+      ]
+    ]
+  },
+  "fish-hoek-beach-jager-walk": {
+    "name": "Fish Hoek Beach Jager Walk",
+    "lat": -34.14128,
+    "lon": 18.43296,
+    "code": "CS35",
+    "coast": "False Bay",
+    "wc": [
+      [
+        210,
+        "Fish Hoek Beach Public Toilet",
+        -34.13952,
+        18.43226
+      ],
+      [
+        350,
+        "Fisherman's Public Toilet",
+        -34.13811,
+        18.43267
+      ]
+    ]
+  },
+  "fish-hoek-beach": {
+    "name": "Fish Hoek Beach",
+    "lat": -34.13946,
+    "lon": 18.43275,
+    "code": "CS41",
+    "coast": "False Bay",
+    "wc": [
+      [
+        50,
+        "Fish Hoek Beach Public Toilet",
+        -34.13952,
+        18.43226
+      ],
+      [
+        150,
+        "Fisherman's Public Toilet",
+        -34.13811,
+        18.43267
+      ]
+    ]
+  },
+  "clovelly-beach": {
+    "name": "Clovelly Beach",
+    "lat": -34.13282,
+    "lon": 18.43955,
+    "code": "XCS17",
+    "coast": "False Bay",
+    "wc": [
+      [
+        870,
+        "Fisherman's Public Toilet",
+        -34.13811,
+        18.43267
+      ],
+      [
+        1000,
+        "Fish Hoek Beach Public Toilet",
+        -34.13952,
+        18.43226
+      ]
+    ]
+  },
+  "woolleys-tidal-pool": {
+    "name": "Woolley's Tidal Pool",
+    "lat": -34.13273,
+    "lon": 18.44543,
+    "code": "CS42",
+    "coast": "False Bay",
+    "wc": [
+      [
+        1170,
+        "Dalebrook Public Toilet",
+        -34.12402,
+        18.45247
+      ]
+    ]
+  },
+  "kalk-bay-harbour-beach": {
+    "name": "Kalk Bay Harbour Beach",
+    "lat": -34.12875,
+    "lon": 18.4483,
+    "code": "CS01A",
+    "coast": "False Bay",
+    "wc": [
+      [
+        650,
+        "Dalebrook Public Toilet",
+        -34.12402,
+        18.45247
+      ]
+    ]
+  },
+  "kalk-bay-tidal-pool": {
+    "name": "Kalk Bay Tidal Pool",
+    "lat": -34.12638,
+    "lon": 18.4506,
+    "code": "CS02",
+    "coast": "False Bay",
+    "wc": [
+      [
+        310,
+        "Dalebrook Public Toilet",
+        -34.12402,
+        18.45247
+      ],
+      [
+        1120,
+        "St James Public Toilet",
+        -34.11913,
+        18.459
+      ]
+    ]
+  },
+  "dalebrook-tidal-pool": {
+    "name": "Dalebrook Tidal Pool",
+    "lat": -34.12403,
+    "lon": 18.45292,
+    "code": "CS03",
+    "coast": "False Bay",
+    "wc": [
+      [
+        40,
+        "Dalebrook Public Toilet",
+        -34.12402,
+        18.45247
+      ],
+      [
+        780,
+        "St James Public Toilet",
+        -34.11913,
+        18.459
+      ]
+    ]
+  },
+  "dangers-beach": {
+    "name": "Dangers Beach",
+    "lat": -34.12143,
+    "lon": 18.4561,
+    "code": "CS44",
+    "coast": "False Bay",
+    "wc": [
+      [
+        370,
+        "St James Public Toilet",
+        -34.11913,
+        18.459
+      ],
+      [
+        440,
+        "Dalebrook Public Toilet",
+        -34.12402,
+        18.45247
+      ]
+    ]
+  },
+  "st-james-tidal-pool": {
+    "name": "St James Tidal Pool",
+    "lat": -34.11886,
+    "lon": 18.45953,
+    "code": "CS04",
+    "coast": "False Bay",
+    "wc": [
+      [
+        60,
+        "St James Public Toilet",
+        -34.11913,
+        18.459
+      ],
+      [
+        870,
+        "Dalebrook Public Toilet",
+        -34.12402,
+        18.45247
+      ]
+    ]
+  },
+  "muizenberg-surfers-corner": {
+    "name": "Muizenberg Surfers Corner",
+    "lat": -34.1085,
+    "lon": 18.47051,
+    "code": "CS34",
+    "coast": "False Bay",
+    "wc": [
+      [
+        10,
+        "Surfers Corner Public Toilet",
+        -34.10837,
+        18.47054
+      ],
+      [
+        320,
+        "Muizenberg Public Toilet 1 (Blue Flag)",
+        -34.10672,
+        18.47329
+      ],
+      [
+        450,
+        "Muizenberg Public Toilet 2 (Putt Putt)",
+        -34.10622,
+        18.47452
+      ]
+    ]
+  },
+  "muizenberg-pavilion": {
+    "name": "Muizenberg Pavilion",
+    "lat": -34.10797,
+    "lon": 18.47264,
+    "code": "CS16",
+    "coast": "False Bay",
+    "wc": [
+      [
+        150,
+        "Muizenberg Public Toilet 1 (Blue Flag)",
+        -34.10672,
+        18.47329
+      ],
+      [
+        200,
+        "Surfers Corner Public Toilet",
+        -34.10837,
+        18.47054
+      ],
+      [
+        260,
+        "Muizenberg Public Toilet 2 (Putt Putt)",
+        -34.10622,
+        18.47452
+      ]
+    ]
+  },
+  "sunrise-beach-parking-area": {
+    "name": "Sunrise Beach Parking Area",
+    "lat": -34.10429,
+    "lon": 18.48232,
+    "code": "CS07",
+    "coast": "False Bay",
+    "wc": [
+      [
+        120,
+        "Sunrise Beach Public Toilet",
+        -34.10337,
+        18.48291
+      ],
+      [
+        750,
+        "Muizenberg Public Toilet 2 (Putt Putt)",
+        -34.10622,
+        18.47452
+      ],
+      [
+        880,
+        "Muizenberg Public Toilet 1 (Blue Flag)",
+        -34.10672,
+        18.47329
+      ]
+    ]
+  },
+  "ribbon-road-parking-area": {
+    "name": "Ribbon Road Parking Area",
+    "lat": -34.09364,
+    "lon": 18.5234,
+    "code": "CS11",
+    "coast": "False Bay",
+    "wc": []
+  },
+  "strandfontein-tidal-pool": {
+    "name": "Strandfontein Tidal Pool",
+    "lat": -34.08912,
+    "lon": 18.55352,
+    "code": "CS17",
+    "coast": "False Bay",
+    "wc": [
+      [
+        80,
+        "Strandfontein Pavilion Public Toilets no.3",
+        -34.08859,
+        18.55403
+      ],
+      [
+        140,
+        "Strandfontein Pavillion Public Toilet No 13",
+        -34.08803,
+        18.55288
+      ],
+      [
+        170,
+        "Strandfontein Pavilion Public Toilets no. 2",
+        -34.088,
+        18.55483
+      ]
+    ]
+  },
+  "strandfontein-beach": {
+    "name": "Strandfontein Beach",
+    "lat": -34.08734,
+    "lon": 18.55744,
+    "code": "CS45",
+    "coast": "False Bay",
+    "wc": [
+      [
+        110,
+        "Snake Park Public Toilet",
+        -34.08683,
+        18.5564
+      ],
+      [
+        190,
+        "Strandfontein Pavilion Public Toilets no. 1",
+        -34.08776,
+        18.55544
+      ],
+      [
+        250,
+        "Strandfontein Pavilion Public Toilets no. 2",
+        -34.088,
+        18.55483
+      ]
+    ]
+  },
+  "blue-waters-resort": {
+    "name": "Blue Waters Resort",
+    "lat": -34.08178,
+    "lon": 18.58049,
+    "code": "CS46",
+    "coast": "False Bay",
+    "wc": [
+      [
+        120,
+        "Blue waters Beach  Public Toilet 2 (Red Cross 8)",
+        -34.08126,
+        18.57933
+      ],
+      [
+        130,
+        "Blue waters Beach  Public Toilet 3 (Red Cross 5)",
+        -34.08079,
+        18.58114
+      ],
+      [
+        260,
+        "Blue waters Beach  Public Toilet 1 (Red Cross 6)",
+        -34.08082,
+        18.57798
+      ]
+    ]
+  },
+  "mnandi-beach": {
+    "name": "Mnandi Beach",
+    "lat": -34.07532,
+    "lon": 18.62221,
+    "code": "CS19",
+    "coast": "False Bay",
+    "wc": [
+      [
+        100,
+        "Mnandi Blue Flag Public Toilet 1",
+        -34.07446,
+        18.62203
+      ],
+      [
+        160,
+        "Mnandi Law Enforcement Public Toilet 3",
+        -34.07506,
+        18.62048
+      ],
+      [
+        390,
+        "Mnandi Swimming Pool Toilet",
+        -34.07378,
+        18.6184
+      ]
+    ]
+  },
+  "monwabisi-tidal-pool": {
+    "name": "Monwabisi Tidal Pool",
+    "lat": -34.07313,
+    "lon": 18.68863,
+    "code": "XCS18",
+    "coast": "False Bay",
+    "wc": [
+      [
+        210,
+        "Monwabisi Tidal Pool Toilet",
+        -34.07314,
+        18.6864
+      ],
+      [
+        410,
+        "Monwabisi Picnic Site Toilet",
+        -34.07292,
+        18.68415
+      ],
+      [
+        570,
+        "Monwabisi Braai Area Toilet 1",
+        -34.0731,
+        18.68247
+      ]
+    ]
+  },
+  "monwabisi-beach": {
+    "name": "Monwabisi Beach",
+    "lat": -34.07284,
+    "lon": 18.68997,
+    "code": "XCS30",
+    "coast": "False Bay",
+    "wc": [
+      [
+        330,
+        "Monwabisi Tidal Pool Toilet",
+        -34.07314,
+        18.6864
+      ],
+      [
+        540,
+        "Monwabisi Picnic Site Toilet",
+        -34.07292,
+        18.68415
+      ],
+      [
+        690,
+        "Monwabisi Braai Area Toilet 1",
+        -34.0731,
+        18.68247
+      ]
+    ]
+  },
+  "macassar-beach": {
+    "name": "Macassar Beach",
+    "lat": -34.07761,
+    "lon": 18.74941,
+    "code": "XCS19",
+    "coast": "False Bay",
+    "wc": [
+      [
+        110,
+        "Macassar Beach Public Toilet",
+        -34.07666,
+        18.74892
+      ]
+    ]
+  },
+  "strand-pipe-surfing": {
+    "name": "Strand Pipe Surfing",
+    "lat": -34.10283,
+    "lon": 18.81412,
+    "code": "XCS34",
+    "coast": "False Bay",
+    "wc": [
+      [
+        120,
+        "Dune Park Public Toilet",
+        -34.10185,
+        18.81463
+      ],
+      [
+        280,
+        "Putt Putt Public Toilet",
+        -34.10437,
+        18.81652
+      ],
+      [
+        480,
+        "Woltemade Public Toilet",
+        -34.10581,
+        18.81788
+      ]
+    ]
+  },
+  "strand-lifesaving-club": {
+    "name": "Strand Lifesaving Club",
+    "lat": -34.10617,
+    "lon": 18.81753,
+    "code": "XCS26",
+    "coast": "False Bay",
+    "wc": [
+      [
+        50,
+        "Woltemade Public Toilet",
+        -34.10581,
+        18.81788
+      ],
+      [
+        220,
+        "Putt Putt Public Toilet",
+        -34.10437,
+        18.81652
+      ],
+      [
+        550,
+        "Dune Park Public Toilet",
+        -34.10185,
+        18.81463
+      ]
+    ]
+  },
+  "strand-harmonie-park-jetty": {
+    "name": "Strand Harmonie Park Jetty",
+    "lat": -34.13991,
+    "lon": 18.8458,
+    "code": "XCS29",
+    "coast": "False Bay",
+    "wc": [
+      [
+        230,
+        "Eddie Thomas Drive Public Toilet",
+        -34.13785,
+        18.84553
+      ]
+    ]
+  },
+  "gordons-bay-east-beach": {
+    "name": "Gordons Bay East Beach",
+    "lat": -34.16063,
+    "lon": 18.86757,
+    "code": "XCS05",
+    "coast": "False Bay",
+    "wc": [
+      [
+        130,
+        "Helipad Public Toilet",
+        -34.16123,
+        18.86642
+      ],
+      [
+        200,
+        "Gazebo Public Toilet",
+        -34.15898,
+        18.86848
+      ],
+      [
+        930,
+        "Bikini Beach Public Toilet",
+        -34.1655,
+        18.85944
+      ]
+    ]
+  },
+  "gordons-bay-milkwoods": {
+    "name": "Gordons Bay Milkwoods",
+    "lat": -34.16204,
+    "lon": 18.86531,
+    "code": "CS29",
+    "coast": "False Bay",
+    "wc": [
+      [
+        140,
+        "Helipad Public Toilet",
+        -34.16123,
+        18.86642
+      ],
+      [
+        450,
+        "Gazebo Public Toilet",
+        -34.15898,
+        18.86848
+      ],
+      [
+        660,
+        "Bikini Beach Public Toilet",
+        -34.1655,
+        18.85944
+      ]
+    ]
+  },
+  "gordons-bay-bikini-beach": {
+    "name": "Gordons Bay Bikini Beach",
+    "lat": -34.16555,
+    "lon": 18.85868,
+    "code": "XCS08",
+    "coast": "False Bay",
+    "wc": [
+      [
+        70,
+        "Bikini Beach Public Toilet",
+        -34.1655,
+        18.85944
+      ],
+      [
+        860,
+        "Helipad Public Toilet",
+        -34.16123,
+        18.86642
+      ],
+      [
+        1160,
+        "Gazebo Public Toilet",
+        -34.15898,
+        18.86848
+      ]
+    ]
+  },
+  "kogel-bay-beach": {
+    "name": "Kogel Bay Beach",
+    "lat": -34.23621,
+    "lon": 18.85126,
+    "code": "XCS09",
+    "coast": "False Bay",
+    "wc": []
+  }
+}

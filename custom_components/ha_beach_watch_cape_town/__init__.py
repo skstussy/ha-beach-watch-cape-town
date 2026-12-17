@@ -1,0 +1,115 @@
+"""Beach Watch Cape Town. One installation and one request per source per cycle."""
+
+import logging
+from datetime import UTC, datetime, timedelta
+from functools import partial
+from pathlib import Path
+
+from .const import DOMAIN, INTERVALS, NAME, VERSION, catalogue
+from .model import SAST, changes, current
+from .providers import Client, Down
+
+_LOGGER = logging.getLogger(__name__)
+
+
+async def async_setup(hass, config):
+    from homeassistant.components.frontend import add_extra_js_url
+    from homeassistant.components.http import StaticPathConfig
+    from homeassistant.helpers.aiohttp_client import async_get_clientsession
+
+    from .dashboard import register
+
+    await hass.http.async_register_static_paths(
+        [StaticPathConfig(f"/{DOMAIN}", str(Path(__file__).parent / "www"), False)]
+    )
+    add_extra_js_url(hass, f"/{DOMAIN}/beach-watch.js?v={VERSION}")
+    hass.data[DOMAIN] = Client(async_get_clientsession(hass))
+    register(hass)
+    return True
+
+
+class Runtime:
+    def __init__(self, hass, entry, sites):
+        self.hass = hass
+        self.entry = entry
+        self.sites = sites
+        self.options = entry.options or entry.data
+        self.selected = self.options["beaches"]
+        self.feeds = {}
+        self.health = {}
+        self.snap = {}
+        self.baseline = {}
+        self.revision = 0
+        self.client = hass.data[DOMAIN]
+
+    async def read(self, kind):
+        from homeassistant.helpers.update_coordinator import UpdateFailed
+
+        try:
+            result, stamp = await self.client.read(kind, self.sites, self.selected)
+        except Down as e:
+            self.health[kind]["error"] = str(e)
+            retry = max(self.health[kind]["minutes"] * 60, e.retry or 900)
+            raise UpdateFailed(str(e), retry_after=retry) from e
+        self.health[kind].update(last=stamp.isoformat(), error=None)
+        return result
+
+    def data(self):
+        return {k: c.data if c.last_update_success else None for k, c in self.feeds.items()}
+
+    def refresh(self, now):
+        from homeassistant.helpers.dispatcher import async_dispatcher_send
+
+        data = self.data()
+        self.snap = {slug: current(data, slug, now) for slug in self.selected}
+        for event in changes(self.baseline, self.snap):
+            async_dispatcher_send(self.hass, DOMAIN + "_event", *event)
+        self.revision += 1
+        async_dispatcher_send(self.hass, DOMAIN + "_update")
+
+    def payload(self):
+        return dict(
+            sites=self.sites,
+            selected=self.selected,
+            health=self.health,
+            requests=self.client.requests,
+            now=datetime.now(SAST).isoformat(),
+            snap=self.snap,
+            **self.data(),
+        )
+
+
+async def async_setup_entry(hass, entry):
+    from homeassistant.core import callback
+    from homeassistant.helpers.event import async_track_time_change
+    from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
+
+    rt = entry.runtime_data = Runtime(hass, entry, await hass.async_add_executor_job(catalogue))
+
+    @callback
+    def update(*_):
+        rt.refresh(datetime.now(UTC))
+
+    for kind, (minimum, maximum) in INTERVALS.items():
+        minutes = max(minimum, min(maximum, int(rt.options.get(kind, minimum))))
+        rt.health[kind] = {"minutes": minutes}
+        coord = rt.feeds[kind] = DataUpdateCoordinator(
+            hass,
+            _LOGGER,
+            config_entry=entry,
+            name=f"{NAME} {kind}",
+            update_interval=timedelta(minutes=minutes),
+            update_method=partial(rt.read, kind),
+        )
+        entry.async_on_unload(coord.async_add_listener(update))
+    await hass.config_entries.async_forward_entry_setups(entry, ["sensor"])
+    entry.async_on_unload(
+        async_track_time_change(hass, update, minute=list(range(0, 60, 10)), second=0)
+    )
+    for k, coord in rt.feeds.items():
+        entry.async_create_background_task(hass, coord.async_refresh(), f"Beach Watch {k}")
+    return True
+
+
+async def async_unload_entry(hass, entry):
+    return await hass.config_entries.async_unload_platforms(entry, ["sensor"])

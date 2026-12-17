@@ -1,0 +1,11 @@
+<svg width="128" height="128" viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg">
+<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#ff844c"/><stop offset=".51" stop-color="#ffdc82"/><stop offset="1" stop-color="#fff5ce"/></linearGradient>
+<linearGradient id="water" x2=".3" y2="1"><stop stop-color="#4cf8e8"/><stop offset="1" stop-color="#0077bb"/></linearGradient>
+<clipPath id="round"><circle cx="64" cy="64" r="61"/></clipPath></defs>
+<g clip-path="url(#round)">
+<rect width="128" height="128" fill="url(#sky)"/><circle cx="84" cy="37" r="20" fill="#fff6ce"/>
+<path d="M0 60 20 46 27 45 33 35 63 35 69 49 82 57 95 40 102 50 109 52 128 59V128H0Z" fill="#072f4a"/>
+<path d="M0 58Q24 78 61 66Q104 52 128 73V128H0" fill="url(#water)"/>
+<path fill="white" d="M-3 59Q24 77 56 64C92 49 113 56 135 78Q99 61 70 79C35 99 11 84-3 76Q28 85 50 75Q21 82-3 68Z"/>
+<path d="M7 92Q31 106 67 86T131 90Q106 79 74 103T7 92Z" fill="#073453"/>
+<path d="M26 117Q56 125 90 102L112 97 84 130Z" fill="#5cf7e1"/></g></svg>
