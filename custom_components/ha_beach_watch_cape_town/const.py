@@ -1,11 +1,11 @@
-"""Cape Town and Garden Route coverage and conservative refresh limits (minutes)."""
+"""Beach Watch ZA coverage and conservative refresh limits (minutes)."""
 
 import json
 from pathlib import Path
 
 DOMAIN = "ha_beach_watch_cape_town"
 NAME = "Beach Watch ZA"
-VERSION = "0.4.1"
+VERSION = "0.5.0"
 DEFAULT = [
     "tableview",
     "big-bay",
@@ -56,11 +56,16 @@ def catalogue():
     def load(name):
         return json.loads(Path(__file__).with_name(name + ".json").read_text("utf-8"))
 
-    sites = {**load("sites"), **load("garden")}
+    sites = {**load("sites"), **load("garden"), **load("kzn"), **load("national")}
     for k, value in load("facing").items():
         if k in sites:
             sites[k]["facing"] = value
     return sites
+
+
+def city_site(slug: str) -> bool:
+    """Only Cape Town beaches support City data and triggers."""
+    return not slug.startswith(("gr-", "kzn-", "za-"))
 
 
 TRIGGERS = {

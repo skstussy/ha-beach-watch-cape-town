@@ -8,7 +8,12 @@ from shapely.geometry import LineString, Point, Polygon
 
 root = Path(__file__).resolve().parents[1] / "custom_components/ha_beach_watch_cape_town"
 results = {}
-for filename, sites in (("shore", "sites"), ("garden", "garden")):
+for filename, sites in (
+    ("shore", "sites"),
+    ("garden", "garden"),
+    ("kzn", "kzn"),
+    ("national", "national"),
+):
     shore = next(
         f
         for f in json.loads((root / "www" / (filename + ".json")).read_text("utf-8"))["features"]
@@ -32,5 +37,9 @@ for filename, sites in (("shore", "sites"), ("garden", "garden")):
         dist, local, mid, wide = facing(v)
         if dist <= 40 and max(abs(local - mid), abs(wide - mid)) < 22 and "tidal-pool" not in k:
             results[k] = mid
-print(len(results), "coastal estimates", {k: v for k, v in results.items() if k.startswith("gr-")})
+print(
+    len(results),
+    "coastal estimates",
+    {k: v for k, v in results.items() if k.startswith(("gr-", "kzn-"))},
+)
 (root / "facing.json").write_text(json.dumps(results, indent=2) + "\n", encoding="utf8")

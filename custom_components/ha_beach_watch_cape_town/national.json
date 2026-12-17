@@ -1,0 +1,741 @@
+{
+  "za-nolloth": {
+    "name": "Port Nolloth",
+    "lon": 16.86796,
+    "lat": -29.25194,
+    "district": "Namakwa",
+    "region": "Northern Cape",
+    "coast": "Northern Cape",
+    "wc": [],
+    "source": "https://www.portnolloth.co.za/port-nolloth-tourism"
+  },
+  "za-mcdougall": {
+    "name": "McDougall’s Bay",
+    "lon": 16.87956,
+    "lat": -29.28057,
+    "district": "Namakwa",
+    "region": "Northern Cape",
+    "coast": "Northern Cape",
+    "wc": [],
+    "source": "https://www.portnolloth.co.za/port-nolloth-tourism"
+  },
+  "za-kleinzee": {
+    "name": "Kleinzee",
+    "lon": 17.05181,
+    "lat": -29.67841,
+    "district": "Namakwa",
+    "region": "Northern Cape",
+    "coast": "Northern Cape",
+    "wc": [],
+    "source": "https://www.experiencenortherncape.com/"
+  },
+  "za-hondeklip": {
+    "name": "Hondeklip Bay",
+    "lon": 17.27478,
+    "lat": -30.31599,
+    "district": "Namakwa",
+    "region": "Northern Cape",
+    "coast": "Northern Cape",
+    "wc": [
+      [
+        210,
+        "Mapped toilet 1",
+        -30.314887,
+        17.276685
+      ]
+    ],
+    "source": "https://hondeklip.co.za/"
+  },
+  "za-strandfontein-west": {
+    "name": "Strandfontein · West Coast",
+    "lon": 18.22465,
+    "lat": -31.75519,
+    "district": "Western Cape",
+    "region": "West Coast",
+    "coast": "West Coast",
+    "wc": [
+      [
+        370,
+        "Mapped toilet 1",
+        -31.752321,
+        18.226777
+      ],
+      [
+        400,
+        "Mapped toilet 2",
+        -31.754784,
+        18.228918
+      ],
+      [
+        450,
+        "Mapped toilet 3",
+        -31.751582,
+        18.226755
+      ]
+    ],
+    "source": "https://www.westcoastway.co.za/"
+  },
+  "za-dooringbaai": {
+    "name": "Doringbaai",
+    "lon": 18.23378,
+    "lat": -31.81858,
+    "district": "Western Cape",
+    "region": "West Coast",
+    "coast": "West Coast",
+    "wc": [],
+    "source": "https://www.westcoastway.co.za/"
+  },
+  "za-elands": {
+    "name": "Elands Bay",
+    "lon": 18.3158,
+    "lat": -32.31464,
+    "district": "Western Cape",
+    "region": "West Coast",
+    "coast": "West Coast",
+    "wc": [],
+    "source": "https://www.westcoastway.co.za/"
+  },
+  "za-st-helena": {
+    "name": "Shelley Point · St Helena Bay",
+    "lon": 17.974,
+    "lat": -32.70503,
+    "district": "Western Cape",
+    "region": "West Coast",
+    "coast": "West Coast",
+    "wc": [],
+    "source": "https://www.westcoastway.co.za/"
+  },
+  "za-paternoster": {
+    "name": "Paternoster",
+    "lon": 17.88641,
+    "lat": -32.80712,
+    "district": "Western Cape",
+    "region": "West Coast",
+    "coast": "West Coast",
+    "wc": [],
+    "source": "https://www.westcoastway.co.za/"
+  },
+  "za-langebaan": {
+    "name": "Langebaan Main Beach",
+    "lon": 18.03032,
+    "lat": -33.09012,
+    "district": "Western Cape",
+    "region": "West Coast",
+    "coast": "West Coast",
+    "wc": [],
+    "source": "https://www.westcoastway.co.za/",
+    "kite": "https://capesports.co.za/kitesurfing/"
+  },
+  "za-yzerfontein": {
+    "name": "Yzerfontein Main Beach",
+    "lon": 18.16014,
+    "lat": -33.34305,
+    "district": "Western Cape",
+    "region": "West Coast",
+    "coast": "West Coast",
+    "wc": [
+      [
+        380,
+        "Mapped toilet 1",
+        -33.339757,
+        18.161247
+      ]
+    ],
+    "source": "https://www.westcoastway.co.za/"
+  },
+  "za-pringle": {
+    "name": "Pringle Bay",
+    "lon": 18.82886,
+    "lat": -34.34258,
+    "district": "Overstrand",
+    "region": "Overberg",
+    "coast": "Overberg",
+    "wc": [
+      [
+        630,
+        "Mapped toilet 1",
+        -34.347578,
+        18.825651
+      ],
+      [
+        1000,
+        "Mapped toilet 2",
+        -34.351537,
+        18.829434
+      ],
+      [
+        1040,
+        "Mapped toilet 3",
+        -34.348385,
+        18.820024
+      ]
+    ],
+    "source": "https://www.overstrand.gov.za/be-safe-be-responsible/"
+  },
+  "za-bettys": {
+    "name": "Betty’s Bay Main Beach",
+    "lon": 18.90475,
+    "lat": -34.36175,
+    "district": "Overstrand",
+    "region": "Overberg",
+    "coast": "Overberg",
+    "wc": [
+      [
+        410,
+        "Mapped toilet 1",
+        -34.358079,
+        18.905473
+      ],
+      [
+        650,
+        "Mapped toilet 2",
+        -34.355939,
+        18.905108
+      ]
+    ],
+    "source": "https://www.overstrand.gov.za/be-safe-be-responsible/"
+  },
+  "za-kleinmond": {
+    "name": "Kleinmond Main Beach",
+    "lon": 19.04196,
+    "lat": -34.34128,
+    "district": "Overstrand",
+    "region": "Overberg",
+    "coast": "Overberg",
+    "wc": [
+      [
+        580,
+        "Mapped toilet 1",
+        -34.339948,
+        19.035853
+      ]
+    ],
+    "source": "https://www.overstrand.gov.za/be-safe-be-responsible/"
+  },
+  "za-onrus": {
+    "name": "Onrus Beach",
+    "lon": 19.18108,
+    "lat": -34.41915,
+    "district": "Overstrand",
+    "region": "Overberg",
+    "coast": "Overberg",
+    "wc": [],
+    "source": "https://www.overstrand.gov.za/be-safe-be-responsible/"
+  },
+  "za-grotto": {
+    "name": "Grotto Beach · Hermanus",
+    "lon": 19.28814,
+    "lat": -34.41442,
+    "district": "Overstrand",
+    "region": "Overberg",
+    "coast": "Overberg",
+    "wc": [
+      [
+        130,
+        "Mapped toilet 1",
+        -34.413352,
+        19.287524
+      ],
+      [
+        760,
+        "Mapped toilet 2",
+        -34.410728,
+        19.281172
+      ],
+      [
+        980,
+        "Mapped toilet 3",
+        -34.410092,
+        19.278948
+      ]
+    ],
+    "source": "https://www.overstrand.gov.za/be-safe-be-responsible/"
+  },
+  "za-voelklip": {
+    "name": "Voëlklip Beach",
+    "lon": 19.28174,
+    "lat": -34.41138,
+    "district": "Overstrand",
+    "region": "Overberg",
+    "coast": "Overberg",
+    "wc": [
+      [
+        90,
+        "Mapped toilet 1",
+        -34.410728,
+        19.281172
+      ],
+      [
+        290,
+        "Mapped toilet 2",
+        -34.410092,
+        19.278948
+      ],
+      [
+        580,
+        "Mapped toilet 3",
+        -34.413352,
+        19.287524
+      ]
+    ],
+    "source": "https://www.overstrand.gov.za/be-safe-be-responsible/"
+  },
+  "za-pearly": {
+    "name": "Pearly Beach",
+    "lon": 19.49662,
+    "lat": -34.66782,
+    "district": "Overstrand",
+    "region": "Overberg",
+    "coast": "Overberg",
+    "wc": [
+      [
+        960,
+        "Mapped toilet 1",
+        -34.665522,
+        19.506614
+      ]
+    ],
+    "source": "https://www.overstrand.gov.za/be-safe-be-responsible/"
+  },
+  "za-struis": {
+    "name": "Struisbaai Main Beach",
+    "lon": 20.05197,
+    "lat": -34.79791,
+    "district": "Cape Agulhas",
+    "region": "Overberg",
+    "coast": "Overberg",
+    "wc": [
+      [
+        160,
+        "Mapped toilet 1",
+        -34.798729,
+        20.050543
+      ],
+      [
+        530,
+        "Mapped toilet 2",
+        -34.800345,
+        20.056924
+      ],
+      [
+        910,
+        "Mapped toilet 3",
+        -34.795486,
+        20.042594
+      ]
+    ],
+    "source": "https://discovercapeagulhas.co.za/"
+  },
+  "za-arniston": {
+    "name": "Arniston",
+    "lon": 20.23266,
+    "lat": -34.66706,
+    "district": "Cape Agulhas",
+    "region": "Overberg",
+    "coast": "Overberg",
+    "wc": [],
+    "source": "https://discovercapeagulhas.co.za/"
+  },
+  "za-koppie": {
+    "name": "Koppie Alleen · De Hoop",
+    "lon": 20.53925,
+    "lat": -34.46872,
+    "district": "De Hoop",
+    "region": "Overberg",
+    "coast": "Overberg",
+    "wc": [],
+    "source": "https://www.capenature.co.za/reserves/de-hoop-nature-reserve"
+  },
+  "za-storms": {
+    "name": "Storms River Mouth",
+    "lon": 23.89818,
+    "lat": -34.02199,
+    "district": "Tsitsikamma",
+    "region": "Eastern Cape",
+    "coast": "Eastern Cape",
+    "wc": [
+      [
+        230,
+        "Mapped toilet 1",
+        -34.023161,
+        23.896096
+      ],
+      [
+        840,
+        "Mapped toilet 2",
+        -34.023243,
+        23.889162
+      ],
+      [
+        930,
+        "Mapped toilet 3",
+        -34.023145,
+        23.888153
+      ]
+    ],
+    "source": "https://www.sanparks.org/parks/garden-route/camps/storms-river-mouth"
+  },
+  "za-francis": {
+    "name": "Cape St Francis",
+    "lon": 24.83703,
+    "lat": -34.1994,
+    "district": "Kouga",
+    "region": "Eastern Cape",
+    "coast": "Eastern Cape",
+    "wc": [],
+    "source": "https://visiteasterncape.co.za/"
+  },
+  "za-dolphin": {
+    "name": "Dolphin Beach · Jeffreys Bay",
+    "lon": 24.92593,
+    "lat": -34.05787,
+    "district": "Kouga",
+    "region": "Eastern Cape",
+    "coast": "Eastern Cape",
+    "wc": [
+      [
+        390,
+        "Mapped toilet 1",
+        -34.057099,
+        24.921814
+      ],
+      [
+        520,
+        "Mapped toilet 2",
+        -34.053586,
+        24.9238
+      ]
+    ],
+    "source": "https://visiteasterncape.co.za/"
+  },
+  "za-supers": {
+    "name": "Supertubes · Jeffreys Bay",
+    "lon": 24.93376,
+    "lat": -34.03433,
+    "district": "Kouga",
+    "region": "Eastern Cape",
+    "coast": "Eastern Cape",
+    "wc": [
+      [
+        330,
+        "Mapped toilet 1",
+        -34.03541,
+        24.93041
+      ],
+      [
+        920,
+        "Mapped toilet 2",
+        -34.026747,
+        24.929883
+      ]
+    ],
+    "source": "https://visiteasterncape.co.za/"
+  },
+  "za-sardinia": {
+    "name": "Sardinia Bay",
+    "lon": 25.49739,
+    "lat": -34.03552,
+    "district": "Nelson Mandela Bay",
+    "region": "Eastern Cape",
+    "coast": "Eastern Cape",
+    "wc": [],
+    "source": "https://www.nmbt.co.za/"
+  },
+  "za-kings": {
+    "name": "Kings Beach · Gqeberha",
+    "lon": 25.64586,
+    "lat": -33.96922,
+    "district": "Nelson Mandela Bay",
+    "region": "Eastern Cape",
+    "coast": "Eastern Cape",
+    "wc": [],
+    "source": "https://www.nmbt.co.za/"
+  },
+  "za-hobie": {
+    "name": "Hobie Beach · Gqeberha",
+    "lon": 25.66054,
+    "lat": -33.9813,
+    "district": "Nelson Mandela Bay",
+    "region": "Eastern Cape",
+    "coast": "Eastern Cape",
+    "wc": [
+      [
+        250,
+        "Mapped toilet 1",
+        -33.98079,
+        25.657866
+      ],
+      [
+        1080,
+        "Mapped toilet 2",
+        -33.985259,
+        25.671209
+      ]
+    ],
+    "source": "https://www.nmbt.co.za/"
+  },
+  "za-humewood": {
+    "name": "Humewood Beach",
+    "lon": 25.65365,
+    "lat": -33.97884,
+    "district": "Nelson Mandela Bay",
+    "region": "Eastern Cape",
+    "coast": "Eastern Cape",
+    "wc": [
+      [
+        450,
+        "Mapped toilet 1",
+        -33.98079,
+        25.657866
+      ]
+    ],
+    "source": "https://www.nmbt.co.za/"
+  },
+  "za-kent": {
+    "name": "Kariega Beach · Kenton",
+    "lon": 26.67679,
+    "lat": -33.68963,
+    "district": "Sunshine Coast",
+    "region": "Eastern Cape",
+    "coast": "Eastern Cape",
+    "wc": [
+      [
+        190,
+        "Mapped toilet 1",
+        -33.689663,
+        26.674723
+      ],
+      [
+        800,
+        "Mapped toilet 2",
+        -33.683372,
+        26.681134
+      ],
+      [
+        1170,
+        "Mapped toilet 3",
+        -33.679426,
+        26.679707
+      ]
+    ],
+    "source": "https://visiteasterncape.co.za/"
+  },
+  "za-arthur": {
+    "name": "Kelly’s Beach · Port Alfred",
+    "lon": 26.88599,
+    "lat": -33.6146,
+    "district": "Sunshine Coast",
+    "region": "Eastern Cape",
+    "coast": "Eastern Cape",
+    "wc": [],
+    "source": "https://visiteasterncape.co.za/"
+  },
+  "za-orient": {
+    "name": "Orient Beach · East London",
+    "lon": 27.91563,
+    "lat": -33.02459,
+    "district": "Buffalo City",
+    "region": "Eastern Cape",
+    "coast": "Eastern Cape",
+    "wc": [],
+    "source": "https://visiteasterncape.co.za/"
+  },
+  "za-nahoon": {
+    "name": "Nahoon Beach · East London",
+    "lon": 27.94981,
+    "lat": -32.98952,
+    "district": "Buffalo City",
+    "region": "Eastern Cape",
+    "coast": "Eastern Cape",
+    "wc": [
+      [
+        160,
+        "Mapped toilet 1",
+        -32.988636,
+        27.948465
+      ],
+      [
+        480,
+        "Mapped toilet 2",
+        -32.993642,
+        27.948266
+      ],
+      [
+        720,
+        "Mapped toilet 3",
+        -32.995886,
+        27.950917
+      ]
+    ],
+    "source": "https://visiteasterncape.co.za/"
+  },
+  "za-gonubie": {
+    "name": "Gonubie Main Beach",
+    "lon": 28.03263,
+    "lat": -32.93431,
+    "district": "Buffalo City",
+    "region": "Eastern Cape",
+    "coast": "Eastern Cape",
+    "wc": [],
+    "source": "https://visiteasterncape.co.za/"
+  },
+  "za-cintsa": {
+    "name": "Chintsa East",
+    "lon": 28.11659,
+    "lat": -32.83263,
+    "district": "Wild Coast",
+    "region": "Eastern Cape",
+    "coast": "Eastern Cape",
+    "wc": [
+      [
+        550,
+        "Mapped toilet 1",
+        -32.836885,
+        28.113449
+      ]
+    ],
+    "source": "https://visiteasterncape.co.za/regions/wild-coast/"
+  },
+  "za-morgan": {
+    "name": "Morgan Bay",
+    "lon": 28.34356,
+    "lat": -32.70877,
+    "district": "Wild Coast",
+    "region": "Eastern Cape",
+    "coast": "Eastern Cape",
+    "wc": [],
+    "source": "https://visiteasterncape.co.za/regions/wild-coast/"
+  },
+  "za-kei": {
+    "name": "Kei Mouth",
+    "lon": 28.38289,
+    "lat": -32.68185,
+    "district": "Wild Coast",
+    "region": "Eastern Cape",
+    "coast": "Eastern Cape",
+    "wc": [],
+    "source": "https://visiteasterncape.co.za/regions/wild-coast/"
+  },
+  "za-coffee": {
+    "name": "Coffee Bay",
+    "lon": 29.1519,
+    "lat": -31.98268,
+    "district": "Wild Coast",
+    "region": "Eastern Cape",
+    "coast": "Eastern Cape",
+    "wc": [],
+    "source": "https://visiteasterncape.co.za/regions/wild-coast/"
+  },
+  "za-stjohns": {
+    "name": "Second Beach · Port St Johns",
+    "lon": 29.52039,
+    "lat": -31.64833,
+    "district": "Wild Coast",
+    "region": "Eastern Cape",
+    "coast": "Eastern Cape",
+    "wc": [],
+    "source": "https://visiteasterncape.co.za/regions/wild-coast/"
+  },
+  "za-alkantstrand": {
+    "name": "Alkantstrand · Richards Bay",
+    "lon": 32.09826,
+    "lat": -28.80604,
+    "district": "Richards Bay",
+    "region": "KZN · Far North",
+    "coast": "KZN · Far North",
+    "wc": [
+      [
+        460,
+        "Mapped toilet 1",
+        -28.803399,
+        32.094365
+      ]
+    ],
+    "source": "https://www.ecr.co.za/kzn-travel/what-see/enjoy-picnic-view-alkantstrand-beach/"
+  },
+  "za-lucia": {
+    "name": "St Lucia Main Beach",
+    "lon": 32.4292,
+    "lat": -28.37472,
+    "district": "iSimangaliso",
+    "region": "KZN · Far North",
+    "coast": "KZN · Far North",
+    "wc": [
+      [
+        270,
+        "Mapped toilet 1",
+        -28.375674,
+        32.426451
+      ],
+      [
+        700,
+        "Mapped toilet 2",
+        -28.368455,
+        32.429122
+      ]
+    ],
+    "source": "https://www.isimangaliso.com/"
+  },
+  "za-vidal": {
+    "name": "Cape Vidal",
+    "lon": 32.55973,
+    "lat": -28.12813,
+    "district": "iSimangaliso",
+    "region": "KZN · Far North",
+    "coast": "KZN · Far North",
+    "wc": [
+      [
+        270,
+        "Mapped toilet 1",
+        -28.126155,
+        32.55808
+      ],
+      [
+        320,
+        "Mapped toilet 2",
+        -28.130465,
+        32.557615
+      ],
+      [
+        410,
+        "Mapped toilet 3",
+        -28.124765,
+        32.557791
+      ]
+    ],
+    "source": "https://www.isimangaliso.com/"
+  },
+  "za-sodwana": {
+    "name": "Sodwana Bay",
+    "lon": 32.67977,
+    "lat": -27.54013,
+    "district": "iSimangaliso",
+    "region": "KZN · Far North",
+    "coast": "KZN · Far North",
+    "wc": [
+      [
+        180,
+        "Mapped toilet 1",
+        -27.541361,
+        32.678549
+      ],
+      [
+        340,
+        "Mapped toilet 2",
+        -27.539797,
+        32.676092
+      ]
+    ],
+    "source": "https://www.isimangaliso.com/"
+  },
+  "za-kosi": {
+    "name": "Kosi Bay Mouth",
+    "lon": 32.88093,
+    "lat": -26.89522,
+    "district": "iSimangaliso",
+    "region": "KZN · Far North",
+    "coast": "KZN · Far North",
+    "wc": [],
+    "source": "https://www.isimangaliso.com/"
+  }
+}

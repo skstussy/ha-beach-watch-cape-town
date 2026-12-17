@@ -7,7 +7,7 @@
 
 # Beach Watch ZA
 
-**Beach Watch ZA v0.4.1** brings Cape Town and the Garden Route together in one dashboard. Compare conditions, choose an activity and find a daylight window across your favourite beaches. Check tide estimates, read City notices, find a nearby toilet and open a webcam from one Home Assistant card. **No YAML, API keys or paid plans** for personal, non-commercial use.
+**Beach Watch ZA v0.5.0** covers 160 selected coastal locations across South Africa’s four coastal provinces. Compare conditions, choose an activity and find a daylight window across your favourite beaches. Check tide estimates, read City notices, find a nearby toilet and open a webcam from one Home Assistant card. **No YAML, API keys or paid plans** for personal, non-commercial use.
 
 [User manual](docs/MANUAL.md) · [Sources and limitations](docs/SOURCES.md) · [Releases](https://github.com/skstussy/ha-beach-watch-cape-town/releases)
 
@@ -22,10 +22,10 @@
 - **Forecast** plots seven days of sea-level estimates. See approximate high and low turns plus an hourly wind and wave table in South African time.
 - **Planner** ranks continuous daylight windows for your favourites. Quick comparison keeps the original Cape Town hourly ranking. Pick a wind preference or warmer water and set your own limits in the visual editor.
 - **Explore** opens on the chosen beach with offline street detail, a whole-coast overview and selectable groups. Focus a nearby toilet or open a close-up in Google Maps. Switch favourites, City notices, Blue Flag sites, Shark Spotters areas, wheelchairs, toilets and all sites on or off separately.
-- **Guide** covers 72 City monitoring sites and 19 Garden Route locations from Witsand to Nature’s Valley. City data applies to Cape Town only. View dated water samples, 365-day classification, coastal notices, map links and emergency contacts. The directory includes nearby public toilets for 64 City sites and separate OpenStreetMap facilities where mapped along the Garden Route.
-- **Live** shows an optional HA wind sensor and links to wind stations and 11 external camera views, organised by coast with help from [Secret Cape Town](https://secretcapetown.co.za/cape-town-webcams/).
+- **Guide** covers 72 Cape Town monitoring sites, 19 Garden Route beaches, 7 on the West Coast, 10 in the Overberg, 4 in the Northern Cape, 18 in the Eastern Cape and 30 in KwaZulu-Natal. City data applies to Cape Town only. View dated water samples, 365-day classification, coastal notices, map links and emergency contacts. The directory includes nearby public toilets for 64 City sites and separate OpenStreetMap facilities where mapped in the other regions.
+- **Live** shows an optional HA wind sensor and links to wind stations and 13 external camera links, organised by coast with help from [Secret Cape Town](https://secretcapetown.co.za/cape-town-webcams/).
 - **Phone alerts** lets you pick your Companion App phone, beaches and events. Includes a test button and a separate filter for shark-related City notices. Alerts start off.
-- **Automations** offers 17 sensors and eight device triggers per Cape Town favourite. Garden Route favourites have 15 sensors and five triggers, excluding City samples and notices.
+- **Automations** offers 17 sensors and eight device triggers per Cape Town favourite. Favourites outside Cape Town have 15 sensors and five triggers, excluding City samples and notices.
 
 <p align="center"><img width="47%" src="docs/atlas.png" alt="Layer controls and grouped Cape Town beach locations"> <img width="47%" src="docs/best.png" alt="Best daylight forecast by beach"></p>
 
@@ -35,15 +35,19 @@ The guide covers 2026/27 lifeguard hours, patrol-only areas, Blue Flag awards an
 
 ![Garden Route relief map with favourite beaches and forecast summaries](docs/garden-route.png)
 
-The Garden Route overview fits the dashboard width. Filter the map to your favourites or show all 19 beaches, toggle toilets independently and tap a beach below the map to zoom in. Forecast summaries use the readings already loaded for your favourites.
+<p align="center"><img width="47%" src="docs/kwazulu-natal.png" alt="KwaZulu-Natal regional map showing Umdloti North"> <img width="47%" src="docs/eastern-cape.png" alt="Eastern Cape regional map showing Hobie Beach"></p>
+
+Each regional overview fits the dashboard width. Filter the map to your favourites or show every site in the region, toggle toilets independently and tap a beach below the map to zoom in. Forecast summaries use the readings already loaded for your favourites.
 
 ## Try the interactive demo
 
-[Download the offline demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/0.4.1/Beach-Watch-ZA-0.4.1.html) and open it in your browser. Switch from Big Bay to Wilderness Main Beach to compare regions. Garden Route coverage includes forecasts, tides, local maps and area guides. Check local sources for water quality, flags and restrictions.
+[Download the v0.5.0 demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/0.5.0/Beach-Watch-ZA-0.5.0.html) and open the HTML file in your browser. The demo uses fictional forecasts with one favourite in each of eight regions. Choose **Explore → Whole coast → All sites** to see all the locations in your region. Switch beaches from the picker at the top.
+
+Outside Cape Town, check local sources for water quality, flags and restrictions. The guide links to the eThekwini water results for Durban beaches.
 
 ## Upgrade from Beach Watch Cape Town
 
-Update the existing integration in HACS, restart Home Assistant and refresh the dashboard. Your card, favourite beaches, notification preferences, polling settings and automations keep their existing identifiers. The GitHub repository, integration folder and card type retain their original names for compatibility. To add Garden Route forecasts, use **Settings → Devices & services → Beach Watch ZA → Configure**.
+Update the existing integration in HACS, restart Home Assistant and refresh the dashboard. Your card, favourite beaches, notification preferences, polling settings and automations keep their existing identifiers. The GitHub repository, integration folder and card type retain their original names for compatibility. To add regional forecasts, use **Settings → Devices & services → Beach Watch ZA → Configure**.
 
 ## Install
 

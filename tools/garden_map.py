@@ -1,10 +1,12 @@
-"""Build the offline Garden Route shoreline and beach directory. Needs NumPy, Shapely and a Geofabrik ZA PBF."""
+"""Build the offline Garden Route and KwaZulu-Natal shorelines and beach directory. Needs NumPy, Shapely and a Geofabrik ZA PBF."""
 
 import json
 import sys
 from collections import defaultdict
 from pathlib import Path
 
+from coast_extract import extract
+from national_sites import national_sites
 from read_osm import ways
 from shapely.geometry import LineString, MultiPoint, Point, box
 from shapely.ops import linemerge, polygonize, unary_union
@@ -29,7 +31,7 @@ def pieces(g):
             yield from pieces(p)
 
 
-def main():
+def garden_sites():
     sites = {}
     sources = {
         "George": "https://www.george.gov.za/protection-services/disaster-management/lifeguards-on-public-beaches-and-public-swimming-pools/",
@@ -38,7 +40,6 @@ def main():
         "Bitou": "https://www.bitou.gov.za/",
         "Knysna": "https://www.nsri.org.za/2026/12/nsri-lifeguards-on-duty-at-knysna-and-sedgefield-beaches-as-the-holiday-season-begins/",
     }
-    wc = []
     for k, name, lon, lat, area in [
         ["witsand", "Witsand · Breede River coast", 20.85515, -34.422, "Hessequa"],
         ["stilbaai", "Stilbaai · Lappiesbaai", 21.42926, -34.37302, "Hessequa"],
@@ -78,11 +79,84 @@ def main():
             )
         if k == "witsand":
             s["source"] = "https://explorersgardenroute.co.za/witsand/"
+    return sites
+
+
+def kzn_sites():
+    north = "North Coast"
+    city = "eThekwini"
+    south = "South Coast"
+    sources = {
+        north: "https://www.enterpriseilembe.co.za/images/ilembe/html-pages/North%20Coast%20Visitor%20Guide%20final%20ISSUU.pdf",
+        city: "https://beachwater.durban.gov.za/",
+        south: "https://www.visitkznsouthcoast.co.za/",
+    }
+    sites = {}
+    for slug, name, lon, lat, area in [
+        ("zinkwazi", "Zinkwazi Beach", 31.441, -29.28, north),
+        ("salt-rock", "Salt Rock Beach", 31.23656, -29.50631, north),
+        ("thompson", "Thompson’s Bay", 31.22806, -29.52134, north),
+        ("willard", "Willard Beach · Ballito", 31.2225, -29.5322, north),
+        ("umdloti", "Umdloti North", 31.12665, -29.665, city),
+        ("umhlanga", "Umhlanga Main Beach", 31.089, -29.724, city),
+        ("bronze", "Bronze Beach · Umhlanga", 31.092, -29.717, city),
+        ("suncoast", "Suncoast Beach · Durban", 31.03679, -29.83479, city),
+        ("north", "North Beach · Durban", 31.037, -29.848, city),
+        ("new", "New Beach · Durban", 31.04051, -29.85578, city),
+        ("south", "South Beach · Durban", 31.043, -29.858, city),
+        ("ushaka", "uShaka Beach · Durban", 31.046, -29.865, city),
+        ("ansteys", "Ansteys Beach · Bluff", 31.012, -29.924, city),
+        ("toti", "Amanzimtoti Main Beach", 30.887, -30.052, city),
+        ("warner", "Warner Beach", 30.864, -30.083, city),
+        ("scottburgh", "Scottburgh Main Beach", 30.759, -30.28, south),
+        ("pennington", "Pennington Beach", 30.696, -30.39, south),
+        ("umtentweni", "Umtentweni Beach", 30.477, -30.716, south),
+        ("st-michaels", "St Michael’s on Sea", 30.414, -30.822, south),
+        ("uvongo", "Uvongo Beach", 30.402, -30.832, south),
+        ("margate", "Margate Main Beach", 30.373, -30.861, south),
+        ("ramsgate", "Ramsgate Beach", 30.351, -30.891, south),
+        ("trafalgar", "Trafalgar Beach", 30.30103, -30.95174, south),
+        ("glenmore", "Glenmore Beach", 30.25891, -31.00933, south),
+        ("edward", "Port Edward Beach", 30.22828, -31.04424, south),
+    ]:
+        sites["kzn-" + slug] = dict(
+            name=name,
+            lon=lon,
+            lat=lat,
+            district=area,
+            region="KwaZulu-Natal",
+            coast="KwaZulu-Natal",
+            wc=[],
+            source=sources[area],
+        )
+    sites["kzn-umdloti"]["kite"] = "https://visitumdloti.com/places/kitesurfing-umdloti"
+    return sites
+
+
+def main():
+    kzn = "--kzn" in sys.argv
+    region = "kzn" if kzn else "garden"
+    sites = kzn_sites() if kzn else garden_sites()
+    national = "--national" in sys.argv
+    if national:
+        region = "national"
+        sites = national_sites()
+    wc = []
+    extent = (298000000, -312500000, 316500000, -291000000) if kzn else None
     nearby = MultiPoint([xy(s["lon"], s["lat"]) for s in sites.values()]).buffer(2800)
-    bounds = box(*xy(20.41, -33.85), *xy(23.72, -34.65))
+    bounds = (
+        box(*xy(29.96, -29.18), *xy(31.60, -31.14))
+        if kzn
+        else box(*xy(20.41, -33.85), *xy(23.72, -34.65))
+    )
     groups = defaultdict(list)
     shore = []
-    for tags, coords in ways(sys.argv[1], garden=True):
+    records = (
+        extract(sys.argv[1], [(s["lon"], s["lat"]) for s in sites.values()])
+        if national
+        else ways(sys.argv[1], garden=True, bounds=extent)
+    )
+    for tags, coords in records:
         if tags.get("amenity") == "toilets" and tags.get("access", "yes") in (
             "yes",
             "public",
@@ -118,18 +192,29 @@ def main():
             groups[t, name].extend(pieces(line.intersection(nearby)))
         else:
             groups[t, name].append(line)
+    if national:
+        bounds = box(*xy(15.9, -28.85), *xy(33.15, -35.2)).union(
+            box(*xy(24, -26.85), *xy(33.15, -30))
+        )
     polygons = list(polygonize(unary_union([bounds.boundary, *shore])))
-    land = next(p for p in polygons if p.contains(Point(xy(22.55, -33.93))))
-    print("Land area", land.area / 1e6, "km²", len(shore), "coast ways")
-    assert not land.contains(Point(xy(22.4, -34.39))) and not land.contains(
-        Point(xy(23.38, -34.35))
+    land = next(
+        p for p in polygons if p.contains(Point(xy(30.73, -29.87) if kzn else xy(22.55, -33.93)))
     )
+    print("Land area", land.area / 1e6, "km²", len(shore), "coast ways")
+    sea = [(31.36, -30.12), (30.72, -30.97)] if kzn else [(22.4, -34.39), (23.38, -34.35)]
+    if national:
+        sea = [(16, -30), (30, -33)]
+    assert all(not land.contains(Point(xy(*p))) for p in sea)
+    if national:
+        groups["outline", ""] = [max(linemerge(shore).geoms, key=lambda g: g.length).simplify(130)]
     groups["land", ""] = [land.exterior]
     for k, s in sites.items():
         a, b = xy(s["lon"], s["lat"])
         p = Point(a, b)
         line = land.exterior
         anchor = line.interpolate(line.project(p))
+        if national:
+            assert anchor.distance(p) < 1200, (k, anchor.distance(p))
         print(
             k,
             round(p.distance(line)),
@@ -146,7 +231,7 @@ def main():
                 break
             if all(abs(lon - w[3]) + abs(lat - w[2]) > 0.0003 for w in s["wc"]):
                 s["wc"].append([dist, "Mapped toilet " + str(len(s["wc"]) + 1), lat, lon])
-    (APP / "garden.json").write_text(
+    (APP / f"{region}.json").write_text(
         json.dumps(sites, indent=2, ensure_ascii=False) + "\n", encoding="utf8"
     )
     out = []
@@ -173,7 +258,7 @@ def main():
         features=out,
     )
     print(len(out), "features", len(json.dumps(result)))
-    (APP / "www/garden.json").write_text(
+    (APP / f"www/{region}.json").write_text(
         json.dumps(result, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf8"
     )
 

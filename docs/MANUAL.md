@@ -2,9 +2,11 @@
 
 [Installation](#installation) · [Dashboard](#dashboard) · [Automations](#automations) · [Sources](SOURCES.md)
 
-[Download the v0.4.1 demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/0.4.1/Beach-Watch-ZA-0.4.1.html) and open it in your browser for an interactive walkthrough with fictional forecasts. Pick Wilderness Main Beach or Hartenbos in the beach selector to try the Garden Route. The sample distance uses a central Cape Town reference. The demo does not connect to Home Assistant.
+[Download the v0.5.0 demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/0.5.0/Beach-Watch-ZA-0.5.0.html) and open the HTML file in a browser. It opens at Umdloti North with fictional values. The eight sample favourites include one per region. For the full directory choose **Explore**, pick a beach and tap **Whole coast** and **All sites**. Select a numbered group to zoom in or tap a beach in the list below the map.
 
-**Already using Beach Watch Cape Town?** Update the existing HACS download, restart Core and refresh the dashboard. Keep the existing integration and cards. The default name changes to Beach Watch ZA. Custom titles are preserved. Choose **Configure** to add beaches from the Garden Route.
+The demo uses central Cape Town as its reference for distances. It runs offline and does not connect to Home Assistant. External links open their own websites.
+
+**Already using Beach Watch Cape Town?** Update the existing HACS download, restart Core and refresh the dashboard. Keep the existing integration and cards. The default name changes to Beach Watch ZA. Custom titles are preserved. Choose **Configure** to edit your forecast beaches.
 
 ## Installation
 
@@ -13,7 +15,7 @@ Use [HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=skstussy
 For a manual installation, download the numbered ZIP from [Releases](https://github.com/skstussy/ha-beach-watch-cape-town/releases). Extract into the Home Assistant configuration directory so the manifest is at `custom_components/ha_beach_watch_cape_town/manifest.json`. Restart Core. The optional HTML preview is a separate offline demo.
 
 1. Choose **Settings → Devices & services → Add integration** and search for **Beach Watch ZA**.
-2. Choose one to eight favourites. The defaults cover Tableview, Big Bay, Camps Bay Central, Muizenberg Surfers Corner, Fish Hoek Beach and Strand Lifesaving Club. To include the Garden Route, type **Garden Route** in the favourites selector. Combine the two regions in any order. Existing installations keep their selections.
+2. Choose one to eight favourites. The defaults cover Tableview, Big Bay, Camps Bay Central, Muizenberg Surfers Corner, Fish Hoek Beach and Strand Lifesaving Club. Search by beach or region. Combine the Northern Cape, West Coast, Cape Town, Overberg, Garden Route, Eastern Cape, KwaZulu-Natal and KZN · Far North in any order. For example, type **Sodwana** to add Sodwana Bay. Save the settings and refresh the card. Existing installations keep their selections.
 3. Confirm the refresh intervals. Home Assistant shares one configuration across your cards. Revisit **Configure** to change favourites or intervals. Beach Watch removes devices and their sensors for deselected beaches on a configuration reload or restart. This includes old entries left behind by earlier releases. Check automations that refer to a removed beach. Re-select the beach to track it again.
 4. Wait for the four sources to load. A source can be unavailable while the other views continue working.
 
@@ -52,7 +54,9 @@ Scroll the hourly list vertically or sideways on small displays. The distance ab
 
 ### Planner
 
-**Session planner** compares all forecast favourites for the active day and activity. Tap a result for its hourly detail. Results show continuous daylight windows in SAST, starting no earlier than the latest card snapshot. A score out of 100 measures preference fit. Different activities weigh wind, gusts, waves, light and weather differently. Missing required forecasts and thunderstorm hours are excluded. A matching Cape Town notice or unavailable notices block matches there. Water activities also need a green City sample there, which may be old. Garden Route results use weather and marine data only. Confirm local notices, water quality, flags and access independently.
+**Regional information** — Open **Guide** for local sources and nearby mapped toilets. For eThekwini, the municipal water results open in your browser. Check the sample date and exact beach there. KZN cameras open their hosts in **Live**. Northern Cape and park locations are approximate reference points. Confirm access locally before travelling.
+
+**Session planner** compares all forecast favourites for the active day and activity. Tap a result for its hourly detail. Results show continuous daylight windows in SAST, starting no earlier than the latest card snapshot. A score out of 100 measures preference fit. Different activities weigh wind, gusts, waves, light and weather differently. Missing required forecasts and thunderstorm hours are excluded. A matching Cape Town notice or unavailable notices block matches there. Water activities also need a green City sample there, which may be old. Results outside Cape Town use weather and marine data only. Confirm local notices, water quality, flags and access independently.
 
 **Quick comparison** retains the Cape Town one-hour ranking.
 
@@ -70,7 +74,7 @@ A good forecast match cannot confirm water quality, lifeguard presence or swimmi
 
 **Google Maps · Satellite** opens a close-up centred on the selected position. **Open pin** opens a coordinate marker. Both links work for beaches and toilets. Use the toilet list to focus the map on a named facility, or use **Pin** to go directly to its coordinates. Distances are straight-line estimates. Sampling points can be offshore. Never use a sample pin as an entrance or a driving destination.
 
-For the Garden Route choose **Whole coast** for the shaded relief map. **Favourites** shows your forecast beaches. Turn on **All sites** for all 19, including beaches without a forecast. The selected beach stays visible even when both filters are off. **Toilets** starts off in the regional overview and can be switched independently. Once changed, its setting follows you between zoom levels. The count separates beaches from toilets.
+Outside Cape Town choose **Whole coast** for the shaded relief map. **Favourites** shows your forecast beaches. Turn on **All sites** for all sites in that region, including beaches without a forecast. The selected beach stays visible even when both filters are off. **Toilets** starts off in the regional overview and can be switched independently. Once changed, its setting follows you between zoom levels. The count separates beaches from toilets.
 
 Swipe the strip below the map to browse visible beaches from west to east. Forecast favourites show sea temperature and wind. Choose a beach to open the street view, or tap a group of pins and pick a specific location. Zoom in to pan. Use the centre button to return to the selected beach.
 
@@ -106,7 +110,7 @@ The selected coastline appears first. The camera links open independent host pag
 
 The shark filter matches “shark” or “sharks” in new City notice titles linked to the beach. Selecting both notice options produces one push per beach per update. This cannot detect every incident. It does not subscribe to a live Shark Spotters service. City notices refresh every 30 minutes by default and may be published late. Use official warnings at the beach.
 
-Garden Route favourites support wind, swell, UV and tide changes. City events apply only to Cape Town. Personal activity filters affect the dashboard only.
+Favourites outside Cape Town support wind, swell, UV and tide changes. City events apply only to Cape Town. Personal activity filters affect the dashboard only.
 
 ## Automations
 

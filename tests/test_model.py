@@ -55,9 +55,24 @@ def test_batch():
 
 def test_directory():
     sites = catalogue()
-    assert len(sites) == 91 and set(DEFAULT) <= sites.keys()
+    assert len(sites) == 160 and set(DEFAULT) <= sites.keys()
     assert sum(bool(s["wc"]) for s in sites.values() if not s.get("region")) == 64
-    assert len([s for s in sites.values() if s.get("region")]) == 19
+    assert len([s for s in sites.values() if s.get("region") == "Garden Route"]) == 19
+    kzn = {k: s for k, s in sites.items() if s.get("region") == "KwaZulu-Natal"}
+    assert len(kzn) == 25
+    national = {k: s for k, s in sites.items() if k.startswith("za-")}
+    assert len(national) == 44
+    for slug, site in national.items():
+        assert -35 < site["lat"] < -26 and 16 < site["lon"] < 33
+        assert not current({"alerts": [], "quality": {}}, slug, NOW).get("advisories")
+        assert site["source"].startswith("https://")
+    for slug, site in kzn.items():
+        assert -31.14 < site["lat"] < -29.18 and 29.96 < site["lon"] < 31.6
+        assert slug.startswith("kzn-")
+        reading = current(
+            {"alerts": [], "quality": {slug: {"flag": "Green", "date": "2026-12-01"}}}, slug, NOW
+        )
+        assert not {"sample", "sample_date", "notices", "advisories"}.intersection(reading)
     reading = current(
         {"alerts": [], "quality": {"gr-wilderness": {"flag": "Green", "date": "2026-12-01"}}},
         "gr-wilderness",

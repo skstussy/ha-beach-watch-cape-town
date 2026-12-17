@@ -5,7 +5,7 @@ import re
 from datetime import date, datetime, timedelta, timezone
 from html import unescape
 
-from .const import FIELDS
+from .const import FIELDS, city_site
 
 SAST = timezone(timedelta(hours=2))
 
@@ -83,7 +83,7 @@ def samples(raw, sites):
     results = {}
     for b in raw["beaches"]:
         slug = b["detailUrl"].strip("/")
-        if slug.startswith("gr-") or slug not in sites or b["code"] != sites[slug]["code"]:
+        if not city_site(slug) or slug not in sites or b["code"] != sites[slug]["code"]:
             continue
         stamp = b.get("lastSampleDate")
         if not stamp:
@@ -120,7 +120,7 @@ def notices(page, sites):
         if not title:
             raise ValueError("Missing advisory title")
         links = set(re.findall(r'href="/([a-z0-9-]+)/?"', article))
-        matched = sorted(k for k in links.intersection(sites) if not k.startswith("gr-"))
+        matched = sorted(k for k in links.intersection(sites) if city_site(k))
         text = " ".join(unescape(re.sub("<[^>]*>", " ", title[1])).split())[:240]
         if not text:
             raise ValueError("Missing advisory title")
@@ -141,10 +141,10 @@ def current(data, slug, now):
     if upcoming and readings.get("sea_level_height_msl") is not None:
         readings["tide"] = "Rising" if upcoming[0]["kind"] == "High" else "Falling"
     quality = (data.get("quality") or {}).get(slug)
-    if quality and not slug.startswith("gr-"):
+    if quality and city_site(slug):
         readings["sample"] = quality["flag"]
         readings["sample_date"] = quality["date"]
-    if not slug.startswith("gr-") and data.get("alerts") is not None:
+    if city_site(slug) and data.get("alerts") is not None:
         readings["notices"] = [a["title"] for a in data["alerts"] if slug in a["sites"]]
         readings["advisories"] = len(readings["notices"])
     return readings

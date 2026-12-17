@@ -1,6 +1,7 @@
 """Render offline shaded relief from Mapzen elevation data. Run from repo root with NumPy and Pillow."""
 
 import io
+import sys
 import time
 from pathlib import Path
 from urllib.request import urlopen
@@ -8,8 +9,10 @@ from urllib.request import urlopen
 import numpy as np
 from PIL import Image
 
-CACHE = Path("dist/garden-tiles")
-OUTPUT = Path("custom_components/ha_beach_watch_cape_town/www/garden-relief.webp")
+REGION = "national" if "--national" in sys.argv else "kzn" if "--kzn" in sys.argv else "garden"
+ZOOM = 7 if REGION == "national" else 8 if REGION == "kzn" else 9
+CACHE = Path(f"dist/{REGION}-tiles")
+OUTPUT = Path(f"custom_components/ha_beach_watch_cape_town/www/{REGION}-relief.webp")
 
 
 def tile(x, y):
@@ -18,7 +21,7 @@ def tile(x, y):
         for i in range(3):
             try:
                 with urlopen(
-                    f"https://s3.amazonaws.com/elevation-tiles-prod/terrarium/9/{x}/{y}.png",
+                    f"https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{ZOOM}/{x}/{y}.png",
                     timeout=20,
                 ) as source:
                     data = source.read()
@@ -35,11 +38,18 @@ def tile(x, y):
 
 def main():
     CACHE.mkdir(parents=True, exist_ok=True)
-    # Resample onto the same equirectangular grid as street geometry, 200 m per pixel.
-    lon = 18.5 + np.arange(135100, 545000, 200) / 92350
-    lat = -34 - np.arange(-119900, 100000, 200) / 111195
-    u = (lon / 360 + 0.5) * 131072 - 0.5
-    v = (1 - np.arcsinh(np.tan(np.deg2rad(lat))) / np.pi) * 65536 - 0.5
+    # Resample onto the same equirectangular grid as street geometry.
+    if REGION == "national":
+        lon = 18.5 + np.arange(-899600, 2160000, 800) / 92350
+        lat = -34 - np.arange(-979600, 300000, 800) / 111195
+    elif REGION == "kzn":
+        lon = 18.5 + np.arange(800150, 1480000, 300) / 92350
+        lat = -34 - np.arange(-619850, -220000, 300) / 111195
+    else:
+        lon = 18.5 + np.arange(135100, 545000, 200) / 92350
+        lat = -34 - np.arange(-119900, 100000, 200) / 111195
+    u = (lon / 360 + 0.5) * 256 * 2**ZOOM - 0.5
+    v = (1 - np.arcsinh(np.tan(np.deg2rad(lat))) / np.pi) * 128 * 2**ZOOM - 0.5
     left, top = int(u.min()) // 256, int(v.min()) // 256
     z = np.block(
         [

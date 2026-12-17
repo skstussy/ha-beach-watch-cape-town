@@ -48,12 +48,14 @@ def dense(data):
     return ((r >> 1) ^ -(r & 1)).cumsum()
 
 
-def ways(path, *, garden=False):
+def ways(path, *, garden=False, bounds=None, filter_nodes=None):
     west, south, east, north = (
         (203000000, -347500000, 238000000, -338000000)
         if garden
         else (181000000, -345000000, 192000000, -333000000)
     )
+    if bounds:
+        west, south, east, north = bounds
     nodes = {}
     ways_started = False
     with open(path, "rb") as f:
@@ -81,6 +83,10 @@ def ways(path, *, garden=False):
                         if not hit.any():
                             continue
                         idx = dense(parts[1])
+                        if filter_nodes is not None:
+                            hit &= filter_nodes(idx, x, y)
+                            if not hit.any():
+                                continue
                         if garden and 10 in parts:
                             strings = [s.decode("utf8") for _, s in fields(info[1])]
                             if "toilets" in strings:

@@ -3,8 +3,8 @@
   "config": {
     "step": {
       "user": {
-        "title": "Cape Town & Garden Route forecasts",
-        "description": "Choose 1 to 8 favourites. Mix both coasts. City alerts and water tests only cover Cape Town. Forecasts are free for personal, non-commercial use. Larger intervals make fewer requests.",
+        "title": "South African coastal forecasts",
+        "description": "Choose 1 to 8 favourites. Mix beaches from all four coastal provinces. City alerts and water tests only cover Cape Town. Forecasts are free for personal, non-commercial use. Larger intervals make fewer requests.",
         "data": {
           "beaches": "Favourite beaches",
           "air": "Weather refresh (minutes)",
@@ -24,8 +24,8 @@
   "options": {
     "step": {
       "init": {
-        "title": "Cape Town & Garden Route forecasts",
-        "description": "Choose 1 to 8 favourites. Mix both coasts. City alerts and water tests only cover Cape Town. Forecasts are free for personal, non-commercial use. Larger intervals make fewer requests.",
+        "title": "South African coastal forecasts",
+        "description": "Choose 1 to 8 favourites. Mix beaches from all four coastal provinces. City alerts and water tests only cover Cape Town. Forecasts are free for personal, non-commercial use. Larger intervals make fewer requests.",
         "data": {
           "beaches": "Favourite beaches",
           "air": "Weather refresh (minutes)",

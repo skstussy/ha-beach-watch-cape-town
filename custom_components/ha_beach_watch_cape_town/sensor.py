@@ -7,7 +7,7 @@ from homeassistant.core import callback
 from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 
-from .const import DOMAIN, NAME
+from .const import DOMAIN, NAME, city_site
 from .model import SAST
 
 PARALLEL_UPDATES = 0
@@ -40,7 +40,7 @@ async def async_setup_entry(hass, entry, async_add_entities):
             BeachSensor(rt, slug, k)
             for slug in rt.selected
             for k in FIELDS
-            if not (slug.startswith("gr-") and k in {"advisories", "sample"})
+            if not (not city_site(slug) and k in {"advisories", "sample"})
         ]
     )
 

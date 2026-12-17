@@ -1,0 +1,440 @@
+{
+  "kzn-zinkwazi": {
+    "name": "Zinkwazi Beach",
+    "lon": 31.4431,
+    "lat": -29.28003,
+    "district": "North Coast",
+    "region": "KwaZulu-Natal",
+    "coast": "KwaZulu-Natal",
+    "wc": [],
+    "source": "https://www.enterpriseilembe.co.za/images/ilembe/html-pages/North%20Coast%20Visitor%20Guide%20final%20ISSUU.pdf"
+  },
+  "kzn-salt-rock": {
+    "name": "Salt Rock Beach",
+    "lon": 31.23666,
+    "lat": -29.50636,
+    "district": "North Coast",
+    "region": "KwaZulu-Natal",
+    "coast": "KwaZulu-Natal",
+    "wc": [
+      [
+        100,
+        "Mapped toilet 1",
+        -29.506368,
+        31.235571
+      ]
+    ],
+    "source": "https://www.enterpriseilembe.co.za/images/ilembe/html-pages/North%20Coast%20Visitor%20Guide%20final%20ISSUU.pdf"
+  },
+  "kzn-thompson": {
+    "name": "Thompson’s Bay",
+    "lon": 31.22809,
+    "lat": -29.52135,
+    "district": "North Coast",
+    "region": "KwaZulu-Natal",
+    "coast": "KwaZulu-Natal",
+    "wc": [],
+    "source": "https://www.enterpriseilembe.co.za/images/ilembe/html-pages/North%20Coast%20Visitor%20Guide%20final%20ISSUU.pdf"
+  },
+  "kzn-willard": {
+    "name": "Willard Beach · Ballito",
+    "lon": 31.22378,
+    "lat": -29.53256,
+    "district": "North Coast",
+    "region": "KwaZulu-Natal",
+    "coast": "KwaZulu-Natal",
+    "wc": [
+      [
+        90,
+        "Mapped toilet 1",
+        -29.53179,
+        31.2236
+      ]
+    ],
+    "source": "https://www.enterpriseilembe.co.za/images/ilembe/html-pages/North%20Coast%20Visitor%20Guide%20final%20ISSUU.pdf"
+  },
+  "kzn-umdloti": {
+    "name": "Umdloti North",
+    "lon": 31.12392,
+    "lat": -29.66431,
+    "district": "eThekwini",
+    "region": "KwaZulu-Natal",
+    "coast": "KwaZulu-Natal",
+    "wc": [],
+    "source": "https://beachwater.durban.gov.za/",
+    "kite": "https://visitumdloti.com/places/kitesurfing-umdloti"
+  },
+  "kzn-umhlanga": {
+    "name": "Umhlanga Main Beach",
+    "lon": 31.09034,
+    "lat": -29.72443,
+    "district": "eThekwini",
+    "region": "KwaZulu-Natal",
+    "coast": "KwaZulu-Natal",
+    "wc": [
+      [
+        160,
+        "Mapped toilet 1",
+        -29.723268,
+        31.089269
+      ],
+      [
+        310,
+        "Mapped toilet 2",
+        -29.726713,
+        31.088396
+      ],
+      [
+        780,
+        "Mapped toilet 3",
+        -29.717567,
+        31.092181
+      ]
+    ],
+    "source": "https://beachwater.durban.gov.za/"
+  },
+  "kzn-bronze": {
+    "name": "Bronze Beach · Umhlanga",
+    "lon": 31.09335,
+    "lat": -29.71749,
+    "district": "eThekwini",
+    "region": "KwaZulu-Natal",
+    "coast": "KwaZulu-Natal",
+    "wc": [
+      [
+        110,
+        "Mapped toilet 1",
+        -29.717567,
+        31.092181
+      ],
+      [
+        750,
+        "Mapped toilet 2",
+        -29.723268,
+        31.089269
+      ],
+      [
+        1120,
+        "Mapped toilet 3",
+        -29.726713,
+        31.088396
+      ]
+    ],
+    "source": "https://beachwater.durban.gov.za/"
+  },
+  "kzn-suncoast": {
+    "name": "Suncoast Beach · Durban",
+    "lon": 31.03698,
+    "lat": -29.8348,
+    "district": "eThekwini",
+    "region": "KwaZulu-Natal",
+    "coast": "KwaZulu-Natal",
+    "wc": [
+      [
+        210,
+        "Mapped toilet 1",
+        -29.83576,
+        31.035055
+      ],
+      [
+        520,
+        "Mapped toilet 2",
+        -29.839414,
+        31.035823
+      ]
+    ],
+    "source": "https://beachwater.durban.gov.za/"
+  },
+  "kzn-north": {
+    "name": "North Beach · Durban",
+    "lon": 31.03811,
+    "lat": -29.84774,
+    "district": "eThekwini",
+    "region": "KwaZulu-Natal",
+    "coast": "KwaZulu-Natal",
+    "wc": [
+      [
+        950,
+        "Mapped toilet 1",
+        -29.839414,
+        31.035823
+      ],
+      [
+        960,
+        "Mapped toilet 2",
+        -29.856275,
+        31.03967
+      ],
+      [
+        1180,
+        "Mapped toilet 3",
+        -29.858144,
+        31.040727
+      ]
+    ],
+    "source": "https://beachwater.durban.gov.za/"
+  },
+  "kzn-new": {
+    "name": "New Beach · Durban",
+    "lon": 31.04125,
+    "lat": -29.85561,
+    "district": "eThekwini",
+    "region": "KwaZulu-Natal",
+    "coast": "KwaZulu-Natal",
+    "wc": [
+      [
+        160,
+        "Mapped toilet 1",
+        -29.856275,
+        31.03967
+      ],
+      [
+        290,
+        "Mapped toilet 2",
+        -29.858144,
+        31.040727
+      ],
+      [
+        960,
+        "Mapped toilet 3",
+        -29.864012,
+        31.043664
+      ]
+    ],
+    "source": "https://beachwater.durban.gov.za/"
+  },
+  "kzn-south": {
+    "name": "South Beach · Durban",
+    "lon": 31.04193,
+    "lat": -29.85809,
+    "district": "eThekwini",
+    "region": "KwaZulu-Natal",
+    "coast": "KwaZulu-Natal",
+    "wc": [
+      [
+        110,
+        "Mapped toilet 1",
+        -29.858144,
+        31.040727
+      ],
+      [
+        290,
+        "Mapped toilet 2",
+        -29.856275,
+        31.03967
+      ],
+      [
+        680,
+        "Mapped toilet 3",
+        -29.864012,
+        31.043664
+      ]
+    ],
+    "source": "https://beachwater.durban.gov.za/"
+  },
+  "kzn-ushaka": {
+    "name": "uShaka Beach · Durban",
+    "lon": 31.04587,
+    "lat": -29.86506,
+    "district": "eThekwini",
+    "region": "KwaZulu-Natal",
+    "coast": "KwaZulu-Natal",
+    "wc": [
+      [
+        240,
+        "Mapped toilet 1",
+        -29.864012,
+        31.043664
+      ],
+      [
+        530,
+        "Mapped toilet 2",
+        -29.869349,
+        31.043352
+      ],
+      [
+        900,
+        "Mapped toilet 3",
+        -29.858144,
+        31.040727
+      ]
+    ],
+    "source": "https://beachwater.durban.gov.za/"
+  },
+  "kzn-ansteys": {
+    "name": "Ansteys Beach · Bluff",
+    "lon": 31.01709,
+    "lat": -29.92752,
+    "district": "eThekwini",
+    "region": "KwaZulu-Natal",
+    "coast": "KwaZulu-Natal",
+    "wc": [],
+    "source": "https://beachwater.durban.gov.za/"
+  },
+  "kzn-toti": {
+    "name": "Amanzimtoti Main Beach",
+    "lon": 30.88892,
+    "lat": -30.05322,
+    "district": "eThekwini",
+    "region": "KwaZulu-Natal",
+    "coast": "KwaZulu-Natal",
+    "wc": [
+      [
+        360,
+        "Mapped toilet 1",
+        -30.050112,
+        30.890166
+      ],
+      [
+        680,
+        "Mapped toilet 2",
+        -30.047436,
+        30.891214
+      ]
+    ],
+    "source": "https://beachwater.durban.gov.za/"
+  },
+  "kzn-warner": {
+    "name": "Warner Beach",
+    "lon": 30.86819,
+    "lat": -30.08478,
+    "district": "eThekwini",
+    "region": "KwaZulu-Natal",
+    "coast": "KwaZulu-Natal",
+    "wc": [
+      [
+        470,
+        "Mapped toilet 1",
+        -30.08793,
+        30.864845
+      ],
+      [
+        720,
+        "Mapped toilet 2",
+        -30.078845,
+        30.87134
+      ],
+      [
+        1190,
+        "Mapped toilet 3",
+        -30.074798,
+        30.872899
+      ]
+    ],
+    "source": "https://beachwater.durban.gov.za/"
+  },
+  "kzn-scottburgh": {
+    "name": "Scottburgh Main Beach",
+    "lon": 30.75925,
+    "lat": -30.2799,
+    "district": "South Coast",
+    "region": "KwaZulu-Natal",
+    "coast": "KwaZulu-Natal",
+    "wc": [],
+    "source": "https://www.visitkznsouthcoast.co.za/"
+  },
+  "kzn-pennington": {
+    "name": "Pennington Beach",
+    "lon": 30.69561,
+    "lat": -30.38978,
+    "district": "South Coast",
+    "region": "KwaZulu-Natal",
+    "coast": "KwaZulu-Natal",
+    "wc": [
+      [
+        390,
+        "Mapped toilet 1",
+        -30.386368,
+        30.696335
+      ]
+    ],
+    "source": "https://www.visitkznsouthcoast.co.za/"
+  },
+  "kzn-umtentweni": {
+    "name": "Umtentweni Beach",
+    "lon": 30.47816,
+    "lat": -30.71683,
+    "district": "South Coast",
+    "region": "KwaZulu-Natal",
+    "coast": "KwaZulu-Natal",
+    "wc": [],
+    "source": "https://www.visitkznsouthcoast.co.za/"
+  },
+  "kzn-st-michaels": {
+    "name": "St Michael’s on Sea",
+    "lon": 30.40674,
+    "lat": -30.82149,
+    "district": "South Coast",
+    "region": "KwaZulu-Natal",
+    "coast": "KwaZulu-Natal",
+    "wc": [],
+    "source": "https://www.visitkznsouthcoast.co.za/"
+  },
+  "kzn-uvongo": {
+    "name": "Uvongo Beach",
+    "lon": 30.40151,
+    "lat": -30.8309,
+    "district": "South Coast",
+    "region": "KwaZulu-Natal",
+    "coast": "KwaZulu-Natal",
+    "wc": [],
+    "source": "https://www.visitkznsouthcoast.co.za/"
+  },
+  "kzn-margate": {
+    "name": "Margate Main Beach",
+    "lon": 30.37307,
+    "lat": -30.86103,
+    "district": "South Coast",
+    "region": "KwaZulu-Natal",
+    "coast": "KwaZulu-Natal",
+    "wc": [],
+    "source": "https://www.visitkznsouthcoast.co.za/"
+  },
+  "kzn-ramsgate": {
+    "name": "Ramsgate Beach",
+    "lon": 30.34969,
+    "lat": -30.891,
+    "district": "South Coast",
+    "region": "KwaZulu-Natal",
+    "coast": "KwaZulu-Natal",
+    "wc": [],
+    "source": "https://www.visitkznsouthcoast.co.za/"
+  },
+  "kzn-trafalgar": {
+    "name": "Trafalgar Beach",
+    "lon": 30.30107,
+    "lat": -30.95172,
+    "district": "South Coast",
+    "region": "KwaZulu-Natal",
+    "coast": "KwaZulu-Natal",
+    "wc": [
+      [
+        80,
+        "Mapped toilet 1",
+        -30.951425,
+        30.300254
+      ]
+    ],
+    "source": "https://www.visitkznsouthcoast.co.za/"
+  },
+  "kzn-glenmore": {
+    "name": "Glenmore Beach",
+    "lon": 30.25891,
+    "lat": -31.00933,
+    "district": "South Coast",
+    "region": "KwaZulu-Natal",
+    "coast": "KwaZulu-Natal",
+    "wc": [],
+    "source": "https://www.visitkznsouthcoast.co.za/"
+  },
+  "kzn-edward": {
+    "name": "Port Edward Beach",
+    "lon": 30.22834,
+    "lat": -31.04424,
+    "district": "South Coast",
+    "region": "KwaZulu-Natal",
+    "coast": "KwaZulu-Natal",
+    "wc": [],
+    "source": "https://www.visitkznsouthcoast.co.za/"
+  }
+}

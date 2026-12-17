@@ -1,4 +1,4 @@
-import { buildSessions, sports } from "./activities.js?v=0.4.1";
+import { buildSessions, sports } from "./activities.js?v=0.5.0";
 const root = "/ha_beach_watch_cape_town/",
   city = "https://beachalerts.capetown.gov.za",
   secret = "https://secretcapetown.co.za/cape-town-webcams/",
@@ -125,6 +125,18 @@ const profiles = [
   ],
 ];
 const cams = [
+  [
+    "Durban",
+    "Durban Coast Live",
+    "https://durbancoastlive.com/",
+    "KwaZulu-Natal",
+  ],
+  [
+    "Ballito",
+    "SkylineWebcams",
+    "https://www.skylinewebcams.com/en/webcam/south-africa/kwazulu-natal/kwadukuza/ballito.html",
+    "KwaZulu-Natal",
+  ],
   [
     "Wilderness",
     "Wilderness Beach · Salinas",
@@ -381,12 +393,30 @@ const layers = {
 };
 const shark = (t) => /\bsharks?\b/i.test(t);
 
+const embeddedNational = null;
+const embeddedKzn = null;
 const embeddedGarden = null;
 const embeddedShore = null;
-let gardenMap = embeddedGarden,
-  pendingGarden;
-let shore = embeddedShore,
-  pendingShore;
+const maps = {
+    national: embeddedNational,
+    garden: embeddedGarden,
+    shore: embeddedShore,
+    kzn: embeddedKzn,
+  },
+  pendingMaps = {};
+const mapKey = (site) =>
+  site.region === "KwaZulu-Natal"
+    ? "kzn"
+    : site.region === "Garden Route"
+      ? "garden"
+      : site.region
+        ? "national"
+        : "shore";
+const reliefBounds = {
+  national: [-900000, -980000, 3060000, 1280000],
+  garden: [135000, -120000, 410000, 220000],
+  kzn: [800000, -620000, 680000, 400000],
+};
 const project = (lon, lat) => [(lon - 18.5) * 92350, (-34 - lat) * 111195];
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const satellite = (p) =>
@@ -394,62 +424,134 @@ const satellite = (p) =>
   encodeURIComponent(p.lat + "," + p.lon) +
   "&zoom=18&basemap=satellite";
 // Offline hillshade in the same metre grid as the streets. Trace only the
-// open coastline, excluding the two northern corners of the OSM crop.
-let gardenEdge;
-function gardenBackdrop(features, w, h, cx, cy, scale) {
+// open coastline, excluding the inland corners of the OSM crop.
+const edges = {};
+function regionalBackdrop(features, w, h, cx, cy, scale, key) {
+  const [left, top, width, height] = reliefBounds[key];
+  const kzn = key === "kzn";
+  let coastEdge = edges[key];
   const sx = w / 2 - cx * scale,
     sy = h / 2 - cy * scale;
-  if (!gardenEdge) {
+  if (key === "national")
+    coastEdge = edges[key] ??=
+      features.find((f) => f[0] === "outline")?.[5] || "";
+  else if (!coastEdge) {
     const land = features.find((f) => f[0] === "land");
     if (land) {
       const nodes = land[5].slice(1).split(" ");
-      const north = nodes.findIndex((p) => p.endsWith("," + land[2]));
+      const inland = (p) =>
+        kzn ? p.startsWith(land[1] + ",") : p.endsWith("," + land[2]);
+      const north = nodes.findIndex(inland);
       if (north >= 0) {
         const edge = nodes
           .slice(north)
           .concat(nodes.slice(0, north))
-          .filter((p) => !p.endsWith("," + land[2]));
-        gardenEdge = "M" + edge.join(" ");
+          .filter((p) => !inland(p));
+        coastEdge = edges[key] = "M" + edge.join(" ");
       }
     }
   }
   return `<g class="relief" pointer-events="none">
-  <image href="${root}garden-relief.webp" x="${sx + 135000 * scale}" y="${sy - 120000 * scale}" width="${410000 * scale}" height="${220000 * scale}" preserveAspectRatio="none"/>
+  <image href="${key === "national" ? `${root}national-relief.webp` : kzn ? `${root}kzn-relief.webp` : `${root}garden-relief.webp`}" x="${sx + left * scale}" y="${sy + top * scale}" width="${width * scale}" height="${height * scale}" preserveAspectRatio="none"/>
   <g transform="translate(${sx} ${sy}) scale(${scale})" stroke-linejoin="round" fill="none">
-  ${gardenEdge ? `<path d="${gardenEdge}" stroke="#67ffde" stroke-opacity=".16" stroke-width="${7 / scale}"/><path d="${gardenEdge}" stroke="#a0ede1" stroke-width="${1.1 / scale}"/>` : ""}</g>
+  ${coastEdge ? `<path d="${coastEdge}" stroke="#67ffde" stroke-opacity=".16" stroke-width="${7 / scale}"/><path d="${coastEdge}" stroke="#a0ede1" stroke-width="${1.1 / scale}"/>` : ""}</g>
   </g>`;
 }
 
-function gardenLabels(sites, xy, reserve, w, h, scale) {
+function regionalLabels(sites, xy, reserve, w, h, scale, kzn, region, shown) {
+  const towns = {
+    "Northern Cape": [
+      ["nolloth", "Port Nolloth"],
+      ["kleinzee", "Kleinzee"],
+      ["hondeklip", "Hondeklip Bay"],
+    ],
+    "West Coast": [
+      ["langebaan", "Langebaan"],
+      ["paternoster", "Paternoster"],
+      ["elands", "Elands Bay"],
+      ["yzerfontein", "Yzerfontein"],
+    ],
+    Overberg: [
+      ["grotto", "Hermanus"],
+      ["struis", "Struisbaai"],
+      ["kleinmond", "Kleinmond"],
+      ["arniston", "Arniston"],
+    ],
+    "Eastern Cape": [
+      ["hobie", "Gqeberha"],
+      ["orient", "East London"],
+      ["dolphin", "Jeffreys Bay"],
+      ["coffee", "Coffee Bay"],
+      ["arthur", "Port Alfred"],
+      ["storms", "Tsitsikamma"],
+    ],
+    "KZN · Far North": [
+      ["alkantstrand", "Richards Bay"],
+      ["lucia", "St Lucia"],
+      ["vidal", "Cape Vidal"],
+      ["sodwana", "Sodwana Bay"],
+      ["kosi", "Kosi Bay"],
+    ],
+  };
+  const atlantic = ["Northern Cape", "West Coast"].includes(region);
+  const east = kzn || region === "KZN · Far North";
   let labels = "";
-  for (const [k, name] of [
-    ["knysna", "Knysna"],
-    ["santos", "Mossel Bay"],
-    ["stilbaai", "Stilbaai"],
-    ["central", "Plettenberg Bay"],
-    ["witsand", "Witsand"],
-    ["wilderness", "Wilderness"],
-    ["valley", "Nature\u2019s Valley"],
-    ["myoli", "Sedgefield"],
-    ["herolds", "Herolds Bay"],
-  ]) {
-    const s = sites["gr-" + k];
-    if (!s) continue;
-    const [x, y] = xy(s.lon, s.lat);
-    if (reserve(x, y - 14, name.length * 6.8 + 6, 19))
-      labels += `<text class="place" x="${x}" y="${y - 10}">${name}</text>`;
+  for (const [k, name] of towns[region] ??
+    (kzn
+      ? [
+          ["north", "Durban"],
+          ["willard", "Ballito"],
+          ["margate", "Margate"],
+          ["scottburgh", "Scottburgh"],
+          ["edward", "Port Edward"],
+          ["zinkwazi", "Zinkwazi"],
+          ["umhlanga", "Umhlanga"],
+          ["toti", "Amanzimtoti"],
+          ["umdloti", "Umdloti"],
+        ]
+      : [
+          ["knysna", "Knysna"],
+          ["santos", "Mossel Bay"],
+          ["stilbaai", "Stilbaai"],
+          ["central", "Plettenberg Bay"],
+          ["witsand", "Witsand"],
+          ["wilderness", "Wilderness"],
+          ["valley", "Nature\u2019s Valley"],
+          ["myoli", "Sedgefield"],
+          ["herolds", "Herolds Bay"],
+        ])) {
+    const s = sites[(towns[region] ? "za-" : kzn ? "kzn-" : "gr-") + k];
+    if (!s || shown.has(name)) continue;
+    const [px, y] = xy(s.lon, s.lat);
+    const x = east
+      ? px - 34 - name.length * 3.4
+      : atlantic
+        ? px + 34 + name.length * 3.4
+        : px;
+    const labelWidth = name.length * 6.8 + 6;
+    const position = [
+      [x, y - 14],
+      [px, y - 37],
+      [px - labelWidth / 2 - 26, y],
+      [px + labelWidth / 2 + 26, y],
+      [px, y + 37],
+    ].find(([u, v]) => reserve(u, v, labelWidth, 19));
+    if (position)
+      labels += `<text class="place" x="${position[0]}" y="${position[1] + 4}">${name}</text>`;
   }
-  const ox = w * 0.55,
+  const ox = w * (atlantic ? 0.24 : east ? 0.72 : 0.55),
     oy = h * 0.77;
-  if (scale < 0.01 && reserve(ox, oy, 140, 18))
-    labels += `<text class="ocean" x="${ox}" y="${oy + 4}">INDIAN OCEAN</text>`;
+  if (region !== "Overberg" && scale < 0.01 && reserve(ox, oy, 140, 18))
+    labels += `<text class="ocean" x="${ox}" y="${oy + 4}">${atlantic ? "ATLANTIC" : region === "Overberg" ? "" : "INDIAN OCEAN"}</text>`;
   return labels;
 }
 
-function beachRail(points, target, data, wind) {
-  const beaches = points.filter((p) => p.k).sort((a, b) => a.lon - b.lon);
+function beachRail(points, target, data, wind, kzn) {
+  const beaches = points
+    .filter((p) => p.k)
+    .sort((a, b) => (kzn ? b.lat - a.lat : a.lon - b.lon));
   if (!beaches.length) return "";
-  return `<div class="shoreRail" role="group" aria-label="Beaches in view, west to east">${beaches
+  return `<div class="shoreRail" role="group" aria-label="Beaches in view, ${kzn ? "north to south" : "west to east"}">${beaches
     .map((p) => {
       const v = data.snap[p.k],
         temp = v?.sea_surface_temperature;
@@ -550,7 +652,7 @@ class Planner extends buildSessions({
   city,
 }) {
   safety() {
-    if (this.s.region) return this.gardenSafety();
+    if (this.s.region) return this.regionalSafety();
     let a = areas[this.slug] || {};
     return `<section class="watch"><div class="line"><b>Beach patrol</b>${ext(duty, "2026/27 roster")}</div>
 <p class="${a.patrol ? "caution" : ""}">${a.guard ? "10:00–18:00 SAST · " + a.guard + "." : "No exact roster match here."} Check staffing and flags on site.</p>
@@ -774,7 +876,9 @@ ${
       else if (v === "coast") {
         this.zoom = -6;
         this.centre = this.s.region
-          ? project(22.19, -34.12)
+          ? mapKey(this.s) === "kzn"
+            ? project(30.84, -30.17)
+            : project(22.19, -34.12)
           : project(18.59, -33.915);
         this.pin = this.slug;
       } else this.zoom = clamp(this.zoom + (v === "in" ? 1 : -1), -6, 4);
@@ -807,8 +911,16 @@ ${
   }
   atlas() {
     if (!this.centre) this.centreBeach();
-    const gr = !!this.s.region,
-      features = gr ? gardenMap : shore;
+    const key = mapKey(this.s),
+      kzn = key === "kzn",
+      national = key === "national",
+      vertical =
+        kzn ||
+        ["Northern Cape", "West Coast", "KZN · Far North"].includes(
+          this.s.region,
+        ),
+      gr = !!this.s.region,
+      features = maps[key];
     const d = this.data,
       overview = gr && this.zoom === -6,
       regional = gr && this.zoom <= -3;
@@ -821,31 +933,56 @@ ${
       245,
       Math.floor(cardWidth - (cardWidth > 570 ? 40 : 26)),
     );
-    const h = overview
-      ? Math.min(
-          clamp(Math.round(w * 0.41), 188, 348),
-          Math.floor((w - 56) * 0.83),
-        )
-      : regional
-        ? clamp(Math.round(w * 0.49), 238, 376)
-        : w < 470
-          ? 364
-          : clamp(Math.round(w * 0.61), 385, 490);
+    const h =
+      overview && (vertical || (national && this.s.region === "Eastern Cape"))
+        ? clamp(Math.round(w * 0.77), 365, 540)
+        : overview
+          ? Math.min(
+              clamp(Math.round(w * 0.41), 188, 348),
+              Math.floor((w - 56) * 0.83),
+            )
+          : regional
+            ? clamp(Math.round(w * 0.49), 238, 376)
+            : w < 470
+              ? 364
+              : clamp(Math.round(w * 0.61), 385, 490);
     const localScale = Math.min(w / 1970, h / 2080);
-    const fit = Math.min((w - 56) / 255000, (h - 72) / 56000);
+    const regionPoints = national
+      ? Object.values(d.sites)
+          .filter((s) => s.region === this.s.region)
+          .map((s) => project(s.lon, s.lat))
+      : [];
+    const limits = [0, 1].map((i) => {
+      const v = regionPoints.map((p) => p[i]);
+      return [Math.min(...v), Math.max(...v)];
+    });
+    const fit = national
+      ? Math.min(
+          (w - 64) / (limits[0][1] - limits[0][0] + 4000),
+          (h - 94) / (limits[1][1] - limits[1][0] + 4000),
+        )
+      : kzn
+        ? Math.min((w - 60) / 111000, (h - 86) / 210000)
+        : Math.min((w - 56) / 255000, (h - 72) / 56000);
     const scale = (this.mapScale = regional
       ? fit * (localScale / 4 / fit) ** ((this.zoom + 6) / 4)
       : this.zoom === -6
         ? Math.min((w - 62) / 55500, (h - 66) / 73000)
         : localScale * 2 ** this.zoom);
-    if (overview) this.centre = project(22.19, -34.12);
+    if (overview)
+      this.centre = national
+        ? limits.map(([lo, hi]) => (lo + hi) / 2)
+        : kzn
+          ? project(30.84, -30.17)
+          : project(22.19, -34.12);
     // Keep the entire viewport on the bundled hillshade while zooming or panning.
     if (regional) {
+      const [x0, y0, spanX, spanY] = reliefBounds[key];
       const dx = w / (2 * scale),
         dy = h / (2 * scale);
       this.centre = [
-        clamp(this.centre[0], 135000 + dx, 545000 - dx),
-        clamp(this.centre[1], -120000 + dy, 100000 - dy),
+        clamp(this.centre[0], x0 + dx, x0 + spanX - dx),
+        clamp(this.centre[1], y0 + dy, y0 + spanY - dy),
       ];
     }
     const [cx, cy] = this.centre;
@@ -857,7 +994,7 @@ ${
       wcs = new Map(),
       nearby = [];
     for (const [k, s] of Object.entries(d.sites)) {
-      if (!!s.region !== gr) continue;
+      if (s.region !== this.s.region) continue;
       const info = areas[k] || {},
         alerts = (d.alerts || []).filter((n) => n.sites.includes(k));
       const kind = ["alert", "fav", "award", "spot", "chair", "all"].find(
@@ -955,6 +1092,7 @@ ${
         occupied.push([x - 20, y - 21, x + 20, y + 21]);
       }
     }
+    const shown = new Set();
     const pins =
       groups.map((g) => g.leader).join("") +
       groups
@@ -979,7 +1117,13 @@ ${
               .split(" · ")[0]
               .replace(" Main Beach", "")
               .replace(" Beach", "");
-          if (n > 1 && !selected && (!regional || p.t === "wc")) name = "";
+          if (regional && p.k === "za-stjohns") name = "Second Beach";
+          if (
+            n > 1 &&
+            !selected &&
+            (!regional || p.t === "wc" || (key !== "garden" && p.t !== "fav"))
+          )
+            name = "";
           if (name.length > (w < 390 ? 23 : 32))
             name = name.slice(0, w < 390 ? 21 : 30) + "…";
           const width = name.length * 7.1 + 18;
@@ -999,6 +1143,7 @@ ${
                   ]
                 : []),
             ].find(([u, v]) => reserve(x + u, y + v, width + 4, 27));
+          if (offset) shown.add(name);
           return `<g role="button" tabindex="0" aria-label="${esc(list.map((p) => p.name).join(", "))}" data-a="pin:${i}" transform="translate(${x} ${y})">
       <title>${esc(list.map((p) => p.name).join(" · "))}</title>
       ${selected ? `<circle r="25" fill="${colour}" fill-opacity=".2"/><circle r="19" fill="none" stroke="#fff" stroke-width="2"/>` : ""}
@@ -1010,8 +1155,18 @@ ${
     let base, credit;
     if (features && (gr || this.zoom >= -2)) {
       base = regional
-        ? gardenBackdrop(features, w, h, cx, cy, scale) +
-          gardenLabels(d.sites, xy, reserve, w, h, scale)
+        ? regionalBackdrop(features, w, h, cx, cy, scale, key) +
+          regionalLabels(
+            d.sites,
+            xy,
+            reserve,
+            w,
+            h,
+            scale,
+            kzn,
+            this.s.region,
+            shown,
+          )
         : shoreline(w, h, cx, cy, scale, reserve, features);
       credit = ext(
         "https://www.openstreetmap.org/copyright",
@@ -1037,7 +1192,7 @@ ${
     }
     if (gr && !features) {
       base = "";
-      credit = "Garden Route";
+      credit = esc(this.s.region);
     }
     let bar =
       [
@@ -1081,10 +1236,10 @@ ${
       .join("")}</div>`;
     return `<div class="maphead ${regional ? "regionHead" : ""}"><div class="switcher"><button data-a="zoom:reset" aria-pressed="${this.zoom >= -2}">Beach</button><button data-a="zoom:coast" aria-pressed="${this.zoom < -2}">Whole coast</button></div>${regional ? controls : `<small>${visible.length} in view</small>`}</div>
     ${regional ? toggles : ""}
-    <div class="sea ${regional ? "wide" : ""} ${overview ? "overview" : ""}"><svg viewBox="0 0 ${w} ${h}" aria-label="${overview ? "Garden Route coast" : "Map around " + esc(this.s.name)}" role="group">${base}${pins}</svg>
+    <div class="sea ${regional ? "wide" : ""} ${overview ? "overview" : ""}"><svg viewBox="0 0 ${w} ${h}" aria-label="${overview ? esc(this.s.region) + " coast" : "Map around " + esc(this.s.name)}" role="group">${base}${pins}</svg>
     ${regional ? '<span class="north" aria-label="North is up">N<svg viewBox="0 0 18 20"><path fill="#e4fffc" d="M9 1 17 19 9 14 1 19Z"/><path fill="#52cfbf" d="M9 1 17 19 9 14Z"/></svg></span>' : controls}
     <span class="scale" style="width:${bar * scale}px">${bar >= 1000 ? bar / 1000 + " km" : bar + " m"}</span><small>${regional ? "Mapzen · " : ""}${credit}</small></div>
-    ${regional ? `<div class="overviewCount"><b>${count} ${count === 1 ? "beach" : "beaches"} in view${facilities ? " · " + facilities + " WC" : ""}</b><small>${count > 1 ? "West → East" : "Garden Route"}</small></div>${beachRail(visible, target, d, (v) => this.wind(v))}` : ""}
+    ${regional ? `<div class="overviewCount"><b>${count} ${count === 1 ? "beach" : "beaches"} in view${facilities ? " · " + facilities + " WC" : ""}</b><small>${count > 1 ? (vertical ? "North → South" : "West → East") : esc(this.s.region)}</small></div>${beachRail(visible, target, d, (v) => this.wind(v), vertical)}` : ""}
     ${(gr || this.zoom >= -2) && !features ? `<small>${this.streetError ? "Street detail unavailable" : "Loading local street detail…"}</small>` : ""}
     <div class="mapInfo"><div class="caption"><div class="tag">${target.k ? (gr ? "Beach reference point" : "Beach sampling point") : "Public toilet"}</div><b>${esc(target.name)}</b><small>${esc(meta)}</small></div>
     <div class="maplinks">${ext(satellite(target), "Google Maps · Satellite", "btn satellite")}${ext(map(target.lat, target.lon), "Open pin", "btn")}${target.k ? `<button class="btn" data-a="details:${target.k}">Guide ${icon("arrow", 13)}</button>` : ""}</div></div>
@@ -1098,48 +1253,22 @@ ${
   pan() {
     const el = this.el.querySelector(".sea>svg");
     if (!el) return;
-    if (
-      this.s.region &&
-      !gardenMap &&
-      !this.streetError &&
-      !this.loadingShore
-    ) {
+    const key = mapKey(this.s);
+    if (!maps[key] && !this.streetError && !this.loadingShore) {
       this.loadingShore = true;
-      pendingGarden ??= fetch(root + "garden.json?v=0.4.1")
+      pendingMaps[key] ??= fetch(root + key + ".json?v=0.5.0")
         .then((r) => {
           if (!r.ok) throw Error("Map unavailable");
           return r.json();
         })
         .then((d) => {
           if (!Array.isArray(d.features)) throw Error("Missing geometry");
-          gardenMap = d.features;
+          maps[key] = d.features;
         });
-      pendingGarden
+      pendingMaps[key]
         .catch(() => {
-          this.streetError = true;
-          pendingGarden = null;
-        })
-        .finally(() => {
-          this.loadingShore = false;
-          if (this.isConnected && this.tab === "atlas" && !this.dialog)
-            this.draw();
-        });
-    }
-    if (!this.s.region && !shore && !this.streetError && !this.loadingShore) {
-      this.loadingShore = true;
-      pendingShore ??= fetch(root + "shore.json?v=0.4.1")
-        .then((r) => {
-          if (!r.ok) throw Error("Shore data unavailable");
-          return r.json();
-        })
-        .then((d) => {
-          if (!Array.isArray(d.features)) throw Error("Missing geometry");
-          shore = d.features;
-        });
-      pendingShore
-        .catch(() => {
-          this.streetError = true;
-          pendingShore = null;
+          if (key === mapKey(this.s)) this.streetError = true;
+          delete pendingMaps[key];
         })
         .finally(() => {
           this.loadingShore = false;
@@ -1161,12 +1290,20 @@ ${
         moved = true;
         el.style.transform = "translate(" + dx + "px," + dy + "px)";
         this.centre = [
-          this.s.region
-            ? clamp(cx - dx / scale, 205000, 475000)
-            : clamp(cx - dx / scale, -18500, 40000),
-          this.s.region
-            ? clamp(cy - dy / scale, -5600, 56000)
-            : clamp(cy - dy / scale, -50000, 32000),
+          key === "national"
+            ? clamp(cx - dx / scale, -210000, 1360000)
+            : this.s.region
+              ? key === "kzn"
+                ? clamp(cx - dx / scale, 1060000, 1220000)
+                : clamp(cx - dx / scale, 205000, 475000)
+              : clamp(cx - dx / scale, -18500, 40000),
+          key === "national"
+            ? clamp(cy - dy / scale, -820000, 120000)
+            : this.s.region
+              ? key === "kzn"
+                ? clamp(cy - dy / scale, -550000, -295000)
+                : clamp(cy - dy / scale, -5600, 56000)
+              : clamp(cy - dy / scale, -50000, 32000),
         ];
       };
       el.onpointerup = el.onpointercancel = () => {
@@ -1189,7 +1326,7 @@ class Beach extends Planner {
   constructor() {
     super();
     this.attachShadow({ mode: "open" });
-    this.shadowRoot.innerHTML = `<link rel="stylesheet" href="${root}beach.css?v=0.4.1"><ha-card></ha-card>`;
+    this.shadowRoot.innerHTML = `<link rel="stylesheet" href="${root}beach.css?v=0.5.0"><ha-card></ha-card>`;
     this.el = this.shadowRoot.querySelector("ha-card");
     this.el.addEventListener("click", (e) =>
       this.click(e.target.closest("[data-a]")?.dataset.a),
@@ -1428,7 +1565,7 @@ class Beach extends Planner {
       return ext(
         this.s.source,
         icon("alert") +
-          `<span><b>Garden Route · Check local updates</b><small>Weather and marine forecasts only. No live closure, water test or flag feed.</small></span>`,
+          `<span><b>${esc(this.s.region)} · ${this.s.district === "eThekwini" ? "Check municipal water results" : "Check local updates"}</b><small>Weather and marine forecasts only. No live closure, water test or flag feed.</small></span>`,
         "strip warn",
       );
     let d = this.data,
@@ -1542,7 +1679,7 @@ ${times
   .join("")}</tbody></table></div>`;
   }
   guide() {
-    if (this.s.region) return this.gardenGuide();
+    if (this.s.region) return this.regionalGuide();
     const s = this.s,
       profile = profiles.find(([prefix]) => this.slug.startsWith(prefix));
     return `<div class="line"><b>${esc(s.name)}</b><button class="btn" data-a="tab:atlas">Map ${icon("atlas", 15)}</button></div>
@@ -1558,14 +1695,14 @@ ${!this.data.selected.includes(this.slug) ? "<p>To forecast this site, add it un
 ${this.sos()}`;
   }
 
-  gardenSafety() {
+  regionalSafety() {
     const s = this.s;
     return `<section class="watch"><div class="line"><b>${esc(s.district)} · Beach patrol</b>${ext(s.source, "Area guide")}</div><p>${esc(s.roster || "No verified duty hours here. Check local information and lifeguard flags.")}${s.roster ? " · SAST · Schedule only. Check staffing on site." : ""}</p>${s.kite ? ext(s.kite, "Wind sports spot guide") : ""}${s.district === "Bitou" ? ext("https://sharkspotters.org.za/", "Shark Spotters · Confirm local flags") : ""}</section>`;
   }
-  gardenGuide() {
+  regionalGuide() {
     let s = this.s;
-    return `<div class="line"><b>${esc(s.name)}</b><button class="btn" data-a="tab:atlas">Explore map</button></div><p>${esc(s.district)} · Garden Route · Approximate coastal point</p><div class="maplinks">${ext(satellite(s), "Google Maps · Satellite", "btn satellite")}${ext(map(s.lat, s.lon), "Open pin", "btn")}</div>
-    ${this.advice()}${this.gardenSafety()}
+    return `<div class="line"><b>${esc(s.name)}</b><button class="btn" data-a="tab:atlas">Explore map</button></div><p>${esc(s.district)} · ${esc(s.region)} · Approximate coastal point</p><div class="maplinks">${ext(satellite(s), "Google Maps · Satellite", "btn satellite")}${ext(map(s.lat, s.lon), "Open pin", "btn")}</div>
+    ${this.advice()}${this.regionalSafety()}
     <section><b>Nearby toilets</b><p>OpenStreetMap · Straight-line distance. Access, fees and hours unverified.</p>${s.wc.map(([dist, n, y, x]) => ext(map(y, x), esc(n) + " · ≈ " + dist + " m", "row")).join("") || "No mapped toilet within 1.2 km."}</section>
     ${!this.data.selected.includes(this.slug) ? "<p>Add this beach in the integration’s Configure menu for forecasts.</p>" : ""}
     ${this.sos()}`;
@@ -1592,26 +1729,30 @@ ${[
 <p>Give your actual location and nearest landmark. Beach pins are approximate reference points. ${ext("https://www.nsri.org.za/rescue/", "NSRI")}${!gr && this.data ? " · " + ext("https://www.capetown.gov.za/general/contact-us/", "City") : ""}</p></section>`;
   }
   cams() {
-    const coast = this.s.coast;
+    const coast =
+      this.s.region === "KZN · Far North" ? "KwaZulu-Natal" : this.s.coast;
     return (
       this.station() +
       `<div class="tag">Wind stations · External</div>${ext("https://wind2speed.africa/", "Wind2Speed · South Africa", "row")}${this.s.region ? "" : ext("https://mac-wind.appspot.com/", "Milnerton Aquatic Club", "row") + ext("https://kitesurfcapetown.co.za/weather-forecast/", "Blouberg windsock & webcam", "row")}<h4>Coastal cameras</h4><p>Open the host’s page for its latest view. Some feeds are snapshots or may be offline.</p>${[
         coast,
-        ...["Atlantic", "False Bay", "Garden Route"].filter((c) => c !== coast),
+        ...["Atlantic", "False Bay", "Garden Route", "KwaZulu-Natal"].filter(
+          (c) => c !== coast,
+        ),
       ]
-        .map(
-          (group) =>
-            `<h4>${group}</h4>${cams
-              .filter((c) => c[3] === group)
-              .map(([name, desc, url]) =>
-                ext(
-                  url,
-                  icon("cams") +
-                    `<span><b>${name}</b><small>${desc}</small></span>`,
-                  "strip",
-                ),
-              )
-              .join("")}`,
+        .map((group) =>
+          !cams.some((c) => c[3] === group)
+            ? ""
+            : `<h4>${group}</h4>${cams
+                .filter((c) => c[3] === group)
+                .map(([name, desc, url]) =>
+                  ext(
+                    url,
+                    icon("cams") +
+                      `<span><b>${name}</b><small>${desc}</small></span>`,
+                    "strip",
+                  ),
+                )
+                .join("")}`,
         )
         .join("")}
 ${ext(secret, "Full guide · Secret Cape Town", "row")}`
@@ -1656,7 +1797,7 @@ ${ext(secret, "Full guide · Secret Cape Town", "row")}`
       ),
       total = applicable.length,
       ok = applicable.filter((k) => d[k] != null).length;
-    this.el.innerHTML = `<header><img alt="" src="${root}icon.png"><div><strong>${esc(this.c.title || "Beach Watch ZA")}</strong><small>${this.s.region ? "GARDEN ROUTE" : "CAPE TOWN"}</small></div><button class="feeds ${ok === total ? "" : "warn"}" data-a="dialog:feeds" aria-label="Data sources"><i></i>${ok}/${total}</button><button class="bell ${d.phone ? "on" : ""}" aria-label="Phone alerts" data-a="dialog:bell">${icon("bell")}</button><button class="help" data-a="dialog:sos">${icon("sos", 17)} SOS</button></header>
+    this.el.innerHTML = `<header><img alt="" src="${root}icon.png"><div><strong>${esc(this.c.title || "Beach Watch ZA")}</strong><small>${esc(this.s.region?.toUpperCase() || "CAPE TOWN")}</small></div><button class="feeds ${ok === total ? "" : "warn"}" data-a="dialog:feeds" aria-label="Data sources"><i></i>${ok}/${total}</button><button class="bell ${d.phone ? "on" : ""}" aria-label="Phone alerts" data-a="dialog:bell">${icon("bell")}</button><button class="help" data-a="dialog:sos">${icon("sos", 17)} SOS</button></header>
 ${
   compact
     ? ""
@@ -1669,8 +1810,14 @@ ${
 }
 <main>
 <div class="picker">${icon("guide")}<select aria-label="Choose beach"><optgroup label="Forecast favourites">${select(d.selected)}</optgroup>${[
+      "Northern Cape",
+      "West Coast",
       "Cape Town",
+      "Overberg",
       "Garden Route",
+      "Eastern Cape",
+      "KwaZulu-Natal",
+      "KZN · Far North",
     ]
       .map(
         (region) =>
@@ -1705,7 +1852,7 @@ ${
     : this[this.tab]()
 }
 ${!compact && this.c.compact ? '<button data-a="compact">Collapse</button>' : ""}</main>
-<footer>${this.s.region ? ext(this.s.source, "Garden Route · Area guide") : ext(city, "City of Cape Town")} · ${ext(meteo, "Open-Meteo")} · ${ext("https://doi.org/10.48670/moi-00016", "Copernicus Marine")}<br>ECMWF · NOAA · DWD · Forecasts in SAST</footer>
+<footer>${this.s.region ? ext(this.s.source, esc(this.s.region) + " · Area guide") : ext(city, "City of Cape Town")} · ${ext(meteo, "Open-Meteo")} · ${ext("https://doi.org/10.48670/moi-00016", "Copernicus Marine")}<br>ECMWF · NOAA · DWD · Forecasts in SAST</footer>
 ${this.dialog ? `<dialog aria-label="${this.dialog === "prefs" ? "Activity preferences" : this.dialog === "bell" ? "Phone alerts" : this.dialog === "sos" ? "Emergency contacts" : "Data sources"}"><div class="line"><b>${this.dialog === "prefs" ? "Activity preferences" : this.dialog === "bell" ? "Phone alerts" : this.dialog === "sos" ? "Sea rescue" : "Data sources"}</b><button data-a="close" aria-label="Close">${icon("close")}</button></div>${this.dialog === "prefs" ? this.preferences() : this.dialog === "bell" ? this.bell() : this.dialog === "sos" ? this.sos() : this.status()}</dialog>` : ""}`;
     this.pan();
     this.el.querySelector("dialog")?.showModal();
@@ -1723,6 +1870,6 @@ if (!customElements.get("beach-watch-cape-town")) {
     type: "beach-watch-cape-town",
     name: "Beach Watch ZA",
     description:
-      "Plan activities in Cape Town and the Garden Route, explore beaches and set phone alerts.",
+      "Plan activities along all four South African coastal provinces, explore beaches and set phone alerts.",
   });
 }

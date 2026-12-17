@@ -294,11 +294,11 @@ export function calculate(d, k, id, p, day, areas, home) {
     rise = minute(sun[0]),
     set = minute(sun[1]),
     km = dist(home, site),
-    garden = !!site.region,
+    regional = !!site.region,
     coast = site.coast,
     month = +day.slice(5, 7);
   const sampled = d.quality?.[k],
-    notes = garden
+    notes = regional
       ? []
       : d.alerts?.filter((n) => !n.sites.length || n.sites.includes(k));
   const now = d.now.slice(0, 16),
@@ -310,9 +310,9 @@ export function calculate(d, k, id, p, day, areas, home) {
   let reason = "";
   if (!air || !sea || !finite(rise) || !finite(set))
     reason = "Forecast unavailable";
-  else if (!garden && !notes) reason = "City notices unavailable";
+  else if (!regional && !notes) reason = "City notices unavailable";
   else if (notes?.length) reason = "Review City notice";
-  else if (!garden && wet(id) && sampled?.flag !== "Green")
+  else if (!regional && wet(id) && sampled?.flag !== "Green")
     reason = "Check City water sample";
   else if (
     (p.days === "weekend" && weekday(day) % 6 !== 0) ||
@@ -406,7 +406,7 @@ export function calculate(d, k, id, p, day, areas, home) {
     site,
     k,
     km,
-    garden,
+    regional,
     day,
     sun,
     rise,
@@ -580,7 +580,7 @@ ${finite(dir) ? `<g class="needle" style="--angle:${dir}deg"><path d="M90 139 75
     }
     warning(plan, r) {
       let warnings = [];
-      if (plan.garden)
+      if (plan.regional)
         warnings.push(
           "Weather only · Local closures, flags and water tests are unverified.",
         );
@@ -703,16 +703,16 @@ ${this.advice()}`
 ${rows
   .map(
     (
-      { site, k, best: w, reason, km, garden },
+      { site, k, best: w, reason, km, regional },
       i,
     ) => `<button data-a="pickSession:${k}" class="rank ${!i && w ? "first" : ""}">
 ${!i && w ? '<div class="tag">Closest forecast match</div>' : ""}
 <div class="line"><b>${esc(site.name)}</b>${w ? `<strong>${w.score}/100</strong>` : icon("arrow", 15)}</div>
 <small>${w ? this.summary(w) : esc(reason)}</small>
-<small>${garden ? "Garden Route · Weather only" : esc(site.coast)}${finite(km) ? " · " + fmt(km, " km from home", 0) : ""}</small></button>`,
+<small>${regional ? esc(site.region) + " · Weather only" : esc(site.coast)}${finite(km) ? " · " + fmt(km, " km from home", 0) : ""}</small></button>`,
   )
   .join("")}
-<p>Forecast preferences only. Tap a beach for all matching windows and exclusions. A missing report never indicates clearance. Garden Route forecasts have no City notices or water tests.</p>`
+<p>Forecast preferences only. Tap a beach for all matching windows and exclusions. A missing report never indicates clearance. Only Cape Town has City notices and water samples.</p>`
       );
     }
     station() {

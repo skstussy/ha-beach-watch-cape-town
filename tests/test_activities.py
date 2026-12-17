@@ -8,9 +8,9 @@ from tools.preview import WEB, demo
 
 
 def test_activity_planner():
-    sample = demo()
-    assert len(sample["sites"]) == 91
-    assert sum(bool(s.get("region")) for s in sample["sites"].values()) == 19
+    sample = demo(kzn=True)
+    assert len(sample["sites"]) == 160
+    assert sum((s.get("region") == "Garden Route") for s in sample["sites"].values()) == 19
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
         p = browser.new_page(viewport=dict(width=375, height=900))
@@ -27,7 +27,7 @@ def test_activity_planner():
             if url.path == "/":
                 return route.fulfill(
                     content_type="text/html",
-                    body="""<beach-watch-cape-town></beach-watch-cape-town><script type="module" src="/ha_beach_watch_cape_town/beach-watch.js?v=0.4.1"></script>""",
+                    body="""<beach-watch-cape-town></beach-watch-cape-town><script type="module" src="/ha_beach_watch_cape_town/beach-watch.js?v=0.5.0"></script>""",
                 )
             asset = url.path.split("/")[-1]
             fetched.append(asset)
@@ -136,7 +136,7 @@ def test_activity_planner():
         assert fetched.count("garden.json") == 1 and "shore.json" not in fetched
         click("zoom:coast")
         assert p.locator(".layers button").count() == 3
-        assert "City" not in p.locator("main").inner_text()
+        assert not p.locator('main a[href*="beachalerts.capetown.gov.za"]').count()
         # The HA host can be inline. Use the actual card width for SVG hit boxes.
         p.evaluate("card.style.display='inline'")
 
@@ -181,6 +181,49 @@ def test_activity_planner():
         click("zoom:reset")
         assert p.locator(".sea .relief").count() == 0
         assert "garden-relief.webp" in fetched
+        p.locator(".picker select").select_option("kzn-umdloti")
+        p.locator(".sea g[stroke-linejoin] path").first.wait_for(state="attached")
+        assert fetched.count("kzn.json") == 1
+        assert "KWAZULU-NATAL" in p.locator("header").inner_text()
+        click("zoom:coast")
+        check_map(2)
+        assert "North → South" in p.locator(".overviewCount").inner_text()
+        click("layer:all")
+        for width in (310, 375, 720, 1030):
+            p.set_viewport_size({"width": width, "height": 900})
+            check_map(25)
+            assert p.locator(".shoreStop").first.get_attribute("data-a") == "locate:kzn-zinkwazi"
+            assert p.locator(".shoreStop").last.get_attribute("data-a") == "locate:kzn-edward"
+        assert "kzn-relief.webp" in fetched
+        click("layer:wc")
+        assert "WC" in p.locator(".overviewCount").inner_text()
+        click("locate:kzn-margate")
+        assert "Margate" in p.locator(".mapInfo").inner_text()
+        p.locator(".picker select").select_option("kzn-umdloti")
+        click("tab:guide")
+        assert p.locator('main a[href^="https://beachwater.durban.gov.za/"]').count()
+        click("tab:activities")
+        p.locator(".sport").select_option("kite")
+        assert "Weather only" in p.locator(".caveat").inner_text()
+        assert p.locator(".window").count() == 1
+        click("tab:cams")
+        assert p.locator('a[href^="https://durbancoastlive.com/"]').count()
+        click("tab:atlas")
+        for slug, total in [
+            ("za-nolloth", 4),
+            ("za-langebaan", 7),
+            ("za-grotto", 10),
+            ("za-hobie", 18),
+            ("za-vidal", 5),
+        ]:
+            p.locator(".picker select").select_option(slug)
+            p.locator(".sea g[stroke-linejoin] path").first.wait_for(state="attached")
+            click("zoom:coast")
+            for width in (310, 720, 1030):
+                p.set_viewport_size({"width": width, "height": 900})
+                check_map(total)
+            assert not p.locator('main a[href*="beachalerts.capetown.gov.za"]').count()
+        assert fetched.count("national.json") == 1
         p.locator(".picker select").select_option("tableview")
         p.locator(".sea g[stroke-linejoin] path").first.wait_for(state="attached")
         assert fetched.count("shore.json") == 1

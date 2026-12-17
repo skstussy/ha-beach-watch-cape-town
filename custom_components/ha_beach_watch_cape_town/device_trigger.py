@@ -9,7 +9,7 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 
 from .config_flow import vol
-from .const import DOMAIN, NAME, TRIGGERS
+from .const import DOMAIN, NAME, TRIGGERS, city_site
 
 TRIGGER_SCHEMA = DEVICE_TRIGGER_BASE_SCHEMA.extend({vol.Required("type"): vol.In(TRIGGERS)})
 
@@ -31,7 +31,7 @@ async def async_get_triggers(hass, device_id):
     return [
         dict(platform="device", domain=DOMAIN, device_id=device_id, type=k)
         for k in TRIGGERS
-        if not (slug.startswith("gr-") and k in {"shark", "notice", "sample"})
+        if not (not city_site(slug) and k in {"shark", "notice", "sample"})
     ]
 
 

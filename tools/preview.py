@@ -15,10 +15,23 @@ from custom_components.ha_beach_watch_cape_town.model import SAST, current, turn
 WEB = ROOT / "custom_components/ha_beach_watch_cape_town/www"
 
 
-def demo():
+def demo(kzn=False, national=False):
     sites = catalogue()
     now = datetime(2026, 12, 17, 9, 30, tzinfo=SAST)
     selected = DEFAULT + ["gr-wilderness", "gr-hartenbos"]
+    if kzn:
+        selected[4:6] = ["kzn-umdloti", "kzn-margate"]
+    if national:
+        selected = [
+            "big-bay",
+            "gr-wilderness",
+            "kzn-umdloti",
+            "za-langebaan",
+            "za-grotto",
+            "za-hobie",
+            "za-sodwana",
+            "za-nolloth",
+        ]
     marine, air = {}, {}
     for i, k in enumerate(selected):
         s = sites[k]
@@ -42,7 +55,7 @@ def demo():
             )
             wind = (
                 20 + 19 * max(0, math.sin((n % 24 - 8) * math.pi / 12))
-                if k in ("big-bay", "gr-wilderness")
+                if k in ("big-bay", "gr-wilderness", "kzn-umdloti", "za-langebaan")
                 else 17 + 5 * v
             )
             weather[h] = dict(
@@ -104,6 +117,18 @@ def render(data=None):
         "const embeddedGarden = " + json.dumps(garden).replace("<", "\\u003c") + ";",
     )
 
+    kzn = json.loads((WEB / "kzn.json").read_text("utf8"))["features"]
+    js = js.replace(
+        "const embeddedKzn = null;",
+        "const embeddedKzn = " + json.dumps(kzn).replace("<", "\\u003c") + ";",
+    )
+
+    national = json.loads((WEB / "national.json").read_text("utf8"))["features"]
+    js = js.replace(
+        "const embeddedNational = null;",
+        "const embeddedNational = " + json.dumps(national).replace("<", "\\u003c") + ";",
+    )
+
     def uri(asset, mime):
         return (
             "data:image/"
@@ -116,10 +141,12 @@ def render(data=None):
     css = css.replace("session.svg", uri("session.svg", "svg+xml"))
     js = (
         js.replace("${root}cape.webp", uri("cape.webp", "webp"))
+        .replace("${root}national-relief.webp", uri("national-relief.webp", "webp"))
+        .replace("${root}kzn-relief.webp", uri("kzn-relief.webp", "webp"))
         .replace("${root}garden-relief.webp", uri("garden-relief.webp", "webp"))
         .replace("${root}icon.png", uri("icon.png", "png"))
         .replace(
-            '<link rel="stylesheet" href="${root}beach.css?v=0.4.1">', "<style>" + css + "</style>"
+            '<link rel="stylesheet" href="${root}beach.css?v=0.5.0">', "<style>" + css + "</style>"
         )
     )
     if (WEB / "shore.json").exists():
@@ -132,7 +159,7 @@ def render(data=None):
             + ";",
         )
     return (
-        """<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Beach Watch ZA · Cape Town &amp; Garden Route · Demo</title>
+        """<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Beach Watch ZA · South Africa · Demo</title>
 <style>body{background:#041623;margin:0 auto;font:13px system-ui;max-width:1030px;color:#ffe2ad}aside{padding:10px;text-align:center}beach-watch-cape-town{display:block}</style>
 <aside>Offline preview · Sample data only · Links open external sites or your phone dialler</aside>
 <beach-watch-cape-town></beach-watch-cape-town><script>"""
@@ -153,20 +180,39 @@ if __name__ == "__main__":
     dest = ROOT / "dist"
     dest.mkdir(exist_ok=True)
     (ROOT / "docs").mkdir(exist_ok=True)
-    f = dest / "Beach-Watch-ZA-0.4.1.html"
-    f.write_text(render(), encoding="utf8")
+    f = dest / "Beach-Watch-ZA-0.5.0.html"
+    f.write_text(
+        render(demo(national=True)).replace('start:"big-bay"', 'start:"kzn-umdloti"'),
+        encoding="utf8",
+    )
     with sync_playwright() as pw:
         b = pw.chromium.launch()
         p = b.new_page(viewport={"width": 720, "height": 960})
         p.on("pageerror", lambda e: print(e))
         p.goto(f.as_uri())
-        p.set_default_timeout(3500)
+        p.set_default_timeout(10000)
+        p.locator("ha-card").screenshot(path=dest / "kzn-planner.png")
+        p.locator('nav button[data-a="tab:atlas"]').click()
+        p.locator('[data-a="zoom:coast"]').click()
+        p.locator('[data-a="layer:all"]').click()
+        p.locator("ha-card").screenshot(path=dest / "kzn-overview.png")
+        p.set_viewport_size({"width": 375, "height": 900})
+        p.locator("ha-card").screenshot(path=dest / "kzn-phone.png")
+        p.set_viewport_size({"width": 720, "height": 960})
+        p.locator('[data-a="layer:all"]').click()
+        for stop in ("za-nolloth", "za-hobie", "za-langebaan", "za-grotto", "za-kosi"):
+            p.locator(".picker select").select_option(stop)
+            p.locator('[data-a="zoom:coast"]').click()
+            p.locator('[data-a="layer:all"]').click()
+            p.locator("ha-card").screenshot(path=dest / (stop + ".png"))
+            p.locator('[data-a="layer:all"]').click()
+        p.locator(".picker select").select_option("big-bay")
         for name in ("activities", "coast", "guide", "cams", "tides", "best", "atlas", "mobile"):
             if name == "mobile":
                 p.set_viewport_size({"width": 375, "height": 940})
             tab = "coast" if name == "mobile" else name
             p.locator(f'nav button[data-a="tab:{tab}"]').click()
-            p.locator("ha-card").screenshot(path=ROOT / "docs" / (name + ".png"))
+            p.locator("ha-card").screenshot(path=dest / (name + ".png"))
         p.locator('nav button[data-a="tab:activities"]').click()
         p.locator("ha-card").screenshot(path=dest / "mobile4.png")
         p.set_viewport_size({"width": 1030, "height": 960})
@@ -179,7 +225,7 @@ if __name__ == "__main__":
         p.locator('[data-a="zoom:coast"]').click()
         p.locator("ha-card").screenshot(path=dest / "gr-mobile.png")
         p.set_viewport_size({"width": 750, "height": 980})
-        p.locator("ha-card").screenshot(path=ROOT / "docs/garden-route.png")
+        p.locator("ha-card").screenshot(path=dest / "garden-route.png")
         p.locator('[data-a="layer:all"]').click()
         p.locator("ha-card").screenshot(path=dest / "gr-all.png")
         if (dest / "live4.json").exists():

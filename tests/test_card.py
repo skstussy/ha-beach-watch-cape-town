@@ -23,7 +23,7 @@ def test_visual_card(tmp_path):
             for view in ("coast", "tides", "guide", "atlas", "best", "cams"):
                 click("tab:" + view)
                 assert p.locator("ha-card").evaluate("e=>e.scrollWidth<=e.clientWidth+1")
-        assert p.locator(".strip[href]").count() == 11
+        assert p.locator(".strip[href]").count() == 13
         click("tab:atlas")
         assert p.locator(".sea g[stroke-linejoin] path").count() > 0
         assert p.locator(".mapInfo").get_by_text("Tableview").count() == 1
@@ -127,9 +127,7 @@ def test_local_shore_fetch():
 
     html = render()
     start = html.index("const embeddedShore = ")
-    html = (
-        html[:start] + "const embeddedShore = null;" + html[html.index("let gardenMap =", start) :]
-    )
+    html = html[:start] + "const embeddedShore = null;" + html[html.index("const maps =", start) :]
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
         page = browser.new_page(viewport=dict(width=720, height=960))
