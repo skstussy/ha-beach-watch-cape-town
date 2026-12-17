@@ -1,4 +1,4 @@
-import { buildSessions, sports } from "./activities.js?v=0.5.0";
+import { buildSessions, sports } from "./activities.js?v=0.5.1";
 const root = "/ha_beach_watch_cape_town/",
   city = "https://beachalerts.capetown.gov.za",
   secret = "https://secretcapetown.co.za/cape-town-webcams/",
@@ -1236,7 +1236,7 @@ ${
       .join("")}</div>`;
     return `<div class="maphead ${regional ? "regionHead" : ""}"><div class="switcher"><button data-a="zoom:reset" aria-pressed="${this.zoom >= -2}">Beach</button><button data-a="zoom:coast" aria-pressed="${this.zoom < -2}">Whole coast</button></div>${regional ? controls : `<small>${visible.length} in view</small>`}</div>
     ${regional ? toggles : ""}
-    <div class="sea ${regional ? "wide" : ""} ${overview ? "overview" : ""}"><svg viewBox="0 0 ${w} ${h}" aria-label="${overview ? esc(this.s.region) + " coast" : "Map around " + esc(this.s.name)}" role="group">${base}${pins}</svg>
+    <div class="sea ${regional ? "wide" : ""} ${overview ? "overview" : ""}"><svg viewBox="0 0 ${w} ${h}" aria-label="${overview ? esc(this.s.region) + " beach map" : "Map around " + esc(this.s.name)}" role="group">${base}${pins}</svg>
     ${regional ? '<span class="north" aria-label="North is up">N<svg viewBox="0 0 18 20"><path fill="#e4fffc" d="M9 1 17 19 9 14 1 19Z"/><path fill="#52cfbf" d="M9 1 17 19 9 14Z"/></svg></span>' : controls}
     <span class="scale" style="width:${bar * scale}px">${bar >= 1000 ? bar / 1000 + " km" : bar + " m"}</span><small>${regional ? "Mapzen · " : ""}${credit}</small></div>
     ${regional ? `<div class="overviewCount"><b>${count} ${count === 1 ? "beach" : "beaches"} in view${facilities ? " · " + facilities + " WC" : ""}</b><small>${count > 1 ? (vertical ? "North → South" : "West → East") : esc(this.s.region)}</small></div>${beachRail(visible, target, d, (v) => this.wind(v), vertical)}` : ""}
@@ -1256,7 +1256,7 @@ ${
     const key = mapKey(this.s);
     if (!maps[key] && !this.streetError && !this.loadingShore) {
       this.loadingShore = true;
-      pendingMaps[key] ??= fetch(root + key + ".json?v=0.5.0")
+      pendingMaps[key] ??= fetch(root + key + ".json?v=0.5.1")
         .then((r) => {
           if (!r.ok) throw Error("Map unavailable");
           return r.json();
@@ -1326,7 +1326,7 @@ class Beach extends Planner {
   constructor() {
     super();
     this.attachShadow({ mode: "open" });
-    this.shadowRoot.innerHTML = `<link rel="stylesheet" href="${root}beach.css?v=0.5.0"><ha-card></ha-card>`;
+    this.shadowRoot.innerHTML = `<link rel="stylesheet" href="${root}beach.css?v=0.5.1"><ha-card></ha-card>`;
     this.el = this.shadowRoot.querySelector("ha-card");
     this.el.addEventListener("click", (e) =>
       this.click(e.target.closest("[data-a]")?.dataset.a),

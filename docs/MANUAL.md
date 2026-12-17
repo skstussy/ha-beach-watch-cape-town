@@ -2,7 +2,7 @@
 
 [Installation](#installation) · [Dashboard](#dashboard) · [Automations](#automations) · [Sources](SOURCES.md)
 
-[Download the v0.5.0 demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/0.5.0/Beach-Watch-ZA-0.5.0.html) and open the HTML file in a browser. It opens at Umdloti North with fictional values. The eight sample favourites include one per region. For the full directory choose **Explore**, pick a beach and tap **Whole coast** and **All sites**. Select a numbered group to zoom in or tap a beach in the list below the map.
+[Download the v0.5.1 demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/0.5.1/Beach-Watch-ZA-0.5.1.html) and open the HTML file in a browser. It opens at Umdloti North with fictional values. The eight sample favourites include one per region. For the full directory choose **Explore**, pick a beach and tap **Whole coast** and **All sites**. Select a numbered group to zoom in or tap a beach in the list below the map.
 
 The demo uses central Cape Town as its reference for distances. It runs offline and does not connect to Home Assistant. External links open their own websites.
 
@@ -21,7 +21,7 @@ For a manual installation, download the numbered ZIP from [Releases](https://git
 
 ## Dashboard
 
-For a dedicated sidebar page choose **Settings → Dashboards → Add dashboard**, create an empty dashboard called **Beach Watch** and enable the sidebar entry. You can also use an existing dashboard.
+For a dedicated sidebar page choose **Settings → Dashboards → Add dashboard**, create an empty dashboard called **Beach Watch** and enable the sidebar entry. You can also use an existing dashboard. If you have a separate section heading above the card, edit it in Home Assistant to suit your coverage. **South African Coast** works across all eight regions. Updating the integration leaves your dashboard headings in place.
 
 Choose **Edit dashboard → Add card → By card** and search for **Beach Watch ZA**. In a Sections view, a wide section and automatic card height work well. Use the card editor to choose an opening beach, a starting tab, a custom title or wind in knots. The compact view includes the key readings and advisories. Tap **Explore beaches** for the full card. Wind sensors keep km/h as their native unit.
 

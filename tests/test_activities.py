@@ -27,7 +27,7 @@ def test_activity_planner():
             if url.path == "/":
                 return route.fulfill(
                     content_type="text/html",
-                    body="""<beach-watch-cape-town></beach-watch-cape-town><script type="module" src="/ha_beach_watch_cape_town/beach-watch.js?v=0.5.0"></script>""",
+                    body="""<beach-watch-cape-town></beach-watch-cape-town><script type="module" src="/ha_beach_watch_cape_town/beach-watch.js?v=0.5.1"></script>""",
                 )
             asset = url.path.split("/")[-1]
             fetched.append(asset)
@@ -218,7 +218,15 @@ def test_activity_planner():
         ]:
             p.locator(".picker select").select_option(slug)
             p.locator(".sea g[stroke-linejoin] path").first.wait_for(state="attached")
+            beach = sample["sites"][slug]
+            assert (
+                p.locator(".sea > svg").get_attribute("aria-label") == "Map around " + beach["name"]
+            )
             click("zoom:coast")
+            label = beach["region"] + " beach map"
+            assert p.get_by_role("group", name=label, exact=True).count() == 1
+            if slug == "za-langebaan":
+                assert label == "West Coast beach map"
             for width in (310, 720, 1030):
                 p.set_viewport_size({"width": width, "height": 900})
                 check_map(total)
