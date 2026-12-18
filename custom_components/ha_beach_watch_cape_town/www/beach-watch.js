@@ -1,5 +1,5 @@
-import { buildSessions, sports } from "./activities.js?v=0.6.1";
-import { lightAt, panorama } from "./panorama.js?v=0.6.1";
+import { buildSessions, sports } from "./activities.js?v=0.7.0";
+import { lightAt, panorama } from "./panorama.js?v=0.7.0";
 const root = "/ha_beach_watch_cape_town/",
   city = "https://beachalerts.capetown.gov.za",
   secret = "https://secretcapetown.co.za/cape-town-webcams/",
@@ -295,6 +295,8 @@ class Editor extends HTMLElement {
           start: "Opening beach",
           knots: "Show wind in knots",
           compact: "Compact conditions",
+          layout: "Dashboard layout",
+          reduce_motion: "Reduce motion",
           activity: "Opening activity",
           station: "Optional local wind speed sensor",
           mode: "Quick comparison preference",
@@ -332,6 +334,15 @@ class Editor extends HTMLElement {
       },
       { name: "knots", selector: { boolean: {} } },
       { name: "compact", selector: { boolean: {} } },
+      {
+        name: "layout",
+        selector: dropdown({
+          auto: "Responsive",
+          tablet: "Tablet",
+          wall: "Wall panel",
+        }),
+      },
+      { name: "reduce_motion", selector: { boolean: {} } },
       { name: "activity", selector: dropdown(sports) },
       {
         name: "station",
@@ -877,13 +888,13 @@ ${rows.map(({ k, pick: r, reason }, i) => `<button data-a="${r ? "forecast" : "d
               `<label><input type="checkbox" name="${key}" value="${esc(k)}" ${on.includes(k) ? "checked" : ""}>${esc(v)}</label>`,
           )
           .join("");
-    return `<form><p>Changes only · New subscriptions start silently. City notices can be delayed. Never rely on these alerts for emergencies.</p>
+    return `<form><p>Choose events or scheduled reminders. Change alerts start silently. City notices can be delayed. Never rely on these alerts for emergencies.</p>
 ${
   devices.length
     ? `<label>Companion App<select name="phone">${devices.map(([k, v]) => `<option value="${esc(k)}" ${k === d.phone ? "selected" : ""}>${esc(v)}</option>`).join("")}</select></label>
-<h4>Beaches</h4>${list("beaches", Object.fromEntries(d.selected.map((k) => [k, d.sites[k].name])), d.phone ? d.watched : [this.slug])}
-<h4>Notify me about</h4>${list("events", Object.fromEntries(Object.entries(d.labels).filter(([event]) => d.selected.some((k) => !d.sites[k].region) || !["sample", "notice", "shark"].includes(event))), d.events)}
-<p>Sample and notice alerts cover Cape Town only. Shark notifications match City titles. No live flag feed.</p>`
+<h4>Beaches</h4><div class="alertChoices">${list("beaches", Object.fromEntries(d.selected.map((k) => [k, d.sites[k].name])), d.phone ? d.watched : [this.slug])}
+</div><h4>Notify me about</h4><div class="alertChoices">${list("events", Object.fromEntries(Object.entries(d.labels).filter(([event]) => d.selected.some((k) => !d.sites[k].region) || !["sample", "notice", "shark"].includes(event))), d.events)}
+</div><p>Sample and notice alerts cover Cape Town only. Shark notifications match City titles. No live flag feed.</p>${this.alertControls(list)}`
     : "<p>Open the Home Assistant Companion App with this user and enable notifications. Give each phone a unique name.</p>"
 }
 <output role="status">${d.demo ? "Preview only · No messages sent" : d.phone && !Object.hasOwn(d.phones, d.phone) ? "Saved phone unavailable" : d.phone ? "Notifications enabled" : "Notifications off"}</output>
@@ -894,7 +905,7 @@ ${
       out = f.querySelector("output"),
       info = new FormData(f),
       user = this.user;
-    if (this.sending) return;
+    if (this.sending || (action === "save" && !f.reportValidity())) return;
     if (this.data.demo) {
       out.textContent = "Preview only · No messages sent";
       return;
@@ -907,6 +918,7 @@ ${
         phone: info.get("phone") || "",
         beaches: info.getAll("beaches"),
         events: info.getAll("events"),
+        ...(action === "save" ? { plan: this.readPlan(info) } : {}),
       });
       if (user !== this.user) return;
       if (action === "test") out.textContent = "Test sent to Home Assistant";
@@ -1327,7 +1339,7 @@ ${
     const key = mapKey(this.s);
     if (!maps[key] && !this.streetError && !this.loadingShore) {
       this.loadingShore = true;
-      pendingMaps[key] ??= fetch(root + key + ".json?v=0.6.1")
+      pendingMaps[key] ??= fetch(root + key + ".json?v=0.7.0")
         .then((r) => {
           if (!r.ok) throw Error("Map unavailable");
           return r.json();
@@ -1397,11 +1409,38 @@ class Beach extends Planner {
   constructor() {
     super();
     this.attachShadow({ mode: "open" });
-    this.shadowRoot.innerHTML = `<link rel="stylesheet" href="${root}beach.css?v=0.6.1"><ha-card></ha-card>`;
+    this.shadowRoot.innerHTML = `<link rel="stylesheet" href="${root}beach.css?v=0.7.0"><ha-card></ha-card>`;
     this.el = this.shadowRoot.querySelector("ha-card");
     this.el.addEventListener("click", (e) =>
       this.click(e.target.closest("[data-a]")?.dataset.a),
     );
+    const explore = (event) => {
+      const svg = event.target.closest("svg.multi");
+      if (
+        !svg ||
+        (event.type === "pointermove" &&
+          !svg.hasPointerCapture(event.pointerId))
+      )
+        return;
+      const input = svg
+        .closest(".instrument")
+        .querySelector('input[type="range"]');
+      if (!input) return;
+      if (event.type === "pointerdown") svg.setPointerCapture(event.pointerId);
+      const bounds = svg.getBoundingClientRect(),
+        fraction = (event.clientX - bounds.left) / bounds.width;
+      const inset = input.matches(".tideScrub") ? 22 / 596 : 18 / 576;
+      input.value = String(
+        Math.round(((fraction - inset) / (1 - 2 * inset)) * Number(input.max)),
+      );
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    };
+    this.el.addEventListener("pointerdown", explore);
+    this.el.addEventListener("pointermove", explore);
+    this.el.addEventListener("input", (e) => {
+      if (e.target.matches(".scrub")) this.scrubCompare(+e.target.value);
+      if (e.target.matches(".tideScrub")) this.scrubTide();
+    });
     this.el.addEventListener("change", (e) => {
       if (e.target.matches("select.sport")) {
         this.activeSport = e.target.value;
@@ -1560,7 +1599,17 @@ class Beach extends Planner {
     let [cmd, v] = a.split(":");
     if (cmd === "savePrefs" || cmd === "resetPrefs")
       return this.savePrefs(cmd === "resetPrefs");
-    if (cmd === "compare") this.quick = v === "quick";
+    if (cmd === "compare") {
+      this.quick = v === "quick";
+      this.weekView = v === "week";
+    }
+    if (cmd === "metric") this.metric = v;
+    if (cmd === "weekPick") {
+      this.outing = Number(a.split(":")[2]);
+      this.slug = v;
+      this.tab = "activities";
+      this.chosenHour = null;
+    }
     if (cmd === "slot") this.chosenHour = Number(v);
     if (cmd === "sessionDay") {
       this.outing = Number(v);
@@ -1689,6 +1738,7 @@ class Beach extends Planner {
         hero.outerHTML = this.scene(now);
       } else {
         hero.querySelector("time").textContent = clock(now);
+        hero.style.setProperty("--twilight", this.twilight(now));
       }
       const tile = this.el.querySelector('.grid [data-a="turn"]');
       const [label, time, remaining] = this.tideReading(now);
@@ -1696,6 +1746,11 @@ class Beach extends Planner {
       tile.querySelector("b").textContent = time;
       tile.querySelector(".detail").textContent = remaining;
     } else {
+      const plot = this.el.querySelector(".rollPlot");
+      if (plot) {
+        plot.innerHTML = this.rollingContent();
+        this.scrubTide();
+      }
       const next = this.nextTurn(now);
       for (const turn of this.el.querySelectorAll(".turns [data-turn]"))
         turn.classList.toggle("upNext", turn.dataset.turn === next?.time);
@@ -1716,15 +1771,29 @@ class Beach extends Planner {
       );
     return `${notes?.map((n) => ext(city + "/alerts-dashboard/", icon("alert") + `<span><b>${shark(n.title) ? "Shark notice · City" : n.sites.length ? "City coastal notice" : "City notice · Check affected sites"}</b><small>${esc(n.title)}</small></span>`, "strip warn")).join("") || ""}
 ${!notes ? ext(city + "/alerts-dashboard/", "City notices unavailable · Check City alerts", "strip warn") : ""}
-${ext(city + "/" + this.slug + "/", icon("water") + `<span><b>Water sample · ${date(q?.date)} ${q?.date?.slice(0, 4) || ""}</b><small>${q ? fmt(q.count, " cfu/100 ml", 0) + " · 365 days " + esc(q.annual || "unrated") : "Results unavailable"}</small></span><strong class="flag ${["Green", "Red", "Amber"].includes(q?.flag) ? q.flag : ""}">${esc(q?.flag || "Unknown")}</strong>`, "strip")}
+${ext(city + "/" + this.slug + "/", icon("water") + `<span><b>Water sample · ${date(q?.date)} ${q?.date?.slice(0, 4) || ""}</b>${this.sampleAge(q)}<small>${q ? fmt(q.count, " cfu/100 ml", 0) + " · 365 days " + esc(q.annual || "unrated") : "Results unavailable"}</small></span><strong class="flag ${["Green", "Red", "Amber"].includes(q?.flag) ? q.flag : ""}">${esc(q?.flag || "Unknown")}</strong>`, "strip")}
 <p class="fine">Samples describe past conditions. Check ${ext(city + "/alerts-dashboard/", "City alerts")} and beach flags before entering the water.</p>`;
+  }
+  twilight(now) {
+    const sun = this.air?.sun?.[now.slice(0, 10)];
+    if (!sun?.[0] || !sun[1]) return 0;
+    return Math.max(
+      0,
+      1 -
+        Math.min(
+          ...sun.map((t) =>
+            Math.abs(Date.parse(now + "Z") - Date.parse(t + "Z")),
+          ),
+        ) /
+          2700000,
+    );
   }
   scene(now) {
     const { s, r, air } = this,
       sun = air?.sun?.[now.slice(0, 10)],
       light = lightAt(now, sun),
       code = r.weather_code;
-    return `<div class="hero" data-day="${now.slice(0, 10)}" data-light="${light}">${panorama(s, light, code)}
+    return `<div class="hero" style="--twilight:${this.twilight(now)}" data-day="${now.slice(0, 10)}" data-light="${light}">${panorama(s, light, code)}
       <div class="tag">${esc(s.coast)} · <time>${clock(now)}</time> SAST</div>
       <h2>${esc(s.name)}</h2>
       <div class="temp">${fmt(r.sea_surface_temperature, "°", 1)}<span>Sea °C<small>Modelled</small></span></div>
@@ -1811,7 +1880,7 @@ ${!d ? `<path stroke="#ffd697" d="M${x(hour)} 16V134"/><circle cx="${x(hour)}" c
 </svg>`
       : "<p>Sea level unavailable for this day.</p>";
     return `<div class="line"><b>${esc(this.s.name)}</b><span>${date(day)} · SAST</span></div>
-${this.days(d, "day")}
+${this.rolling()}${this.days(d, "day")}
 <section><div class="line"><b>Tide estimates</b><small>${!d ? fmt(this.r.sea_level_height_msl, " m MSL", 2) : "m MSL"}</small></div>
 ${chart}
 <div class="turns">${turns.map((t) => `<div data-turn="${esc(t.time)}" class="${t === nextTurn ? "upNext" : ""}"><small>${t.kind === "High" ? "↑" : "↓"} ${t.kind}</small><b>${clock(t.time)}</b><small>${fmt(t.level, " m", 2)}</small></div>`).join("")}</div>
@@ -1913,7 +1982,7 @@ ${ext(secret, "Full guide · Secret Cape Town", "row")}`
         .filter(([k]) => !this.s.region || ["air", "marine"].includes(k))
         .map(([k, name]) => {
           const h = d.health[k] || {};
-          return `<div class="row"><span><b>${name}</b><small>${h.last ? when(local(h.last)) + " SAST" : "Awaiting first reading"} · ${h.minutes} min</small><small>${esc(h.error || "")}</small></span>${d[k] != null ? "Online" : "Unavailable"}</div>`;
+          return `<div class="row"><span><b>${name}</b><small>${h.last ? when(local(h.last)) + " SAST" : "Awaiting first reading"} · ${h.minutes} min</small><small>${esc(h.error || "")}</small>${k === "air" || k === "marine" ? `<small>${this.freshness(k)}</small>` : k === "quality" ? this.sampleAge(d.quality?.[this.slug]) : ""}</span>${d[k] != null ? "Online" : "Unavailable"}</div>`;
         })
         .join("") +
       `<p>Requests since HA started · ${Object.values(d.requests).reduce((a, b) => a + b, 0)}. Cards and automations share the same data.</p><p>Hourly estimates may use the same offshore point for nearby beaches. Wave heights are model estimates, not breaking surf. Weather by Open-Meteo. Marine forecasts use Copernicus Marine Service, ECMWF, NOAA and DWD data.</p>`
@@ -1940,6 +2009,8 @@ ${ext(secret, "Full guide · Secret Cape Town", "row")}`
             `<option value="${k}" ${this.slug === k ? "selected" : ""}>${esc(d.sites[k].name)}</option>`,
         )
         .join("");
+    this.el.dataset.layout = this.c.layout || "auto";
+    this.el.classList.toggle("still", !!this.c.reduce_motion);
     const compact = this.c.compact && !this.expanded;
     const position = d.selected.indexOf(this.slug);
     const step = (delta, label) =>
@@ -1991,12 +2062,21 @@ ${
 ${ok < total ? '<button class="strip warn" data-a="dialog:feeds">Some sources unavailable · View status</button>' : ""}
 ${
   compact || this.tab === "coast"
-    ? this.hero() +
+    ? (compact
+        ? this.hero()
+        : '<div class="coastGrid"><div>' +
+          this.hero() +
+          "</div>" +
+          '<div class="coastUpdates">' +
+          this.advice() +
+          "</div>" +
+          this.rose() +
+          "</div>") +
       (compact
         ? ""
         : `<button data-a="tab:activities" class="sessionTease">${icon("activities", 23)}<span><b>${sports[this.activity]}</b><small>View wind, waves and session windows</small></span>${icon("arrow")}</button>`) +
-      this.advice() +
-      (compact ? "" : this.safety()) +
+      (compact ? this.advice() : "") +
+      (compact ? "" : this.safety() + this.comparison()) +
       (compact
         ? '<button class="row" data-a="tab:coast">Explore beaches →</button>'
         : `<div class="line"><b>Compare favourites</b></div><div class="compare columnLabels"><span>Beach</span><span>Sea</span><span>Wind</span><span>Swell</span></div>${d.selected
@@ -2010,6 +2090,8 @@ ${
 ${!compact && this.c.compact ? '<button data-a="compact">Collapse</button>' : ""}</main>
 <footer>${this.s.region ? ext(this.s.source, esc(this.s.region) + " · Area guide") : ext(city, "City of Cape Town")} · ${ext(meteo, "Open-Meteo")} · ${ext("https://doi.org/10.48670/moi-00016", "Copernicus Marine")}<br>ECMWF · NOAA · DWD · Forecasts in SAST</footer>
 ${this.dialog ? `<dialog aria-label="${this.dialog === "prefs" ? "Activity preferences" : this.dialog === "bell" ? "Phone alerts" : this.dialog === "sos" ? "Emergency contacts" : "Data sources"}"><div class="line"><b>${this.dialog === "prefs" ? "Activity preferences" : this.dialog === "bell" ? "Phone alerts" : this.dialog === "sos" ? "Sea rescue" : "Data sources"}</b><button data-a="close" aria-label="Close">${icon("close")}</button></div>${this.dialog === "prefs" ? this.preferences() : this.dialog === "bell" ? this.bell() : this.dialog === "sos" ? this.sos() : this.status()}</dialog>` : ""}`;
+    this.scrubTide();
+    this.scrubCompare(this.compareHour || 0);
     this.scheduleClock();
     this.pan();
     this.el.querySelector("dialog")?.showModal();

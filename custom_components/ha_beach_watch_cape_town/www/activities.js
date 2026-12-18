@@ -459,6 +459,400 @@ export function buildSessions({
   city,
 }) {
   return class Sessions extends HTMLElement {
+    alertControls(list) {
+      const plan = this.data.plan || {},
+        limits = plan.limits || {},
+        profile = Object.keys(plan.profiles || {});
+      const tick = (k, label) =>
+        `<label><input type="checkbox" name="${k}" ${plan[k] ? "checked" : ""}>${label}</label>`;
+      const field = (key, label, value, kind = "time", attrs = "") =>
+        `<label>${label}<input name="${key}" type="${kind}" value="${esc(value ?? "")}" ${attrs}></label>`;
+      const lead = (key, label) =>
+        field(
+          key,
+          label,
+          plan[key] ?? 30,
+          "number",
+          'min="0" max="180" required',
+        );
+      return `<div class="advanced"><h4>Daily outlook · SAST</h4>
+ ${tick("daily", "Send a daily briefing")}<div class="fields">${field("brief", "Delivery", plan.daily || "06:00", "time", "required")}</div>
+ <p>Watched beaches, next tides, conditions, available City updates and the strongest remaining match per activity.</p>
+ <h4>Activity windows</h4>
+ ${tick("sessions", "Alert before matching sessions")}${tick("changes", "Follow up if a window stops matching")}
+ <div class="fields">${lead("lead", "Minutes before")}</div>
+ <details ${plan.sessions || plan.daily ? "open" : ""}><summary>Activities for alerts and briefing · ${profile.length} saved</summary>
+ <div class="checkGrid">${list("sports", sports, profile)}</div>
+ <p>New selections use your planner filters on this device. Existing filters stay saved in Home Assistant.</p>
+ ${tick("sync", "Replace saved filters with this device’s preferences")}</details>
+ <h4>Tide reminders</h4><div class="checkGrid">${list("turns", { High: "High tide", Low: "Low tide" }, plan.turns || [])}</div>
+ <div class="fields">${lead("advance", "Minutes before turn")}</div>
+ <h4>Custom thresholds</h4><p>Notify on crossing upwards. Filled limits replace the corresponding standard alerts above. Leave blank to disable each custom limit.</p>
+ <div class="fields">${[
+   ["wind", "Wind · km/h", 200],
+   ["swell", "Swell · m", 20],
+   ["uv", "UV index", 25],
+ ]
+   .map(([key, label, max]) =>
+     field(
+       "limit_" + key,
+       label,
+       limits[key],
+       "number",
+       `min="0.1" max="${max}" step="0.1" placeholder="Off"`,
+     ),
+   )
+   .join("")}</div>
+ <h4>Quiet hours · SAST</h4>${tick("quiet", "Skip all alerts during quiet hours")}
+ <div class="fields">${field("from", "From", plan.quiet?.[0] || "21:00", "time", "required")}${field("until", "Until", plan.quiet?.[1] || "05:00", "time", "required")}</div></div>`;
+    }
+    readPlan(info) {
+      const get = (k) => info.get(k),
+        plan = {},
+        profiles = {},
+        limits = {};
+      if (get("quiet")) {
+        if (get("from") === get("until"))
+          throw Error("Choose different quiet hour times.");
+        plan.quiet = [get("from"), get("until")];
+      }
+      if (get("daily")) plan.daily = get("brief");
+      if (get("sessions")) {
+        plan.sessions = true;
+        plan.lead = +get("lead");
+        plan.changes = !!get("changes");
+      }
+      for (const id of info.getAll("sports")) {
+        const saved = this.data.plan?.profiles?.[id];
+        profiles[id] =
+          saved && !get("sync")
+            ? saved
+            : { ...settings(id), ...this.personal?.[id] };
+      }
+      if (plan.sessions && !Object.keys(profiles).length)
+        throw Error("Choose at least one activity for session alerts.");
+      if (plan.sessions || plan.daily) plan.profiles = profiles;
+      const turns = info.getAll("turns");
+      if (turns.length) {
+        plan.turns = turns;
+        plan.advance = +get("advance");
+      }
+      for (const k of ["wind", "uv", "swell"])
+        if (get("limit_" + k)) limits[k] = +get("limit_" + k);
+      if (Object.keys(limits).length) plan.limits = limits;
+      return plan;
+    }
+    sampleAge(q) {
+      if (!q?.date) return "";
+      const days = Math.round(
+        (Date.parse(this.now.slice(0, 10)) - Date.parse(q.date)) / 86400000,
+      );
+      return `<small class="sampleAge ${days > 7 ? "older" : ""}">${days === 0 ? "Sampled today" : days > 0 ? days + " day" + (days === 1 ? "" : "s") + " old" : "Date unconfirmed"}${days > 7 ? " · Over a week old" : ""}</small>`;
+    }
+    freshness(k) {
+      const source = this.data[k]?.[this.slug],
+        health = this.data.health?.[k];
+      if (!source) return "No forecast at this beach";
+      const row = source.hours[this.now.slice(0, 13) + ":00"];
+      const expected =
+        k === "marine"
+          ? [
+              "sea_level_height_msl",
+              "sea_surface_temperature",
+              "swell_wave_height",
+              "swell_wave_period",
+              "swell_wave_direction",
+              "ocean_current_velocity",
+              "ocean_current_direction",
+              "wave_height",
+              "wind_wave_height",
+              "wind_wave_period",
+              "wind_wave_direction",
+            ]
+          : [
+              "wind_speed_10m",
+              "wind_direction_10m",
+              "wind_gusts_10m",
+              "precipitation_probability",
+              "temperature_2m",
+              "uv_index",
+              "weather_code",
+              "apparent_temperature",
+              "cloud_cover",
+              "visibility",
+              "precipitation",
+            ];
+      const missing = expected.filter((x) => !finite(row?.[x])).length;
+      const age = Math.max(
+        0,
+        Math.round(
+          (Date.parse(this.now + "+02:00") - Date.parse(health?.last)) / 60000,
+        ),
+      );
+      const km = dist(
+        { latitude: source.grid?.[0], longitude: source.grid?.[1] },
+        this.s,
+      );
+      return `${finite(age) ? (age > health.minutes ? "Refresh overdue · " : "") + "Fetched " + (age < 60 ? age + " min" : Math.floor(age / 60) + "h " + (age % 60) + "m") + " ago" : "Fetch time unknown"} · ${!row ? "Hour unavailable" : missing ? missing + " of " + expected.length + " fields missing" : "Current hour complete"} · ${finite(km) ? "Grid ≈ " + fmt(km, " km away") : "Grid unknown"}`;
+    }
+    rose() {
+      const r = this.r,
+        face = this.s.facing,
+        dir = r.wind_direction_10m,
+        wave = r.swell_wave_direction,
+        flow = r.ocean_current_direction,
+        shore = orientation(dir, face);
+      const rays = [
+        [
+          dir,
+          "#6af1da",
+          "Wind from",
+          this.wind(r.wind_speed_10m),
+          "Gust " + this.wind(r.wind_gusts_10m),
+        ],
+        [
+          wave,
+          "#ffcb86",
+          "Swell from",
+          fmt(r.swell_wave_height, " m"),
+          fmt(r.swell_wave_period, " s") + " period",
+        ],
+        [
+          flow,
+          "#bdadff",
+          "Current to",
+          fmt(r.ocean_current_velocity, " km/h"),
+          "Model flow",
+        ],
+      ];
+      const bearing = (v) =>
+        finite(v) ? compass(v) + " " + fmt(v, "°", 0) : "—";
+      return `<section class="instrument"><div class="line"><b>Wind & water</b><span class="capsule">${shore.label}</span></div>
+ <div class="roseFlex"><svg class="rose" viewBox="-108 -108 216 216" role="img" aria-label="Direction compass · north up">
+ <defs><radialGradient id="dialSea"><stop stop-color="#13586d"/><stop offset="1" stop-color="#092738"/></radialGradient></defs>
+ <circle r="104" fill="url(#dialSea)" stroke="#45748b"/>
+ ${Array.from({ length: 72 }, (_, i) => `<path transform="rotate(${i * 5})" d="M0 -100v${i % 3 ? 4 : 8}" stroke="${i % 3 ? "#42778c" : "#bfdbe5"}" />`).join("")}
+ <g fill="#e0f7ff" text-anchor="middle" font-weight="700" font-size="12"><text y="-77">N</text><text x="81" y="4">E</text><text y="86">S</text><text x="-81" y="4">W</text></g>
+ <circle r="69" stroke="#a6cfdd55" fill="none"/><circle r="38" stroke="#b5eefa55" stroke-dasharray="2 4" fill="none"/>
+ ${finite(face) ? `<g transform="rotate(${face})"><path d="M-69 0a69 69 0 0 0 138 0Z" fill="#dec09233"/><path d="M-69 0H69" stroke="#ffe7ba" stroke-width="2" stroke-dasharray="5 3"/></g>` : ""}
+ ${rays.map(([deg, color], i) => (!finite(deg) ? "" : `<g transform="rotate(${deg}) translate(0 ${-67 + i * 19})"><path d="${i === 2 ? "M0 -6l7 13-7-3-7 3Z" : "M0 8l7-13-7 3-7-3Z"}" fill="${color}" stroke="#071f30" stroke-width="1.2"/></g>`)).join("")}
+ <circle r="5" fill="#e5fffe" stroke="#10293a" stroke-width="2"/></svg>
+ <div class="bearingList">${rays.map(([deg, color, label, value, sub]) => `<div style="--accent:${color}"><b>${label} ${bearing(deg)}</b><small>${value} · ${sub}</small></div>`).join("")}</div></div>
+ <small>${finite(face) ? "Estimated seaward bearing " + bearing(face) + " · dashed shoreline" : "Shoreline angle unverified"} · Offshore model</small></section>`;
+    }
+    weekend() {
+      const today = this.now.slice(0, 10),
+        wd = weekday(today),
+        start = wd === 0 ? -1 : 6 - wd;
+      const dayCard = (offset, name) => {
+        const rows = this.data.selected
+          .map((k) => this.plan(k, offset))
+          .sort((a, b) => (b.best?.score ?? -1) - (a.best?.score ?? -1));
+        return `<section><div class="line"><b>${name}</b><small>${date(rows[0].day)}</small></div>
+ ${offset < 0 ? "<p>Saturday has passed.</p>" : rows.map(({ k, site, reason, best: w }, index) => `<button data-a="weekPick:${k}:${offset}" class="weekRow ${!index && w ? "winner" : ""}"><span>${esc(site.name)}<small>${w ? rangeText(w) : esc(reason)}</small></span>${w ? `<b>${w.score}<small>/100</small></b>` : icon("arrow", 15)}</button>`).join("")}</section>`;
+      };
+      return (
+        this.activityPick() +
+        `<p>${sports[this.activity]} · ${this.prefs.duration} h minimum · SAST. Select a beach for the full forecast. Scores measure preference fit only.</p><div class="duo">${dayCard(start, "Saturday")}${dayCard(start + 1, "Sunday")}</div>`
+      );
+    }
+    comparison() {
+      const fields = {
+        wind: ["Wind", "wind_speed_10m", "air", this.c.knots ? " kt" : " km/h"],
+        water: ["Sea", "sea_surface_temperature", "marine", "°C"],
+        swell: ["Swell", "swell_wave_height", "marine", " m"],
+        uv: ["UV", "uv_index", "air", ""],
+      };
+      const key = this.metric || "wind",
+        [label, field, feed, unit] = fields[key],
+        base = Date.parse(this.now.slice(0, 13) + ":00Z");
+      const stamps = Array.from({ length: 24 }, (_, i) =>
+        new Date(base + i * 3600000).toISOString().slice(0, 16),
+      );
+      const series = this.data.selected.map((k) => ({
+        k,
+        values: stamps.map((t) => {
+          let v = this.data[feed]?.[k]?.hours[t]?.[field];
+          return finite(v) ? v / (unit === " kt" ? 1.852 : 1) : null;
+        }),
+      }));
+      const all = series.flatMap((x) => x.values).filter(finite),
+        low = Math.min(...all),
+        high = Math.max(...all);
+      const x = (i) => 18 + (540 * i) / 23,
+        y = (v) => (high === low ? 72 : 122 - (102 * (v - low)) / (high - low));
+      const palette = [
+        "#68efd4",
+        "#ffb77e",
+        "#b4adff",
+        "#67b8ff",
+        "#ff93bd",
+        "#eff285",
+        "#99d591",
+        "#dbb795",
+      ];
+      return `<section class="instrument"><div class="line"><b>Favourite forecasts</b><small>24 h · SAST</small></div><div class="subtabs">${Object.entries(
+        fields,
+      )
+        .map(
+          ([k, [n]]) =>
+            `<button data-a="metric:${k}" aria-pressed="${key === k}">${n}</button>`,
+        )
+        .join("")}</div>
+ ${
+   all.length
+     ? `<div class="line"><small>${label} · ${fmt(low, unit)} to ${fmt(high, unit)}</small><b class="compareTime"></b></div>
+ <svg viewBox="0 0 576 155" class="multi" role="img" aria-label="24 hour ${label} comparison">
+ ${[0, 6, 12, 18, 23].map((i) => `<path d="M${x(i)} 10V130" stroke="#7193a655"/><text x="${x(i)}" y="149">${stamps[i].slice(11, 13)}h</text>`).join("")}
+ ${series.map(({ values, k }, i) => `<path stroke="${palette[i]}" stroke-opacity="${k === this.slug ? 1 : 0.73}" fill="none" stroke-width="${k === this.slug ? 4 : 2.4}" stroke-linejoin="round" d="${values.map((v, j) => (finite(v) ? (finite(values[j - 1]) ? "L" : "M") + x(j) + " " + y(v) : "")).join(" ")}"/>`).join("")}
+ <path class="comparePointer" stroke="#fff" stroke-dasharray="4 4" d="M0 5V129"/></svg>
+ <input class="scrub" aria-label="Compare forecast hour" type="range" value="${this.compareHour || 0}" min="0" max="23">
+ <div class="checkGrid">${series.map(({ k }, i) => `<button class="compareKey" style="--accent:${palette[i]}" data-a="site:${k}"><span>${esc(this.data.sites[k].name)}</span><b></b></button>`).join("")}</div>`
+     : "<p>Forecast unavailable</p>"
+ }</section>`;
+    }
+    scrubCompare(i) {
+      const el = this.el;
+      if (!el.querySelector(".comparePointer")) return;
+      this.compareHour = i;
+      const stamp = new Date(
+        Date.parse(this.now.slice(0, 13) + ":00Z") + i * 3600000,
+      )
+        .toISOString()
+        .slice(0, 16);
+      el.querySelector(".compareTime").textContent =
+        date(stamp) + " · " + clock(stamp);
+      el.querySelector(".comparePointer").setAttribute(
+        "transform",
+        "translate(" + (18 + (540 * i) / 23) + " 0)",
+      );
+      el.querySelectorAll(".compareKey b").forEach((b, j) => {
+        const k = this.data.selected[j],
+          a = this.data.air?.[k]?.hours[stamp],
+          m = this.data.marine?.[k]?.hours[stamp];
+        b.textContent =
+          {
+            water: fmt(m?.sea_surface_temperature, "°C"),
+            swell: fmt(m?.swell_wave_height, " m"),
+            uv: fmt(a?.uv_index),
+          }[this.metric] || this.wind(a?.wind_speed_10m);
+      });
+    }
+    rollingContent() {
+      const now = this.now,
+        t0 = Date.parse(now + "Z"),
+        base = Math.floor(t0 / 3600000) * 3600000 - 6 * 3600000,
+        stamp = (i) => new Date(base + i * 3600000).toISOString().slice(0, 16),
+        at = (t) => (Date.parse(t.slice(0, 16) + "Z") - base) / 3600000,
+        values = Array.from(
+          { length: 25 },
+          (_, i) => this.marine?.hours[stamp(i)]?.sea_level_height_msl,
+        ),
+        levels = values.filter(finite);
+      const turns = this.marine?.turns || [],
+        before = turns.filter((t) => t.time <= now).at(-1),
+        after = this.nextTurn(now),
+        range =
+          levels.length === 25
+            ? Math.max(...levels) - Math.min(...levels)
+            : null;
+      const x = (i) => 22 + i * 23,
+        hi = Math.max(0.25, ...levels),
+        lo = Math.min(-0.25, ...levels),
+        y = (v) => 134 - (104 * (v - lo)) / (hi - lo);
+      const here = x(at(now));
+      const period = moon(now.slice(0, 10)),
+        lit = Number(period.split(" · ")[1].split("%")[0]);
+      const phase =
+        lit < 15 || lit > 85
+          ? "Spring tendency"
+          : lit > 35 && lit < 65
+            ? "Neap tendency"
+            : "Between spring & neap";
+      const box = (t, label) =>
+        `<div><small>${label}</small><b>${t ? t.kind + " · " + clock(t.time) : "—"}</b><small>${t ? date(t.time) + " · " + fmt(t.level, " m", 2) : "No estimate"}</small></div>`;
+      const path = values
+        .map((v, i) =>
+          finite(v)
+            ? (finite(values[i - 1]) ? "L" : "M") + x(i) + " " + y(v)
+            : "",
+        )
+        .join(" ");
+      return `<div class="line"><b>24-hour tide</b><span class="capsule">${after ? (after.kind === "High" ? "Rising" : "Falling") : "Turn unknown"} · ${clock(now)}</span></div>
+ ${
+   levels.length
+     ? `<svg class="multi" viewBox="0 0 596 172" role="img" aria-label="Sea level relative to mean sea level, gold line marks now">
+ <defs><linearGradient id="lagoon" x2="0" y2="1"><stop stop-color="#4df7df" stop-opacity=".52"/><stop offset="1" stop-color="#2574a2" stop-opacity=".08"/></linearGradient></defs>
+ ${values
+   .slice(0, 24)
+   .map((_, i) => {
+     const t = stamp(i),
+       sun = this.air?.sun?.[t.slice(0, 10)];
+     return sun?.[0] && t >= sun[0] && t < sun[1]
+       ? `<rect x="${x(i)}" width="23" y="10" height="134" fill="#ffdba111"/>`
+       : "";
+   })
+   .join("")}
+ ${[0, 4, 8, 12, 16, 20, 24].map((i) => `<path stroke="#b9e4ed26" d="M${x(i)} 12V143"/><text x="${x(i)}" y="165">${stamp(i).slice(11, 13)}h</text>`).join("")}
+ <path d="M22 ${y(0)}H574" stroke="#b0dbe461" stroke-dasharray="4 4"/>
+ ${finite(range) ? `<path fill="url(#lagoon)" d="${path}V145H22Z"/>` : ""}
+ <path d="${path}" stroke="#64efde" stroke-width="3" fill="none" stroke-linejoin="round"/>
+ ${turns
+   .filter((t) => at(t.time) >= 0 && at(t.time) <= 24)
+   .map(
+     (t) =>
+       `<circle cx="${x(at(t.time))}" cy="${y(t.level)}" r="5" fill="#092031" stroke="#d1fffa" stroke-width="2"/><text x="${limits(x(at(t.time)), 30, 566)}" y="${y(t.level) + (t.kind === "High" ? -10 : 17)}">${clock(t.time)}</text>`,
+   )
+   .join("")}
+ <path d="M${here} 7V146" stroke="#ffcb80" stroke-width="2"/><path fill="#ffcb80" d="M${here - 6} 4h12l-6 9Z"/>
+ <path class="probe" stroke="#fff" stroke-dasharray="3 3" d="M0 12V145"/></svg>`
+     : "<p>Sea level unavailable</p>"
+ }
+ <div class="tideBoxes">${box(before, "Previous")}${box(after, "Next turn")}<div><small>24 h range</small><b>${fmt(range, " m", 2)}</b><small>Modelled</small></div></div>
+ <div class="lunar">${icon("moon", 20)}<span>${period}<small>${phase} · approximate lunar phase only</small></span></div>`;
+    }
+    rolling() {
+      return `<section class="instrument rolling"><div class="rollPlot">${this.rollingContent()}</div>
+ <div class="line"><small>Explore by hour · SAST</small><b class="levelTime"></b></div>
+ <input class="tideScrub" aria-label="Explore tide hour" type="range" min="0" max="24" value="6"><small>Gold marks now. Shading marks daylight hours. Estimates in metres above or below mean sea level.</small></section>`;
+    }
+    scrubTide() {
+      const input = this.el.querySelector(".tideScrub");
+      if (!input) return;
+      const i = +input.value,
+        t = new Date(
+          Date.parse(this.now.slice(0, 13) + ":00Z") + (i - 6) * 3600000,
+        )
+          .toISOString()
+          .slice(0, 16);
+      this.el.querySelector(".levelTime").textContent =
+        date(t) +
+        " · " +
+        clock(t) +
+        " · " +
+        fmt(this.marine?.hours[t]?.sea_level_height_msl, " m", 2);
+      this.el
+        .querySelector(".probe")
+        ?.setAttribute("transform", "translate(" + (22 + 23 * i) + " 0)");
+    }
+    fishing(plan) {
+      const turns = (this.marine?.turns || []).filter(
+        (t) => t.time.startsWith(plan.day) && t.time >= this.now,
+      );
+      return `<section class="instrument"><div class="line"><b>Fishing · tide turns</b><small>${date(plan.day)}</small></div>
+ ${
+   turns
+     .map((t) => {
+       const m = minute(t.time),
+         w = plan.windows.find((x) => x.start <= m && m < x.end),
+         r = plan.hours[Math.floor(m / 60)];
+       return `<button class="weekRow ${w ? "winner" : ""}" data-a="slot:${r.h}"><span>${t.kind} · ${clock(t.time)} · ${fmt(t.level, " m", 2)}<small>${w ? "Within " + rangeText(w) : "Outside matching windows"} · Swell ${fmt(r.swell_wave_height, " m")} · ${fmt(r.wind, " kt", 0)}</small></span>${icon("arrow")}</button>`;
+     })
+     .join("") || "<p>No more estimated turns for this date.</p>"
+ }
+ <small>Tap to inspect the forecast hour. Tide turns do not predict catches or access.</small></section>`;
+    }
+
     get activity() {
       return Object.hasOwn(sports, this.activeSport)
         ? this.activeSport
@@ -560,7 +954,7 @@ ${number("range", "Radius · km", 0, 1500)}${select("facility", "Required", { an
     }
     plan(k = this.slug, i = this.sessionIndex) {
       return calculate(
-        this.data,
+        { ...this.data, now: this.now },
         k,
         this.activity,
         this.prefs,
@@ -685,12 +1079,13 @@ ${
 }
 <p>${moon(day)} · ${fmt(plan.rain24, " mm")} model rain over the past 24 h</p>
 ${!site.region && wet(id) ? ext(cityRain, "City advice · Avoid swimming for 12–24 h after moderate to heavy rain") : ""}</section>
-${this.advice()}`
+${id === "fish" ? this.fishing(plan) : ""}${this.advice()}`
       );
     }
     best() {
       const active = this.quick === true;
-      const toggle = `<div class="subtabs"><button data-a="compare:session" aria-pressed="${!active}">Session planner</button><button data-a="compare:quick" aria-pressed="${active}">Quick comparison</button></div>`;
+      const toggle = `<div class="subtabs"><button data-a="compare:session" aria-pressed="${!active && !this.weekView}">Session planner</button><button data-a="compare:quick" aria-pressed="${active}">Quick comparison</button><button data-a="compare:week" aria-pressed="${!!this.weekView}">Weekend</button></div>`;
+      if (this.weekView) return toggle + this.weekend();
       if (active) return toggle + this.quickCompare();
       let rows = this.data.selected
         .map((k) => this.plan(k))

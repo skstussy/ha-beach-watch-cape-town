@@ -108,6 +108,24 @@ async def test_install(hass, hass_ws_client, hass_admin_user):
         feed.async_set_updated_data([dict(row, title="New notice")])
         await hass.async_block_till_done(wait_background_tasks=True)
         assert len(received) == 2
+        from custom_components.ha_beach_watch_cape_town.dashboard import scheduled
+
+        rt = entry.runtime_data
+        now = datetime.now(SAST).replace(hour=6, minute=45)
+        daily = dict(phone=phone.entry_id, events=[], beaches=["tableview"])
+        assert not await request(7, "save", **daily, plan={"daily": "26:00"})
+        assert await request(8, "save", **daily, plan={"daily": "06:45"})
+        revision = rt.revision
+        with patch.object(
+            rt.client, "read", side_effect=AssertionError("unexpected provider request")
+        ):
+            await scheduled(hass, rt, now)
+            await scheduled(hass, rt, now)
+        assert rt.revision == revision
+        assert len(received) == 3 and "Daily outlook" in received[-1]["title"]
+        assert await request(9, "off")
+        await scheduled(hass, rt, now)
+        assert len(received) == 3
         registry = dr.async_get(hass)
         entities = er.async_get(hass)
 

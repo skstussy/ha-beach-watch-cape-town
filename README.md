@@ -7,13 +7,25 @@
 
 # Beach Watch ZA
 
-**Beach Watch ZA v0.6.1** covers 160 selected coastal locations across South Africa’s four coastal provinces. Compare conditions, choose an activity and find a daylight window across your favourite beaches. Check tide estimates, read City notices, find a nearby toilet and open a webcam from one Home Assistant card. **No YAML, API keys or paid plans** for personal, non-commercial use.
+**Beach Watch ZA v0.7.0** covers 160 selected coastal locations across South Africa’s four coastal provinces. Compare conditions, choose an activity and find a daylight window across your favourite beaches. Check tide estimates, read City notices, find a nearby toilet and open a webcam from one Home Assistant card. **No YAML, API keys or paid plans** for personal, non-commercial use.
 
 [User manual](docs/MANUAL.md) · [Sources and limitations](docs/SOURCES.md) · [Releases](https://github.com/skstussy/ha-beach-watch-cape-town/releases)
 
 <p align="center"><img width="47%" src="docs/coast.png" alt="Today at Big Bay with 12-hour trends and a countdown to high tide"> <img width="47%" src="docs/night.png" alt="Evening forecast at Big Bay with the next tide after midnight"></p>
 
 *Screenshots and the offline demo use fictional conditions. Webcam, map, phone and source links open real external destinations.*
+
+## New in 0.7.0
+
+Plan a weekend across your favourites, then use the bell to book a daily briefing or get a reminder before your preferred conditions arrive. Home Assistant checks saved preferences locally, even with the dashboard closed. The existing weather, marine, notice and water sample polling intervals stay unchanged.
+
+<p align="center"><img width="58%" src="docs/outlook.png" alt="Wall panel with Big Bay forecast, wind and swell compass and water sample age"> <img width="39%" src="docs/weekend.png" alt="Saturday and Sunday session rankings for kitesurfing"></p>
+
+**Today** adds a directional compass and interactive comparison charts. **Forecast** now follows the tide through midnight. See recent and upcoming turns, estimated range and lunar context. The fishing planner puts those turns alongside hourly wind and swell. The source panel distinguishes feed availability, model retrieval time and the age of the actual water sample.
+
+<p align="center"><img width="49%" src="docs/rolling.png" alt="Rolling tide view with current marker and estimated range"> <img width="49%" src="docs/comparison.png" alt="Interactive comparison of hourly wind across eight favourite beaches"></p>
+
+[Configure daily briefings, threshold alerts and quiet hours](docs/MANUAL.md#personalise-your-alerts) · [Choose a tablet or wall layout](docs/MANUAL.md#dashboard)
 
 ## What you get
 
@@ -41,7 +53,7 @@ Each regional overview fits the dashboard width. Filter the map to your favourit
 
 ## Try the interactive demo
 
-[Download the v0.6.1 demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/0.6.1/Beach-Watch-ZA-0.6.1.html) and open the HTML file in your browser. Try **Day**, **Night** and **Overcast night** above the card. The demo uses fictional forecasts with one favourite in each of eight regions. Choose **Explore → Whole coast → All sites** to see all the locations in your region. Switch beaches from the picker at the top.
+[Download the v0.7.0 demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/0.7.0/Beach-Watch-ZA-0.7.0.html) and open the HTML file in your browser. Try **Day**, **Night** and **Overcast night** above the card. The demo uses fictional forecasts with one favourite in each of eight regions. Choose **Explore → Whole coast → All sites** to see all the locations in your region. Switch beaches from the picker at the top.
 
 Outside Cape Town, check local sources for water quality, flags and restrictions. The guide links to the eThekwini water results for Durban beaches.
 

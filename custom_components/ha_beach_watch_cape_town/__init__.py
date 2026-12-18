@@ -145,6 +145,16 @@ async def async_setup_entry(hass, entry):
     entry.async_on_unload(
         async_track_time_change(hass, update, minute=list(range(0, 60, 10)), second=0)
     )
+    from .dashboard import PREFS, scheduled
+
+    @callback
+    def minute(now):
+        if any(p.get("plan") for p in hass.data[PREFS][1].values()):
+            entry.async_create_background_task(
+                hass, scheduled(hass, rt, now), f"{NAME} local reminders"
+            )
+
+    entry.async_on_unload(async_track_time_change(hass, minute, second=5))
     for k, coord in rt.feeds.items():
         entry.async_create_background_task(hass, coord.async_refresh(), f"{NAME} {k}")
     return True

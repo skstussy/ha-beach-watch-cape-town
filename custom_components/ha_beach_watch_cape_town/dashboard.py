@@ -1,6 +1,7 @@
 """Private, opt-in Companion App delivery. The card never supplies notification text."""
 
 import logging
+from copy import deepcopy
 from datetime import UTC, datetime
 
 from homeassistant.auth.permissions.const import POLICY_READ
@@ -12,6 +13,8 @@ from homeassistant.util import slugify
 
 from .config_flow import vol
 from .const import DOMAIN, NAME, TRIGGERS
+from .model import SAST
+from .outlook import notifications, quiet, valid_plan
 
 PREFS = DOMAIN + "_preferences"
 _LOGGER = logging.getLogger(__name__)
@@ -65,7 +68,12 @@ async def send(hass, runtime, events):
         user = await hass.auth.async_get_user(uid)
         if not allowed(hass, user):
             continue
+        plan = pref.get("plan", {})
+        if quiet(plan, datetime.now(SAST).strftime("%H:%M")):
+            continue
         for slug, kind, row in events:
+            if kind in plan.get("limits", {}):
+                continue
             if (
                 items.get(uid) is not pref
                 or slug not in pref["beaches"]
@@ -88,11 +96,45 @@ async def send(hass, runtime, events):
                 _LOGGER.warning("Companion notification failed")
 
 
+async def scheduled(hass, runtime, now):
+    """Consume the existing snapshot without touching a coordinator or the dashboard revision."""
+    store, items = hass.data[PREFS]
+    for uid, pref in list(items.items()):
+        if not pref.get("plan"):
+            continue
+        user = await hass.auth.async_get_user(uid)
+        if not allowed(hass, user) or items.get(uid) is not pref:
+            continue
+        before = deepcopy(pref.get("memory"))
+        messages = notifications(
+            runtime.payload(),
+            pref,
+            now.astimezone(SAST),
+            (hass.config.latitude, hass.config.longitude),
+        )
+        if before != pref.get("memory"):
+            store.async_delay_save(lambda: items, 1)
+        for title, body in messages:
+            phone = phones(hass, user).get(pref["phone"])
+            if items.get(uid) is not pref or not phone:
+                break
+            try:
+                await hass.services.async_call(
+                    "notify",
+                    phone[1],
+                    {"title": f"{NAME} · {title}", "message": body},
+                    blocking=True,
+                )
+            except (HomeAssistantError, TimeoutError):
+                _LOGGER.warning("Companion notification failed")
+
+
 @websocket_api.websocket_command(
     {
         vol.Required("type"): DOMAIN + "/dashboard",
         vol.Optional("action", default="read"): vol.In(("read", "save", "off", "test")),
         vol.Optional("phone"): str,
+        vol.Optional("plan"): dict,
         vol.Optional("events"): [vol.In(TRIGGERS)],
         vol.Optional("beaches"): [str],
     }
@@ -141,9 +183,18 @@ async def handle(hass, connection, msg):
         store.async_delay_save(lambda: items, 1)
     elif msg["action"] == "save":
         beaches = set(msg.get("beaches", []))
+        plan = msg.get("plan", pref.get("plan", {}))
+        if not valid_plan(plan):
+            connection.send_error(
+                msg["id"], "invalid_choice", "Check alert times, activities and limits."
+            )
+            return
         if (
             msg.get("phone") not in devices
-            or not msg.get("events")
+            or not (
+                msg.get("events")
+                or any(plan.get(k) for k in ("limits", "turns", "sessions", "daily"))
+            )
             or not beaches
             or beaches - set(rt.selected)
         ):
@@ -153,8 +204,16 @@ async def handle(hass, connection, msg):
                 "Choose your phone, at least one favourite and an event.",
             )
             return
+        history = pref.get("memory", {})
+        old = pref.get("plan", {})
+        if plan != old or set(pref.get("beaches", [])) != beaches:
+            history = {"sent": history.get("sent", {})}
         pref = items[user.id] = dict(
-            phone=msg["phone"], beaches=sorted(beaches), events=sorted(set(msg["events"]))
+            plan=plan,
+            memory=history,
+            phone=msg["phone"],
+            beaches=sorted(beaches),
+            events=sorted(set(msg.get("events", []))),
         )
         store.async_delay_save(lambda: items, 1)
     connection.send_result(
@@ -166,6 +225,7 @@ async def handle(hass, connection, msg):
             "events": pref.get("events", []),
             "watched": pref.get("beaches", []),
             "labels": TRIGGERS,
+            "plan": pref.get("plan", {}),
         },
     )
 

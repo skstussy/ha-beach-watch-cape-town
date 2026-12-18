@@ -47,33 +47,33 @@ export function panorama(site, light, code) {
   ).join("");
   return `<svg class="panorama" aria-hidden="true" viewBox="0 0 800 270" xmlns="http://www.w3.org/2000/svg">
   <defs>
-    ${gradient("sky", sky)}${gradient("ocean", sea)}${gradient("rock", night ? ["#52527a", "#182853"] : ["#508199", "#24516c"])}
+    ${gradient("dusk", ["#664099", "#fc7779", "#ffd288"])}${gradient("sky", sky)}${gradient("ocean", sea)}${gradient("rock", night ? ["#52527a", "#182853"] : ["#508199", "#24516c"])}
     <radialGradient id="halo"><stop stop-color="#fff2b9" stop-opacity=".64"/><stop offset="1" stop-color="#ffefb5" stop-opacity="0"/></radialGradient>
     <pattern id="ripples" width="164" height="34" patternUnits="userSpaceOnUse"><path fill="none" stroke="#cdfbff" stroke-linecap="round" d="M4 5h16m10 0h8m40 9h52m12 0h6m-90 10h27m-61 6h19"/></pattern>
   </defs>
-  <path d="M0 0H800V162H0Z" fill="url(#sky)"/>
+  <path d="M0 0H800V162H0Z" fill="url(#sky)"/><path d="M0 0H800V162H0Z" fill="url(#dusk)" style="opacity:calc(var(--twilight,0) * .7)"/>
   ${
     clear
       ? `<g fill="#eefbff">${night ? stars : ""}<circle cx="672" cy="63" r="104" fill="url(#halo)" opacity="${night ? 0.46 : 1}"/>
   ${night ? '<path d="M685 38a26 26 0 1 0 12 38 28 28 0 0 1-12-38Z"/>' : '<circle cx="672" cy="63" r="33" fill="#fff5c2"/>'}</g>`
       : ""
   }
-  <g fill="#f1f9ff" opacity="${night ? 0.17 : 0.48}"><path d="M347 62q90-14 121-7l31-7 64 9 51 1-84 5ZM615 88l95-9 81 5-57 6ZM700 40q67-12 104-6v6Z"/>
+  <g class="skyCloud" fill="#f1f9ff" opacity="${night ? 0.17 : 0.48}"><path d="M347 62q90-14 121-7l31-7 64 9 51 1-84 5ZM615 88l95-9 81 5-57 6ZM700 40q67-12 104-6v6Z"/>
   ${clear && code === 0 ? "" : '<path d="M422 47q50-27 88-17 20-16 59-6 46-2 74 17l49 6ZM549 76q43-18 70-13 35-16 83-6 26-15 65-7l45 16-60-1Z"/>'}</g>
   <path fill="var(--shade)" opacity=".38" d="M260 165l112-44 79-12 53 18 72-16 32-14 20 7 35 18 65-17 41-17 31-1v79Z"/>
   ${headland(site)}
   <path d="M0 160Q476 162 527 149L599 154 651 151 719 155 800 145V164H0Z" fill="var(--ink)"/>
   <path stroke="#ffda99" stroke-dasharray="1 5 2 7 1 3" stroke-width="2" d="M475 156 575 154 675 157 799 150M661 159H787" opacity="${night ? 1 : 0.55}"/>
   <path fill="url(#ocean)" d="M0 160H800V270H0Z"/>
-  <path fill="url(#ripples)" opacity=".24" d="M0 162H800V237H0Z"/>
+  <path class="drift" fill="url(#ripples)" opacity=".24" d="M0 162H800V237H0Z"/>
   <path fill="${night ? "#accbff" : "#ffe7ad"}" opacity="${clear ? 0.78 : 0.27}" d="M638 161h69l-33 4 49 3-90 2 47 3-62 1 99 4-58 2 31 3-85 2 47 4 59 1-41 3-52-1 87 5-99 3 54-10-95-4 76-6-44-5 39-3Z"/>
   <g class="boat" transform="translate(566 181)"><path fill="var(--ink)" d="M-19-3h36L12 1h-25Z"/><path fill="#fff5dc" d="M0-5v-32L-16-6ZM3-5V-28L13-6Z"/></g>
-  <g fill="var(--foam)"><path opacity=".65" d="M315 202Q450 174 592 201T805 183Q729 222 589 205Q452 180 315 202"/>
+  <g fill="var(--foam)"><path class="crest" opacity=".65" d="M315 202Q450 174 592 201T805 183Q729 222 589 205Q452 180 315 202"/>
   <path fill="var(--surf)" d="M0 227Q348 179 496 211T800 211V270H0Z"/>
   <path d="M300 217Q373 189 501 210T800 205Q682 254 484 213T300 217"/>
   <path opacity=".45" d="M458 216Q610 253 770 225Q650 257 510 226Z"/>
   <path fill="var(--sand)" d="M427 270Q506 246 606 252T800 225V270Z"/>
   <path d="M414 270Q511 242 605 248T800 221V228Q738 259 602 254T420 270Z"/></g>
   ${night ? "" : '<path fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round" d="M558 36q8-1 11 5 4-7 12-8M530 49q6-1 9 4 3-5 8-5M731 69q5-1 7 3 3-5 8-4"/>'}
-  </svg>`;
+${(code >= 51 && code <= 67) || (code >= 80 && code <= 82) || code >= 95 ? `<g class="shower" stroke="#d7f7ff" stroke-width="1.3" opacity=".42">${Array.from({ length: 65 }, (_, i) => `<path d="M${340 + ((i * 137) % 480)} ${((i * 53) % 173) - 24}l-4 10"/>`).join("")}</g>` : ""} </svg>`;
 }

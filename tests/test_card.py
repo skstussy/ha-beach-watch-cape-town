@@ -58,7 +58,7 @@ def test_visual_card(tmp_path):
         click("mode:warm")
         click("next")
         click("dialog:bell")
-        assert p.locator("form input").count() == 16
+        assert p.locator("form input[name=events],form input[name=beaches]").count() == 16
         click("push:test")
         assert "Preview" in p.locator("output").inner_text()
         click("close")
@@ -114,7 +114,7 @@ def test_visual_card(tmp_path):
             p.evaluate(
                 """()=>{const e=card.constructor.getConfigElement();e.setConfig({});e.hass=card.h;return e.querySelector("ha-form").schema.length}"""
             )
-            == 10
+            == 12
         )
         click("tab:best")
         click("compare:quick")
@@ -265,7 +265,11 @@ def test_local_minute_clock(tmp_path):
         assert p.evaluate("pendingInput.isConnected && !pendingInput.checked")
         p.evaluate('card.click("close");card.click("turn")')
         assert "16:00" in p.locator(".upNext").inner_text()
+        assert "Falling" in p.locator(".rolling .capsule").inner_text()
+        assert "09:20" in p.locator(".rolling .capsule").inner_text()
         p.clock.fast_forward("06:40:00")
+        assert "Rising" in p.locator(".rolling .capsule").inner_text()
+        assert "00:30" in p.locator(".tideBoxes").inner_text()
         assert not p.locator(".upNext").count()
         p.evaluate('card.setConfig({start:"tableview",compact:true})')
         p.clock.fast_forward("03:53:00")

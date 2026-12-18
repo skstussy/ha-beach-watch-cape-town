@@ -2,7 +2,7 @@
 
 [Installation](#installation) · [Dashboard](#dashboard) · [Automations](#automations) · [Sources](SOURCES.md)
 
-[Download the v0.6.1 demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/0.6.1/Beach-Watch-ZA-0.6.1.html) and open the HTML file in a browser. It opens on **Today** at Big Bay with fictional values. Use **Day**, **Night** or **Overcast night** above the card to change the sample conditions. These controls appear only in the demo. The eight sample favourites include one per region. For the full directory choose **Explore**, pick a beach and tap **Whole coast** and **All sites**. Select a numbered group to zoom in or tap a beach in the list below the map.
+[Download the v0.7.0 demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/0.7.0/Beach-Watch-ZA-0.7.0.html) and open the HTML file in a browser. It opens on **Today** at Big Bay with fictional values. Use **Day**, **Night** or **Overcast night** above the card to change the sample conditions. These controls appear only in the demo. The eight sample favourites include one per region. For the full directory choose **Explore**, pick a beach and tap **Whole coast** and **All sites**. Select a numbered group to zoom in or tap a beach in the list below the map.
 
 The demo uses central Cape Town as its reference for distances. It runs offline and does not connect to Home Assistant. External links open their own websites.
 
@@ -27,7 +27,15 @@ Choose **Edit dashboard → Add card → By card** and search for **Beach Watch 
 
 <p align="center"><img width="330" src="mobile.png" alt="Example phone layout"></p>
 
+Choose **Dashboard layout** in the visual card editor. Responsive stacks the panels. Tablet and Wall panel place the compass alongside the scene on cards at least 820 pixels wide. Wall panel adds larger type and navigation targets. **Reduce motion** stops the animated sea, rain and clouds. Your device’s reduced-motion preference also applies.
+
 ### Today
+
+**Wind & water** uses a north-up compass. The turquoise and gold markers show where wind and swell come from. The lilac marker shows where the current is heading. The dashed line represents the estimated shoreline. Without a seaward bearing the card leaves the angle unverified. See the [Open-Meteo marine variable definitions](https://open-meteo.com/en/docs/marine-weather-api#hourly_parameter_definition).
+
+Use **Favourite forecasts** to switch between wind, sea temperature, swell and UV. Tap or drag across the chart, or use the slider and arrow keys, to compare values at the same hour. The scale is shared across all favourites for that metric. Identical lines can overlap. Select a beach below the chart to open it.
+
+The City sample’s age counts calendar days in South Africa. Samples older than seven days get an amber age label as a visual reminder. This is a display convention. A Green classification describes the dated result only.
 
 Pick a forecast favourite or tap a comparison row. In the full card, the arrows beside the picker cycle through your saved favourites. The illustrated scene reflects the coast, local daylight and forecast conditions. Open **Live** for webcam links.
 
@@ -54,13 +62,21 @@ Pick a favourite, choose an activity and select a day. After sunset, the planner
 
 **Filters** saves preferences separately for each activity, HA user and browser. Try a preset, adjust sustained wind, gusts, swell, period, sea temperature, rain or tide, then choose days, hours, minimum duration and facilities. Presets are editable examples. Zero disables the radius filter, otherwise distance is measured in a straight line from the HA home location. **Reset** restores defaults for the selected activity. Opening activity and optional wind sensor are in the visual card editor. A sensor appears under **Live** and does not change the ranking or trigger extra polls.
 
+Choose **Fishing** to see the estimated turns still ahead on the chosen date. Each row shows wind and swell for that hour and whether the turn lies inside a matching window. Select the row to inspect the hour.
+
 ### Forecast
+
+The **24-hour tide** chart follows the current SAST hour, starting six hours earlier and ending eighteen hours later. Gold marks the local clock and a dashed vertical line marks the hour you select. Tap the plot or move the slider. The previous and next turn include their dates for overnight sessions. When all hourly heights are available, the range is the difference between the highest and lowest on the plot.
+
+The moon label estimates phase and illumination for the local date. Spring and neap tendencies are broad lunar context only. Local range and turn estimates come from the marine forecast. The lunar estimate does not adjust them.
 
 Select any of the seven days. The gold indicator marks today's forecast hour. Outlined dots mark estimated high and low tides. The next turn is highlighted below the graph. Scroll the hourly table sideways to see more readings while keeping the time visible. High and low times are derived from the sea-level curve and rounded to ten minutes. Positive and negative heights use mean sea level as their reference. The actual local waterline can be different. Use official tide tables for activities dependent on water depth or access.
 
 Scroll the hourly list vertically or sideways on small displays. The distance above the table is from the beach reference point to the returned marine grid point. Two nearby beaches can share data. Tidal pools do not have separate temperature forecasts.
 
 ### Planner
+
+Open **Weekend** to compare Saturday and Sunday for the current activity. The top matching beach on each day is highlighted. Tap a row to see the matching hours or why your filters exclude that beach. On Sunday, Saturday is marked past. A missing forecast stays unavailable.
 
 **Regional information** — Open **Guide** for local sources and nearby mapped toilets. For eThekwini, the municipal water results open in your browser. Check the sample date and exact beach there. KZN cameras open their hosts in **Live**. Northern Cape and park locations are approximate reference points. Confirm access locally before travelling.
 
@@ -113,12 +129,29 @@ The selected coastline appears first. The camera links open independent host pag
 
 1. Open the bell beside the source counter. Use the same Home Assistant account as your Companion App. Check notification permission on your phone and give each registered device a distinct name.
 2. Pick your phone. **Test** requests a single test message without saving changes. Wait one minute between tests.
-3. Select one or more forecast favourites and events, then **Save alerts**. Each user manages one phone and their own selection across all cards. To stop messages choose **Turn off**. Review your choices after editing favourites.
+3. Select one or more forecast favourites and at least one event, reminder, briefing or custom threshold, then **Save alerts**. Each user manages one phone and their own selection across all cards. To stop messages choose **Turn off**. Review your choices after editing favourites.
 4. The first reading establishes a baseline. Alerts arrive on changes while Home Assistant runs. The integration does not send a catch-up summary. The offline demo never sends messages.
 
 The shark filter matches “shark” or “sharks” in new City notice titles linked to the beach. Selecting both notice options produces one push per beach per update. This cannot detect every incident. It does not subscribe to a live Shark Spotters service. City notices refresh every 30 minutes by default and may be published late. Use official warnings at the beach.
 
 Favourites outside Cape Town support wind, swell, UV and tide changes. City events apply only to Cape Town. Personal activity filters affect the dashboard only.
+
+### Personalise your alerts
+
+Set up **Activities → Filters** first. For example, save your kitesurfing preferences, open the bell, pick your phone and **Big Bay**, then enable **Alert before matching sessions**. Expand **Activities for alerts and briefing**, select **Kitesurfing**, set the lead time and tap **Save alerts**. These settings run in Home Assistant with the browser closed.
+
+| Option | Behaviour |
+| --- | --- |
+| Daily outlook | Choose a South African delivery time. Get the strongest remaining daylight window per selected activity, current model conditions including UV and wind, upcoming turns and available City notices and sample ages for watched favourites. Leave activities empty for conditions only. Long summaries may arrive in parts. |
+| Activity windows | Choose one or more of the 13 profiles. Receive a message 0–180 minutes before a matching continuous window starts. Wind and gusts in session notifications use knots. Forecast fit is personal and gives no clearance to enter the water. |
+| Follow up | After a window alert, get one update if the original interval stops matching before it finishes. A change to part of the interval can trigger it. |
+| Tide reminders | Pick high, low or both and set a lead of 0–180 minutes. These use the estimated turn time, which can move as forecasts change. The standard rising and falling events remain separate. |
+| Custom thresholds | Set wind in km/h, swell in metres or UV. The first available reading sets a baseline. A later rise from below to at or above your limit sends an alert. A filled limit takes priority over the matching standard phone alert. Clear it to restore the checked standard event. Home Assistant device triggers keep their original thresholds. |
+| Quiet hours | Set start and end in SAST, including across midnight. All automatic Beach Watch messages in this period are skipped. Test messages still work. |
+
+Home Assistant stores a copy of the filters for newly selected activities with your user’s alert settings. Changing a browser filter alone leaves those alerts unchanged. To update them, open the bell on the device with your preferred filters, tick **Replace saved filters with this device’s preferences** and save. This replaces all selected profiles with the settings on that device, including defaults for any you have never edited there.
+
+Home Assistant checks the cached forecasts each minute. A scheduled notification requires Home Assistant to be running and the Companion App service to be available at the due time. Missed sends are not replayed. Duplicate tracking is local to each user. **Turn off** clears that user’s subscription and delivery history. For changes to favourite beaches or phones, recheck the bell.
 
 ## Automations
 
@@ -141,7 +174,7 @@ The first valid reading establishes a baseline. Reloading does not replay past e
 
 ## Maintenance
 
-Tap the source counter in the header for last successful readings, intervals and request counts since startup. A dash means a value is missing. Failed feeds are unavailable, and rate limiting pauses the affected host. The ten-minute internal time update uses cached data.
+Tap the source counter in the header for last successful readings, intervals and request counts since startup. **Online** indicates a successful feed. For the selected beach, weather and marine entries show time since retrieval, missing fields for the current hour and distance to the returned forecast grid point. Retrieval time is separate from the forecast model’s production time and from the date of a City sample. A dash means a value is missing. Failed feeds are unavailable, and rate limiting pauses the affected host. The ten-minute internal time update uses cached data.
 
 If the card is missing after installation, check that the integration is configured, refresh Chrome with **Ctrl+Shift+R** or reload the Companion App frontend. No manual dashboard resource is required. Ensure your user can read the **Online feeds** sensor. For recurring issues, check **Settings → System → Logs** for the integration name.
 
