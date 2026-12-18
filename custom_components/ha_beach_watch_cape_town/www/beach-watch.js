@@ -1,5 +1,5 @@
-import { buildSessions, sports } from "./activities.js?v=0.7.1";
-import { lightAt, panorama } from "./panorama.js?v=0.7.1";
+import { buildSessions, sports } from "./activities.js?v=0.7.2";
+import { lightAt, panorama } from "./panorama.js?v=0.7.2";
 const root = "/ha_beach_watch_cape_town/",
   city = "https://beachalerts.capetown.gov.za",
   secret = "https://secretcapetown.co.za/cape-town-webcams/",
@@ -907,7 +907,7 @@ ${rows.map(({ k, pick: r, reason }, i) => `<button data-a="${r ? "forecast" : "d
         const info = details[id] || {};
         return `<label class="receiver"><input type="radio" name="phone" value="${esc(id)}" ${id === chosen ? "checked" : ""}>
         <span><b>${esc(info.name || phones[id])}</b>
-        <small>${esc(info.model || "Companion App")}${info.added ? " · Added " + esc(info.added) + " SAST" : ""}</small>
+        <small>${esc(info.model || "Companion App")}${info.added ? " · Added " + esc(info.added) + " SAST" : " · Date unavailable"}</small>
         <small>${id === phone ? "Saved · " : ""}${info.route === "named" ? "Unique phone name" : info.route === "entity" ? "Device notification" : "Direct registration"}</small></span>
         ${info.code ? `<strong>${esc(info.code)}</strong>` : ""}</label>`;
       })
@@ -1415,7 +1415,7 @@ ${rows.map(({ k, pick: r, reason }, i) => `<button data-a="${r ? "forecast" : "d
     const key = mapKey(this.s);
     if (!maps[key] && !this.streetError && !this.loadingShore) {
       this.loadingShore = true;
-      pendingMaps[key] ??= fetch(root + key + ".json?v=0.7.1")
+      pendingMaps[key] ??= fetch(root + key + ".json?v=0.7.2")
         .then((r) => {
           if (!r.ok) throw Error("Map unavailable");
           return r.json();
@@ -1485,7 +1485,7 @@ class Beach extends Planner {
   constructor() {
     super();
     this.attachShadow({ mode: "open" });
-    this.shadowRoot.innerHTML = `<link rel="stylesheet" href="${root}beach.css?v=0.7.1"><ha-card></ha-card>`;
+    this.shadowRoot.innerHTML = `<link rel="stylesheet" href="${root}beach.css?v=0.7.2"><ha-card></ha-card>`;
     this.el = this.shadowRoot.querySelector("ha-card");
     this.el.addEventListener("click", (e) =>
       this.click(e.target.closest("[data-a]")?.dataset.a),

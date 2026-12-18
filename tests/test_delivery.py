@@ -45,6 +45,23 @@ def setup():
     return hass, entries, mobile, resolve
 
 
+def test_legacy_registration_dates():
+    _, entries, _, resolve = setup()
+    entries[0].created_at = datetime(1970, 1, 1, tzinfo=UTC)
+    entries[1].created_at = datetime(2026, 12, 9, 6, 57, tzinfo=UTC)
+    for unknown in (None, datetime(1970, 1, 1), datetime(1970, 1, 1, tzinfo=UTC)):
+        entries[2].created_at = unknown
+        routes, details = resolve()
+        assert len(routes) == 3
+        assert list(details)[0] == entries[1].entry_id
+        assert details[entries[1].entry_id]["added"] == "09 Dec 2026 · 08:57"
+        assert details[entries[0].entry_id]["added"] is None
+        assert details[entries[2].entry_id]["added"] is None
+        assert "1970" not in str(details)
+    del entries[2].created_at
+    assert resolve()[1][entries[2].entry_id]["added"] is None
+
+
 def test_duplicate_registration():
     hass, entries, mobile, resolve = setup()
     routes, details = resolve()
@@ -117,6 +134,9 @@ def test_phone_setup(tmp_path):
         dialog = p.locator("dialog")
         assert test.is_disabled() and save.is_disabled()
         assert p.locator(".receiver").count() == 2
+        assert "Added 12 Dec 2026 · 08:15 SAST" in p.locator(".receiver").first.inner_text()
+        assert "Date unavailable" in p.locator(".receiver").last.inner_text()
+        assert "1970" not in dialog.inner_text()
         assert dialog.evaluate("e=>e.scrollWidth<=e.clientWidth+1")
         p.locator(".blocked summary").click()
         assert "D221EF" in p.locator(".blocked").inner_text()

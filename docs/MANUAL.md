@@ -2,7 +2,7 @@
 
 [Installation](#installation) · [Dashboard](#dashboard) · [Automations](#automations) · [Sources](SOURCES.md)
 
-[Download the v0.7.1 demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/0.7.1/Beach-Watch-ZA-0.7.1.html) and open the HTML file in a browser. It opens on **Today** at Big Bay with fictional values. Use **Day**, **Night** or **Overcast night** above the card to change the sample conditions. These controls appear only in the demo. The eight sample favourites include one per region. For the full directory choose **Explore**, pick a beach and tap **Whole coast** and **All sites**. Select a numbered group to zoom in or tap a beach in the list below the map.
+[Download the v0.7.2 demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/0.7.2/Beach-Watch-ZA-0.7.2.html) and open the HTML file in a browser. It opens on **Today** at Big Bay with fictional values. Use **Day**, **Night** or **Overcast night** above the card to change the sample conditions. These controls appear only in the demo. The eight sample favourites include one per region. For the full directory choose **Explore**, pick a beach and tap **Whole coast** and **All sites**. Select a numbered group to zoom in or tap a beach in the list below the map.
 
 The demo uses central Cape Town as its reference for distances. It runs offline and does not connect to Home Assistant. External links open their own websites.
 
@@ -138,7 +138,7 @@ Favourites outside Cape Town support wind, swell, UV and tide changes. City even
 
 ### When phones share a name
 
-The newest registration is listed first. Use the model and **Added** date to narrow your choices. The six-character code distinguishes entries even if the device name and model are identical. When names match, choose a registration explicitly. A saved selection stays tied to that registration across dashboard reloads.
+Known registration dates appear newest first. Older entries with missing or placeholder timestamps appear last with **Date unavailable**. Use the model and **Added** date to narrow your choices. The six-character code distinguishes entries even if the device name and model are identical. When names match, choose a registration explicitly. A saved selection stays tied to that registration across dashboard reloads.
 
 1. Select a phone and press **Test**. Look for the matching code in the notification title on your intended phone.
 2. If you see the code, select your beaches and events and choose **Save alerts**. A test alone never subscribes you.

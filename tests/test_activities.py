@@ -27,7 +27,7 @@ def test_activity_planner():
             if url.path == "/":
                 return route.fulfill(
                     content_type="text/html",
-                    body="""<beach-watch-cape-town></beach-watch-cape-town><script type="module" src="/ha_beach_watch_cape_town/beach-watch.js?v=0.7.1"></script>""",
+                    body="""<beach-watch-cape-town></beach-watch-cape-town><script type="module" src="/ha_beach_watch_cape_town/beach-watch.js?v=0.7.2"></script>""",
                 )
             asset = url.path.split("/")[-1]
             fetched.append(asset)

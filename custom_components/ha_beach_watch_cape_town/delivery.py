@@ -2,6 +2,7 @@
 
 from collections import Counter
 from dataclasses import dataclass, field
+from datetime import UTC, datetime
 
 from .model import SAST
 
@@ -54,11 +55,19 @@ def _registration(hass, entry):
     return Destination("registration", key, notifier)
 
 
+def _registered_at(entry):
+    """Legacy config entries can have a zero timestamp instead of a creation date."""
+    stamp = getattr(entry, "created_at", None)
+    if not isinstance(stamp, datetime) or stamp.tzinfo is None or stamp.year <= 1970:
+        return None
+    return stamp.astimezone(SAST)
+
+
 def directory(hass, user, slugify, entity_for):
     """Return separate server routes and display metadata for this user only."""
     entries = sorted(
         hass.config_entries.async_entries("mobile_app"),
-        key=lambda e: (e.created_at, e.entry_id),
+        key=lambda e: (_registered_at(e) or datetime.min.replace(tzinfo=UTC), e.entry_id),
         reverse=True,
     )
     services = {
@@ -89,10 +98,11 @@ def directory(hass, user, slugify, entity_for):
         # through to an action with the same name.
         if dest:
             routes[eid] = dest
+        added = _registered_at(entry)
         details[eid] = dict(
             name=entry.data["device_name"],
             model=entry.data.get("model") or entry.data.get("os_name") or "Companion App",
-            added=entry.created_at.astimezone(SAST).strftime("%d %b %Y · %H:%M"),
+            added=added.strftime("%d %b %Y · %H:%M") if added else None,
             code=eid[-6:].upper(),
             duplicate=duplicate,
             route=dest.kind if dest else "unavailable",

@@ -147,7 +147,7 @@ def render(data=None):
         .replace("${root}garden-relief.webp", uri("garden-relief.webp", "webp"))
         .replace("${root}icon.png", uri("icon.png", "png"))
         .replace(
-            '<link rel="stylesheet" href="${root}beach.css?v=0.7.1">', "<style>" + css + "</style>"
+            '<link rel="stylesheet" href="${root}beach.css?v=0.7.2">', "<style>" + css + "</style>"
         )
     )
     if (WEB / "shore.json").exists():
@@ -185,7 +185,7 @@ def review_preview():
         )
         for k, stamp, code, kind in [
             ("coast", "12 Dec 2026 · 08:15", "A2F91B", "entity"),
-            ("bay", "09 Apr 2026 · 14:20", "C7D45F", "registration"),
+            ("bay", None, "C7D45F", "registration"),
             ("old", "06 Jun 2024 · 17:08", "D221EF", "unavailable"),
         ]
     }
@@ -227,7 +227,7 @@ if __name__ == "__main__":
     dest = ROOT / "dist"
     dest.mkdir(exist_ok=True)
     (ROOT / "docs").mkdir(exist_ok=True)
-    f = dest / "Beach-Watch-ZA-0.7.1.html"
+    f = dest / "Beach-Watch-ZA-0.7.2.html"
     f.write_text(
         review_preview(),
         encoding="utf8",
