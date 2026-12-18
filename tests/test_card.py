@@ -72,7 +72,9 @@ def test_visual_card(tmp_path):
         click("push:off")
         assert p.evaluate("sent.action") == "off"
         click("close")
-        p.evaluate("""()=>{card.data.now=mock.now="2026-12-17T21:00:00+02:00"}""")
+        p.evaluate(
+            """()=>{card.data.demo=mock.demo=true;card.data.now=mock.now="2026-12-17T21:00:00+02:00"}"""
+        )
         click("tab:best")
         click("compare:quick")
         assert "Best beach tomorrow" in p.locator("main").inner_text()
@@ -184,6 +186,107 @@ def test_today_sast_and_missing_feeds(tmp_path):
         assert not p.locator(".trend,.sunline").count()
         assert "NaN" not in p.locator("ha-card").inner_text()
         assert not errors and not external
+        browser.close()
+
+
+def test_local_minute_clock(tmp_path):
+    """Exercise a live card on a non-SA client without new HA or provider reads."""
+    from datetime import datetime
+
+    from tools.preview import demo
+
+    data = demo()
+    data["demo"] = False
+    data["now"] = "2026-12-17T05:17:00+02:00"
+    data["air"]["tableview"]["sun"]["2026-12-17"] = [
+        "2026-12-17T05:30",
+        "2026-12-17T19:54",
+    ]
+    data["marine"]["tableview"]["turns"] = [
+        {"time": "2026-12-17T09:20", "kind": "High", "level": 0.18},
+        {"time": "2026-12-17T16:00", "kind": "Low", "level": -0.60},
+        {"time": "2026-12-18T00:30", "kind": "High", "level": 0.30},
+    ]
+    file = tmp_path / "live.html"
+    file.write_text(
+        render(data).replace('tab:"activities",start:"big-bay"', 'tab:"coast",start:"tableview"'),
+        encoding="utf8",
+    )
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch()
+        p = browser.new_page(timezone_id="America/New_York")
+        p.set_default_timeout(5000)
+        errors, requests = [], []
+        p.on("pageerror", lambda error: errors.append(str(error)))
+        p.route(
+            "**/*",
+            lambda route: (
+                route.continue_()
+                if route.request.url.startswith("file:")
+                else (requests.append(route.request.url), route.abort())
+            ),
+        )
+
+        p.clock.install(time=datetime.fromisoformat("2026-12-17T05:28:00+02:00"))
+        p.clock.pause_at(datetime.fromisoformat("2026-12-17T05:29:43+02:00"))
+        p.goto(file.as_uri())
+        p.evaluate("""()=>{
+            window.reads=0;
+            card.h.callWS=async()=>{reads++;return mock};
+            window.picker=card.el.querySelector(".picker select");
+        }""")
+        hero = p.locator(".hero")
+        tide = p.locator('[data-a="turn"]')
+
+        def check(at, light, view):
+            assert hero.locator("time").text_content() == at
+            assert hero.get_attribute("data-light") == light
+            assert view in tide.inner_text()
+
+        check("05:29", "night", "High in 3h 51m")
+        night_icon = hero.locator(".line path").get_attribute("d")
+        p.clock.run_for(16999)
+        check("05:29", "night", "High in 3h 51m")
+        p.clock.run_for(1)
+        check("05:30", "day", "High in 3h 50m")
+        assert hero.locator(".line path").get_attribute("d") != night_icon
+        assert p.evaluate('picker === card.el.querySelector(".picker select")')
+        p.clock.fast_forward("01:49:00")
+        check("07:19", "day", "High in 2h 1m")
+        p.clock.run_for(60000)
+        check("07:20", "day", "High in 2h")
+        p.clock.run_for(60000)
+        check("07:21", "day", "High in 1h 59m")
+        p.evaluate("""()=>{card.click("dialog:bell"); const input=card.el.querySelector('input[name=beaches]');
+            input.checked=false; window.pendingInput=input}""")
+        p.clock.fast_forward("01:59:00")
+        check("09:20", "day", "Low in 6h 40m")
+        assert "falling" in tide.inner_text()
+        assert p.evaluate("pendingInput.isConnected && !pendingInput.checked")
+        p.evaluate('card.click("close");card.click("turn")')
+        assert "16:00" in p.locator(".upNext").inner_text()
+        p.clock.fast_forward("06:40:00")
+        assert not p.locator(".upNext").count()
+        p.evaluate('card.setConfig({start:"tableview",compact:true})')
+        p.clock.fast_forward("03:53:00")
+        check("19:53", "day", "High in 4h 37m")
+        p.clock.run_for(60000)
+        check("19:54", "night", "High in 4h 36m")
+        assert hero.locator(".line path").get_attribute("d") == night_icon
+        p.evaluate("""()=>{Object.defineProperty(document,'hidden',{configurable:true,value:true});
+            document.dispatchEvent(new Event("visibilitychange"))}""")
+        assert p.evaluate("card.minuteTimer === undefined")
+        p.clock.fast_forward("04:06:00")
+        p.evaluate(
+            """()=>{delete document.hidden;document.dispatchEvent(new Event("visibilitychange"))}"""
+        )
+        check("00:00", "night", "High in 30m")
+        assert "05:28" in hero.inner_text()
+        p.clock.fast_forward("30:00")
+        check("00:30", "night", "No turn data")
+        p.evaluate("card.remove();window.dispatchEvent(new Event('pageshow'))")
+        assert p.evaluate("card.minuteTimer === undefined && reads===0")
+        assert not errors and not requests
         browser.close()
 
 

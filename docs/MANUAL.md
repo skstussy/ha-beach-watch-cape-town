@@ -2,7 +2,7 @@
 
 [Installation](#installation) · [Dashboard](#dashboard) · [Automations](#automations) · [Sources](SOURCES.md)
 
-[Download the v0.6.0 demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/0.6.0/Beach-Watch-ZA-0.6.0.html) and open the HTML file in a browser. It opens on **Today** at Big Bay with fictional values. Use **Day**, **Night** or **Overcast night** above the card to change the sample conditions. These controls appear only in the demo. The eight sample favourites include one per region. For the full directory choose **Explore**, pick a beach and tap **Whole coast** and **All sites**. Select a numbered group to zoom in or tap a beach in the list below the map.
+[Download the v0.6.1 demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/0.6.1/Beach-Watch-ZA-0.6.1.html) and open the HTML file in a browser. It opens on **Today** at Big Bay with fictional values. Use **Day**, **Night** or **Overcast night** above the card to change the sample conditions. These controls appear only in the demo. The eight sample favourites include one per region. For the full directory choose **Explore**, pick a beach and tap **Whole coast** and **All sites**. Select a numbered group to zoom in or tap a beach in the list below the map.
 
 The demo uses central Cape Town as its reference for distances. It runs offline and does not connect to Home Assistant. External links open their own websites.
 
@@ -33,7 +33,11 @@ Pick a forecast favourite or tap a comparison row. In the full card, the arrows 
 
 The four trend lines start at the current forecast hour and span the next 12 hours. Each line has its own scale and appears only with a complete set of hourly values. Tap the tide tile to open the day of the next estimated high or low, including tomorrow when the turn falls after midnight. Tap swell, wind or UV to open today's hourly outlook.
 
-The time is the latest dashboard snapshot in SAST. Model values refer to the corresponding hour. Wind and swell directions indicate where they come from. Swell period is measured in seconds. The combined significant wave height can differ from swell height and from waves breaking on the sand.
+The live card uses your device clock to show South African time (SAST), even when you travel. The tide countdown updates every minute. As each estimated turn passes, the tile switches to the next available high or low. The scene uses the selected beach’s forecast sunrise and sunset. If you leave the tab in the background, the clock catches up when you return.
+
+These display updates use the data already on your device. They make no extra requests to Home Assistant or the providers. Model readings still follow your configured refresh intervals. If the clock looks wrong, check that your device time is accurate. The offline demo keeps its fixed sample times.
+
+ Wind and swell directions indicate where they come from. Swell period is measured in seconds. The combined significant wave height can differ from swell height and from waves breaking on the sand.
 
 The sample badge shows the City's classification on the printed sample date. The annual label summarises a different period. Tap the sample to see the City record, including sampling history. Beach-specific notices link to the [City's alert board](https://beachalerts.capetown.gov.za/alerts-dashboard/). Review the full board for wider notices. A blank notice area cannot guarantee the absence of hazards.
 

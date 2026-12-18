@@ -1,5 +1,5 @@
-import { buildSessions, sports } from "./activities.js?v=0.6.0";
-import { lightAt, panorama } from "./panorama.js?v=0.6.0";
+import { buildSessions, sports } from "./activities.js?v=0.6.1";
+import { lightAt, panorama } from "./panorama.js?v=0.6.1";
 const root = "/ha_beach_watch_cape_town/",
   city = "https://beachalerts.capetown.gov.za",
   secret = "https://secretcapetown.co.za/cape-town-webcams/",
@@ -82,7 +82,9 @@ const date = (t) =>
       })
     : "—";
 const when = (t) => (t ? date(t) + " · " + clock(t) : "Unavailable");
-const local = (t) => new Date(Date.parse(t) + 7200000).toISOString();
+// South Africa uses UTC+02:00 year-round, even on clients in other time zones.
+const sast = (ms) => new Date(ms + 7200000).toISOString();
+const local = (t) => sast(Date.parse(t));
 const weather = (c) =>
   c == null
     ? "Forecast unavailable"
@@ -1325,7 +1327,7 @@ ${
     const key = mapKey(this.s);
     if (!maps[key] && !this.streetError && !this.loadingShore) {
       this.loadingShore = true;
-      pendingMaps[key] ??= fetch(root + key + ".json?v=0.6.0")
+      pendingMaps[key] ??= fetch(root + key + ".json?v=0.6.1")
         .then((r) => {
           if (!r.ok) throw Error("Map unavailable");
           return r.json();
@@ -1395,7 +1397,7 @@ class Beach extends Planner {
   constructor() {
     super();
     this.attachShadow({ mode: "open" });
-    this.shadowRoot.innerHTML = `<link rel="stylesheet" href="${root}beach.css?v=0.6.0"><ha-card></ha-card>`;
+    this.shadowRoot.innerHTML = `<link rel="stylesheet" href="${root}beach.css?v=0.6.1"><ha-card></ha-card>`;
     this.el = this.shadowRoot.querySelector("ha-card");
     this.el.addEventListener("click", (e) =>
       this.click(e.target.closest("[data-a]")?.dataset.a),
@@ -1497,10 +1499,16 @@ class Beach extends Planner {
       }
     });
     this.resize.observe(this.el);
+    document.addEventListener("visibilitychange", this.tickClock);
+    window.addEventListener("pageshow", this.tickClock);
+    this.tickClock();
     if (this.key) this.fetchData();
   }
   disconnectedCallback() {
     this.resize?.disconnect();
+    document.removeEventListener("visibilitychange", this.tickClock);
+    window.removeEventListener("pageshow", this.tickClock);
+    this.stopClock();
   }
   async fetchData() {
     if (this.busy) {
@@ -1596,7 +1604,7 @@ class Beach extends Planner {
         this.slug = this.data.selected[0];
     }
     if (cmd === "turn") {
-      const next = this.upcoming[0];
+      const next = this.nextTurn(this.now);
       this.expanded = true;
       this.tab = "tides";
       this.day = next
@@ -1628,7 +1636,8 @@ class Beach extends Planner {
     return this.data.snap[this.slug] || {};
   }
   get now() {
-    return this.data.now.slice(0, 16);
+    // The offline demo has a fixed, selectable time.
+    return (this.data.demo ? this.data.now : sast(Date.now())).slice(0, 16);
   }
   get marine() {
     return this.data.marine?.[this.slug];
@@ -1636,9 +1645,62 @@ class Beach extends Planner {
   get air() {
     return this.data.air?.[this.slug];
   }
-  get upcoming() {
-    return (this.marine?.turns || []).filter((t) => t.time > this.now);
+  nextTurn(now) {
+    return this.marine?.turns?.find((t) => t.time.slice(0, 16) > now);
   }
+  tideReading(now) {
+    const turn = this.nextTurn(now);
+    if (!turn) return ["Tide", "—", "No turn data"];
+    return [
+      turn.kind === "High" ? "Tide · rising" : "Tide · falling",
+      "≈ " + clock(turn.time),
+      turn.kind + " " + untilTurn(now, turn.time),
+    ];
+  }
+  stopClock() {
+    clearTimeout(this.minuteTimer);
+    this.minuteTimer = undefined;
+  }
+  scheduleClock() {
+    this.stopClock();
+    if (
+      !this.isConnected ||
+      document.hidden ||
+      !this.data ||
+      this.data.demo ||
+      !this.el.querySelector(".hero, .turns")
+    )
+      return;
+    // Align each tick to the wall clock, including after a delayed callback.
+    this.minuteTimer = setTimeout(this.tickClock, 60000 - (Date.now() % 60000));
+  }
+  // Patch only time-dependent content. Leave forms, focus, maps and scroll intact.
+  tickClock = () => {
+    this.scheduleClock();
+    if (this.minuteTimer === undefined) return;
+    const now = this.now;
+    const hero = this.el.querySelector(".hero");
+    if (hero) {
+      const day = now.slice(0, 10);
+      if (
+        hero.dataset.day !== day ||
+        hero.dataset.light !== lightAt(now, this.air?.sun?.[day])
+      ) {
+        hero.outerHTML = this.scene(now);
+      } else {
+        hero.querySelector("time").textContent = clock(now);
+      }
+      const tile = this.el.querySelector('.grid [data-a="turn"]');
+      const [label, time, remaining] = this.tideReading(now);
+      tile.querySelector("small span").textContent = label;
+      tile.querySelector("b").textContent = time;
+      tile.querySelector(".detail").textContent = remaining;
+    } else {
+      const next = this.nextTurn(now);
+      for (const turn of this.el.querySelectorAll(".turns [data-turn]"))
+        turn.classList.toggle("upNext", turn.dataset.turn === next?.time);
+    }
+  };
   advice() {
     if (this.s.region)
       return ext(
@@ -1657,18 +1719,25 @@ ${!notes ? ext(city + "/alerts-dashboard/", "City notices unavailable · Check C
 ${ext(city + "/" + this.slug + "/", icon("water") + `<span><b>Water sample · ${date(q?.date)} ${q?.date?.slice(0, 4) || ""}</b><small>${q ? fmt(q.count, " cfu/100 ml", 0) + " · 365 days " + esc(q.annual || "unrated") : "Results unavailable"}</small></span><strong class="flag ${["Green", "Red", "Amber"].includes(q?.flag) ? q.flag : ""}">${esc(q?.flag || "Unknown")}</strong>`, "strip")}
 <p class="fine">Samples describe past conditions. Check ${ext(city + "/alerts-dashboard/", "City alerts")} and beach flags before entering the water.</p>`;
   }
-  hero() {
-    const { s, r, now, air, marine } = this,
-      t = this.upcoming[0],
+  scene(now) {
+    const { s, r, air } = this,
       sun = air?.sun?.[now.slice(0, 10)],
       light = lightAt(now, sun),
       code = r.weather_code;
+    return `<div class="hero" data-day="${now.slice(0, 10)}" data-light="${light}">${panorama(s, light, code)}
+      <div class="tag">${esc(s.coast)} · <time>${clock(now)}</time> SAST</div>
+      <h2>${esc(s.name)}</h2>
+      <div class="temp">${fmt(r.sea_surface_temperature, "°", 1)}<span>Sea °C<small>Modelled</small></span></div>
+      <div class="line">${weatherSymbol(code, light)} ${fmt(r.temperature_2m, "°C")} air · ${weather(code)}</div>
+      ${sun?.[0] && sun[1] ? `<div class="sunline"><span>${icon("rise", 17)} Sunrise <b>${clock(sun[0])}</b></span><span>${icon("set", 17)} Sunset <b>${clock(sun[1])}</b></span></div>` : ""}
+    </div>`;
+  }
+  hero() {
+    const { r, now, air, marine } = this;
     const tiles = [
       [
         "tides",
-        r.tide ? "Tide · " + r.tide.toLowerCase() : "Tide",
-        t ? "≈ " + clock(t.time) : "—",
-        t ? t.kind + " " + untilTurn(now, t.time) : "No turn data",
+        ...this.tideReading(now),
         trend(marine?.hours, "sea_level_height_msl", now),
       ],
       [
@@ -1695,15 +1764,9 @@ ${ext(city + "/" + this.slug + "/", icon("water") + `<span><b>Water sample · ${
         trend(air?.hours, "uv_index", now),
       ],
     ];
-    return `<div class="hero" data-light="${light}">${panorama(s, light, code)}
-      <div class="tag">${esc(s.coast)} · ${clock(now)} SAST</div>
-      <h2>${esc(s.name)}</h2>
-      <div class="temp">${fmt(r.sea_surface_temperature, "°", 1)}<span>Sea °C<small>Modelled</small></span></div>
-      <div class="line">${weatherSymbol(code, light)} ${fmt(r.temperature_2m, "°C")} air · ${weather(code)}</div>
-      ${sun?.[0] && sun[1] ? `<div class="sunline"><span>${icon("rise", 17)} Sunrise <b>${clock(sun[0])}</b></span><span>${icon("set", 17)} Sunset <b>${clock(sun[1])}</b></span></div>` : ""}
-    </div>
+    return `${this.scene(now)}
     <div class="outlook"><b>Conditions</b><button data-a="tab:tides">${tiles.some((t) => t[4]) ? "12h trends · " : ""}Forecast ${icon("arrow", 15)}</button></div>
-    <div class="grid">${tiles.map(([ic, k, v, x, plot]) => `<button data-a="${ic === "tides" ? "turn" : "tab:tides"}"><small>${icon(ic, 17)}${k}</small><b>${v}</b><small>${x}</small>${plot}</button>`).join("")}</div>`;
+    <div class="grid">${tiles.map(([ic, k, v, x, plot]) => `<button data-a="${ic === "tides" ? "turn" : "tab:tides"}"><small>${icon(ic, 17)}<span>${esc(k)}</span></small><b>${esc(v)}</b><small class="detail">${esc(x)}</small>${plot}</button>`).join("")}</div>`;
   }
   tides() {
     const d = this.day || 0,
@@ -1726,7 +1789,7 @@ ${ext(city + "/" + this.slug + "/", icon("water") + `<span><b>Water sample · ${
     );
     const levels = times.map((t) => sea?.hours[t]?.sea_level_height_msl);
     const turns = (sea?.turns || []).filter((t) => t.time.startsWith(day));
-    const nextTurn = this.upcoming[0];
+    const nextTurn = this.nextTurn(this.now);
     const lo = Math.min(-0.2, ...levels, ...turns.map((t) => t.level)),
       hi = Math.max(0.2, ...levels, ...turns.map((t) => t.level));
     const x = (hour) => 22 + hour * 23;
@@ -1751,7 +1814,7 @@ ${!d ? `<path stroke="#ffd697" d="M${x(hour)} 16V134"/><circle cx="${x(hour)}" c
 ${this.days(d, "day")}
 <section><div class="line"><b>Tide estimates</b><small>${!d ? fmt(this.r.sea_level_height_msl, " m MSL", 2) : "m MSL"}</small></div>
 ${chart}
-<div class="turns">${turns.map((t) => `<div class="${t === nextTurn ? "upNext" : ""}"><small>${t.kind === "High" ? "↑" : "↓"} ${t.kind}</small><b>${clock(t.time)}</b><small>${fmt(t.level, " m", 2)}</small></div>`).join("")}</div>
+<div class="turns">${turns.map((t) => `<div data-turn="${esc(t.time)}" class="${t === nextTurn ? "upNext" : ""}"><small>${t.kind === "High" ? "↑" : "↓"} ${t.kind}</small><b>${clock(t.time)}</b><small>${fmt(t.level, " m", 2)}</small></div>`).join("")}</div>
 <p>Modelled sea level relative to mean sea level. Approximate turns only. Unsuitable for navigation or judging access.</p></section>
 <div class="line"><b>Hourly outlook</b><small>Marine grid ≈ ${dist} km away</small></div>
 <div class="table"><table><thead><tr><th>SAST</th><th>Sea °C</th><th>Wave</th><th>Swell</th><th>Wind</th><th>Gust</th><th>Wind wave</th><th>Current →</th><th>UV</th></tr></thead><tbody>
@@ -1857,6 +1920,7 @@ ${ext(secret, "Full guide · Secret Cape Town", "row")}`
     );
   }
   draw() {
+    this.stopClock();
     if (!this.c || !this.h) return;
     let d = this.data;
     if (!d) {
@@ -1946,6 +2010,7 @@ ${
 ${!compact && this.c.compact ? '<button data-a="compact">Collapse</button>' : ""}</main>
 <footer>${this.s.region ? ext(this.s.source, esc(this.s.region) + " · Area guide") : ext(city, "City of Cape Town")} · ${ext(meteo, "Open-Meteo")} · ${ext("https://doi.org/10.48670/moi-00016", "Copernicus Marine")}<br>ECMWF · NOAA · DWD · Forecasts in SAST</footer>
 ${this.dialog ? `<dialog aria-label="${this.dialog === "prefs" ? "Activity preferences" : this.dialog === "bell" ? "Phone alerts" : this.dialog === "sos" ? "Emergency contacts" : "Data sources"}"><div class="line"><b>${this.dialog === "prefs" ? "Activity preferences" : this.dialog === "bell" ? "Phone alerts" : this.dialog === "sos" ? "Sea rescue" : "Data sources"}</b><button data-a="close" aria-label="Close">${icon("close")}</button></div>${this.dialog === "prefs" ? this.preferences() : this.dialog === "bell" ? this.bell() : this.dialog === "sos" ? this.sos() : this.status()}</dialog>` : ""}`;
+    this.scheduleClock();
     this.pan();
     this.el.querySelector("dialog")?.showModal();
     if (this.tab === "tides" && !this.day) {
