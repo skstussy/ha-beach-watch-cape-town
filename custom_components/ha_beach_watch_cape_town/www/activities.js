@@ -531,7 +531,7 @@ export function buildSessions({
         drop:"Fit drops by 10 points",lost:"Window stops matching",
         ...(!this.s.region ? {notice:"New City notice"} : {}),
         alternative:"Another favourite scores 5+ points higher"};
-      return `<form class="bookForm"><div class="tripBanner"><div class="tag">${esc(sports[this.activity])} · ${date(plan.day)} SAST</div>
+      return `<form class="bookForm" data-day="${plan.day}"><div class="tripBanner"><div class="tag">${esc(sports[this.activity])} · ${date(plan.day)} SAST</div>
         <h2>${esc(this.s.name)}</h2><b>${rangeText(w)} · ${w.score}/100</b></div>
         <p>Choose a time inside this window. Minimum ${this.ruleFor(this.slug).profile.duration} h.</p>
         <div class="bookFields">${["start","end"].map((k,i)=>`<label>${i?"End":"Start"}<input name="${k}" type="time" min="${displayMinute(w.start)}" max="${displayMinute(w.end)}" value="${displayMinute(w[k])}" required></label>`).join("")}
@@ -576,7 +576,7 @@ export function buildSessions({
         }
         return this.editBook({op:"choice",site,rule});
       }
-      const day=this.booking.plan.day;
+      const day=form.dataset.day;
       return this.editBook({op:"trip",site,day,rule,start:minute(day+"T"+f.get("start")),end:minute(day+"T"+f.get("end")),
         alerts:f.getAll("alerts"),route:this.data.phone},"journeys");
     }

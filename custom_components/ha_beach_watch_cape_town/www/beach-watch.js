@@ -2490,6 +2490,7 @@ ${ext(secret, "Full guide · Secret Cape Town", "row")}`
     );
   }
   draw() {
+    this.confirmTrip = null;
     this.stopClock();
     if (!this.c || !this.h) return;
     let d = this.data;

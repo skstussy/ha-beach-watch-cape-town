@@ -167,9 +167,15 @@ def test_local_dashboard(tmp_path):
         assert p.locator(".heatGrid button").count() == 56
         click("weekPick:big-bay:1")
         click("book:0")
+        # Saving after the day rolls over must retain the displayed booking date.
+        p.evaluate("card.data.now='2026-12-18T00:01:00+02:00'")
         click("bookTrip")
+        assert p.evaluate("card.trips[0].day") == "2026-12-18"
         assert "25 min travel" in p.locator(".tripList").inner_text()
-        p.locator('[data-a^="cancelTrip:"]').dblclick()
+        p.get_by_role("button", name="Cancel trip", exact=True).click()
+        assert p.evaluate("card.trips.length") == 1
+        p.get_by_role("button", name="Confirm cancellation", exact=True).click()
+        p.evaluate("card.data.now='2026-12-17T09:30:00+02:00'")
         assert p.evaluate("card.trips.length") == 0
         click("tab:atlas")
         click("model:wind")
