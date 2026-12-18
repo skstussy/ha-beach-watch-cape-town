@@ -51,7 +51,14 @@
       "shark": "Shark-related City notice",
       "worse": "City sample rating worsens",
       "better": "City sample rating improves",
-      "unlisted": "City notice no longer listed"
+      "unlisted": "City notice no longer listed",
+      "session_opens": "A saved activity window becomes available",
+      "trip_due": "A planned trip reaches departure time",
+      "trip_lost": "A planned trip stops matching",
+      "wind_in": "Wind enters my saved range",
+      "wind_out": "Wind leaves my saved range",
+      "unstable": "Forecast stability deteriorates",
+      "winner": "This beach becomes the highest-ranked match"
     }
   }
 }

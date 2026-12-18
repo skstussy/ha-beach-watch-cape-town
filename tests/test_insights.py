@@ -16,9 +16,9 @@ def test_history():
         sample = {"tableview": dict(flag="Green", date=f"2026-10-{day:02}")}
         assert remember(log, sample)
         assert not remember(log, sample)
-    assert len(log["tableview"]) == 24 and log["tableview"][0]["date"] == "2026-10-04"
+    assert len(log["tableview"]) == 27 and log["tableview"][0]["date"] == "2026-10-01"
     assert remember(log, {"tableview": dict(flag="Red", date="2026-10-27")})
-    assert log["tableview"][-1]["flag"] == "Red" and len(log["tableview"]) == 24
+    assert log["tableview"][-1]["flag"] == "Red" and len(log["tableview"]) == 27
     base = {}
 
     def step(day, flag):

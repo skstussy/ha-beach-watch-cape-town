@@ -10,8 +10,10 @@ from homeassistant.helpers.dispatcher import async_dispatcher_connect
 
 from .config_flow import vol
 from .const import DOMAIN, NAME, TRIGGERS, city_site
+from .planner import SIGNALS
 
-TRIGGER_SCHEMA = DEVICE_TRIGGER_BASE_SCHEMA.extend({vol.Required("type"): vol.In(TRIGGERS)})
+ALL = TRIGGERS | SIGNALS
+TRIGGER_SCHEMA = DEVICE_TRIGGER_BASE_SCHEMA.extend({vol.Required("type"): vol.In(ALL)})
 
 
 def beach(hass, device_id):
@@ -30,7 +32,7 @@ async def async_get_triggers(hass, device_id):
         return []
     return [
         dict(platform="device", domain=DOMAIN, device_id=device_id, type=k)
-        for k in TRIGGERS
+        for k in ALL
         if not (
             not city_site(slug)
             and k in {"shark", "notice", "sample", "better", "worse", "unlisted"}
@@ -54,7 +56,7 @@ async def async_attach_trigger(hass, config, action, trigger_info):
             "domain": DOMAIN,
             "device_id": config["device_id"],
             "type": kind,
-            "description": TRIGGERS[kind],
+            "description": ALL[kind],
             "beach": site,
             **values,
         }

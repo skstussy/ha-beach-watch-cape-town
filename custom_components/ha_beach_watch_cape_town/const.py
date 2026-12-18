@@ -5,7 +5,7 @@ from pathlib import Path
 
 DOMAIN = "ha_beach_watch_cape_town"
 NAME = "Beach Watch ZA"
-VERSION = "0.8.1"
+VERSION = "0.9.0"
 DEFAULT = [
     "tableview",
     "big-bay",

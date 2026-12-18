@@ -2,7 +2,7 @@
 
 [Installation](#installation) · [Dashboard](#dashboard) · [Automations](#automations) · [Sources](SOURCES.md)
 
-[Download the v0.8.1 demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/0.8.1/Beach-Watch-ZA-0.8.1.html) and open the HTML file in a browser. It opens on **Today** at Big Bay with fictional values. Use **Day**, **Night** or **Overcast night** above the card to change the sample conditions. These controls appear only in the demo. The eight sample favourites include one per region. For the full directory choose **Explore**, pick a beach and tap **Whole coast** and **All sites**. Select a numbered group to zoom in or tap a beach in the list below the map.
+[Download the v0.9.0 demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/0.9.0/Beach-Watch-ZA-0.9.0.html) and open the HTML file in a browser. It opens on **Today** at Big Bay with fictional values. Use **Day**, **Night** or **Overcast night** above the card to change the sample conditions. These controls appear only in the demo. The eight sample favourites include one per region. For the full directory choose **Explore**, pick a beach and tap **Whole coast** and **All sites**. Select a numbered group to zoom in or tap a beach in the list below the map.
 
 The demo uses central Cape Town as its reference for distances. It runs offline and does not connect to Home Assistant. External links open their own websites.
 
@@ -29,6 +29,41 @@ Choose **Edit dashboard → Add card → By card** and search for **Beach Watch 
 
 Choose **Dashboard layout** in the visual card editor. Responsive stacks the panels. Tablet and Wall panel place the compass alongside the scene on cards at least 820 pixels wide. Wall panel adds larger type and navigation targets. **Reduce motion** stops the animated sea, rain and clouds. Your device’s reduced-motion preference also applies.
 
+### Save a trip
+
+1. On **Today** select **Seven days**, or open **Planner → Seven days**. Choose an activity. Each score is the best matching daylight interval for that favourite in SAST. A dash means no match, a question mark means missing data and an exclamation mark flags a City notice. Tap any cell to see the hours or exclusions.
+2. In **Activities**, select **Plan a trip** for the window you want. You can shorten it within the displayed limits. Allow at least the activity minimum. Enter travel time in minutes. For example, a 09:00 start with 30 minutes of travel gives an 08:30 departure.
+3. **Save trip** works without a phone. With a reachable phone saved in **Phone alerts**, choose individual messages for departure, a score rising or falling by 10 points from the original, a lost match, a new City notice or another favourite scoring at least five points higher for the same time. An alternative uses the original trip filters and needs a separate travel check.
+4. Find your next departure on **Today** or see all trips in **Planner → My trips**. **Current forecast** opens the beach and activity. To change a booking, confirm **Cancel trip**, then save the replacement.
+
+![Sample saved trip at Big Bay](trips-090.png)
+
+Trips are personal to your HA account. Save up to 12 at once. Each stores the limits used at booking and expires at the session end. The original interval stays fixed even if a different time scores higher. A missing feed or required reading makes the assessment unavailable. Removing a favourite suspends checks for it. A fit score measures preference matching only.
+
+Home Assistant checks the existing snapshot every minute, including when the dashboard is closed. Conditions change when providers refresh. Each selected threshold message fires at most once per trip. Distinct new notices can produce further messages. Existing phone quiet hours apply and suppressed messages are not replayed. Alerts follow the original registration only. Turning phone alerts off also clears the trip messages. The offline demo uses fictional data and keeps changes only until the page reloads.
+
+### Personalise a beach
+
+Select the beach and activity first. Use **Filters** to set detailed defaults in this browser, then **Beach preferences** on Today or Activities to copy them to your HA account. Set travel time, wind and gust range in knots, sea temperature, swell height, local hours and duration. Optional filters cover mapped toilets, a wheelchair programme and family facilities. A facility listing cannot confirm availability or current patrols.
+
+One saved activity per beach overrides its browser defaults. The travel and facility choices also apply to other activities at that beach. When editing a saved profile, tick the copy option to import the other browser filters again. **Reset this beach** restores use of local defaults. Existing trips and notification profiles keep their own choices. Other dashboards pick up changes on their next normal load.
+
+On Today choose **Afrikaans** or **English** to change navigation and common dashboard labels for this HA account. Some explanations, alert text and the visual editor remain in English. Source text and place names retain their original wording.
+
+### Forecast playback
+
+In **Explore**, choose Wind, Swell, Sea °C, UV, Activity or Kite. Drag the time slider up to 48 hours ahead or press **Play**. The caption uses the selected beach’s daylight hours. Choose **Now** to return to the current model hour. Arrows point in the direction of travel. The favourites strip compares that region at the same hour. Activity and Kite show the score of the matching session covering the chosen hour. A missing model has no score. **Samples** shows dated Cape Town results with age in days. It has no future mode. A grey marker may indicate a sample over seven days old or unavailable coverage.
+
+<p align="center"><img src="playback-090.png" width="335" alt="Sample wind map at Big Bay six hours ahead"></p>
+
+In **Activities → Kitesurfing**, compare sustained wind with gusts, wind variation in the best interval, direction relative to the shore and your equipment ranges. Tap an hour for its details. Check the offshore warning, then review other matching locations. In **Forecast** use **Full screen charts** for a larger view. The visual card editor includes wall and tablet layouts and reduced motion.
+
+### Local records
+
+Open **Forecast stability** on Today to see how much the model changed for the same future hour. Each comparison needs at least six shared hours in the next 24 hours on the same grid. The chart retains up to 18 comparisons. The largest change determines the category. Moderate begins at a 5 km/h change in wind, 8 km/h in gusts or 0.3 m in swell. Variable begins at double those values. The summary takes the higher of the latest weather and marine categories. A steady forecast can still be wrong.
+
+**Rain & coastal notices** adds model precipitation for the 24, 48 and 72 completed hours before the displayed weather update. A dash means at least one hour is missing. The existing weather feed includes one past day. Longer totals build locally as successful updates arrive. The notice timeline records when this installation first saw a title and when it disappeared from the board. A changed title can create a new record. Removal does not establish resolution. City notices and water samples cover Cape Town only.
+
 ### Plan a visit
 
 1. Choose **Activities** and an activity. Open **Filters** and adjust the limits. Enter a name to save a copy, then select **Save preferences**. Choose a copy from **Saved profiles** and save again to activate it. Reusing a name replaces the copy. Each activity keeps the most recent 20 names in this browser for this HA user. Reset restores the active filters to defaults. Saved copies remain available.
@@ -42,7 +77,7 @@ Choose **Dashboard layout** in the visual card editor. Responsive stacks the pan
 
 Expand **Forecast changes** under Today. Each entry compares the same local hour and grid point against the previous successful refresh of that source. The next 24 forecast hours can show changes in wind, gusts, UV, rain probability, swell and sea temperature. A plus sign means the reading increased. An individual reading moving inside your limits does not guarantee the entire activity matches. Weather and marine arrive separately. Each needs two successful batches after restart or reload. A missing reading is skipped.
 
-**Water history** retains up to 24 distinct Cape Town sample dates per site locally across restarts. It starts from the results received after upgrade, without backfilling. Corrections for the same date replace earlier values. The strip runs oldest to newest. Expand it for dated results and counts, newest first. Historical values are separate from live availability.
+**Water history** retains up to 30 distinct Cape Town sample dates per site locally across restarts. The card shows results dated within the last 30 calendar days. It starts from the results received after upgrade, without backfilling. Corrections for the same date replace earlier values. The strip runs oldest to newest. Expand it for dated results and counts, newest first. Historical values are separate from live availability.
 
 ### Explore conditions
 
@@ -226,6 +261,14 @@ Home Assistant checks the cached forecasts each minute. A scheduled notification
 | City notice no longer listed | A previously linked title is missing from a successful board refresh |
 | New City coastal notice | A newly seen title is linked to the beach |
 | Shark-related City notice | A new linked title mentions shark or sharks |
+| A saved activity window becomes available | A matching session becomes available today after there was no match |
+| Wind enters or leaves my saved range | Sustained wind crosses either boundary in the saved beach profile |
+| This beach becomes the highest-ranked match | It moves into first place, including a tie, across favourites using that profile |
+| A planned trip reaches departure time | The saved trip reaches its start time minus travel minutes |
+| A planned trip stops matching | The original interval fails its saved filters |
+| Forecast stability deteriorates | The combined category worsens after a baseline comparison |
+
+For personal triggers, explicitly enable household automations in **Beach preferences** for sessions, wind and ranking, or on the individual trip for departure and loss. Shared events identify the beach and event type. Any opted-in household member can cause them. The stability trigger uses shared model data and needs no private profile.
 
 The first valid reading establishes a baseline. Reloading does not replay past events. The device trigger for a notice depends on the City linking the beach. For custom thresholds, choose a numeric state trigger on a sensor. The **Next high estimate** and **Next low estimate** timestamp sensors are available for time triggers.
 

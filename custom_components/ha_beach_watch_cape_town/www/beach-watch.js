@@ -1,5 +1,5 @@
-import { buildSessions, sports } from "./activities.js?v=0.8.1";
-import { lightAt, panorama } from "./panorama.js?v=0.8.1";
+import { buildSessions, sports } from "./activities.js?v=0.9.0";
+import { lightAt, panorama } from "./panorama.js?v=0.9.0";
 const root = "/ha_beach_watch_cape_town/",
   city = "https://beachalerts.capetown.gov.za",
   secret = "https://secretcapetown.co.za/cape-town-webcams/",
@@ -1035,14 +1035,96 @@ ${rows.map(({ k, pick: r, reason }, i) => `<button data-a="${r ? "forecast" : "d
     }
   }
 
+  shortcuts() {
+    return `<div class="dayTools">
+      <button data-a="heat">${icon("best",17)} Seven days</button>
+      <button data-a="journeys">${icon("clock",17)} My trips</button>
+      <button data-a="dialog:choice">${icon("tune",17)} Beach preferences</button>
+      <button data-a="language" title="English / Afrikaans">${this.book.language==="af"?"English":"Afrikaans"}</button>
+      </div><div class="bookStatus" aria-live="polite"></div>`;
+  }
+  localise() {
+    const af=this.book.language==="af";
+    this.el.lang=af?"af":"en";
+    if(!af) return;
+    // Translate known interface strings only. Keep provider content, names
+    // and user-entered text in their original language.
+    const words={
+      "Minimum sea °C":"Minimum see °C","Maximum swell m":"Maksimum deining m","Minimum kt":"Minimum kn","Maximum kt":"Maksimum kn","Gust limit kt":"Rukwindperk kn","From hour":"Vanaf uur","Until hour":"Tot uur","Minimum hours":"Minimum ure",
+      "Mon":"Ma","Tue":"Di","Wed":"Wo","Thu":"Do","Fri":"Vr","Sat":"Sa","Sun":"So","Best fit / 100":"Beste passing / 100","Best window":"Beste tydgleuf","Dated City tests":"Gedateerde stadstoetse","Wind & equipment":"Wind en toerusting","Offshore":"Aflandig","Onshore":"Aanlandig","Cross-shore":"Dwarswind",
+      "Today":"Vandag","Tomorrow":"Môre","Activities":"Aktiwiteite","Forecast":"Voorspelling",
+      "Planner":"Beplanner","Explore":"Verken","Guide":"Gids","Live":"Regstreeks",
+      "Conditions":"Toestande","Sea °C":"See °C","Modelled":"Model","Sunrise":"Sonsopkoms","Sunset":"Sonsondergang",
+      "Swell":"Deining","UV index":"UV-indeks","Tide":"Gety","Tide · rising":"Gety · stygend","Tide · falling":"Gety · dalend",
+      "High":"Hoog","Low":"Laag","Daylight":"Daglig","Night":"Nag","Sea":"See","Current":"Stroom","Visibility":"Sigbaarheid",
+      "Feels like":"Voel soos","Forecast changes":"Voorspellingsveranderinge","Forecast stability":"Bestendigheid",
+      "Water history":"Watergeskiedenis","Rain & coastal notices":"Reën en kuskennisgewings",
+      "Seven days":"Sewe dae","My trips":"My uitstappies","My beach trips":"My stranduitstappies","Beach preferences":"Strandvoorkeure",
+      "No match through tomorrow":"Geen passing tot môre nie","Check filters and exclusions in Planner":"Sien filters en uitsluitings in die beplanner",
+      "Top match":"Beste passing","Window open now":"Tydgleuf nou oop","Compare favourites":"Vergelyk gunstelinge",
+      "Beach":"Strand","Session planner":"Sessiebeplanner","Quick comparison":"Vinnige vergelyking","Weekend":"Naweek",
+      "Side by side":"Langs mekaar","Filters":"Filters","Plan a trip":"Beplan ’n uitstappie","Save trip":"Stoor uitstappie",
+      "Trip alerts":"Kennisgewings","Travel minutes":"Reistyd in minute","Start":"Begin","End":"Einde",
+      "Cancel trip":"Kanselleer uitstappie","Current forecast":"Huidige voorspelling","No longer matches":"Pas nie meer nie",
+      "Time to leave":"Tyd om te vertrek","Window stops matching":"Tydgleuf pas nie meer nie",
+      "New City notice":"Nuwe stadskennisgewing","Save beach preferences":"Stoor strandvoorkeure",
+      "Reset this beach":"Stel strand terug","Find your next window":"Vind jou volgende tydgleuf",
+      "Best window":"Beste tydgleuf","Compare beaches":"Vergelyk strande","Map":"Kaart","My equipment":"My toerusting",
+      "Kitesurfing":"Vlieërplankry","Surfing":"Branderplankry","Swimming":"Swem","Stand-up paddling":"Staanroei",
+      "Snorkelling":"Snorkel","Fishing":"Visvang","Kayaking":"Kajakvaart","Windsurfing":"Seilplankry","Dog walking":"Hondestap",
+      "Family outing":"Gesinsuitstappie","Photography":"Fotografie","Beach running":"Strandhardloop","Whale watching":"Walviskyk",
+      "Review City notice":"Lees die stadskennisgewing","Forecast unavailable":"Voorspelling nie beskikbaar nie",
+      "No continuous window long enough":"Geen lang genoeg tydgleuf nie","Wind outside limits":"Wind buite perke",
+      "Full screen":"Volskerm","Full screen charts":"Volskermgrafieke","Exit":"Verlaat","Whole coast":"Hele kus",
+      "Activity":"Aktiwiteit","Samples":"Monsters","Notices":"Kennisgewings","Pins":"Spelde","Favourites":"Gunstelinge",
+      "All sites":"Alle plekke","Toilets":"Toilette","Wheelchairs":"Rolstoele","Play":"Speel","Pause":"Wag","Now":"Nou",
+      "No fit":"Pas nie","Notice":"Kennisgewing","No sample":"Geen monster","No coverage":"Geen dekking",
+      "Weather only":"Slegs weer","Water sample":"Watermonster","City coastal notice":"Stad se kuskennisgewing",
+      "Data sources":"Databronne","Phone alerts":"Foonkennisgewings","Activity preferences":"Aktiwiteitsvoorkeure",
+      "Save preferences":"Stoor voorkeure","Reset":"Stel terug","Save alerts":"Stoor kennisgewings","Alerts on":"Kennisgewings aan",
+      "Forecast charts":"Voorspellingsgrafieke","Tide estimates":"Getyramings","Wind & water":"Wind en water",
+      "Mon":"Ma","Tue":"Di","Wed":"Wo","Thu":"Do","Fri":"Vr","Sat":"Sa","Sun":"So","Saturday":"Saterdag","Sunday":"Sondag",
+      "From hour":"Vanaf uur","Until hour":"Tot uur","Minimum hours":"Minimum ure","Minimum sea °C":"Minimum see °C","Maximum swell m":"Maksimum deining m",
+      "Collecting updates":"Versamel data","Steady":"Bestendig","Moderate":"Matig","Variable":"Wisselvallig",
+      "Best fit / 100":"Beste passing / 100","Fit / 100":"Passing / 100","Open pin":"Maak speld oop","Blue Flag":"Blouvlag",
+      "Mapped toilet required":"Toilet op kaart vereis","Beach wheelchair programme required":"Strandrolstoelprogram vereis",
+      "Family facilities · toilets and listed patrol area":"Gesinsgeriewe · toilette en patrolliegebied",
+      "Enable trip events for household automations":"Aktiveer uitstappiegebeure vir huisoutomatisering",
+      "Enable wind, session and ranking events for household automations":"Aktiveer wind-, sessie- en rangordegebeure vir huisoutomatisering",
+      "Choose beach":"Kies strand","Choose activity":"Kies aktiwiteit","Close":"Sluit","Next favourite":"Volgende gunsteling","Previous favourite":"Vorige gunsteling",
+    };
+    const translate=s=>s.split(" · ").map(x=>Object.hasOwn(words,x)?words[x]:x).join(" · ");
+    const tree=document.createTreeWalker(this.el,NodeFilter.SHOW_TEXT);
+    for(let node=tree.nextNode();node;node=tree.nextNode()){
+      const text=node.data.trim();
+      if(!text || node.parentElement.closest("a[href] small,.historyRow,.picker option,.caveat,.journal,output,textarea")) continue;
+      const translated=Object.hasOwn(words,text)?words[text]:translate(text);
+      if(text!==translated) node.data=node.data.replace(text,translated);
+    }
+    for(const el of this.el.querySelectorAll("[aria-label]")) {
+      const key=el.getAttribute("aria-label");
+      if(Object.hasOwn(words,key)) el.setAttribute("aria-label",words[key]);
+    }
+  }
+
   get overlayMode() {
     return this.mapMode && this.mapMode !== "pins";
   }
   condition(k) {
-    const d = this.data,
-      r = d.snap?.[k],
-      mode = this.mapMode;
-    if (!r || !mode || mode === "pins") return null;
+    const d = this.data, mode = this.mapMode;
+    if (!mode || mode === "pins" || !k || !d.sites[k]) return null;
+    if (mode === "quality") {
+      if (d.sites[k].region) return d.selected.includes(k) ? {value:"No coverage",angle:null,color:"#a9c1ce"} : null;
+      const q=d.quality?.[k];
+      if (!q) return d.selected.includes(k) ? {value:"No sample",angle:null,color:"#a9c1ce"} : null;
+      const age=Math.round((Date.parse(this.now.slice(0,10))-Date.parse(q.date))/86400000);
+      return {value:q.flag+" · "+age+"d", angle:null,
+        color:age>7?"#b2c9d6":({Green:"#60e3b6",Red:"#ff8b79",Amber:"#ffc15a"}[q.flag]||"#b2c9d6")};
+    }
+    if (!d.selected.includes(k)) return null;
+    if(mode==="fit"||mode==="kite") return this.mapFit(k);
+    const t=this.mapTime;
+    const r={...d.air?.[k]?.hours?.[t],...d.marine?.[k]?.hours?.[t]};
     const [value, angle, color] = {
       wind: [this.wind(r.wind_speed_10m), r.wind_direction_10m, "#79f0d3"],
       swell: [
@@ -1067,6 +1149,9 @@ ${rows.map(({ k, pick: r, reason }, i) => `<button data-a="${r ? "forecast" : "d
       swell: "Swell",
       water: "Sea °C",
       uv: "UV",
+      fit: "Activity",
+      kite: "Kite",
+      quality: "Samples",
     })
       .map(
         ([k, n]) =>
@@ -1078,7 +1163,10 @@ ${rows.map(({ k, pick: r, reason }, i) => `<button data-a="${r ? "forecast" : "d
   forecastRail() {
     if (!this.overlayMode) return "";
     const d = this.data;
-    return `<small class="mapLegend">Forecast favourites · Arrows show where wind or swell is going</small>
+    const title = this.mapMode==="quality"?"Sample rating · age in days · grey if over a week old":
+      this.mapMode==="fit" || this.mapMode==="kite" ? (this.mapMode==="kite"?"Kitesurfing":sports[this.activity])+" · matching window / 100":
+      "Forecast favourites · Arrows show where wind or swell is going";
+    return `${this.playback()}<small class="mapLegend">${title}</small>
     <div class="modelRail">${
       d.selected
         .filter((k) => d.sites[k].region === this.s.region)
@@ -1277,7 +1365,7 @@ ${rows.map(({ k, pick: r, reason }, i) => `<button data-a="${r ? "forecast" : "d
               ? d.selected.includes(k)
               : t === "all" || info[t]),
       );
-      if (kind || k === this.slug || this.condition(k))
+      if (kind || k === this.slug || (this.overlayMode && d.selected.includes(k)))
         points.push({
           ...s,
           k,
@@ -1317,12 +1405,13 @@ ${rows.map(({ k, pick: r, reason }, i) => `<button data-a="${r ? "forecast" : "d
       occupied.push([l, t, r, u]);
       return true;
     }
+    for(const p of points) if(p.k) p.reading=this.condition(p.k);
     const priority = (p) =>
       p === target
         ? 0
         : p.k === this.slug
           ? 1
-          : this.condition(p.k)
+          : p.reading
             ? 1.5
             : p.t === "alert" || (regional && p.t === "fav")
               ? 2
@@ -1350,7 +1439,7 @@ ${rows.map(({ k, pick: r, reason }, i) => `<button data-a="${r ? "forecast" : "d
     for (const p of points.sort((a, b) => priority(a) - priority(b))) {
       const [x, y] = xy(p.lon, p.lat);
       if (x < 0 || x > w || y < 0 || y > h) continue;
-      const reading = this.condition(p.k);
+      const reading = p.reading;
       const close = groups.filter((g) => Math.hypot(g.x - x, g.y - y) < 41);
       const cluster = close.find((g) => !g.reading);
       let pos = !close.length && place(x, y);
@@ -1465,6 +1554,7 @@ ${rows.map(({ k, pick: r, reason }, i) => `<button data-a="${r ? "forecast" : "d
       ${m && offset && Math.abs(offset[1]) >= 39 ? `<path d="M0 0L${offset.join(" ")}" stroke="${colour}" stroke-width="1.5"/>` : ""}
       ${selected ? `<circle r="25" fill="${colour}" fill-opacity=".2"/><circle r="19" fill="none" stroke="#fff" stroke-width="2"/>` : ""}
       <circle r="20" fill="transparent"/><circle class="centreDot" r="${n > 1 ? 15 : 13}" fill="${colour}" stroke="#052133" stroke-width="2.5"/>
+      ${this.mapMode==="wind" && m && m.angle!==null ? `<g class="stream" transform="rotate(${m.angle})" pointer-events="none"><path d="M-6 14v18M0 17v21M6 14v15" stroke="#83fbe0" stroke-linecap="round" stroke-width="2" stroke-dasharray="2 8"/></g>`:""}
       ${symbol}
       ${m && !offset ? `<rect x="-20" y="1" width="40" height="17" rx="5" fill="#061c2e" stroke="${colour}"/><text class="pinLabel insetValue" y="13" textLength="34" lengthAdjust="spacingAndGlyphs">${esc(m.value)}</text>` : ""}
       ${alert && m ? '<circle class="noticeBadge" cx="11" cy="-11" r="5" fill="#ff845f" stroke="#041c29"/>' : ""}
@@ -1554,7 +1644,7 @@ ${rows.map(({ k, pick: r, reason }, i) => `<button data-a="${r ? "forecast" : "d
     const rail = this.forecastRail();
     return `${this.layerMenu()}${split ? `<div class="mapSplit" style="--panel:${panelWidth}px"><div>` : rail}<div class="maphead ${regional ? "regionHead" : ""}"><div class="switcher"><button data-a="zoom:reset" aria-pressed="${this.zoom >= -2}">Beach</button><button data-a="zoom:coast" aria-pressed="${this.zoom < -2}">Whole coast</button></div>${regional ? controls : `<small>${visible.length} in view</small>`}</div>
     ${regional ? toggles : ""}
-    <div class="sea ${regional ? "wide" : ""} ${this.zoom === -6 ? "overview" : ""}"><svg viewBox="0 0 ${w} ${h}" aria-label="${overview ? esc(this.s.region) + " beach map" : "Map around " + esc(this.s.name)}" role="group">${base}${pins}</svg>
+    <div class="sea ${this.overlayMode && this.mapMode!=="quality" && this.mapCaption().endsWith("Night")?"nightMap":""} ${regional ? "wide" : ""} ${this.zoom === -6 ? "overview" : ""}"><svg viewBox="0 0 ${w} ${h}" aria-label="${overview ? esc(this.s.region) + " beach map" : "Map around " + esc(this.s.name)}" role="group">${base}${pins}</svg>
     ${regional ? '<span class="north" aria-label="North is up">N<svg viewBox="0 0 18 20"><path fill="#e4fffc" d="M9 1 17 19 9 14 1 19Z"/><path fill="#52cfbf" d="M9 1 17 19 9 14Z"/></svg></span>' : controls}
     <span class="scale" style="width:${bar * scale}px">${bar >= 1000 ? bar / 1000 + " km" : bar + " m"}</span><small>${regional ? "Mapzen · " : ""}${credit}</small></div>
     ${regional ? `<div class="overviewCount"><b>${count} ${count === 1 ? "beach" : "beaches"} in view${facilities ? " · " + facilities + " WC" : ""}</b><small>${count > 1 ? (vertical ? "North → South" : "West → East") : esc(this.s.region)}</small></div>${beachRail(visible, target, d, (v) => this.wind(v), vertical)}` : ""}
@@ -1575,7 +1665,7 @@ ${rows.map(({ k, pick: r, reason }, i) => `<button data-a="${r ? "forecast" : "d
     const key = mapKey(this.s);
     if (!maps[key] && !this.streetError && !this.loadingShore) {
       this.loadingShore = true;
-      pendingMaps[key] ??= fetch(root + key + ".json?v=0.8.1")
+      pendingMaps[key] ??= fetch(root + key + ".json?v=0.9.0")
         .then((r) => {
           if (!r.ok) throw Error("Map unavailable");
           return r.json();
@@ -1645,7 +1735,7 @@ class Beach extends Planner {
   constructor() {
     super();
     this.attachShadow({ mode: "open" });
-    this.shadowRoot.innerHTML = `<link rel="stylesheet" href="${root}beach.css?v=0.8.1"><ha-card></ha-card>`;
+    this.shadowRoot.innerHTML = `<link rel="stylesheet" href="${root}beach.css?v=0.9.0"><ha-card></ha-card>`;
     this.el = this.shadowRoot.querySelector("ha-card");
     this.el.addEventListener("submit", (e) => e.preventDefault());
     this.el.addEventListener("click", (e) =>
@@ -1675,6 +1765,10 @@ class Beach extends Planner {
     this.el.addEventListener("pointerdown", explore);
     this.el.addEventListener("pointermove", explore);
     this.el.addEventListener("input", (e) => {
+      if (e.target.matches(".timeRail")) {
+        this.stopPlay();
+        this.updateMap(+e.target.value);
+      }
       if (e.target.matches(".scrub")) this.scrubCompare(+e.target.value);
       if (e.target.matches(".tideScrub")) this.scrubTide();
     });
@@ -1711,6 +1805,7 @@ class Beach extends Planner {
       "cancel",
       () => {
         this.dialog = null;
+        this.stopPlay();
         this.fullMap = false;
         setTimeout(() => this.draw(), 0);
       },
@@ -1732,7 +1827,9 @@ class Beach extends Planner {
     this.tripStart = null;
     this.slug = c.start;
     this.lastDeep = null;
-    this.fullMap = false;
+    this.stopPlay();
+    this.mapOffset = 0;
+    this.fullMap = this.tripTab = this.heatTab = false;
     this.expanded = false;
     this.draw();
   }
@@ -1821,6 +1918,7 @@ class Beach extends Planner {
     if (this.key) this.fetchData();
   }
   disconnectedCallback() {
+    this.stopPlay();
     window.removeEventListener("resize", this.resizeMap);
     window.removeEventListener("location-changed", this.followLink);
     window.removeEventListener("popstate", this.followLink);
@@ -1837,6 +1935,7 @@ class Beach extends Planner {
       return;
     }
     this.busy = true;
+    const revision=this.bookRevision;
     const key = this.key,
       user = this.user;
     try {
@@ -1844,6 +1943,7 @@ class Beach extends Planner {
         type: "ha_beach_watch_cape_town/dashboard",
       });
       if (this.key === key && user === this.user) {
+        if (revision!==this.bookRevision && this.data?.book) d.book=this.data.book;
         this.data = d;
         this.error = null;
         this.followLink();
@@ -1858,7 +1958,7 @@ class Beach extends Planner {
         this.fetchData();
       }
       if (
-        !["bell", "prefs"].includes(this.dialog) ||
+        !["bell", "prefs", "choice", "trip"].includes(this.dialog) ||
         !this.data ||
         !this.el.querySelector("dialog")
       )
@@ -1876,6 +1976,9 @@ class Beach extends Planner {
       this.centreBeach();
     } else if (!this.data.selected.includes(s)) this.tab = "guide";
     this.expanded = true;
+    this.stopPlay();
+    const preferred=this.book.choices?.[s]?.sport;
+    if (preferred) this.activeSport=preferred;
     this.draw();
   }
   click(a) {
@@ -1883,6 +1986,46 @@ class Beach extends Planner {
     let [cmd, v] = a.split(":");
     if (cmd === "savePrefs" || cmd === "resetPrefs")
       return this.savePrefs(cmd === "resetPrefs");
+    if (cmd === "autoplay") {
+      if (this.playing) return this.stopPlay();
+      if (this.mapOffset>=48) this.updateMap(0);
+      this.playing=true;
+      this.el.querySelector('[data-a="autoplay"]').textContent=this.book.language==="af"?"Wag":"Pause";
+      return this.playStep();
+    }
+    if (cmd === "mapNow") { this.stopPlay(); return this.updateMap(0); }
+    if (this.playing) this.stopPlay();
+    if (cmd==="tab" || (cmd==="model" && ["pins","quality"].includes(v))) this.mapOffset=0;
+    if (cmd==="language") return this.editBook({op:"language",value:this.book.language==="af"?"en":"af"});
+    if (cmd==="saveChoice" || cmd==="bookTrip") return this.saveBooking(cmd);
+    if (cmd==="clearChoice") return this.editBook({op:"reset",site:this.slug});
+    if (cmd==="cancelTrip") {
+      if (this.confirmTrip!==v) {
+        this.confirmTrip=v;
+        this.el.querySelector(`[data-a="cancelTrip:${v}"]`).textContent=this.book.language==="af"?"Bevestig kansellasie":"Confirm cancellation";
+        return;
+      }
+      return this.editBook({op:"cancel",id:v});
+    }
+    this.confirmTrip=null;
+    if (cmd==="book") {
+      this.bookingIndex=+v;
+      this.dialog="trip";
+    }
+    if (cmd==="visit") {
+      this.tab="activities";
+      this.slug=v;
+      this.activeSport=a.split(":")[2];
+      this.outing=+a.split(":")[3];
+      this.chosenHour=+a.split(":")[4];
+      this.tripStart=null;
+    }
+    if(["heat","journeys","compare","reviewPlan"].includes(cmd)){
+      this.heatTab=cmd==="heat";
+      this.tripTab=cmd==="journeys";
+      this.side=this.weekView=this.quick=false;
+      this.tab="best";
+    }
     if (cmd === "compare") {
       this.quick = v === "quick";
       this.weekView = v === "week";
@@ -1910,12 +2053,13 @@ class Beach extends Planner {
     )
       this.tripStart = null;
     if (cmd === "reviewPlan") {
+      this.heatTab=this.tripTab=false;
       this.quick = this.weekView = this.side = false;
       this.outing = this.tripStart = null;
       this.tab = "best";
     }
     if (cmd === "goPlan") {
-      this.tripStart = this.readyAt();
+      this.tripStart = this.readyAt(v);
       const [, , sport, offset, h] = a.split(":");
       this.slug = v;
       this.activeSport = sport;
@@ -1994,6 +2138,9 @@ class Beach extends Planner {
     // Only explicit recommendation jumps should move the dashboard. Leave
     // the reader in place on data updates, minute ticks and filter changes.
     const destination = {
+      heat: ".plannerNav",
+      journeys: ".plannerNav",
+      visit: ".sessionHero",
       goPlan: ".sessionHero",
       weekPick: ".sessionHero",
       pickSession: ".sessionHero",
@@ -2103,6 +2250,12 @@ class Beach extends Planner {
       for (const turn of this.el.querySelectorAll(".turns [data-turn]"))
         turn.classList.toggle("upNext", turn.dataset.turn === next?.time);
     }
+    if(this.tab==="atlas" && this.overlayMode && !this.mapOffset && !this.playing && !this.dialog && this.mapMode!=="quality" && this.renderedHour!==this.now.slice(0,13)) { this.renderedHour=this.now.slice(0,13);this.updateMap(0); }
+    if (this.data?.book && this.trips.length!==this.book.trips?.length && !this.dialog) {
+      this.data.book.trips=this.trips;
+      if(this.tab==="coast"||this.tab==="best") this.draw();
+    }
+    this.localise();
   };
   advice() {
     if (this.s.region)
@@ -2141,7 +2294,7 @@ ${ext(city + "/" + this.slug + "/", icon("water") + `<span><b>Water sample · ${
       sun = air?.sun?.[now.slice(0, 10)],
       light = lightAt(now, sun),
       code = r.weather_code;
-    return `<div class="hero" style="--twilight:${this.twilight(now)}" data-day="${now.slice(0, 10)}" data-light="${light}">${panorama(s, light, code)}
+    return `<div class="hero" style="--twilight:${this.twilight(now)}" data-day="${now.slice(0, 10)}" data-light="${light}">${panorama(s, light, code, r.wind_speed_10m)}
       <div class="tag">${esc(s.coast)} · <time>${clock(now)}</time> SAST</div>
       <h2>${esc(s.name)}</h2>
       <div class="temp">${fmt(r.sea_surface_temperature, "°", 1)}<span>Sea °C<small>Modelled</small></span></div>
@@ -2228,7 +2381,7 @@ ${!d ? `<path stroke="#ffd697" d="M${x(hour)} 16V134"/><circle cx="${x(hour)}" c
 </svg>`
       : "<p>Sea level unavailable for this day.</p>";
     return `<div class="line"><b>${esc(this.s.name)}</b><span>${date(day)} · SAST</span></div>
-${this.rolling()}${this.days(d, "day")}
+<button class="btn chartExpand" data-a="dialog:graph">Full screen charts</button>${this.rolling()}${this.days(d, "day")}
 <section><div class="line"><b>Tide estimates</b><small>${!d ? fmt(this.r.sea_level_height_msl, " m MSL", 2) : "m MSL"}</small></div>
 ${chart}
 <div class="turns">${turns.map((t) => `<div data-turn="${esc(t.time)}" class="${t === nextTurn ? "upNext" : ""}"><small>${t.kind === "High" ? "↑" : "↓"} ${t.kind}</small><b>${clock(t.time)}</b><small>${fmt(t.level, " m", 2)}</small></div>`).join("")}</div>
@@ -2363,6 +2516,7 @@ ${ext(secret, "Full guide · Secret Cape Town", "row")}`
         !["guide", "cams", "atlas"].includes(this.tab))
     )
       this.slug = d.selected[0];
+    this.activeSport ??= this.book.choices?.[this.slug]?.sport;
     this.started = null;
     clearTimeout(this.loadingTimer);
     this.loadingTimer = null;
@@ -2393,6 +2547,8 @@ ${ext(secret, "Full guide · Secret Cape Town", "row")}`
       ),
       total = applicable.length,
       ok = applicable.filter((k) => d[k] != null).length;
+    const titles={trip:"Plan a trip",choice:"Beach preferences",prefs:"Activity preferences",bell:"Phone alerts",sos:"Sea rescue",graph:"Forecast charts"};
+    const title=titles[this.dialog]||"Data sources";
     this.el.innerHTML = `<header><img alt="" src="${root}icon.png"><div><strong>${esc(this.c.title || "Beach Watch ZA")}</strong><small>${esc(this.s.region?.toUpperCase() || "CAPE TOWN")}</small></div><button class="feeds ${ok === total ? "" : "warn"}" data-a="dialog:feeds" aria-label="Data sources"><i></i>${ok}/${total}</button><button class="bell ${d.phone ? "on" : ""}" aria-label="Phone alerts" data-a="dialog:bell">${icon("bell")}</button><button class="help" data-a="dialog:sos">${icon("sos", 17)} SOS</button></header>
 ${
   compact
@@ -2438,7 +2594,10 @@ ${
           "</div>" +
           '<div class="coastUpdates">' +
           this.advice() +
+          this.tripList(true) +
           this.picks() +
+          this.shortcuts() +
+          this.outlookHistory() +
           '<div class="insights">' +
           this.changesPanel() +
           this.waterLog() +
@@ -2463,7 +2622,7 @@ ${
 }
 ${!compact && (this.c.compact || this.c.widget) ? '<button data-a="compact">Collapse</button>' : ""}</main>
 <footer>${this.s.region ? ext(this.s.source, esc(this.s.region) + " · Area guide") : ext(city, "City of Cape Town")} · ${ext(meteo, "Open-Meteo")} · ${ext("https://doi.org/10.48670/moi-00016", "Copernicus Marine")}<br>ECMWF · NOAA · DWD · Forecasts in SAST</footer>
-${this.dialog ? `<dialog aria-label="${this.dialog === "prefs" ? "Activity preferences" : this.dialog === "bell" ? "Phone alerts" : this.dialog === "sos" ? "Emergency contacts" : "Data sources"}"><div class="line"><b>${this.dialog === "prefs" ? "Activity preferences" : this.dialog === "bell" ? "Phone alerts" : this.dialog === "sos" ? "Sea rescue" : "Data sources"}</b><button data-a="close" aria-label="Close">${icon("close")}</button></div>${this.dialog === "prefs" ? this.preferences() : this.dialog === "bell" ? this.bell() : this.dialog === "sos" ? this.sos() : this.status()}</dialog>` : ""}`;
+${this.dialog ? `<dialog class="${this.dialog==="graph"?"graphView":""}" aria-label="${title}"><div class="line"><b>${title}</b><button data-a="close" aria-label="Close">${icon("close")}</button></div>${this.dialog==="trip"?this.tripForm():this.dialog==="choice"?this.beachForm():this.dialog==="graph"?this.rolling()+this.comparison():this.dialog === "prefs" ? this.preferences() : this.dialog === "bell" ? this.bell() : this.dialog === "sos" ? this.sos() : this.status()}</dialog>` : ""}`;
     if (this.fullMap && this.tab === "atlas" && !this.dialog) {
       const overlay = document.createElement("dialog");
       overlay.className = "maxMap";
@@ -2472,11 +2631,15 @@ ${this.dialog ? `<dialog aria-label="${this.dialog === "prefs" ? "Activity prefe
       overlay.querySelector(".expandMap").setAttribute("autofocus", "");
       this.el.append(overlay);
     } else this.fullMap = false;
+    if(this.dialog==="graph") {
+      for(const el of this.el.querySelectorAll("main .instrument")) el.remove();
+    }
     this.scrubTide();
     this.scrubCompare(this.compareHour || 0);
     this.scheduleClock();
     this.pan();
     this.phoneStatus();
+    this.localise();
     this.el.querySelector("dialog")?.showModal();
     if (this.tab === "tides" && !this.day) {
       const table = this.el.querySelector(".table"),

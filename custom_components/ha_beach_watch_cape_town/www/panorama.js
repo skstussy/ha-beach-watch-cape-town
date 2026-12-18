@@ -31,7 +31,7 @@ export function lightAt(now, sun) {
   return now >= rise && now < set ? "day" : "night";
 }
 
-export function panorama(site, light, code) {
+export function panorama(site, light, code, wind = 0) {
   const night = light === "night",
     clear = light !== "unknown" && code != null && code <= 2;
   const sky = night
@@ -70,9 +70,14 @@ export function panorama(site, light, code) {
   ${site.region === "KZN · Far North" ? '<path fill="var(--ink)" d="M750 157Q736 115 749 88Q721 92 711 116Q711 89 740 83Q727 70 704 77Q729 54 751 79Q766 51 791 61Q773 63 758 82Q790 75 798 102Q781 89 757 89Q780 108 765 126Q766 106 753 92Q745 123 762 158Z"/>' : ""}
   <path d="M0 160Q476 162 527 149L599 154 651 151 719 155 800 145V164H0Z" fill="var(--ink)"/>
   <path stroke="#ffda99" stroke-dasharray="1 5 2 7 1 3" stroke-width="2" d="M475 156 575 154 675 157 799 150M661 159H787" opacity="${night ? 1 : 0.55}"/>
+  ${site.region?.startsWith("K")
+    ? '<g stroke="var(--ink)" stroke-width="3"><path d="M692 158h108M696 158v15m19-15v15m19-15v15m19-15v15m19-15v15"/><path stroke-width="1.2" d="M692 154h108M696 154v4m19-4v4m19-4v4m19-4v4m19-4v4"/></g>'
+    : `<g transform="translate(760 151)"><path fill="var(--ink)" d="M-17 1L-4-6 8-4 22 1Z"/><path fill="#ffe8cf" d="M-7 0l3-32h8l3 32Z"/><path fill="#ce5a4b" d="M-6-7l1-8H5l1 8ZM-5-22l1-8h8l1 8Z"/><path fill="var(--ink)" d="M-7-34H7v3H-7ZM-6-39L0-45 6-39Z"/><path fill="#ffe59a" d="M-4-39h8v5h-8Z"/>${night?'<path fill="#fff4bf" opacity=".16" d="M-5-36L-143-59v31Z"/>':""}</g>`}
+  ${[45,48].includes(code)?'<path fill="#d6e4ed" opacity=".4" d="M0 108H800V162H0Z"/>':""}
   <path fill="url(#ocean)" d="M0 160H800V270H0Z"/>
   <path class="drift" fill="url(#ripples)" opacity=".24" d="M0 162H800V237H0Z"/>
   <path fill="${night ? "#accbff" : "#ffe7ad"}" opacity="${clear ? 0.78 : 0.27}" d="M638 161h69l-33 4 49 3-90 2 47 3-62 1 99 4-58 2 31 3-85 2 47 4 59 1-41 3-52-1 87 5-99 3 54-10-95-4 76-6-44-5 39-3Z"/>
+  ${wind>15?`<g class="drift" fill="var(--foam)" opacity=".76">${Array.from({length:Math.min(36,Math.round(wind/1.7))},(_,i)=>`<path transform="translate(${349+i*173%447} ${166+i*29%35})" d="M-14 0l12-2 3-2 7 4 8 1Z"/>`).join("")}</g>`:""}
   <g class="boat" transform="translate(566 181)"><path fill="var(--ink)" d="M-19-3h36L12 1h-25Z"/><path fill="#fff5dc" d="M0-5v-32L-16-6ZM3-5V-28L13-6Z"/></g>
   <g fill="var(--foam)"><path class="crest" opacity=".65" d="M315 202Q450 174 592 201T805 183Q729 222 589 205Q452 180 315 202"/>
   <path fill="var(--surf)" d="M0 227Q348 179 496 211T800 211V270H0Z"/>

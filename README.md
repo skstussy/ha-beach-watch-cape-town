@@ -7,13 +7,27 @@
 
 # Beach Watch ZA
 
-**Beach Watch ZA v0.8.1** covers 160 selected coastal locations across South Africa’s four coastal provinces. Compare conditions, choose an activity and find a daylight window across your favourite beaches. Check tide estimates, read City notices, find a nearby toilet and open a webcam from one Home Assistant card. **No YAML, API keys or paid plans** for personal, non-commercial use.
+**Beach Watch ZA v0.9.0** covers 160 selected coastal locations across South Africa’s four coastal provinces. Compare conditions, choose an activity and find a daylight window across your favourite beaches. Check tide estimates, read City notices, find a nearby toilet and open a webcam from one Home Assistant card. **No YAML, API keys or paid plans** for personal, non-commercial use.
 
 [User manual](docs/MANUAL.md) · [Sources and limitations](docs/SOURCES.md) · [Releases](https://github.com/skstussy/ha-beach-watch-cape-town/releases)
 
 <p align="center"><img width="47%" src="docs/today-080.png" alt="Today at Big Bay with 12-hour trends and a countdown to high tide"> <img width="47%" src="docs/night.png" alt="Evening forecast at Big Bay with the next tide after midnight"></p>
 
 *Screenshots and the offline demo use fictional conditions. Webcam, map, phone and source links open real external destinations.*
+
+## New in 0.9.0
+
+**Plan a trip.** Open **Planner → Seven days**, pick an activity and tap a score. Save your preferred hours and travel time. **My trips** shows the departure time and tracks the original session as forecasts change. Choose optional trip alerts for the phone you already use.
+
+**Compare the coast.** Play the next 48 hours in **Explore**, compare favourites by activity or kite fit and check dated Cape Town samples. The kite planner adds hourly wind and gust bars, shore direction, equipment ranges and alternative locations.
+
+**See what changed.** Today shows forecast stability, rainfall totals and a local notice timeline. Save beach preferences per HA user and choose from seven new device triggers. Try the new artwork, full-screen charts and optional Afrikaans navigation.
+
+[Try the offline demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/0.9.0/Beach-Watch-ZA-0.9.0.html) · [Trip setup and alerts](docs/MANUAL.md#save-a-trip) · [Map playback](docs/MANUAL.md#forecast-playback)
+
+![Seven days of fictional kitesurfing matches across eight favourites](docs/seven-090.png)
+
+All calculations reuse the same weather, marine, notice and water feeds. Existing favourites, notification subscriptions and polling settings carry over. Trip alerts and sharing with household automations start off. After updating in HACS, restart Home Assistant and refresh the dashboard.
 
 ## Fixed in 0.8.1
 
@@ -29,7 +43,7 @@
 
 <p align="center"><img width="64%" src="docs/map-conditions.png" alt="Cape Town wind arrows and favourite forecasts"><img width="31%" src="docs/side-by-side.png" alt="Three favourite beaches compared on a phone"></p>
 
-[Get started with v0.8.1](docs/MANUAL.md#plan-a-visit) · [Phone setup](docs/MANUAL.md#when-phones-share-a-name) · [View the mini widget](docs/mini.png)
+[Get started with v0.9.0](docs/MANUAL.md#plan-a-visit) · [Phone setup](docs/MANUAL.md#when-phones-share-a-name) · [View the mini widget](docs/mini.png)
 
 ## Planning and forecasts
 
@@ -53,7 +67,7 @@ Plan a weekend across your favourites, then use the bell to book a daily briefin
 - **Guide** covers 72 Cape Town monitoring sites, 19 Garden Route beaches, 7 on the West Coast, 10 in the Overberg, 4 in the Northern Cape, 18 in the Eastern Cape and 30 in KwaZulu-Natal. City data applies to Cape Town only. View dated water samples, 365-day classification, coastal notices, map links and emergency contacts. The directory includes nearby public toilets for 64 City sites and separate OpenStreetMap facilities where mapped in the other regions.
 - **Live** shows an optional HA wind sensor and links to wind stations and 13 external camera links, organised by coast with help from [Secret Cape Town](https://secretcapetown.co.za/cape-town-webcams/).
 - **Phone alerts** lets you pick your Companion App phone, beaches and events. Includes a test button and a separate filter for shark-related City notices. Alerts start off.
-- **Automations** offers 17 sensors and eight device triggers per Cape Town favourite. Favourites outside Cape Town have 15 sensors and five triggers, excluding City samples and notices.
+- **Automations** offers 17 sensors and 18 device triggers per Cape Town favourite. Favourites outside Cape Town have 15 sensors and 12 triggers, excluding City samples and notices.
 
 <p align="center"><img width="47%" src="docs/atlas.png" alt="Layer controls and grouped Cape Town beach locations"> <img width="47%" src="docs/best.png" alt="Best daylight forecast by beach"></p>
 
@@ -69,7 +83,7 @@ Each regional overview fits the dashboard width. Filter the map to your favourit
 
 ## Try the interactive demo
 
-[Download the v0.8.1 demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/0.8.1/Beach-Watch-ZA-0.8.1.html) and open the HTML file in your browser. Try **Day**, **Night** and **Overcast night** above the card. The demo uses fictional forecasts with one favourite in each of eight regions. Choose **Explore → Whole coast → All sites** to see all the locations in your region. Switch beaches from the picker at the top.
+[Download the v0.9.0 demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/0.9.0/Beach-Watch-ZA-0.9.0.html) and open the HTML file in your browser. Try **Day**, **Night** and **Overcast night** above the card. The demo uses fictional forecasts with one favourite in each of eight regions. Choose **Explore → Whole coast → All sites** to see all the locations in your region. Switch beaches from the picker at the top.
 
 Outside Cape Town, check local sources for water quality, flags and restrictions. The guide links to the eThekwini water results for Durban beaches.
 

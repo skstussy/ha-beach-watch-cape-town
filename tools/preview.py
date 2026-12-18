@@ -86,6 +86,32 @@ def demo(kzn=False, national=False):
     )
     return dict(
         demo=True,
+        trends={
+            k: dict(
+                rain={"24": 1.2, "48": 3.4, "72": 5.7},
+                rain_at="2026-12-17T09:00+02:00",
+                level=1,
+                trail=[
+                    dict(
+                        at=f"2026-12-17T{9 - i:02}:00+02:00",
+                        target="2026-12-17T14:00",
+                        level=level,
+                        kind="air",
+                        deltas=[1 + 5 * level, -2],
+                    )
+                    for i, level in enumerate([1, 0, 0, 1, 2, 0])
+                ],
+            )
+            for k in selected
+        },
+        timeline=[
+            dict(
+                title="Example notice · maintenance",
+                sites=["big-bay"],
+                since="2026-12-15T09:00+02:00",
+                until="2026-12-16T12:30+02:00",
+            )
+        ],
         samples={
             k: [
                 dict(date="2026-11-23", flag="Green", count=24),
@@ -164,7 +190,7 @@ def render(data=None):
         .replace("${root}garden-relief.webp", uri("garden-relief.webp", "webp"))
         .replace("${root}icon.png", uri("icon.png", "png"))
         .replace(
-            '<link rel="stylesheet" href="${root}beach.css?v=0.8.1">', "<style>" + css + "</style>"
+            '<link rel="stylesheet" href="${root}beach.css?v=0.9.0">', "<style>" + css + "</style>"
         )
     )
     if (WEB / "shore.json").exists():
@@ -244,7 +270,7 @@ if __name__ == "__main__":
     dest = ROOT / "dist"
     dest.mkdir(exist_ok=True)
     (ROOT / "docs").mkdir(exist_ok=True)
-    f = dest / "Beach-Watch-ZA-0.8.1.html"
+    f = dest / "Beach-Watch-ZA-0.9.0.html"
     f.write_text(
         review_preview(),
         encoding="utf8",

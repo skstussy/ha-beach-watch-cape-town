@@ -15,6 +15,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 from custom_components.ha_beach_watch_cape_town import device_trigger
 from custom_components.ha_beach_watch_cape_town.const import DOMAIN, TRIGGERS
 from custom_components.ha_beach_watch_cape_town.model import SAST
+from custom_components.ha_beach_watch_cape_town.planner import SIGNALS
 
 
 @pytest.mark.usefixtures("enable_custom_integrations")
@@ -58,9 +59,12 @@ async def test_install(hass, hass_ws_client, hass_admin_user):
         assert entry.title == "Beach Watch ZA"
         devices = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
         beach = next(d for d in devices if (DOMAIN, "tableview") in d.identifiers)
-        assert len(await device_trigger.async_get_triggers(hass, beach.id)) == len(TRIGGERS)
+        assert len(await device_trigger.async_get_triggers(hass, beach.id)) == len(
+            TRIGGERS | SIGNALS
+        )
         garden = next(d for d in devices if (DOMAIN, "gr-wilderness") in d.identifiers)
         assert {t["type"] for t in await device_trigger.async_get_triggers(hass, garden.id)} == {
+            *SIGNALS,
             "rising",
             "falling",
             "wind",
@@ -137,6 +141,17 @@ async def test_install(hass, hass_ws_client, hass_admin_user):
         assert rt.revision == revision
         assert len(received) == 3 and "Daily outlook" in received[-1]["title"]
         assert await request(11, "off")
+        with patch.object(
+            rt.client, "read", side_effect=AssertionError("planner queried a provider")
+        ):
+            assert await request(12, "planner", edit={"op": "language", "value": "af"})
+            assert not await request(
+                13, "planner", edit={"op": "choice", "site": "tableview", "rule": {}}
+            )
+            await client.send_json({"type": DOMAIN + "/dashboard", "id": 14})
+            saved = (await client.receive_json())["result"]
+            assert saved["book"] == {"choices": {}, "language": "af", "trips": []}
+            assert not saved["phone"] and "tableview" in saved["trends"]
         await scheduled(hass, rt, now)
         assert len(received) == 3
         registry = dr.async_get(hass)

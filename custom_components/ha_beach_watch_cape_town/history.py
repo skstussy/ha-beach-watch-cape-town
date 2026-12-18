@@ -12,7 +12,7 @@ def remember(samples, received):
     for key, value in received.items():
         days = {q["date"]: q for q in samples.get(key, [])}
         days[value["date"]] = value
-        rows = [days[d] for d in sorted(days)[-24:]]
+        rows = [days[d] for d in sorted(days)[-30:]]
         if rows != samples.get(key):
             samples[key] = rows
             dirty = True

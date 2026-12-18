@@ -5,6 +5,7 @@ from datetime import UTC, datetime, timedelta
 from functools import partial
 from pathlib import Path
 
+from .archive import summary, update_archive
 from .const import DOMAIN, INTERVALS, NAME, VERSION, catalogue
 from .history import remember, revisions
 from .model import SAST, changes, current
@@ -45,6 +46,8 @@ class Runtime:
         self.previous = {}
         self.latest = {}
         self.samples = {}
+        self.archive = {}
+        self.planning = False
         self.sample_store = None
         self.client = hass.data[DOMAIN]
 
@@ -57,6 +60,12 @@ class Runtime:
             self.health[kind]["error"] = str(e)
             retry = max(self.health[kind]["minutes"] * 60, e.retry or 900)
             raise UpdateFailed(str(e), retry_after=retry) from e
+        if kind != "quality" and self.health[kind].get("last") != stamp.isoformat():
+            from homeassistant.helpers.dispatcher import async_dispatcher_send
+
+            for slug in update_archive(self.archive, kind, result, stamp):
+                async_dispatcher_send(self.hass, DOMAIN + "_event", slug, "unstable", {})
+            self.archive_store.async_delay_save(lambda: self.archive, 10)
         if kind == "quality" and self.sample_store and remember(self.samples, result):
             self.sample_store.async_delay_save(lambda: self.samples, 10)
         if kind in ("air", "marine") and self.health[kind].get("last") != stamp.isoformat():
@@ -97,6 +106,8 @@ class Runtime:
             **(
                 dict(
                     samples={k: self.samples[k] for k in self.selected if k in self.samples},
+                    trends=summary(self.archive, self.selected, datetime.now(SAST)),
+                    timeline=self.archive.get("timeline", []),
                     revisions=revisions(self.previous, self.data(), datetime.now(SAST)),
                 )
                 if dashboard
@@ -143,6 +154,8 @@ async def async_setup_entry(hass, entry):
         hass.config_entries.async_update_entry(entry, title=NAME)
     rt = entry.runtime_data = Runtime(hass, entry, await hass.async_add_executor_job(catalogue))
 
+    rt.archive_store = Store(hass, 1, DOMAIN + ".archive")
+    rt.archive = await rt.archive_store.async_load() or {}
     rt.sample_store = Store(hass, 1, DOMAIN + ".samples")
     rt.samples = await rt.sample_store.async_load() or {}
 
@@ -167,10 +180,15 @@ async def async_setup_entry(hass, entry):
     entry.async_on_unload(
         async_track_time_change(hass, update, minute=list(range(0, 60, 10)), second=0)
     )
-    from .dashboard import PREFS, scheduled
+    from .dashboard import BOOKS, PREFS, scheduled, watch_trips
 
     @callback
     def minute(now):
+        if hass.data[BOOKS][1] and not rt.planning:
+            rt.planning = True
+            entry.async_create_background_task(
+                hass, watch_trips(hass, rt, now), f"{NAME} trip checks"
+            )
         if any(p.get("plan") for p in hass.data[PREFS][1].values()):
             entry.async_create_background_task(
                 hass, scheduled(hass, rt, now), f"{NAME} local reminders"
@@ -185,6 +203,8 @@ async def async_setup_entry(hass, entry):
 async def async_unload_entry(hass, entry):
     rt = entry.runtime_data
     unloaded = await hass.config_entries.async_unload_platforms(entry, ["sensor"])
+    if unloaded and rt.archive:
+        await rt.archive_store.async_save(rt.archive)
     if unloaded and rt.samples:
         await rt.sample_store.async_save(rt.samples)
     return unloaded
