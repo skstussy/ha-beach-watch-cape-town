@@ -2,7 +2,7 @@
   "title": "Beach Watch ZA",
   "config": {
     "step": {
-      "user": {
+      "favourites": {
         "title": "South African coastal forecasts",
         "description": "Choose 1 to 8 favourites. Mix beaches from all four coastal provinces. City alerts and water tests only cover Cape Town. Forecasts are free for personal, non-commercial use. Larger intervals make fewer requests.",
         "data": {
@@ -10,7 +10,16 @@
           "air": "Weather refresh (minutes)",
           "marine": "Marine refresh (minutes)",
           "alerts": "City coastal notices (minutes)",
-          "quality": "Water sample results (minutes)"
+          "quality": "Water sample results (minutes)",
+          "retention": "Local model history (days)",
+          "blueprints": "Install visual automation blueprints"
+        }
+      },
+      "user": {
+        "title": "Choose your coast",
+        "description": "Select one or more regions to narrow the beach list. Leave the selection empty to browse the entire coast.",
+        "data": {
+          "regions": "Coastal regions"
         }
       }
     },
@@ -31,7 +40,9 @@
           "air": "Weather refresh (minutes)",
           "marine": "Marine refresh (minutes)",
           "alerts": "City coastal notices (minutes)",
-          "quality": "Water sample results (minutes)"
+          "quality": "Water sample results (minutes)",
+          "retention": "Local model history (days)",
+          "blueprints": "Install visual automation blueprints"
         }
       }
     },
@@ -58,7 +69,15 @@
       "wind_in": "Wind enters my saved range",
       "wind_out": "Wind leaves my saved range",
       "unstable": "Forecast stability deteriorates",
-      "winner": "This beach becomes the highest-ranked match"
+      "winner": "This beach becomes the highest-ranked match",
+      "feed_stale": "A forecast source becomes unavailable or stale",
+      "feed_back": "A forecast source recovers",
+      "three_hours": "A three-hour activity window becomes available",
+      "starts_soon": "A preferred activity window starts in 30 minutes",
+      "trip_gain": "A trip improves by 10 points",
+      "trip_drop": "A trip deteriorates by 10 points",
+      "trip_alternative": "A different favourite fits the trip better",
+      "above_limit": "A personal gust or swell limit is exceeded"
     }
   }
 }

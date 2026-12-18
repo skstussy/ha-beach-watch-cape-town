@@ -6,13 +6,13 @@ METRICS = {
 }
 
 
-def remember(samples, received):
+def remember(samples, received, retention=30):
     """Upsert by sample day, including corrections. Do not duplicate repeated polls."""
     dirty = False
     for key, value in received.items():
         days = {q["date"]: q for q in samples.get(key, [])}
         days[value["date"]] = value
-        rows = [days[d] for d in sorted(days)[-30:]]
+        rows = [days[d] for d in sorted(days)[-retention:]]
         if rows != samples.get(key):
             samples[key] = rows
             dirty = True

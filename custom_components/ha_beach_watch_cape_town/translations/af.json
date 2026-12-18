@@ -1,0 +1,83 @@
+{
+  "title": "Beach Watch ZA",
+  "config": {
+    "step": {
+      "favourites": {
+        "title": "Suid-Afrikaanse kusvoorspellings",
+        "description": "Kies een tot agt gunstelinge uit die vier kusprovinsies. Stadskennisgewings en watermonsters dek net Kaapstad. Gratis vir persoonlike, niekommersiële gebruik. Langer tussenposes verminder versoeke.",
+        "data": {
+          "beaches": "Gunstelingstrande",
+          "air": "Weeropdatering (minute)",
+          "marine": "Seeweeropdatering (minute)",
+          "alerts": "Kuskennisgewings (minute)",
+          "quality": "Watermonsters (minute)",
+          "retention": "Plaaslike modelgeskiedenis (dae)",
+          "blueprints": "Installeer visuele outomatiseringsbloudrukke"
+        }
+      },
+      "user": {
+        "title": "Kies jou kusstreke",
+        "description": "Kies een of meer streke om die lys te verkort. Laat leeg vir die hele kus.",
+        "data": {
+          "regions": "Kusstreke"
+        }
+      }
+    },
+    "error": {
+      "choose": "Kies een tot agt verskillende strande."
+    },
+    "abort": {
+      "already_configured": "Beach Watch ZA is reeds opgestel. Kies Stel op om jou gunstelinge te wysig."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Suid-Afrikaanse kusvoorspellings",
+        "description": "Kies een tot agt gunstelinge uit die vier kusprovinsies. Stadskennisgewings en watermonsters dek net Kaapstad. Gratis vir persoonlike, niekommersiële gebruik. Langer tussenposes verminder versoeke.",
+        "data": {
+          "beaches": "Gunstelingstrande",
+          "air": "Weeropdatering (minute)",
+          "marine": "Seeweeropdatering (minute)",
+          "alerts": "Kuskennisgewings (minute)",
+          "quality": "Watermonsters (minute)",
+          "retention": "Plaaslike modelgeskiedenis (dae)",
+          "blueprints": "Installeer visuele outomatiseringsbloudrukke"
+        }
+      }
+    },
+    "error": {
+      "choose": "Kies een tot agt verskillende strande."
+    }
+  },
+  "device_automation": {
+    "trigger_type": {
+      "rising": "Geraamde gety begin styg",
+      "falling": "Geraamde gety begin daal",
+      "wind": "Wind bereik 35 km/h",
+      "swell": "Deining bereik 2 m",
+      "uv": "UV-indeks bereik 6",
+      "sample": "Nuwe stadswatermonster",
+      "notice": "Nuwe kuskennisgewing van die Stad",
+      "shark": "Stadskennisgewing oor haaie",
+      "worse": "Stadsmonstergradering verswak",
+      "better": "Stadsmonstergradering verbeter",
+      "unlisted": "Stadskennisgewing nie meer gelys nie",
+      "session_opens": "’n Gestoorde aktiwiteitstyd raak beskikbaar",
+      "trip_due": "Vertrektyd vir ’n uitstappie breek aan",
+      "trip_lost": "’n Uitstappie pas nie meer nie",
+      "wind_in": "Wind kom binne my perke",
+      "wind_out": "Wind val buite my perke",
+      "unstable": "Die voorspelling word minder bestendig",
+      "winner": "Dié strand word die beste passing",
+      "feed_stale": "’n Voorspellingsbron raak onbeskikbaar of verouder",
+      "feed_back": "’n Voorspellingsbron herstel",
+      "three_hours": "’n Tydgleuf van drie uur raak beskikbaar",
+      "starts_soon": "’n Gunstelingaktiwiteit begin oor 30 minute",
+      "trip_gain": "’n Uitstappie verbeter met 10 punte",
+      "trip_drop": "’n Uitstappie daal met 10 punte",
+      "trip_alternative": "’n Ander gunsteling pas beter by die uitstappie",
+      "above_limit": "’n Persoonlike rukwind- of deiningsperk word oorskry"
+    }
+  }
+}

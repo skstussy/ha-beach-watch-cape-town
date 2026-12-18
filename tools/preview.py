@@ -153,7 +153,8 @@ def render(data=None):
         + activities
         + "\nreturn {sports,buildSessions}})();\n"
         + (WEB / "panorama.js").read_text("utf8").replace("export ", "")
-        + js.split(";", 2)[2]
+        + (WEB / "studio.js").read_text("utf8").replace("export ", "")
+        + js.split(";", 3)[3]
     )
     garden = json.loads((WEB / "garden.json").read_text("utf8"))["features"]
     js = js.replace(
@@ -190,7 +191,7 @@ def render(data=None):
         .replace("${root}garden-relief.webp", uri("garden-relief.webp", "webp"))
         .replace("${root}icon.png", uri("icon.png", "png"))
         .replace(
-            '<link rel="stylesheet" href="${root}beach.css?v=0.9.1">', "<style>" + css + "</style>"
+            '<link rel="stylesheet" href="${root}beach.css?v=1.0.0">', "<style>" + css + "</style>"
         )
     )
     if (WEB / "shore.json").exists():
@@ -221,6 +222,22 @@ card.setConfig({tab:"activities",start:"big-bay",activity:"kite"});card.hass={co
 def review_preview():
     """Switch sample snapshots locally, without changing the integration or fetching data."""
     sample = demo(national=True)
+    # Bounded fictional history for reviewing the trend controls without backfill.
+    sample["retention"] = 90
+    sample["daily"] = {}
+    end = datetime.fromisoformat(sample["now"]).date()
+    for i, k in enumerate(sample["selected"]):
+        sample["daily"][k] = {
+            (end - timedelta(days=n)).isoformat(): dict(
+                sea=round(17 + i * 0.7 + math.sin(n / 5 + i), 1),
+                swell=round(1.4 + 0.45 * math.cos(n / 3 + i), 2),
+                wind=round(21 + 6 * math.sin(n + i), 1),
+                x=-7,
+                y=3,
+            )
+            for n in range(90)
+            if n not in (6, 21)
+        }
     sample["phones"] = {"coast": "My iPhone · A2F91B", "bay": "My iPhone · C7D45F"}
     sample["phone_details"] = {
         k: dict(
@@ -242,13 +259,21 @@ def review_preview():
     controls = """
 <style>aside button{border:1px solid #395f75;background:#102a3e;border-radius:18px;color:white;padding:8px 14px;cursor:pointer}
 aside button[aria-pressed=true]{background:#74eadb;color:#062737}aside div{margin-top:8px}</style>
-<div><button aria-pressed="true">Day</button> <button aria-pressed="false">Night</button> <button aria-pressed="false">Overcast night</button></div>"""
+<div><button aria-pressed="true">Day</button> <button aria-pressed="false">Night</button> <button aria-pressed="false">Overcast night</button> <button id="examplePhone" aria-pressed="false">Simulate phone</button></div>"""
     script = (
         """<script>
 const variants="""
         + json.dumps(variants, allow_nan=False).replace("<", "\\u003c")
         + """;
-const choices=document.querySelectorAll("aside button");
+const example=document.getElementById("examplePhone");
+example.onclick=()=>{
+    mock.phone=mock.phone?null:"coast";
+    mock.simulatedPhone=!!mock.phone;
+    example.setAttribute("aria-pressed",String(!!mock.phone));
+    mock.events=[];
+    card.draw();
+};
+const choices=document.querySelectorAll("aside button:not(#examplePhone)");
 choices.forEach((button,i)=>button.onclick=()=>{
     choices.forEach(b=>b.setAttribute("aria-pressed",String(b===button)));
     Object.assign(mock,variants[i]);
@@ -270,7 +295,7 @@ if __name__ == "__main__":
     dest = ROOT / "dist"
     dest.mkdir(exist_ok=True)
     (ROOT / "docs").mkdir(exist_ok=True)
-    f = dest / "Beach-Watch-ZA-0.9.1.html"
+    f = dest / "Beach-Watch-ZA-1.0.0.html"
     f.write_text(
         review_preview(),
         encoding="utf8",

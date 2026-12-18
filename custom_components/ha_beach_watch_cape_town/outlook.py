@@ -58,6 +58,7 @@ def valid_plan(plan):
     if not plan:
         return True
     if plan.keys() - {
+        "outage",
         "daily",
         "weekend",
         "tomorrow",
@@ -81,7 +82,9 @@ def valid_plan(plan):
         return False
     if any(k in plan and not clock(plan[k]) for k in ("daily", "weekend", "tomorrow")):
         return False
-    if any(type(plan.get(k, False)) is not bool for k in ("changes", "decline", "sessions")):
+    if any(
+        type(plan.get(k, False)) is not bool for k in ("changes", "decline", "sessions", "outage")
+    ):
         return False
     if not all(bounded(plan.get(k, 30), 0, 180) for k in ("lead", "advance")):
         return False
@@ -419,7 +422,11 @@ def notifications(data, pref, now, home):
     today = day.isoformat()
     clock = now.strftime("%H:%M")
     muted = quiet(plan, clock)
-    keys = [k for k in data["selected"] if k in pref["beaches"]]
+    keys = [
+        k
+        for k in data["selected"]
+        if k in pref["beaches"] and pref.get("muted", {}).get(k, 0) <= now.timestamp()
+    ]
     memory = pref.setdefault("memory", {})
     sent = memory["sent"] = {k: v for k, v in memory.get("sent", {}).items() if v >= today}
     above = memory.setdefault("above", {})

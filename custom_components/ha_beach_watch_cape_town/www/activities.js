@@ -487,17 +487,31 @@ export function buildSessions({
         if (data.demo) {
           book = structuredClone(this.book);
           if (edit.op === "language") book.language = edit.value;
-          if (edit.op === "choice") (book.choices ??= {})[edit.site] = edit.rule;
+          const {site,name}=edit;
+          if (edit.op==="pack") book.trips.find(t=>t.id===edit.id).pack=edit.pack;
+          if (edit.op==="history") {book.keep=edit.keep;if(!edit.keep)book.past=[];}
+          if (edit.op==="choice") {
+            (book.choices??={})[site]=edit.rule;
+            if(name){
+              ((book.profiles??={})[site]??={})[name]={rule:edit.rule,gear:edit.gear,notify:edit.notify};
+              (book.active??={})[site]=name;
+            }else if(book.active) delete book.active[site];
+          }
+          if(edit.op==="activate"){book.active[site]=name;book.choices[site]=book.profiles[site][name].rule;}
+          if(edit.op==="remove"){delete book.profiles[site][name];delete book.choices[site];delete book.active[site];}
+          if(edit.op==="reset"&&book.active)delete book.active[site];
           if (edit.op === "reset" && book.choices) delete book.choices[edit.site];
           if (edit.op === "cancel") book.trips = this.trips.filter(t => t.id !== edit.id);
           if (edit.op === "trip") {
             const { site, start, end, day, rule } = edit;
-            const plan = this.plan(site, this.daysFromNow(day));
+            const plan = this.fixedPlan(rule,site,day);
             const match = plan.windows.find(w => w.start <= start && w.end >= end);
             if (!match || end-start < rule.profile.duration * 60)
               throw Error("Choose a matching interval within the displayed window.");
-            book.trips = [...this.trips, { ...rule, site, start, end, day, score: match.score,
-              initial: match.score, id: String(Date.now()), alerts: [] }];
+            const kept=this.trips.filter(t=>t.id!==edit.replace);
+            if(kept.length>=12||kept.some(t=>t.day===day&&t.start===start&&t.site===site&&t.sport===rule.sport))throw Error("Trip already saved or 12 active trips reached.");
+            book.trips = [...kept, { ...rule, site, start, end, day, score: match.score,
+              initial:match.score, track:[{at:this.now,score:match.score}],pack:edit.pack,id:edit.replace||String(Date.now()), alerts: edit.alerts||[] }];
           }
         } else {
           book = await this.h.callWS({ type: "ha_beach_watch_cape_town/dashboard", action: "planner", edit });
@@ -527,7 +541,7 @@ export function buildSessions({
       const {plan, window:w} = this.booking;
       if (!w) return "<p>This session is no longer available. Choose a new window.</p>";
       const d = this.data, code = d.phones?.[d.phone] && d.phone_details?.[d.phone]?.code;
-      const options = {leave:"Time to leave",gain:"Fit improves by 10 points",
+      const options = {remind:"30 min before departure",leave:"Time to leave",gain:"Fit improves by 10 points",
         drop:"Fit drops by 10 points",lost:"Window stops matching",
         ...(!this.s.region ? {notice:"New City notice"} : {}),
         alternative:"Another favourite scores 5+ points higher"};
@@ -536,8 +550,9 @@ export function buildSessions({
         <p>Choose a time inside this window. Minimum ${this.ruleFor(this.slug).profile.duration} h.</p>
         <div class="bookFields">${["start","end"].map((k,i)=>`<label>${i?"End":"Start"}<input name="${k}" type="time" min="${displayMinute(w.start)}" max="${displayMinute(w.end)}" value="${displayMinute(w[k])}" required></label>`).join("")}
         <label>Travel minutes<input type="number" min="0" max="240" name="travel" required value="${this.travelFor(this.slug)}"></label></div>
+        <label class="kitLine">Packing list<input name="equipment" maxlength="240" placeholder="Board, towel, wetsuit" value="${esc(this.book.profiles?.[this.slug]?.[this.book.active?.[this.slug]]?.gear||"")}"></label>
         <h4>Trip alerts</h4>
-        ${code && !d.demo ? `<p>Saved phone · ${esc(code)} · Quiet hours apply. Only for this trip.</p>
+        ${code && (!d.demo||d.simulatedPhone) ? `<p>Saved phone · ${esc(code)} · Quiet hours apply. Only for this trip.</p>
         ${Object.entries(options).map(([k,label])=>`<label class="check"><input type="checkbox" name="alerts" value="${k}">${label}</label>`).join("")}` :
         "<p>Save a phone in Phone alerts to enable trip messages. You can still save a trip without messages.</p>"}
         <label class="check"><input type="checkbox" name="share">Enable trip events for household automations</label>
@@ -548,13 +563,13 @@ export function buildSessions({
       const rule = this.ruleFor(this.slug), p = rule.profile;
       const field = (k,label,min,max,step=1)=>`<label>${label}<input name="${k}" type="number" min="${min}" max="${max}" step="${step}" value="${k==="travel"?rule.travel:p[k]}" required></label>`;
       return `<form class="bookForm"><div class="tag">${esc(this.s.name)} · ${sports[this.activity]}</div>
-        <p>Choose the activity and detailed filters in Activities first. Save this profile for this beach across your Home Assistant devices.</p>
+        ${this.profilesUI()}<p>Choose the activity and detailed filters in Activities first. Save this profile for this beach across your Home Assistant devices.</p>
         ${this.book.choices?.[this.slug]?.sport===this.activity?'<label class="check"><input type="checkbox" name="copy">Also copy current browser filters for level, days, facilities, distance, wind direction, rain, period, minimum swell and tide</label>':""}
         <div class="bookFields">${field("travel","Travel minutes",0,240)}${field("temp","Minimum sea °C",0,30)}${field("maxWave","Maximum swell m",0,12,0.1)}
         ${field("low","Minimum kt",0,60)}${field("high","Maximum kt",1,70)}${field("gust","Gust limit kt",1,90)}
         ${field("start","From hour",0,23)}${field("end","Until hour",1,24)}${field("duration","Minimum hours",1,10)}</div>
         ${[["family","Family facilities · toilets and listed patrol area"],["wc","Mapped toilet required"],["chair","Beach wheelchair programme required"],["share","Enable wind, session and ranking events for household automations"]].map(([k,label])=>`<label class="check"><input type="checkbox" name="${k}" ${rule[k]?"checked":""}>${label}</label>`).join("")}
-        <small>One favourite activity per beach. Current filters are copied with your limits. Phone subscriptions and existing trips stay unchanged.</small>
+        <small>Save up to ten named profiles per beach. One is active at a time. Current filters are copied with your limits. Phone subscriptions and existing trips stay unchanged.</small>
         <output class="bookStatus" role="status"></output>
         <div class="actions"><button type="button" class="primary" data-a="saveChoice">Save beach preferences</button>
         ${this.book.choices?.[this.slug]?'<button type="button" data-a="clearChoice">Reset this beach</button>':""}</div></form>`;
@@ -574,11 +589,15 @@ export function buildSessions({
           form.querySelector("output").textContent="Check the range order, gust ceiling and available hours.";
           return;
         }
-        return this.editBook({op:"choice",site,rule});
+        const name=f.get("presetName").trim(),gear=f.get("equipment");
+        if((gear||f.has("notify"))&&!name){
+          form.querySelector("output").textContent="Give this profile a name to save equipment or reminders.";return;
+        }
+        return this.editBook({op:"choice",site,rule,name,gear,notify:f.has("notify"),route:this.data.phone});
       }
       const day=form.dataset.day;
       return this.editBook({op:"trip",site,day,rule,start:minute(day+"T"+f.get("start")),end:minute(day+"T"+f.get("end")),
-        alerts:f.getAll("alerts"),route:this.data.phone},"journeys");
+        pack:this.packItems(f.get("equipment")),alerts:f.getAll("alerts"),route:this.data.phone},"journeys");
     }
     tripList(short=false) {
       const trips=this.trips.sort((a,b)=>a.day.localeCompare(b.day)||a.start-b.start);
@@ -586,12 +605,12 @@ export function buildSessions({
       return `<section class="tripList"><div class="line"><h4>My beach trips · ${trips.length}</h4>${short?'<button class="btn" data-a="journeys">View trips</button>':""}</div>${trips.slice(0,short?1:12).map(t=>{
         const day=this.daysFromNow(t.day), valid=this.data.selected.includes(t.site), leave=t.start-t.travel;
         const status=!valid || t.score==null?"Unavailable":t.score<0?"No longer matches":t.score+"/100";
-        return `<article class="tripBanner"><div class="tag">${date(t.day)} · ${sports[t.sport]}</div>
+        return `<article class="tripBanner" data-trip="${esc(t.id)}"><div class="tag">${date(t.day)} · ${sports[t.sport]}</div>
           <div class="line"><h2>${esc(this.data.sites[t.site]?.name||t.site)}</h2><b class="tripScore">${status}</b></div>
           <b>${rangeText(t)} SAST</b><small>Leave ${date(shift(t.day,leave<0?-1:0))} · ${displayMinute((leave+1440)%1440)} · ${t.travel} min travel</small>
-          ${short?"":`<small>Original fit ${t.initial}/100 · ${t.alerts.length} alerts · ${t.share?"Automations on":"Private"}</small><div class="actions">
+          ${short?"":`<small>Original fit ${t.initial}/100 · ${t.alerts.length} ${t.alerts.length===1?"alert":"alerts"} · ${t.share?"Automations on":"Private"}</small><div class="actions">
           ${valid?`<button class="btn" data-a="visit:${t.site}:${t.sport}:${day}:${Math.floor(t.start/60)}">Current forecast</button>`:""}
-          <button class="btn" data-a="cancelTrip:${t.id}">Cancel trip</button></div>`}</article>`;
+          <button class="btn" data-a="cancelTrip:${t.id}">Cancel trip</button></div>${this.tripTools(t)}`}</article>`;
       }).join("")}<div class="bookStatus" aria-live="polite"></div></section>`;
     }
     heatmap() {
@@ -625,6 +644,9 @@ export function buildSessions({
         ${options.length?"<h4>Other matching spots</h4>"+options.slice(0,3).map(p=>`<button class="row" data-a="pickSession:${p.k}">${esc(p.site.name)} · ${rangeText(p.best)} <b>${p.best.score}/100</b></button>`).join(""):""}</section>`;
     }
 
+    fixedPlan(rule,k,day){
+      return calculate({...this.data,now:this.now},k,rule.sport,{...rule.profile,requirements:rule},day,areas,this.h.config);
+    }
     personalPlan(k, sport, day, now=this.now) {
       const rule=this.ruleFor(k,sport);
       return calculate({...this.data,now},k,sport,{...rule.profile,requirements:rule},day,areas,this.h.config);
@@ -750,6 +772,7 @@ export function buildSessions({
       const top = pool.sort(
         (a, b) => b.score - a.score || a.start - b.start,
       )[0];
+      this.topPick=top;
       if (!top)
         return `<button class="pickCard emptyPick" data-a="reviewPlan">${icon("best", 24)}<span><b>No match through tomorrow</b><small>Check filters and exclusions in Planner</small></span>${icon("arrow", 16)}</button>`;
       const { k, sport, offset, score, start, end } = top,
@@ -772,7 +795,7 @@ export function buildSessions({
     }
     waterLog() {
       if (this.s.region) return "";
-      const rows = (this.data.samples?.[this.slug] || []).filter(q=>q.date>=shift(this.now.slice(0,10),-29)),
+      const rows = (this.data.samples?.[this.slug] || []).filter(q=>q.date>=shift(this.now.slice(0,10),1-(this.data.retention||30))),
         latest = rows.at(-1),
         earlier = rows.at(-2);
       const index = (r) => ["Green", "Amber", "Red"].indexOf(r?.flag);
@@ -789,7 +812,7 @@ export function buildSessions({
       const item = (q) =>
         `<span class="sampleMark" data-rating="${esc(q.flag)}" title="${esc(q.date + " · " + q.flag)}"></span>`;
       return `<details class="insight waterLog"><summary>Water history · ${rows.length} ${rows.length === 1 ? "sample" : "samples"}<small>${text}</small><span class="samples">${rows.map(item).join("")}</span></summary>
-   <p>Last 30 days collected locally. A past result cannot establish conditions today.</p>
+   <p>Last ${this.data.retention||30} days collected locally. A past result cannot establish conditions today.</p>
    ${rows
      .slice()
      .reverse()
@@ -979,6 +1002,7 @@ export function buildSessions({
         plan = {},
         profiles = {},
         limits = {};
+      if (get("outage"))plan.outage=true;
       if (get("quiet")) {
         if (get("from") === get("until"))
           throw Error("Choose different quiet hour times.");
@@ -1610,7 +1634,7 @@ ${id === "fish" ? this.fishing(plan) : ""}${this.advice()}`
       const active = this.quick === true;
       const toggle = `<div class="subtabs plannerNav"><button data-a="compare:session" aria-pressed="${!this.tripTab && !this.heatTab && !active && !this.weekView && !this.side}">Session planner</button><button data-a="compare:quick" aria-pressed="${active}">Quick comparison</button><button data-a="compare:week" aria-pressed="${!!this.weekView}">Weekend</button><button data-a="compare:side" aria-pressed="${!!this.side}">Side by side</button><button data-a="heat" aria-pressed="${!!this.heatTab}">Seven days</button><button data-a="journeys" aria-pressed="${!!this.tripTab}">My trips · ${this.trips.length}</button></div>`;
       if(this.heatTab) return toggle+this.heatmap();
-      if(this.tripTab) return toggle+this.tripList()+this.activityPick()+`<div class="actions"><button class="btn" data-a="dialog:choice">Beach preferences · ${esc(this.s.name)}</button>
+      if(this.tripTab) return toggle+this.tripList()+this.pastTrips()+this.activityPick()+`<div class="actions"><button class="btn" data-a="dialog:choice">Beach preferences · ${esc(this.s.name)}</button>
       <button class="btn" data-a="heat">Seven days</button></div>`;
       if (this.side) return toggle + this.matchTable();
       if (this.weekView) return toggle + this.weekend();

@@ -3134,3 +3134,173 @@ dialog.graphView {width:100vw;height:100dvh;max-width:none;max-height:none;margi
 }
 .still .stream path {animation:none}
 @media (prefers-reduced-motion:reduce) {.stream path{animation:none}}
+/* 1.0 · Ocean and daylight dashboards */
+ha-card {
+  --plate:#102b40;--edge:#29475c;--teal:#70e9d6;--mild:#113546;
+  --plot:#092135;--tint:#b6f4eb;--sand:#ffc291;
+  background:radial-gradient(110% 500px at 85% 3%,#10374a,transparent),#071a2a;
+  font-variant-numeric:tabular-nums;
+}
+header {background:linear-gradient(115deg,#103249,#11475a 68%,#103049);padding-block:15px}
+header strong {font-size:clamp(15px,2.1cqw,20px);letter-spacing:-.035em}
+header img {filter:drop-shadow(0 3px 5px #03182966)}
+nav {gap:3px;padding:4px 8px;background:#081c2ae6}
+nav button {border:1px solid transparent;min-height:44px;border-radius:12px;font-weight:600}
+nav button[aria-pressed=true] {background:#123b4b;border-color:#245462;color:var(--teal)}
+button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible {outline:3px solid var(--sand);outline-offset:-3px}
+.picker .settingsKey {color:var(--teal)}
+.picker select {flex:1}
+.hero {border-radius:21px;touch-action:pan-y;box-shadow:inset 0 0 0 1px #daffff20,0 10px 32px #00101e2e}
+.hero .temp {letter-spacing:-.055em}
+.hero .temp span {letter-spacing:normal}
+.hero h2 {letter-spacing:-.04em}
+.hero .tag {text-shadow:0 2px 5px #032438}
+.hero .glint {animation:glint 7s ease-in-out infinite alternate}
+@keyframes glint{from{opacity:.28;transform:translateX(-2%)}to{opacity:.9;transform:translateX(1%)}}
+.grid button {border-radius:17px;background:linear-gradient(150deg,color-mix(in srgb,var(--accent) 7%,var(--plate)),var(--plate));border:1px solid var(--edge)}
+.grid button:hover {border-color:var(--teal)}
+.grid b {font-size:clamp(21px,3.2cqw,28px);letter-spacing:-.04em}
+.coastUpdates {display:flex;flex-direction:column;gap:10px}
+.coastUpdates>.pickCard,.coastUpdates>.dayTools,.coastUpdates>.instrument,.coastUpdates>.insights {margin:0}
+.coastUpdates > .coastAdvice:empty {display:none}
+.coastUpdates>.coastAdvice:has(.strip+.strip) {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(275px,100%),1fr));gap:6px}
+.coastAdvice .strip {margin:0}
+.confidence {display:grid;gap:1px;overflow:hidden;border:1px solid var(--edge);background:var(--edge);border-radius:15px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.confidence>div {padding:13px 12px;background:var(--plate);display:grid;gap:3px}
+.confidence small,.hourStats small {display:flex;align-items:center;gap:6px;line-height:1.32}
+.confidence small:before,.hourStats i {content:"";display:inline-block;height:7px;width:7px;border-radius:50%;flex:none;background:var(--muted)}
+[data-tone=teal] small:before {background:var(--teal)}
+[data-tone=amber] small:before {background:var(--sand)}
+.confidence b {font-size:13px}
+.fitNote {padding:0 3px 3px}
+.bwPanel,.dayPlotPanel,.pastTrips,.staleBand {border:1px solid var(--edge);background:var(--plate);padding:14px;border-radius:15px}
+.bwPanel {margin:0}
+.bwPanel>summary {cursor:pointer;list-style:none;font-weight:650;display:flex;align-items:center;min-height:26px}
+.bwPanel>summary::-webkit-details-marker {display:none}
+.bwPanel>summary:after {content:"+";margin-left:auto;color:var(--teal);font-size:19px;line-height:1}
+.bwPanel[open]>summary:after {content:"−"}
+.bwPanel[open]>summary {margin-bottom:12px}
+.matchReason {justify-content:space-between;text-align:left}
+.matchReason small,.bwPanel small,.pastTrips small,.dayPlotPanel>small {display:block}
+.matchReason>b {color:var(--teal);flex:none}
+.studioBar,.turnRow,.onboard,.orderRow {display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin:10px 0}
+.studioBar button,.setupBody .btn,.dayPlotPanel .btn {min-height:40px;border:1px solid var(--edge);background:var(--mild);color:var(--tint);overflow-wrap:anywhere}
+.studioBar [aria-pressed=true],.pastTrips [aria-pressed=true],.onboard button:first-child {background:var(--teal);color:var(--plot);font-weight:700}
+.studioBar button:hover,.setupBody .btn:hover {border-color:var(--teal)}
+.mapExtra {margin:6px 0}
+.staleBand {color:var(--sand)}
+.setupBody,.pack {display:grid;gap:10px}
+.orderRow {margin:0;border-top:1px solid var(--edge);flex-wrap:nowrap}
+.orderRow label {flex:1}
+.orderRow button {color:var(--teal);font-size:20px;width:42px}
+.orderRow button:disabled {opacity:.3}
+.setupBody label:not(.check),.pack label:not(.check),.bookForm .kitLine {display:grid;gap:5px;font-weight:600;font-size:13px;align-items:start}
+.setupBody select,.setupBody input:not([type=checkbox]),.pack input:not([type=checkbox]),.bookForm .kitLine input {background:var(--plot);color:var(--text);width:100%;min-height:44px;border:1px solid var(--edge);border-radius:10px;padding:9px;font:inherit}
+.kitLine,.pastTrips,.tripBanner .bwPanel {margin:9px 0}
+.pack .check {display:flex;align-items:center;gap:9px;overflow-wrap:anywhere}
+.dayPlotPanel {padding:clamp(10px,2cqw,22px);margin:0;overflow:hidden}
+.bwPanel .dayPlotPanel {padding:0;border:0}
+.bwPanel .dayPlotPanel h3 {display:none}
+.dayPlotPanel .line {margin:0 0 8px;justify-content:space-between;flex-wrap:wrap}
+.hourStats {display:grid;grid-template-columns:repeat(9,minmax(0,1fr));padding:12px 0;gap:8px}
+.hourStats>div {display:grid;gap:3px}
+.hourStats b {font-size:clamp(12px,1.7cqw,16px)}
+.dayLanes {display:grid;grid-template-columns:72px minmax(0,1fr);padding:10px 14px 12px 8px;background:var(--plot);border-radius:12px;margin-bottom:12px}
+.dayLanes>div:first-child {display:grid;height:var(--chart-h);grid-template-rows:repeat(7,1fr);align-items:center}
+.dayLanes {--chart-h:clamp(216px,35cqw,329px)}
+.plotWrap {position:relative}
+.dayPlot {width:100%;height:var(--chart-h);touch-action:none;display:block;cursor:crosshair}
+.hairline {position:absolute;top:0;left:var(--cursor);height:var(--chart-h);width:1.5px;background:var(--text);pointer-events:none;box-shadow:0 0 8px #85caff}
+.plotWrap input {padding:0;width:calc(100% + 14px);margin:0 -7px;display:block;height:34px;accent-color:var(--teal)}
+.scaleHours {display:flex;justify-content:space-between}
+.turnRow>span {font-size:12px;color:var(--muted);border:1px solid var(--edge);border-radius:9px;padding:6px 9px}
+.turnRow b {color:var(--text)}
+.plotDialog[open] {width:min(97vw,1440px);max-width:97vw;max-height:97dvh;padding:14px;container-type:inline-size}
+.plotDialog .dayLanes {--chart-h:clamp(180px,47dvh,480px)}
+.histData {display:grid;grid-template-columns:94px 1fr;align-items:center;margin:6px 0;font-size:12px}
+.histData b {display:block;font-size:15px}
+.histData svg {height:40px;width:100%}
+.scrollHistory {max-height:152px;overflow:auto;font-size:12px;color:var(--muted);line-height:2}
+@container (min-width:820px){
+  ha-card[data-layout=wall] .coastGrid {grid-template-columns:1fr}
+  ha-card[data-layout=wall] .coastGrid .grid {grid-template-columns:repeat(4,1fr)}
+  ha-card[data-layout=wall] .coastUpdates {display:grid;grid-template-columns:1fr 1fr;align-items:start}
+  ha-card[data-layout=wall] .coastUpdates>* {grid-column:1/-1}
+  ha-card[data-layout=wall] .coastUpdates>.instrument {grid-column:1/-1}
+  ha-card[data-layout=wall] .coastGrid .roseFlex {flex-direction:row}
+  ha-card[data-layout=wall] .coastGrid .hero {padding:35px;min-height:312px}
+  .coastUpdates>.coastAdvice {margin:0}
+}
+@container (max-width:850px){
+ .hourStats {grid-template-columns:repeat(5,1fr)}
+ .confidence {grid-template-columns:repeat(3,1fr)}
+}
+@container (max-width:570px){
+ nav {display:grid;grid-template-columns:repeat(4,1fr);gap:3px;padding:6px}
+ nav button {display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;padding:6px 0;min-height:48px}
+ nav button:last-child {grid-column:span 2;flex-direction:row}
+ .hourStats {grid-template-columns:repeat(3,1fr)}
+ .dayLanes {grid-template-columns:52px minmax(0,1fr);padding:6px}
+ .dayLanes small {font-size:10px}
+ .confidence {grid-template-columns:repeat(2,1fr)}
+ .confidence>div {padding:10px}
+ .coastUpdates {gap:8px}
+ .bwPanel {padding:11px}
+ .picker button {width:37px}
+ .picker select {margin:0 3px;width:0}
+ .grid button small {font-size:11px}
+}
+@media (max-height:520px) and (orientation:landscape){
+ .plotDialog[open] {padding:6px 12px}
+ .plotDialog h3,.plotDialog .dayPlotPanel>.line {display:none}
+ .plotDialog .dayPlotPanel {padding:6px 10px}
+ .plotDialog .hourStats {grid-template-columns:repeat(9,1fr);padding:2px;gap:3px}
+ .plotDialog .dayLanes {--chart-h:clamp(135px,44dvh,224px)}
+ .plotDialog .hourStats small {font-size:10px}
+}
+.still *, .still *:before,.still *:after {animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){*,:before,:after {animation:none!important;transition:none!important}}
+
+/* Use dark artwork as an inset in daylight mode. */
+ha-card[data-theme=light] {
+ --text:#132f44;--plate:#fff;--muted:#476378;--edge:#c5dbe4;--teal:#006d69;
+ --plot:#eff7fb;--mild:#e6f5f4;--tint:#06534f;--sand:#a74b0a;
+ background:#edf5f8;color-scheme:light;
+}
+[data-theme=light] :is(.hero,.sessionHero,.tripBanner,.mini,.pickCard,.sea,.boot,.rollPlot) {
+ --teal:#71eddd;--text:#f0fdff;--muted:#c9dce8;--edge:#426076;--plate:#123549;color:#f7fcff;
+}
+[data-theme=light] :is(header,nav,dialog,.picker,section,.instrument,.strip,.row,.phoneFoot,.modelLayers,.bookForm,.preferences,.days,.mapInfo,.switcher,.rank,.subtabs,.insights details,.timeBand,.mapPanel,.modelRail button,.table,.phoneForm,.windRun,.capsule,.satellite,.receiver,.facility,.bookFields input,.weekRow,.outlook,.maxMap main,.guide,.heatGrid button,.notice,.tideBoxes>div,.checkGrid>div,.journal,.gear,.tripList,.station) {background:var(--plate);color:var(--text)}
+[data-theme=light] :is(select,input,textarea,.btn,.dayTools button,.layers button,.switcher button,.compare:not(.row),.plannerNav button,.subtabs button,.timeRail,.clock,.noticeRow,.filter,.profile,.feed,.slot,.turns>div,.window,.instrument button,.compareChips button,.dayPlotPanel) {background:var(--plot);color:var(--text)}
+[data-theme=light] :is(button:hover,button[aria-pressed=true],button.primary,.btn[aria-pressed=true],.btn:hover,.picker button:hover,.grid button:hover) {background:#d0efed;color:#064a50}
+[data-theme=light] :is(.tag,.outlook button,.settingsKey,header small) {color:var(--teal)}
+[data-theme=light] .warn {background:#fff0db;color:#813e0e}
+[data-theme=light] :is(.help,.help:hover){background:#fbd9db;color:#81283a}
+[data-theme=light] :is(.feeds,.bell){background:#d4f5ef;color:#06534f}
+[data-theme=light] .tripBanner {background:#133747}
+[data-theme=light] .dayLanes {--text:#fff;color:#edf9ff;background:#102c42;--muted:#d5edff}
+[data-theme=light] .dayLanes small {color:#d5edff}
+[data-theme=light] .grid button {--accent:#087974}
+[data-theme=light] .grid button:nth-child(2){--accent:#146eae}
+[data-theme=light] .grid button:nth-child(3){--accent:#7259bb}
+[data-theme=light] .grid button:last-child{--accent:#ac5e05}
+
+.plotDialog .dayPlotPanel>.line {display:none}
+[data-theme=light] :is(.grid small:first-child,.grid small,.windBars small,.fields label,.duelRow,.insights summary,.insight summary,.compareTime,.levelTime,.heatKey,.phoneHead,.phoneFoot output,.actions button,.rank small,.window small,.window b,.score,.capsule b,.line b,.mapStamp,.pickHours,.outlook,.safety a,footer a) {color:var(--text)}
+[data-theme=light] :is(.instrument,.windDesk,.fields,.duelRow,.duel,.insight,.alertChoices label,.brief,.phoneExtras,.profileBox,.rank,.window,.alertChoices,.sessionNav button,.checkGrid>div,.sessionTease,.rescue,.rescue a,.table .now,.timeBlock,.mapTime,.phoneForm details,.alertChoices label:has(input:checked),.mapPanel,.windRun button,.advanced details,.advanced details summary,.rainStats span,.maphead,.dayTools button,.dateBox,.preferences label,.actions button,.modelHead button:not([aria-pressed=true]),.gearRow,.duo section,.modelLayers button:not([aria-pressed=true])) {background:var(--plate);color:var(--text)}
+[data-theme=light] :is(.fields,.alertChoices,.insight,.duelRow,.window,.instrument,.rescue,.phoneForm,.bookForm,.preferences,.rank,.mapInfo,.sessionTease,.brief,.actions,.profileBox,.dayTools,.mapLegend,.modelHead) :is(b,small,span,label,summary,em) {color:var(--text)}
+[data-theme=light] :is(.pickCard,.pickCard:hover,.sessionHero,.tripBanner,.hero,.mini,.pickCard .tag) {color:#f5ffff}
+[data-theme=light] .pickCard:hover {background:#164657}
+[data-theme=light] .tripBanner .bwPanel {background:#18364d}
+[data-theme=light] .tripBanner .btn {color:#07314b;background:#e8f6fa}
+[data-theme=light] .tripBanner .btn[aria-pressed=true]{color:white;background:#145657}
+[data-theme=light] .pickCard .fitRing {color:#ffffff}
+[data-theme=light] .heatGrid button.fit,[data-theme=light] .heatGrid button:not(:disabled):hover{background:#cdf4e2;color:#00362f}
+[data-theme=light] .timeRail {accent-color:#0c907b}
+.picker select {font-size:16px}
+
+.outlook .inlinePlot {margin-left:auto;margin-right:6px;border-radius:18px;background:var(--mild);color:var(--tint);padding:6px 10px}
+@container(max-width:420px){.outlook .inlinePlot{margin-right:0;padding:5px 7px}.outlook{gap:3px}.outlook button{font-size:11px}}
+@container(max-width:340px){.outlook{flex-wrap:wrap}.outlook .inlinePlot{margin-left:0}.outlook button:last-child{padding:3px}}
+[data-theme=light] .hero .line {color:#fff}
+[data-theme=light] .dayPlotPanel .hourRead small {color:var(--muted)}

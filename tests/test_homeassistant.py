@@ -49,6 +49,11 @@ async def test_install(hass, hass_ws_client, hass_admin_user):
         entries = hass.config_entries
         result = await entries.flow.async_init(DOMAIN, context={"source": "user"})
         assert result["type"] == FlowResultType.FORM
+        assert result["step_id"] == "user"
+        result = await entries.flow.async_configure(
+            result["flow_id"], {"regions": ["Cape Town", "Garden Route"]}
+        )
+        assert result["step_id"] == "favourites"
         config = dict(
             beaches=["tableview", "gr-wilderness"], air=60, marine=180, alerts=30, quality=360
         )
@@ -152,6 +157,14 @@ async def test_install(hass, hass_ws_client, hass_admin_user):
             saved = (await client.receive_json())["result"]
             assert saved["book"] == {"choices": {}, "language": "af", "trips": []}
             assert not saved["phone"] and "tableview" in saved["trends"]
+            assert await request(15, "save", phone=phone.entry_id, beaches=[], events=[])
+            assert await request(16, "mute", site="tableview", pause="today")
+            assert not await request(17, "mute", site="unknown", pause="hour")
+            await client.send_json({"type": DOMAIN + "/dashboard", "id": 18})
+            response = (await client.receive_json())["result"]
+            assert response["phone"] == phone.entry_id and not response["events"]
+            assert response["muted"]["tableview"] > 0
+            assert await request(19, "off")
         await scheduled(hass, rt, now)
         assert len(received) == 3
         registry = dr.async_get(hass)

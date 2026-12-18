@@ -79,7 +79,9 @@ export function panorama(site, light, code, wind = 0) {
   <path fill="${night ? "#accbff" : "#ffe7ad"}" opacity="${clear ? 0.78 : 0.27}" d="M638 161h69l-33 4 49 3-90 2 47 3-62 1 99 4-58 2 31 3-85 2 47 4 59 1-41 3-52-1 87 5-99 3 54-10-95-4 76-6-44-5 39-3Z"/>
   ${wind>15?`<g class="drift" fill="var(--foam)" opacity=".76">${Array.from({length:Math.min(36,Math.round(wind/1.7))},(_,i)=>`<path transform="translate(${349+i*173%447} ${166+i*29%35})" d="M-14 0l12-2 3-2 7 4 8 1Z"/>`).join("")}</g>`:""}
   <g class="boat" transform="translate(566 181)"><path fill="var(--ink)" d="M-19-3h36L12 1h-25Z"/><path fill="#fff5dc" d="M0-5v-32L-16-6ZM3-5V-28L13-6Z"/></g>
-  <g fill="var(--foam)"><path class="crest" opacity=".65" d="M315 202Q450 174 592 201T805 183Q729 222 589 205Q452 180 315 202"/>
+  <g class="glint" fill="none" stroke="var(--foam)" stroke-width="1.5" stroke-linecap="round">
+    <path d="M375 188h44m18 0h6m85 26h85m-16 5h19m-160 15h55m7 0h15m148-39h55m8 0h14"/>
+    </g><g fill="var(--foam)"><path class="crest" opacity=".65" d="M315 202Q450 174 592 201T805 183Q729 222 589 205Q452 180 315 202"/>
   <path fill="var(--surf)" d="M0 227Q348 179 496 211T800 211V270H0Z"/>
   <path d="M300 217Q373 189 501 210T800 205Q682 254 484 213T300 217"/>
   <path opacity=".45" d="M458 216Q610 253 770 225Q650 257 510 226Z"/>

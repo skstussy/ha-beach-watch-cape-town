@@ -1,5 +1,6 @@
 """Account-scoped beach preferences, one-off trips and local rule evaluation."""
 
+from copy import deepcopy
 from datetime import date, datetime, timedelta
 from uuid import uuid4
 
@@ -17,6 +18,14 @@ from .outlook import (
 )
 
 SIGNALS = {
+    "feed_stale": "A forecast source becomes unavailable or stale",
+    "feed_back": "A forecast source recovers",
+    "three_hours": "A three-hour activity window becomes available",
+    "starts_soon": "A preferred activity window starts in 30 minutes",
+    "trip_gain": "A trip improves by 10 points",
+    "trip_drop": "A trip deteriorates by 10 points",
+    "trip_alternative": "A different favourite fits the trip better",
+    "above_limit": "A personal gust or swell limit is exceeded",
     "session_opens": "A saved activity window becomes available",
     "trip_due": "A planned trip reaches departure time",
     "trip_lost": "A planned trip stops matching",
@@ -25,7 +34,7 @@ SIGNALS = {
     "unstable": "Forecast stability deteriorates",
     "winner": "This beach becomes the highest-ranked match",
 }
-ALERTS = {"leave", "gain", "drop", "lost", "notice", "alternative"}
+ALERTS = {"remind", "leave", "gain", "drop", "lost", "notice", "alternative"}
 
 
 def valid_profile(sport, profile):
@@ -114,8 +123,55 @@ def trip_fit(d, trip, home, k):
     return -1
 
 
+def checklist(items):
+    if (
+        not isinstance(items, list)
+        or len(items) > 24
+        or any(
+            not isinstance(x, dict)
+            or set(x) != {"text", "done"}
+            or not isinstance(x["text"], str)
+            or not 1 <= len(x["text"]) <= 64
+            or type(x["done"]) is not bool
+            for x in items
+        )
+    ):
+        raise ValueError("Use up to 24 packing items of 64 characters each.")
+    return items
+
+
+def record_score(t, now):
+    entries = t.setdefault("track", [])
+    if not entries or entries[-1]["score"] != t["score"]:
+        entries.append(dict(at=now.isoformat(timespec="minutes"), score=t["score"]))
+        del entries[:-32]
+
+
+def migrate_book(book):
+    """Keep 0.9 profiles and active routing. Never enable sharing or new notifications."""
+    changed = False
+    for k, rule in book.get("choices", {}).items():
+        if k in book.get("profiles", {}) or not valid_choice(rule):
+            continue
+        book.setdefault("profiles", {})[k] = {
+            "Original": dict(rule=deepcopy(rule), gear="", notify=False)
+        }
+        book.setdefault("active", {})[k] = "Original"
+        changed = True
+    for trip in book.get("trips", []):
+        if "pack" not in trip:
+            trip["pack"] = []
+            changed = True
+    return changed
+
+
 def public_book(book, now):
     return dict(
+        **{
+            key: book[key]
+            for key in ("profiles", "active", "past", "keep", "scores")
+            if key in book
+        },
         choices=book.get("choices", {}),
         language=book.get("language", "en"),
         trips=[
@@ -133,8 +189,21 @@ def expired(t, now):
 def update_book(book, request, d, now, home, route=None):
     """The signed-in user can change only their own record."""
     op = request.get("op")
+    if op in ("activate", "choice", "remove", "reset"):
+        book.pop("stamp", None)
     if op == "language" and request.get("value") in ("en", "af"):
         book["language"] = request["value"]
+        return
+    if op == "history" and type(request.get("keep")) is bool:
+        book["keep"] = request["keep"]
+        if not book["keep"]:
+            book.pop("past", None)
+        return
+    if op == "pack":
+        t = next((t for t in book.get("trips", []) if t["id"] == request.get("id")), None)
+        if not t or expired(t, now):
+            raise ValueError("Trip unavailable.")
+        t["pack"] = checklist(request.get("pack"))
         return
     if op == "cancel":
         book["trips"] = [t for t in book.get("trips", []) if t["id"] != request.get("id")]
@@ -142,7 +211,34 @@ def update_book(book, request, d, now, home, route=None):
     k = request.get("site")
     if not isinstance(k, str) or k not in d["selected"]:
         raise ValueError("Select a forecast favourite.")
+    profiles = book.get("profiles", {}).get(k, {})
+    name = request.get("name", "")
+    if (
+        not isinstance(name, str)
+        or len(name) > 32
+        or name.strip() != name
+        or name in {"__proto__", "constructor", "prototype"}
+        or not name.isprintable()
+    ):
+        raise ValueError("Choose a short profile name.")
+    if op in {"activate", "remove"}:
+        if name not in profiles:
+            raise ValueError("Unknown profile.")
+        if op == "activate":
+            book.setdefault("choices", {})[k] = deepcopy(profiles[name]["rule"])
+            book.setdefault("active", {})[k] = name
+        else:
+            del profiles[name]
+            book.get("destinations", {}).get(k, {}).pop(name, None)
+            if book.get("active", {}).get(k) == name:
+                book["active"].pop(k)
+                book.get("choices", {}).pop(k, None)
+        book.get("scores", {}).pop(k, None)
+        book.pop("baseline", None)
+        return
     if op == "reset":
+        book.get("active", {}).pop(k, None)
+        book.get("scores", {}).pop(k, None)
         book.get("choices", {}).pop(k, None)
         book.pop("baseline", None)
         return
@@ -150,6 +246,27 @@ def update_book(book, request, d, now, home, route=None):
     if not valid_choice(rule):
         raise ValueError("Check activity limits, travel time and preferred hours.")
     if op == "choice":
+        if name:
+            if len(profiles) >= 10 and name not in profiles:
+                raise ValueError("Use up to ten profiles per beach.")
+            gear = request.get("gear", "")
+            notify = request.get("notify", False)
+            if not isinstance(gear, str) or len(gear) > 240 or type(notify) is not bool:
+                raise ValueError("Check equipment and alerts.")
+            if notify and (not route or route != request.get("route")):
+                raise ValueError("Select your saved phone first.")
+            book.setdefault("profiles", {}).setdefault(k, {})[name] = dict(
+                rule=rule, gear=gear, notify=notify
+            )
+            book.setdefault("active", {})[k] = name
+            if notify:
+                book.setdefault("destinations", {}).setdefault(k, {})[name] = route
+            else:
+                book.get("destinations", {}).get(k, {}).pop(name, None)
+        else:
+            book.get("active", {}).pop(k, None)
+        book.get("scores", {}).pop(k, None)
+        book.setdefault("profiles", {}).setdefault(k, {})
         book.setdefault("choices", {})[k] = rule
         book.pop("baseline", None)
         return
@@ -171,6 +288,11 @@ def update_book(book, request, d, now, home, route=None):
     if alerts and (not route or request.get("route") != route):
         raise ValueError("Choose your current Companion App registration again.")
     trips = [t for t in book.get("trips", []) if not expired(t, now)]
+    replace = request.get("replace")
+    old = next((t for t in trips if t["id"] == replace), None)
+    if replace is not None and not old:
+        raise ValueError("Trip expired or removed.")
+    trips = [t for t in trips if t is not old]
     if len(trips) >= 12 or any(
         (t["site"], t["day"], t["start"], t["sport"]) == (k, day, start, rule["sport"])
         for t in trips
@@ -178,7 +300,8 @@ def update_book(book, request, d, now, home, route=None):
         raise ValueError("Trip already saved or 12 active trips reached.")
     t = dict(
         rule,
-        id=uuid4().hex,
+        id=replace or uuid4().hex,
+        pack=checklist(request.get("pack", [])),
         site=k,
         start=start,
         end=end,
@@ -194,6 +317,8 @@ def update_book(book, request, d, now, home, route=None):
     leave = datetime.fromisoformat(day + "T" + hhmm(start)).replace(tzinfo=now.tzinfo) - timedelta(
         minutes=rule["travel"]
     )
+    if "remind" in alerts and leave - timedelta(minutes=30) < now.replace(second=0, microsecond=0):
+        raise ValueError("The 30-minute reminder has passed. Choose a later start or uncheck it.")
     if "leave" in alerts and leave < now.replace(second=0, microsecond=0):
         raise ValueError(
             "Departure time has passed. Choose a later start or turn off Time to leave."
@@ -206,6 +331,15 @@ def update_book(book, request, d, now, home, route=None):
             sent=["leave"] if leave < now.replace(second=0, microsecond=0) else [],
         ),
     )
+    if old and all(
+        t[key] == old[key] for key in ("day", "site", "sport", "start", "end", "profile")
+    ):
+        t["initial"] = old["initial"]
+        t["memory"] = deepcopy(old["memory"])
+        t["track"] = old.get("track", [])
+        if t["travel"] != old["travel"]:
+            t["memory"]["sent"] = [e for e in t["memory"]["sent"] if e not in ("leave", "remind")]
+    record_score(t, now)
     book["trips"] = [*trips, t]
 
 
@@ -229,16 +363,22 @@ def monitor_trip(t, d, now, home):
     if k not in d["selected"]:
         t["score"] = None
         return result
+    if (
+        leave - timedelta(minutes=30) <= now < leave - timedelta(minutes=29)
+        and "remind" in t["alerts"]
+    ):
+        emit("remind", f"30 min to departure · Leave at {leave:%H:%M} SAST.")
     if leave <= now < start + timedelta(minutes=1):
         emit("leave", f"Departure {leave:%H:%M} SAST. Review the latest conditions.", "trip_due")
     if city_site(k) and d.get("alerts") is not None:
         titles = notices(d, k)
         new = set(titles) - set(mem["notices"])
         if new:
-            emit("notice", "New City notice Â· " + " / ".join(sorted(new))[:220], once=False)
+            emit("notice", "New City notice · " + " / ".join(sorted(new))[:220], once=False)
         mem["notices"] = titles
     score = trip_fit(d, t, home, k)
     t["score"] = score
+    record_score(t, now)
     if score is None:
         return result
     if score < 0:
@@ -248,10 +388,14 @@ def monitor_trip(t, d, now, home):
             "trip_lost",
         )
     elif score >= t["initial"] + 10:
-        emit("gain", f"Forecast fit improved from {t['initial']} to {score}/100.")
+        emit("gain", f"Forecast fit improved from {t['initial']} to {score}/100.", "trip_gain")
     elif score <= t["initial"] - 10:
-        emit("drop", f"Forecast fit fell from {t['initial']} to {score}/100.")
-    if "alternative" in t["alerts"] and "alternative" not in mem["sent"] and now < start:
+        emit("drop", f"Forecast fit fell from {t['initial']} to {score}/100.", "trip_drop")
+    if (
+        (t["share"] or "alternative" in t["alerts"])
+        and "alternative" not in mem["sent"]
+        and now < start
+    ):
         options = [
             (s, site)
             for site in d["selected"]
@@ -265,8 +409,26 @@ def monitor_trip(t, d, now, home):
             emit(
                 "alternative",
                 f"{d['sites'][site]['name']} fits the same interval at {value}/100. Check travel and local conditions.",
+                "trip_alternative",
             )
     return result
+
+
+def activity_history(book, d, now, home, retention):
+    """Track the best full-day model fit and yesterday's view of the same day."""
+    for k, p in book.get("choices", {}).items():
+        if k not in d["selected"] or not available(d, k, p["sport"]):
+            continue
+        series = book.setdefault("scores", {}).setdefault(k, {})
+        for day in list(series):
+            if day < (now.date() - timedelta(days=retention - 1)).isoformat():
+                del series[day]
+        for offset in (0, 1):
+            day = now.date() + timedelta(days=offset)
+            results = matches(d, k, p, day, home)
+            series.setdefault(day.isoformat(), {})["prior" if offset else "fit"] = (
+                results[0]["score"] if results else -1
+            )
 
 
 def evaluate_rules(book, d, now, home):
@@ -283,10 +445,28 @@ def evaluate_rules(book, d, now, home):
             if state.get("wind", inside) != inside:
                 events.append((k, "wind_in" if inside else "wind_out"))
             state["wind"] = inside
+        live = d["snap"].get(k, {})
+        gust = live.get("wind_gusts_10m")
+        swell = live.get("swell_wave_height")
+        if gust is not None and swell is not None:
+            above = gust > p["profile"]["gust"] * 1.852 or swell > p["profile"]["maxWave"]
+            if above and state.get("above") is False:
+                events.append((k, "above_limit"))
+            state["above"] = above
         rows = {}
         for site in d["selected"]:
             if available(d, site, p["sport"]):
                 matches_today = matches(d, site, p, now.date(), home, minute(now.isoformat()))
+                if site == k:
+                    long = any(w["end"] - w["start"] >= 180 for w in matches_today)
+                    if long and state.get("long") is False:
+                        events.append((k, "three_hours"))
+                    state["long"] = long
+                    if any(
+                        w["start"] - minute(now.isoformat()) == 30 for w in matches_today
+                    ) and state.get("soon") != now.isoformat(timespec="minutes"):
+                        events.append((k, "starts_soon"))
+                        state["soon"] = now.isoformat(timespec="minutes")
                 rows[site] = matches_today[0]["score"] if matches_today else -1
         if k in rows:
             opened = rows[k] >= 0

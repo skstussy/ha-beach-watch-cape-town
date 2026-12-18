@@ -78,8 +78,9 @@ def test_trips():
     assert not monitor_trip(t, partial, NOW, HOME) and t["score"] is None
     d["alerts"].append(dict(title="New notice", sites=[SITE]))
     events = monitor_trip(t, d, NOW, HOME)
-    assert {e for _, _, e, _ in events} == {"lost", "notice"}
-    assert events[-1][1] == "trip_lost"
+    assert {e for _, _, e, _ in events if e} == {"lost", "notice"}
+    assert any(signal == "trip_alternative" and not event for _, signal, event, _ in events)
+    assert any(row[1] == "trip_lost" for row in events)
     assert not monitor_trip(t, d, NOW, HOME)
     assert not public_book(book, NOW.replace(hour=12, minute=0))["trips"]
     update_book(book, dict(op="cancel", id=t["id"]), d, NOW, HOME)
@@ -101,6 +102,7 @@ def test_rules():
     d["snap"][SITE]["wind_speed_10m"] = 35
     assert set(evaluate_rules(book, d, NOW, HOME)) == {
         (SITE, "session_opens"),
+        (SITE, "three_hours"),
         (SITE, "wind_in"),
         (SITE, "winner"),
     }

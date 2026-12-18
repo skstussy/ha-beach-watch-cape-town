@@ -10,6 +10,7 @@ from .const import DOMAIN, INTERVALS, NAME, VERSION, catalogue
 from .history import remember, revisions
 from .model import SAST, changes, current
 from .providers import Client, Down
+from .records import check_health, rollup, statistics
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -30,6 +31,10 @@ async def async_setup(hass, config):
     return True
 
 
+def data_missing(health):
+    return any(health.get(key, {}).get("stale") for key in ("air", "marine"))
+
+
 class Runtime:
     def __init__(self, hass, entry, sites):
         self.hass = hass
@@ -48,6 +53,9 @@ class Runtime:
         self.samples = {}
         self.archive = {}
         self.planning = False
+        self.retention = int(self.options.get("retention", 30))
+        self.cached = {}
+
         self.sample_store = None
         self.client = hass.data[DOMAIN]
 
@@ -66,7 +74,11 @@ class Runtime:
             for slug in update_archive(self.archive, kind, result, stamp):
                 async_dispatcher_send(self.hass, DOMAIN + "_event", slug, "unstable", {})
             self.archive_store.async_delay_save(lambda: self.archive, 10)
-        if kind == "quality" and self.sample_store and remember(self.samples, result):
+        if (
+            kind == "quality"
+            and self.sample_store
+            and remember(self.samples, result, self.retention)
+        ):
             self.sample_store.async_delay_save(lambda: self.samples, 10)
         if kind in ("air", "marine") and self.health[kind].get("last") != stamp.isoformat():
             self.previous[kind] = self.latest.get(kind, {})
@@ -75,12 +87,32 @@ class Runtime:
         return result
 
     def data(self):
-        return {k: c.data if c.last_update_success else None for k, c in self.feeds.items()}
+        return {
+            k: c.data if c.last_update_success and not self.health[k].get("stale") else None
+            for k, c in self.feeds.items()
+        }
 
     def refresh(self, now):
         from homeassistant.helpers.dispatcher import async_dispatcher_send
 
+        from .const import city_site
+
+        raw = {k: c.data if c.last_update_success else None for k, c in self.feeds.items()}
+        for source, signal in check_health(self.health, raw, now):
+            for k in self.selected:
+                if source in ("air", "marine") or city_site(k):
+                    async_dispatcher_send(
+                        self.hass, DOMAIN + "_event", k, signal, {"source": source}
+                    )
         data = self.data()
+        if rollup(self.archive, data, self.selected, now.astimezone(SAST), self.retention):
+            self.archive_store.async_delay_save(lambda: self.archive, 10)
+        for k, row in self.snap.items():
+            if (
+                row.get("wind_speed_10m") is not None
+                and row.get("sea_surface_temperature") is not None
+            ):
+                self.cached[k] = row
         self.snap = {slug: current(data, slug, now) for slug in self.selected}
         events = changes(self.baseline, self.snap)
         if events:
@@ -105,6 +137,9 @@ class Runtime:
             **self.data(),
             **(
                 dict(
+                    daily=statistics(self.archive, self.selected),
+                    retention=self.retention,
+                    cached=self.cached if data_missing(self.health) else {},
                     samples={k: self.samples[k] for k in self.selected if k in self.samples},
                     trends=summary(self.archive, self.selected, datetime.now(SAST)),
                     timeline=self.archive.get("timeline", []),
@@ -154,6 +189,13 @@ async def async_setup_entry(hass, entry):
         hass.config_entries.async_update_entry(entry, title=NAME)
     rt = entry.runtime_data = Runtime(hass, entry, await hass.async_add_executor_job(catalogue))
 
+    if rt.options.get("blueprints"):
+        from .templates import install
+
+        try:
+            await hass.async_add_executor_job(install, hass.config.config_dir)
+        except OSError:
+            _LOGGER.warning("Cannot write the optional Beach Watch automation templates")
     rt.archive_store = Store(hass, 1, DOMAIN + ".archive")
     rt.archive = await rt.archive_store.async_load() or {}
     rt.sample_store = Store(hass, 1, DOMAIN + ".samples")

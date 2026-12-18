@@ -25,7 +25,7 @@ class Destination:
             # authorised registration for opt-in tap actions, never a shared name.
             return await self.link_route.deliver(hass, data, url)
         if url and self.kind != "entity":
-            data = dict(data, data={"url": url, "clickAction": url})
+            data = dict(data, data={**data.get("data", {}), "url": url, "clickAction": url})
         if self.kind == "entity":
             await hass.services.async_call(
                 "notify", "send_message", dict(data, entity_id=self.address), blocking=True

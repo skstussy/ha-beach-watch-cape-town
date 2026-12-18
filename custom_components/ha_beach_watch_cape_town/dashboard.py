@@ -3,7 +3,7 @@
 import logging
 import re
 from copy import deepcopy
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 from homeassistant.auth.permissions.const import POLICY_CONTROL, POLICY_READ
 from homeassistant.components import websocket_api
@@ -17,7 +17,17 @@ from .const import DOMAIN, NAME, TRIGGERS
 from .delivery import directory
 from .model import SAST
 from .outlook import SPORTS, hhmm, notifications, quiet, valid_plan
-from .planner import evaluate_rules, expired, monitor_trip, public_book, update_book
+from .planner import (
+    activity_history,
+    available,
+    evaluate_rules,
+    expired,
+    matches,
+    migrate_book,
+    monitor_trip,
+    public_book,
+    update_book,
+)
 
 BOOKS = DOMAIN + "_books"
 PREFS = DOMAIN + "_preferences"
@@ -90,13 +100,38 @@ def message(site, kind, row):
 
 async def submit(hass, user, pref, payload, slug):
     store, items = hass.data[PREFS]
+    if slug and pref.get("muted", {}).get(slug, 0) > datetime.now(UTC).timestamp():
+        return
     phone = phones(hass, user)[0].get(pref["phone"])
     status = "Phone unavailable"
     if phone:
         path = pref.get("path")
         url = (path + "?bw_beach=" + slug if slug else path) if path else None
         try:
-            await phone.deliver(hass, payload, url)
+            if (
+                url
+                and slug
+                and pref.get("actions")
+                and (phone.kind != "entity" or phone.link_route)
+            ):
+                links = [("View forecast", "tides"), ("Alert controls", "mute")]
+                if "trip" in payload:
+                    url += "&bw_trip=" + payload["trip"]
+                    links = [
+                        ("Open trip", "trips"),
+                        ("Compare beaches", "alternatives"),
+                        *links[1:],
+                    ]
+                payload = {key: value for key, value in payload.items() if key != "trip"}
+                payload["data"] = {
+                    "actions": [
+                        {"action": "URI", "title": label, "uri": url + "&bw_view=" + view}
+                        for label, view in links
+                    ]
+                }
+            await phone.deliver(
+                hass, {key: value for key, value in payload.items() if key != "trip"}, url
+            )
             status = "Submitted"
         except (HomeAssistantError, TimeoutError, KeyError, ValueError):
             status = "Failed"
@@ -151,6 +186,8 @@ async def scheduled(hass, runtime, now):
         user = await hass.auth.async_get_user(uid)
         if not allowed(hass, user) or items.get(uid) is not pref:
             continue
+        local = now.astimezone(SAST)
+        await feed_messages(hass, runtime, user, pref, local)
         before = deepcopy(pref.get("memory"))
         messages = notifications(
             runtime.payload(),
@@ -174,6 +211,37 @@ async def scheduled(hass, runtime, now):
             await submit(hass, user, pref, {"title": f"{NAME} · {title}", "message": body}, slug)
 
 
+async def feed_messages(hass, runtime, user, pref, now):
+    if not pref.get("plan", {}).get("outage"):
+        return
+    store, items = hass.data[PREFS]
+    for source, item in runtime.health.items():
+        if source not in {"air", "marine"}:
+            continue
+        flag = pref.setdefault("outages", {})
+        since = item.get("since")
+        if (
+            item.get("stale")
+            and since
+            and (now - datetime.fromisoformat(since)) < timedelta(hours=6)
+        ):
+            continue
+        stale = bool(item.get("stale"))
+        if flag.get(source, False) == stale or items.get(user.id) is not pref:
+            continue
+        flag[source] = stale
+        store.async_delay_save(lambda: items, 1)
+        if not quiet(pref["plan"], now.strftime("%H:%M")):
+            state = "unavailable for six hours" if stale else "back online"
+            await submit(
+                hass,
+                user,
+                pref,
+                {"title": NAME, "message": f"{source.title()} forecast {state}."},
+                None,
+            )
+
+
 async def watch_trips(hass, runtime, now):
     from homeassistant.helpers.dispatcher import async_dispatcher_send
 
@@ -184,16 +252,69 @@ async def watch_trips(hass, runtime, now):
         d = runtime.payload()
         home = (hass.config.latitude, hass.config.longitude)
         for uid, book in list(books.items()):
-            if not book.get("trips") and not any(
-                p["share"] for p in book.get("choices", {}).values()
-            ):
+            if not book.get("trips") and not book.get("choices") and not book.get("past"):
                 continue
             user = await hass.auth.async_get_user(uid)
             if not allowed(hass, user) or books.get(uid) is not book:
                 continue
             before = deepcopy(book)
             pref = items.get(uid)
+            if book.get("keep"):
+                past = book.get("past", [])
+                for trip in book.get("trips", []):
+                    if expired(trip, now):
+                        past.insert(
+                            0,
+                            {
+                                field: trip[field]
+                                for field in (
+                                    "site",
+                                    "day",
+                                    "sport",
+                                    "start",
+                                    "end",
+                                    "initial",
+                                    "score",
+                                )
+                            },
+                        )
+                cutoff = (now.date() - timedelta(days=runtime.retention - 1)).isoformat()
+                book["past"] = [r for r in past if r["day"] >= cutoff][:60]
             book["trips"] = [t for t in book.get("trips", []) if not expired(t, now)]
+            stamp = now.strftime("%Y-%m-%dT%H") + str(
+                [i.get("last") for i in runtime.health.values()]
+            )
+            if book.get("choices") and book.get("stamp") != stamp:
+                activity_history(book, d, now, home, runtime.retention)
+                book["stamp"] = stamp
+            profiles = []
+            for k, name in book.get("active", {}).items():
+                entry = book["profiles"][k][name]
+                rule = entry["rule"]
+                if (
+                    not entry["notify"]
+                    or not pref
+                    or book.get("destinations", {}).get(k, {}).get(name) != pref["phone"]
+                    or k not in d["selected"]
+                    or not available(d, k, rule["sport"])
+                ):
+                    continue
+                rows = matches(d, k, rule, now.date(), home, now.hour * 60 + now.minute)
+                if rows and rows[0]["start"] - rule["travel"] - 30 == now.hour * 60 + now.minute:
+                    key = now.isoformat(timespec="minutes")
+                    sent = book.setdefault("reminded", {})
+                    if sent.get(k) != key:
+                        sent[k] = key
+                        if not quiet(pref.get("plan", {}), now.strftime("%H:%M")):
+                            profiles.append(
+                                (
+                                    k,
+                                    dict(
+                                        title=f"{NAME} · {d['sites'][k]['name']}",
+                                        message=f"{name} · {hhmm(rows[0]['start'])} SAST. Departure in 30 min.",
+                                    ),
+                                )
+                            )
             queue = []
             for k, kind in evaluate_rules(book, d, now, home):
                 async_dispatcher_send(hass, DOMAIN + "_event", k, kind, {})
@@ -225,9 +346,12 @@ async def watch_trips(hass, runtime, now):
                         )
                     title = f"{NAME} · {d['sites'][k]['name']}"
                     message = f"{SPORTS[t['sport']]} · {t['day']} {hhmm(t['start'])} SAST · {body}"
-                    queue.append((t, k, dict(title=title, message=message)))
+                    queue.append((t, k, dict(title=title, message=message, trip=t["id"][-10:])))
             if before != book:
                 store.async_delay_save(lambda: books, 1)
+            for k, payload in profiles:
+                if books.get(uid) is book and items.get(uid) is pref:
+                    await submit(hass, user, pref, payload, k)
             for t, k, payload in queue:
                 if items.get(uid) is pref and t in books.get(uid, {}).get("trips", []):
                     await submit(hass, user, pref, payload, k)
@@ -238,8 +362,13 @@ async def watch_trips(hass, runtime, now):
 @websocket_api.websocket_command(
     {
         vol.Required("type"): DOMAIN + "/dashboard",
-        vol.Optional("action", default="read"): vol.In(("read", "save", "off", "test", "planner")),
+        vol.Optional("action", default="read"): vol.In(
+            ("read", "save", "off", "test", "planner", "mute")
+        ),
         vol.Optional("phone"): str,
+        vol.Optional("actions"): bool,
+        vol.Optional("pause"): vol.In(("hour", "today", "resume")),
+        vol.Optional("site"): str,
         vol.Optional("nickname"): vol.All(str, vol.Length(max=36)),
         vol.Optional("path"): vol.All(str, vol.Length(max=180)),
         vol.Optional("plan"): dict,
@@ -292,6 +421,7 @@ async def handle(hass, connection, msg):
     book_store, books = hass.data[BOOKS]
     book = books.get(user.id, {})
     if msg["action"] == "planner":
+        book = deepcopy(book)
         route = pref.get("phone") if pref.get("phone") in devices else None
         try:
             update_book(
@@ -309,7 +439,27 @@ async def handle(hass, connection, msg):
         book_store.async_delay_save(lambda: books, 1)
         connection.send_result(msg["id"], public_book(book, datetime.now(SAST)))
         return
+    if msg["action"] == "mute":
+        k = msg.get("site")
+        if not pref or k not in rt.selected or "pause" not in msg:
+            connection.send_error(
+                msg["id"], "invalid_choice", "Select a favourite and a saved phone."
+            )
+            return
+        end = datetime.now(SAST).replace(hour=0, minute=0, second=0, microsecond=0) + timedelta(
+            days=1
+        )
+        pref.setdefault("muted", {})[k] = {
+            "today": end.timestamp(),
+            "hour": now + 3600,
+            "resume": 0,
+        }[msg["pause"]]
+        store.async_delay_save(lambda: items, 1)
     if msg["action"] == "off":
+        for profiles in book.get("profiles", {}).values():
+            for profile in profiles.values():
+                profile["notify"] = False
+        book.pop("destinations", None)
         for trip in book.get("trips", []):
             trip.update(alerts=[], route=None)
         book_store.async_delay_save(lambda: books, 1)
@@ -328,22 +478,18 @@ async def handle(hass, connection, msg):
                 msg["id"], "invalid_choice", "Check alert times, activities and limits."
             )
             return
+        enabled = msg.get("events") or any(
+            plan.get(k) for k in ("limits", "turns", "sessions", "daily", "weekend", "tomorrow")
+        )
         if (
             msg.get("phone") not in devices
-            or not (
-                msg.get("events")
-                or any(
-                    plan.get(k)
-                    for k in ("limits", "turns", "sessions", "daily", "weekend", "tomorrow")
-                )
-            )
-            or not beaches
+            or (enabled and not beaches)
             or beaches - set(rt.selected)
         ):
             connection.send_error(
                 msg["id"],
                 "invalid_choice",
-                "Choose your phone, at least one favourite and an event.",
+                "Choose a phone. Select a favourite for beach alerts.",
             )
             return
         history = pref.get("memory", {})
@@ -352,6 +498,9 @@ async def handle(hass, connection, msg):
             history = {"sent": history.get("sent", {})}
         pref = items[user.id] = dict(
             plan=plan,
+            actions=bool(path and msg.get("actions")),
+            outages=pref.get("outages", {}) if old.get("outage") else {},
+            muted=pref.get("muted", {}),
             memory=history,
             log=pref.get("log", []),
             path=path,
@@ -385,13 +534,21 @@ async def handle(hass, connection, msg):
             "watched": pref.get("beaches", []),
             "labels": TRIGGERS,
             "plan": pref.get("plan", {}),
+            "muted": pref.get("muted", {}),
+            "actions": pref.get("actions", False),
         },
     )
 
 
 async def setup(hass):
     books = Store(hass, 1, DOMAIN + ".books")
-    hass.data[BOOKS] = (books, await books.async_load() or {})
+    restored = await books.async_load() or {}
+    changed = False
+    for book in restored.values():
+        changed = migrate_book(book) or changed
+    if changed:
+        await books.async_save(restored)
+    hass.data[BOOKS] = (books, restored)
     store = Store(hass, 1, DOMAIN + ".preferences")
     hass.data[PREFS] = (store, await store.async_load() or {})
     websocket_api.async_register_command(hass, handle)
