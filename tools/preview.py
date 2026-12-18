@@ -86,6 +86,23 @@ def demo(kzn=False, national=False):
     )
     return dict(
         demo=True,
+        samples={
+            k: [
+                dict(date="2026-11-23", flag="Green", count=24),
+                dict(date="2026-11-30", flag="Amber", count=181),
+                dict(date="2026-12-07", flag="Amber", count=142),
+                data["quality"][k],
+            ]
+            for k in selected
+            if not sites[k].get("region")
+        },
+        revisions={
+            k: {
+                "2026-12-17T12:00": {"wind_speed_10m": 3.6, "swell_wave_height": -0.2},
+                "2026-12-17T13:00": {"wind_speed_10m": 4.1, "uv_index": -0.3},
+            }
+            for k in selected
+        },
         phones={"test": "Demo phone"},
         watched=[],
         labels=TRIGGERS,
@@ -147,7 +164,7 @@ def render(data=None):
         .replace("${root}garden-relief.webp", uri("garden-relief.webp", "webp"))
         .replace("${root}icon.png", uri("icon.png", "png"))
         .replace(
-            '<link rel="stylesheet" href="${root}beach.css?v=0.7.2">', "<style>" + css + "</style>"
+            '<link rel="stylesheet" href="${root}beach.css?v=0.8.0">', "<style>" + css + "</style>"
         )
     )
     if (WEB / "shore.json").exists():
@@ -227,7 +244,7 @@ if __name__ == "__main__":
     dest = ROOT / "dist"
     dest.mkdir(exist_ok=True)
     (ROOT / "docs").mkdir(exist_ok=True)
-    f = dest / "Beach-Watch-ZA-0.7.2.html"
+    f = dest / "Beach-Watch-ZA-0.8.0.html"
     f.write_text(
         review_preview(),
         encoding="utf8",

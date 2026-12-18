@@ -12,5 +12,9 @@ def test_shark_changes():
     events = step(["Old", "SHARK sighting", "Sea foam"])
     assert [k for _, k, _ in events] == ["notice", "shark"]
     assert events[1][2]["new_notices"] == ["SHARK sighting"]
-    assert not step(["Sea foam", "SHARK sighting"])
+    removed = step(["Sea foam", "SHARK sighting"])
+    assert [k for _, k, _ in removed] == ["unlisted"]
+    assert removed[0][2]["removed_notices"] == ["Old"]
+    assert not step(["SHARK sighting", "Sea foam"])
+    assert [k for _, k, _ in step([])] == ["unlisted"]
     assert not step([])

@@ -160,3 +160,17 @@ def test_phone_setup(tmp_path):
         assert not test.count() and not save.count()
         assert not errors
         browser.close()
+
+
+def test_opt_in_link_targets_exact_registration():
+    hass, entries, mobile, resolve = setup()
+    devices, details = resolve(lambda e: "notify.personal" if e is entries[2] else False)
+    entry = entries[2]
+    route = devices[entry.entry_id]
+    assert details[entry.entry_id]["links"]
+    path = "/dashboard-coast/0?bw_beach=tableview"
+    asyncio.run(route.deliver(hass, {"message": "notice"}, path))
+    mobile["notify"].async_send_message.assert_awaited_once_with(
+        message="notice", target=[entry.data["webhook_id"]], data={"url": path, "clickAction": path}
+    )
+    hass.services.async_call.assert_not_called()

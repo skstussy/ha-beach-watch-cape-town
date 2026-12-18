@@ -111,6 +111,8 @@ def national_sites():
                 wc=[],
                 source=source,
             )
+            if key == "kings":
+                s["kite"] = "https://www.unplug-kitesurf.com/spots/kings-beach-south-africa"
             if key == "langebaan":
                 s["kite"] = "https://capesports.co.za/kitesurfing/"
     return result

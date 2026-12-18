@@ -1,5 +1,5 @@
-import { buildSessions, sports } from "./activities.js?v=0.7.2";
-import { lightAt, panorama } from "./panorama.js?v=0.7.2";
+import { buildSessions, sports } from "./activities.js?v=0.8.0";
+import { lightAt, panorama } from "./panorama.js?v=0.8.0";
 const root = "/ha_beach_watch_cape_town/",
   city = "https://beachalerts.capetown.gov.za",
   secret = "https://secretcapetown.co.za/cape-town-webcams/",
@@ -295,6 +295,8 @@ class Editor extends HTMLElement {
           start: "Opening beach",
           knots: "Show wind in knots",
           compact: "Compact conditions",
+          travel: "Travel allowance for top match (minutes)",
+          widget: "Favourite beach mini widget",
           layout: "Dashboard layout",
           reduce_motion: "Reduce motion",
           activity: "Opening activity",
@@ -333,6 +335,11 @@ class Editor extends HTMLElement {
         selector: dropdown({ auto: "First favourite", ...dict }),
       },
       { name: "knots", selector: { boolean: {} } },
+      {
+        name: "travel",
+        selector: { number: { min: 0, max: 240, step: 5, mode: "box" } },
+      },
+      { name: "widget", selector: { boolean: {} } },
       { name: "compact", selector: { boolean: {} } },
       {
         name: "layout",
@@ -906,7 +913,7 @@ ${rows.map(({ k, pick: r, reason }, i) => `<button data-a="${r ? "forecast" : "d
       .map((id) => {
         const info = details[id] || {};
         return `<label class="receiver"><input type="radio" name="phone" value="${esc(id)}" ${id === chosen ? "checked" : ""}>
-        <span><b>${esc(info.name || phones[id])}</b>
+        <span><b>${esc((id === phone && this.data.nickname) || info.name || phones[id])}</b>
         <small>${esc(info.model || "Companion App")}${info.added ? " · Added " + esc(info.added) + " SAST" : " · Date unavailable"}</small>
         <small>${id === phone ? "Saved · " : ""}${info.route === "named" ? "Unique phone name" : info.route === "entity" ? "Device notification" : "Direct registration"}</small></span>
         ${info.code ? `<strong>${esc(info.code)}</strong>` : ""}</label>`;
@@ -929,6 +936,13 @@ ${rows.map(({ k, pick: r, reason }, i) => `<button data-a="${r ? "forecast" : "d
     if (!f) return;
     const selected = f.querySelector('input[name="phone"]:checked');
     const detail = this.data.phone_details?.[selected?.value];
+    const link = f.elements.deep;
+    if (link) {
+      link.disabled = detail?.links === false;
+      link.closest("label").nextElementSibling.textContent = link.disabled
+        ? "Tap actions unavailable for this registration. Messages still work."
+        : "Optional · Uses the current dashboard path when saved.";
+    }
     for (const button of f.querySelectorAll(
       'button[data-a="push:test"],button[data-a="push:save"]',
     ))
@@ -956,10 +970,10 @@ ${rows.map(({ k, pick: r, reason }, i) => `<button data-a="${r ? "forecast" : "d
               `<label><input type="checkbox" name="${key}" value="${esc(k)}" ${on.includes(k) ? "checked" : ""}>${esc(v)}</label>`,
           )
           .join("");
-    return `<form class="phoneForm">${this.destinations()}${
+    return `<form class="phoneForm">${this.destinations()}${this.journal()}${
       devices.length
-        ? `<h4>Beaches</h4><p>Choose at least one favourite and an event or reminder. Change alerts start silently. City notices can be delayed. Never rely on these alerts for emergencies.</p><div class="alertChoices">${list("beaches", Object.fromEntries(d.selected.map((k) => [k, d.sites[k].name])), d.phone ? d.watched : [this.slug])}
-</div><h4>Notify me about</h4><div class="alertChoices">${list("events", Object.fromEntries(Object.entries(d.labels).filter(([event]) => d.selected.some((k) => !d.sites[k].region) || !["sample", "notice", "shark"].includes(event))), d.events)}
+        ? `<div class="phoneExtras"><label>Phone nickname<input type="text" name="nickname" maxlength="36" value="${esc(d.nickname)}" placeholder="Optional"></label><label><input type="checkbox" name="deep" ${d.path ? "checked" : ""}> Open this dashboard when tapping alerts</label><small>Optional · Compatible Companion App routes only. Uses the current dashboard path when saved.</small></div><h4>Beaches</h4><p>Choose at least one favourite and an event or reminder. Change alerts start silently. City notices can be delayed. Never rely on these alerts for emergencies.</p><div class="alertChoices">${list("beaches", Object.fromEntries(d.selected.map((k) => [k, d.sites[k].name])), d.phone ? d.watched : [this.slug])}
+</div><h4>Notify me about</h4><div class="alertChoices">${list("events", Object.fromEntries(Object.entries(d.labels).filter(([event]) => d.selected.some((k) => !d.sites[k].region) || !["sample", "notice", "shark", "unlisted", "better", "worse"].includes(event))), d.events)}
 </div><p>Sample and notice alerts cover Cape Town only. Shark notifications match City titles. No live flag feed.</p>${this.alertControls(list)}`
         : ""
     }
@@ -986,7 +1000,13 @@ ${rows.map(({ k, pick: r, reason }, i) => `<button data-a="${r ? "forecast" : "d
         phone: info.get("phone") || "",
         beaches: info.getAll("beaches"),
         events: info.getAll("events"),
-        ...(action === "save" ? { plan: this.readPlan(info) } : {}),
+        ...(action === "save"
+          ? {
+              plan: this.readPlan(info),
+              nickname: info.get("nickname") || "",
+              path: info.get("deep") ? location.pathname : "",
+            }
+          : {}),
       });
       if (user !== this.user) return;
       if (action === "test")
@@ -1012,6 +1032,62 @@ ${rows.map(({ k, pick: r, reason }, i) => `<button data-a="${r ? "forecast" : "d
         );
     }
   }
+
+  get overlayMode() {
+    return this.mapMode && this.mapMode !== "pins";
+  }
+  condition(k) {
+    const d = this.data,
+      r = d.snap?.[k],
+      mode = this.mapMode;
+    if (!r || !mode || mode === "pins") return null;
+    const [value, angle, color] = {
+      wind: [this.wind(r.wind_speed_10m), r.wind_direction_10m, "#79f0d3"],
+      swell: [
+        fmt(r.swell_wave_height, " m"),
+        r.swell_wave_direction,
+        "#85caff",
+      ],
+      water: [fmt(r.sea_surface_temperature, "°C"), null, "#a8ebff"],
+      uv: [fmt(r.uv_index), null, "#ffce86"],
+    }[mode];
+    return {
+      value,
+      angle: Number.isFinite(angle) ? (angle + 180) % 360 : null,
+      color,
+    };
+  }
+  layerMenu() {
+    const mode = this.mapMode || "pins",
+      d = this.data;
+    return `<div class="modelHead"><div class="modelLayers">${Object.entries({
+      pins: "Pins",
+      wind: "Wind",
+      swell: "Swell",
+      water: "Sea °C",
+      uv: "UV",
+    })
+      .map(
+        ([k, n]) =>
+          `<button data-a="model:${k}" aria-pressed="${mode === k}">${n}</button>`,
+      )
+      .join("")}</div>
+    <button class="expandMap" data-a="wideMap">${this.fullMap ? "Exit" : "Full screen"}</button></div>
+    ${
+      mode === "pins"
+        ? ""
+        : `<small class="mapLegend">Forecast favourites · Arrows show where wind or swell is going</small>
+    <div class="modelRail">${
+      d.selected
+        .filter((k) => d.sites[k].region === this.s.region)
+        .map((k) => {
+          const m = this.condition(k);
+          return `<button aria-current="${k === this.slug}" data-a="site:${k}"><small>${esc(d.sites[k].name)}</small><b>${m?.angle != null ? `<span style="transform:rotate(${m.angle}deg)">↑</span>` : ""}${esc(m?.value || "—")}</b></button>`;
+        })
+        .join("") || "<small>No forecast favourites in this region</small>"
+    }</div>`
+    }`;
+  }
   centreBeach() {
     this.centre = project(this.s.lon, this.s.lat);
     this.zoom = 0;
@@ -1020,8 +1096,12 @@ ${rows.map(({ k, pick: r, reason }, i) => `<button data-a="${r ? "forecast" : "d
   }
   mapAction(cmd, v) {
     if (cmd === "layer") {
-      if (this.s.region && v === "wc") {
-        if (this.zoom <= -3 && !this.explicitWC) this.layers.delete("wc");
+      if (v === "wc") {
+        if (
+          ((this.s.region && this.zoom <= -3) || this.overlayMode) &&
+          !this.explicitWC
+        )
+          this.layers.delete("wc");
         this.explicitWC = true;
       }
       this.layers.has(v) ? this.layers.delete(v) : this.layers.add(v);
@@ -1085,15 +1165,21 @@ ${rows.map(({ k, pick: r, reason }, i) => `<button data-a="${r ? "forecast" : "d
       regional = gr && this.zoom <= -3;
     const a = new Set((this.layers ??= new Set(["fav", "alert", "wc"])));
     // Default to a clean regional overview until facilities are requested.
-    if (regional && !this.explicitWC) a.delete("wc");
-    const cardWidth =
-      this.el.clientWidth || this.atlasWidth || this.clientWidth || 360;
+    if ((regional || this.overlayMode) && !this.explicitWC) a.delete("wc");
+    const cardWidth = this.fullMap
+      ? Math.min(window.innerWidth - 12, 1680)
+      : this.el.clientWidth || this.atlasWidth || this.clientWidth || 360;
     const w = Math.max(
       245,
       Math.floor(cardWidth - (cardWidth > 570 ? 40 : 26)),
     );
-    const h =
-      overview && (vertical || (national && this.s.region === "Eastern Cape"))
+    const h = this.fullMap
+      ? clamp(
+          window.innerHeight - (this.overlayMode ? (w < 570 ? 310 : 293) : 210),
+          300,
+          1050,
+        )
+      : overview && (vertical || (national && this.s.region === "Eastern Cape"))
         ? clamp(Math.round(w * 0.77), 365, 540)
         : overview
           ? Math.min(
@@ -1165,7 +1251,7 @@ ${rows.map(({ k, pick: r, reason }, i) => `<button data-a="${r ? "forecast" : "d
               ? d.selected.includes(k)
               : t === "all" || info[t]),
       );
-      if (kind || k === this.slug)
+      if (kind || k === this.slug || this.condition(k))
         points.push({
           ...s,
           k,
@@ -1210,17 +1296,19 @@ ${rows.map(({ k, pick: r, reason }, i) => `<button data-a="${r ? "forecast" : "d
         ? 0
         : p.k === this.slug
           ? 1
-          : p.t === "alert" || (regional && p.t === "fav")
-            ? 2
-            : p.t === "wc"
-              ? 4
-              : 3;
+          : this.condition(p.k)
+            ? 1.5
+            : p.t === "alert" || (regional && p.t === "fav")
+              ? 2
+              : p.t === "wc"
+                ? 4
+                : 3;
     for (const p of points.sort((a, b) => priority(a) - priority(b))) {
       let [x, y] = xy(p.lon, p.lat);
       if (x < 0 || x > w || y < 0 || y > h) continue;
       let g = groups.find((g) => Math.hypot(g.x - x, g.y - y) < 39);
       let leader = "";
-      if (g && this.zoom >= 0) {
+      if (g && (this.zoom >= 0 || this.condition(p.k))) {
         const origin = [x, y];
         const angle = Math.atan2(y - g.y, x - g.x);
         for (const delta of [0, 1, -1, 2, -2, Math.PI]) {
@@ -1285,6 +1373,9 @@ ${rows.map(({ k, pick: r, reason }, i) => `<button data-a="${r ? "forecast" : "d
             name = "";
           if (name.length > (w < 390 ? 23 : 32))
             name = name.slice(0, w < 390 ? 21 : 30) + "…";
+          const m = this.condition(p.k);
+          if (m && n === 1)
+            name = (w > 570 ? p.name.split(" · ")[0] + " · " : "") + m.value;
           const width = name.length * 7.1 + 18;
           let offset =
             name &&
@@ -1307,8 +1398,8 @@ ${rows.map(({ k, pick: r, reason }, i) => `<button data-a="${r ? "forecast" : "d
       <title>${esc(list.map((p) => p.name).join(" · "))}</title>
       ${selected ? `<circle r="25" fill="${colour}" fill-opacity=".2"/><circle r="19" fill="none" stroke="#fff" stroke-width="2"/>` : ""}
       <circle r="20" fill="transparent"/><circle class="centreDot" r="${n > 1 ? 15 : 13}" fill="${colour}" stroke="#052133" stroke-width="2.5"/>
-      ${n > 1 || alert || p.t === "wc" ? `<text class="symbol" y="4">${n > 1 ? n : alert ? "!" : "WC"}</text>` : `<path transform="translate(-9,-9) scale(.75)" d="${icons[p.t === "award" ? "flag" : "coast"]}" stroke="#062339" stroke-width="2.3" stroke-linecap="round" fill="none"/>`}
-      ${offset ? `<g transform="translate(${offset.join(" ")})"><rect x="${-width / 2}" y="-12" height="24" width="${width}" rx="7" fill="#061c2ef5" stroke="${colour}"/><text class="pinLabel" y="4">${esc(name)}</text></g>` : ""}</g>`;
+      ${m && n === 1 && m.angle !== null ? `<g transform="rotate(${m.angle})"><path class="flowArrow" fill="#062338" d="M0-10 8 7 0 4-8 7Z"/></g>${alert ? '<circle cx="11" cy="-11" r="5" fill="#ff845f" stroke="#041c29"/>' : ""}` : n > 1 || alert || p.t === "wc" ? `<text class="symbol" y="4">${n > 1 ? n : alert ? "!" : "WC"}</text>` : `<path transform="translate(-9,-9) scale(.75)" d="${icons[p.t === "award" ? "flag" : "coast"]}" stroke="#062339" stroke-width="2.3" stroke-linecap="round" fill="none"/>`}
+      ${offset ? `<g transform="translate(${offset.join(" ")})"><rect x="${-width / 2}" y="-12" height="24" width="${width}" rx="7" fill="#061c2ef5" stroke="${m?.color || colour}"/><text class="pinLabel" y="4">${esc(name)}</text></g>` : ""}</g>`;
         })
         .join("");
     let base, credit;
@@ -1393,7 +1484,7 @@ ${rows.map(({ k, pick: r, reason }, i) => `<button data-a="${r ? "forecast" : "d
           `<button data-a="layer:${k}" aria-pressed="${a.has(k)}"><i style="--dot:${c}"></i>${v}</button>`,
       )
       .join("")}</div>`;
-    return `<div class="maphead ${regional ? "regionHead" : ""}"><div class="switcher"><button data-a="zoom:reset" aria-pressed="${this.zoom >= -2}">Beach</button><button data-a="zoom:coast" aria-pressed="${this.zoom < -2}">Whole coast</button></div>${regional ? controls : `<small>${visible.length} in view</small>`}</div>
+    return `${this.layerMenu()}<div class="maphead ${regional ? "regionHead" : ""}"><div class="switcher"><button data-a="zoom:reset" aria-pressed="${this.zoom >= -2}">Beach</button><button data-a="zoom:coast" aria-pressed="${this.zoom < -2}">Whole coast</button></div>${regional ? controls : `<small>${visible.length} in view</small>`}</div>
     ${regional ? toggles : ""}
     <div class="sea ${regional ? "wide" : ""} ${overview ? "overview" : ""}"><svg viewBox="0 0 ${w} ${h}" aria-label="${overview ? esc(this.s.region) + " beach map" : "Map around " + esc(this.s.name)}" role="group">${base}${pins}</svg>
     ${regional ? '<span class="north" aria-label="North is up">N<svg viewBox="0 0 18 20"><path fill="#e4fffc" d="M9 1 17 19 9 14 1 19Z"/><path fill="#52cfbf" d="M9 1 17 19 9 14Z"/></svg></span>' : controls}
@@ -1415,7 +1506,7 @@ ${rows.map(({ k, pick: r, reason }, i) => `<button data-a="${r ? "forecast" : "d
     const key = mapKey(this.s);
     if (!maps[key] && !this.streetError && !this.loadingShore) {
       this.loadingShore = true;
-      pendingMaps[key] ??= fetch(root + key + ".json?v=0.7.2")
+      pendingMaps[key] ??= fetch(root + key + ".json?v=0.8.0")
         .then((r) => {
           if (!r.ok) throw Error("Map unavailable");
           return r.json();
@@ -1485,8 +1576,9 @@ class Beach extends Planner {
   constructor() {
     super();
     this.attachShadow({ mode: "open" });
-    this.shadowRoot.innerHTML = `<link rel="stylesheet" href="${root}beach.css?v=0.7.2"><ha-card></ha-card>`;
+    this.shadowRoot.innerHTML = `<link rel="stylesheet" href="${root}beach.css?v=0.8.0"><ha-card></ha-card>`;
     this.el = this.shadowRoot.querySelector("ha-card");
+    this.el.addEventListener("submit", (e) => e.preventDefault());
     this.el.addEventListener("click", (e) =>
       this.click(e.target.closest("[data-a]")?.dataset.a),
     );
@@ -1518,8 +1610,17 @@ class Beach extends Planner {
       if (e.target.matches(".tideScrub")) this.scrubTide();
     });
     this.el.addEventListener("change", (e) => {
-      if (e.target.matches('input[name="phone"]')) this.phoneStatus();
+      if (e.target.matches("[name=savedProfile]"))
+        this.loadProfile(e.target.form);
+      if (e.target.matches('input[name="phone"]')) {
+        const alias = e.target.form.elements.nickname;
+        if (alias)
+          alias.value =
+            e.target.value === this.data.phone ? this.data.nickname || "" : "";
+        this.phoneStatus();
+      }
       if (e.target.matches("select.sport")) {
+        this.tripStart = null;
         this.activeSport = e.target.value;
         this.chosenHour = null;
         this.draw();
@@ -1541,6 +1642,7 @@ class Beach extends Planner {
       "cancel",
       () => {
         this.dialog = null;
+        this.fullMap = false;
         setTimeout(() => this.draw(), 0);
       },
       true,
@@ -1550,18 +1652,23 @@ class Beach extends Planner {
     this.c = c;
     this.centre = null;
     this.activeSport = c.activity;
+    this.duel = null;
+    this.side = false;
     this.chosenHour = null;
     this.outing = null;
     this.quick = false;
     this.mode = null;
     this.next = null;
     this.tab = Object.hasOwn(names, c.tab) ? c.tab : "coast";
+    this.tripStart = null;
     this.slug = c.start;
+    this.lastDeep = null;
+    this.fullMap = false;
     this.expanded = false;
     this.draw();
   }
   getCardSize() {
-    return this.c?.compact ? 4 : 10;
+    return this.c?.widget ? 3 : this.c?.compact ? 4 : 10;
   }
   getGridOptions() {
     return { columns: "full", rows: "auto", min_columns: 6 };
@@ -1606,7 +1713,27 @@ class Beach extends Planner {
       this.fetchData();
     }
   }
+  followLink = () => {
+    const key = new URLSearchParams(location.search).get("bw_beach");
+    if (!key) {
+      this.lastDeep = null;
+      return;
+    }
+    if (
+      this.data?.selected.includes(key) &&
+      this.lastDeep !== key &&
+      !this.dialog
+    ) {
+      this.lastDeep = key;
+      this.slug = key;
+      this.tab = "coast";
+      this.expanded = true;
+      this.draw();
+    }
+  };
   connectedCallback() {
+    window.addEventListener("location-changed", this.followLink);
+    window.addEventListener("popstate", this.followLink);
     this.resize ??= new ResizeObserver((entries) => {
       let width = entries[0].contentRect.width;
       if (width !== this.atlasWidth) {
@@ -1621,6 +1748,10 @@ class Beach extends Planner {
     if (this.key) this.fetchData();
   }
   disconnectedCallback() {
+    window.removeEventListener("location-changed", this.followLink);
+    window.removeEventListener("popstate", this.followLink);
+    clearTimeout(this.loadingTimer);
+    this.loadingTimer = null;
     this.resize?.disconnect();
     document.removeEventListener("visibilitychange", this.tickClock);
     window.removeEventListener("pageshow", this.tickClock);
@@ -1641,6 +1772,7 @@ class Beach extends Planner {
       if (this.key === key && user === this.user) {
         this.data = d;
         this.error = null;
+        this.followLink();
       }
     } catch (e) {
       this.data = null;
@@ -1661,6 +1793,7 @@ class Beach extends Planner {
   }
   choose(s) {
     if (!Object.hasOwn(this.data.sites, s)) return;
+    this.tripStart = null;
     this.streetError = false;
     this.slug = s;
     this.chosenHour = null;
@@ -1679,6 +1812,38 @@ class Beach extends Planner {
     if (cmd === "compare") {
       this.quick = v === "quick";
       this.weekView = v === "week";
+      this.side = v === "side";
+    }
+    if (cmd === "model") {
+      this.mapMode = v;
+      this.cluster = null;
+      if (this.pin?.startsWith("wc-") && !this.explicitWC) this.pin = this.slug;
+    }
+    if (cmd === "wideMap") this.fullMap = !this.fullMap;
+    if (cmd === "duel")
+      this.duel = this.duel.includes(v)
+        ? this.duel.filter((k) => k !== v)
+        : [...this.duel, v].slice(0, 3);
+    if (
+      [
+        "weekPick",
+        "pickSession",
+        "tab",
+        "sessionDay",
+        "site",
+        "goPlan",
+      ].includes(cmd)
+    )
+      this.tripStart = null;
+    if (cmd === "goPlan") {
+      this.tripStart = this.readyAt();
+      const [, , sport, offset, h] = a.split(":");
+      this.slug = v;
+      this.activeSport = sport;
+      this.outing = +offset;
+      this.chosenHour = +h;
+      this.tab = "activities";
+      this.expanded = true;
     }
     if (cmd === "metric") this.metric = v;
     if (cmd === "weekPick") {
@@ -1794,7 +1959,7 @@ class Beach extends Planner {
       document.hidden ||
       !this.data ||
       this.data.demo ||
-      !this.el.querySelector(".hero, .turns")
+      !this.el.querySelector(".hero, .turns, .mini, .sessionTicker")
     )
       return;
     // Align each tick to the wall clock, including after a delayed callback.
@@ -1805,6 +1970,12 @@ class Beach extends Planner {
     this.scheduleClock();
     if (this.minuteTimer === undefined) return;
     const now = this.now;
+    const countdown = this.el.querySelector(".sessionTicker");
+    if (countdown) countdown.textContent = this.countdown();
+    const mini = this.el.querySelector(".mini small:last-child");
+    if (mini) mini.textContent = this.tideReading(now).join(" · ");
+    const pick = this.el.querySelector(".pickCard");
+    if (pick && !pick.matches(":focus")) pick.outerHTML = this.picks();
     const hero = this.el.querySelector(".hero");
     if (hero) {
       const day = now.slice(0, 10);
@@ -2070,6 +2241,19 @@ ${ext(secret, "Full guide · Secret Cape Town", "row")}`
     if (!this.c || !this.h) return;
     let d = this.data;
     if (!d) {
+      this.started ??= Date.now();
+      if (
+        !this.error &&
+        this.h.connected !== false &&
+        Date.now() - this.started < 90000
+      ) {
+        this.el.innerHTML = `<main><div class="boot" role="status">${icon("coast", 36)}<b>Beach Watch ZA</b><small>Waiting for Home Assistant and your beaches…</small></div>${this.sos()}</main>`;
+        this.loadingTimer ??= setTimeout(() => {
+          this.loadingTimer = null;
+          if (this.isConnected && !this.data) this.draw();
+        }, 90000);
+        return;
+      }
       this.el.innerHTML = `<main><b>Beach Watch ZA</b><p>${esc(this.error || (this.key ? "Loading…" : "Check the integration and connection"))}</p>${this.key && this.error ? '<button data-a="retry">Retry</button>' : ""}${this.sos()}</main>`;
       return;
     }
@@ -2079,6 +2263,9 @@ ${ext(secret, "Full guide · Secret Cape Town", "row")}`
         !["guide", "cams", "atlas"].includes(this.tab))
     )
       this.slug = d.selected[0];
+    this.started = null;
+    clearTimeout(this.loadingTimer);
+    this.loadingTimer = null;
     const select = (keys) =>
       keys
         .map(
@@ -2088,7 +2275,12 @@ ${ext(secret, "Full guide · Secret Cape Town", "row")}`
         .join("");
     this.el.dataset.layout = this.c.layout || "auto";
     this.el.classList.toggle("still", !!this.c.reduce_motion);
-    const compact = this.c.compact && !this.expanded;
+    const compact = (this.c.compact || this.c.widget) && !this.expanded;
+    if (this.c.widget && compact) {
+      this.el.innerHTML = `<div class="mini"><button data-a="tab:coast"><span class="tag">${icon("star", 14)} ${esc(this.s.name)}</span><b>${fmt(this.r.sea_surface_temperature, "°C")} sea</b><small>${this.wind(this.r.wind_speed_10m)} wind · ${fmt(this.r.swell_wave_height, " m")} swell</small><small>${this.tideReading(this.now).map(esc).join(" · ")}</small></button></div><main>${this.advice()}</main>`;
+      this.scheduleClock();
+      return;
+    }
     const position = d.selected.indexOf(this.slug);
     const step = (delta, label) =>
       `<button data-a="site:${d.selected[(position + delta + d.selected.length) % d.selected.length]}" aria-label="${label} favourite">${icon("arrow", 17)}</button>`;
@@ -2146,6 +2338,11 @@ ${
           "</div>" +
           '<div class="coastUpdates">' +
           this.advice() +
+          this.picks() +
+          '<div class="insights">' +
+          this.changesPanel() +
+          this.waterLog() +
+          "</div>" +
           "</div>" +
           this.rose() +
           "</div>") +
@@ -2164,9 +2361,17 @@ ${
             .join("")}`)
     : this[this.tab]()
 }
-${!compact && this.c.compact ? '<button data-a="compact">Collapse</button>' : ""}</main>
+${!compact && (this.c.compact || this.c.widget) ? '<button data-a="compact">Collapse</button>' : ""}</main>
 <footer>${this.s.region ? ext(this.s.source, esc(this.s.region) + " · Area guide") : ext(city, "City of Cape Town")} · ${ext(meteo, "Open-Meteo")} · ${ext("https://doi.org/10.48670/moi-00016", "Copernicus Marine")}<br>ECMWF · NOAA · DWD · Forecasts in SAST</footer>
 ${this.dialog ? `<dialog aria-label="${this.dialog === "prefs" ? "Activity preferences" : this.dialog === "bell" ? "Phone alerts" : this.dialog === "sos" ? "Emergency contacts" : "Data sources"}"><div class="line"><b>${this.dialog === "prefs" ? "Activity preferences" : this.dialog === "bell" ? "Phone alerts" : this.dialog === "sos" ? "Sea rescue" : "Data sources"}</b><button data-a="close" aria-label="Close">${icon("close")}</button></div>${this.dialog === "prefs" ? this.preferences() : this.dialog === "bell" ? this.bell() : this.dialog === "sos" ? this.sos() : this.status()}</dialog>` : ""}`;
+    if (this.fullMap && this.tab === "atlas" && !this.dialog) {
+      const overlay = document.createElement("dialog");
+      overlay.className = "maxMap";
+      overlay.setAttribute("aria-label", "Beach map");
+      overlay.append(this.el.querySelector("main"));
+      overlay.querySelector(".expandMap").setAttribute("autofocus", "");
+      this.el.append(overlay);
+    } else this.fullMap = false;
     this.scrubTide();
     this.scrubCompare(this.compareHour || 0);
     this.scheduleClock();

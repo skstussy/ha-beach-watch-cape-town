@@ -7,23 +7,25 @@
 
 # Beach Watch ZA
 
-**Beach Watch ZA v0.7.2** covers 160 selected coastal locations across South Africa’s four coastal provinces. Compare conditions, choose an activity and find a daylight window across your favourite beaches. Check tide estimates, read City notices, find a nearby toilet and open a webcam from one Home Assistant card. **No YAML, API keys or paid plans** for personal, non-commercial use.
+**Beach Watch ZA v0.8.0** covers 160 selected coastal locations across South Africa’s four coastal provinces. Compare conditions, choose an activity and find a daylight window across your favourite beaches. Check tide estimates, read City notices, find a nearby toilet and open a webcam from one Home Assistant card. **No YAML, API keys or paid plans** for personal, non-commercial use.
 
 [User manual](docs/MANUAL.md) · [Sources and limitations](docs/SOURCES.md) · [Releases](https://github.com/skstussy/ha-beach-watch-cape-town/releases)
 
-<p align="center"><img width="47%" src="docs/coast.png" alt="Today at Big Bay with 12-hour trends and a countdown to high tide"> <img width="47%" src="docs/night.png" alt="Evening forecast at Big Bay with the next tide after midnight"></p>
+<p align="center"><img width="47%" src="docs/today-080.png" alt="Today at Big Bay with 12-hour trends and a countdown to high tide"> <img width="47%" src="docs/night.png" alt="Evening forecast at Big Bay with the next tide after midnight"></p>
 
 *Screenshots and the offline demo use fictional conditions. Webcam, map, phone and source links open real external destinations.*
 
-## New in 0.7.2
+## New in 0.8.0
 
-The phone picker displays **Date unavailable** for registrations with missing dates or a January 1970 placeholder. Dated entries appear first. Existing registration codes and saved alerts are unchanged.
+**Plan your next visit.** Today ranks your favourite beaches for the selected activity and your saved filters. Add a travel allowance to see when to leave. Compare three beaches in Planner or put a small favourite beach widget on your home dashboard.
 
-## New in 0.7.1
+**Explore the coast.** Switch between wind, swell, sea temperature and UV in a full-screen map. Open Forecast changes to compare the same hours across updates. Water history collects dated Cape Town samples on your Home Assistant.
 
-**Phones with the same name** can now be selected individually when Home Assistant can address them directly. Open the bell, compare models and registration dates, and select a phone. Press **Test** and check that the six-character code appears on the intended phone before saving. Unavailable registrations have troubleshooting guidance. The card never sends a test automatically.
+**Stay informed.** The notification centre shows your saved phone and recent submissions. Opt into a Friday briefing, a better forecast tomorrow, a session losing points, changes in City water ratings or notices leaving the board. Existing subscriptions keep their settings.
 
-[Phone setup and duplicate names](docs/MANUAL.md#when-phones-share-a-name) · [Preview the new setup screen](docs/phone-alerts.png)
+<p align="center"><img width="64%" src="docs/map-conditions.png" alt="Cape Town wind arrows and favourite forecasts"><img width="31%" src="docs/side-by-side.png" alt="Three favourite beaches compared on a phone"></p>
+
+[Get started with v0.8.0](docs/MANUAL.md#plan-a-visit) · [Phone setup](docs/MANUAL.md#when-phones-share-a-name) · [View the mini widget](docs/mini.png)
 
 ## Planning and forecasts
 
@@ -63,7 +65,7 @@ Each regional overview fits the dashboard width. Filter the map to your favourit
 
 ## Try the interactive demo
 
-[Download the v0.7.2 demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/0.7.2/Beach-Watch-ZA-0.7.2.html) and open the HTML file in your browser. Try **Day**, **Night** and **Overcast night** above the card. The demo uses fictional forecasts with one favourite in each of eight regions. Choose **Explore → Whole coast → All sites** to see all the locations in your region. Switch beaches from the picker at the top.
+[Download the v0.8.0 demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/0.8.0/Beach-Watch-ZA-0.8.0.html) and open the HTML file in your browser. Try **Day**, **Night** and **Overcast night** above the card. The demo uses fictional forecasts with one favourite in each of eight regions. Choose **Explore → Whole coast → All sites** to see all the locations in your region. Switch beaches from the picker at the top.
 
 Outside Cape Town, check local sources for water quality, flags and restrictions. The guide links to the eThekwini water results for Durban beaches.
 

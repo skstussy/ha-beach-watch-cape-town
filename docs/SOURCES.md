@@ -69,6 +69,16 @@ The following sources were reviewed on 17 December 2026. These reference notes a
 
 Home Assistant stores opt-in preferences locally by user ID, including the selected phone entry, beaches and event keys. The card offers only uniquely matched mobile notification services registered to that user. Delivery rechecks access and uses Home Assistant's existing Companion App notification service. Messages can include beach names, City notice titles and forecast readings. Your phone's notification settings and push service apply. Switching alerts off clears the saved selection.
 
+### Local history and preferences
+
+The integration keeps up to 24 sample dates per Cape Town site in Home Assistant storage. It compares the current and previous successful weather and marine batches in memory. Only favourites receive dashboard history. These features reuse the four existing responses. There is no historical backfill or request to a routing service.
+
+Activity profile names, equipment notes and per-activity filters live in browser storage scoped by HA user. When you enable alerts, the saved phone nickname, optional local dashboard path, subscribed settings and the last 30 automatic submission records are private to your HA user in the dashboard. Turning off alerts clears those records. Test sends are excluded. A successful submission does not establish receipt.
+
+[Companion App tap actions](https://companion.home-assistant.io/docs/notifications/notifications-basic/) use a relative dashboard path. The integration uses a unique mobile action or a specific loaded registration belonging to the authorised account where supported. It never targets a shared phone name. The standard notify entity still handles messages without a tap action when available.
+
+[Unplug’s Kings Beach guide](https://www.unplug-kitesurf.com/spots/kings-beach-south-africa) supports including this Gqeberha beach in wind sport forecast comparisons. Verify local access, site restrictions and conditions. The point on the map does not mark a launch.
+
 ## Offline street map
 
 Street geometry, paths, land, beaches, parks and water in `www/shore.json`, `www/garden.json`, `www/kzn.json` and `www/national.json`, coastal and toilet points in `garden.json`, `kzn.json` and `national.json` and shoreline estimates in `facing.json` are derived from [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright), distributed under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The derived database is included in full in the release. The MIT code licence does not cover this data. The City sampling sites and toilets are separate overlays. Data was extracted from [Geofabrik South Africa](https://download.geofabrik.de/africa/south-africa.html) on 17 December 2026.

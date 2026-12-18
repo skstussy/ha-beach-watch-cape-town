@@ -48,7 +48,10 @@
       "uv": "UV index reaches 6",
       "sample": "New City water sample",
       "notice": "New City coastal notice",
-      "shark": "Shark-related City notice"
+      "shark": "Shark-related City notice",
+      "worse": "City sample rating worsens",
+      "better": "City sample rating improves",
+      "unlisted": "City notice no longer listed"
     }
   }
 }

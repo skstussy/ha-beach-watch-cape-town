@@ -15,9 +15,17 @@ class Destination:
     address: str = field(repr=False)
     sender: object = field(default=None, repr=False)
 
-    async def deliver(self, hass, data):
+    link_route: object = field(default=None, repr=False)
+
+    async def deliver(self, hass, data, url=None):
         if not self.address:
             raise ValueError("Missing Companion App destination")
+        if url and self.kind == "entity" and self.link_route:
+            # Entity actions only accept title and message. Use only the same
+            # authorised registration for opt-in tap actions, never a shared name.
+            return await self.link_route.deliver(hass, data, url)
+        if url and self.kind != "entity":
+            data = dict(data, data={"url": url, "clickAction": url})
         if self.kind == "entity":
             await hass.services.async_call(
                 "notify", "send_message", dict(data, entity_id=self.address), blocking=True
@@ -88,7 +96,7 @@ def directory(hass, user, slugify, entity_for):
         dest = None
         entity = entity_for(entry)
         if entity:
-            dest = Destination("entity", entity)
+            dest = Destination("entity", entity, link_route=_registration(hass, entry))
         elif entity is None:
             if not duplicate and hass.services.has_service("notify", service):
                 dest = Destination("named", service)
@@ -104,6 +112,7 @@ def directory(hass, user, slugify, entity_for):
             model=entry.data.get("model") or entry.data.get("os_name") or "Companion App",
             added=added.strftime("%d %b %Y · %H:%M") if added else None,
             code=eid[-6:].upper(),
+            links=bool(dest and (dest.kind != "entity" or dest.link_route)),
             duplicate=duplicate,
             route=dest.kind if dest else "unavailable",
         )

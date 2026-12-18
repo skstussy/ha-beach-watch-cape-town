@@ -104,7 +104,20 @@ async def test_install(hass, hass_ws_client, hass_admin_user):
         feed.async_set_updated_data([row])
         await hass.async_block_till_done(wait_background_tasks=True)
         assert len(received) == 2 and "Shark sighting" in received[-1]["message"]
-        assert await request(6, "off")
+        await client.send_json({"type": DOMAIN + "/dashboard", "id": 6})
+        saved = (await client.receive_json())["result"]
+        assert saved["log"][0]["status"] == "Submitted"
+        assert saved["samples"]["tableview"][0]["flag"] == "Green"
+        assert saved["phone"] == phone.entry_id
+        assert not await request(
+            7,
+            "save",
+            phone=phone.entry_id,
+            beaches=["tableview"],
+            events=["notice"],
+            path="//outside.example",
+        )
+        assert await request(8, "off")
         feed.async_set_updated_data([dict(row, title="New notice")])
         await hass.async_block_till_done(wait_background_tasks=True)
         assert len(received) == 2
@@ -113,8 +126,8 @@ async def test_install(hass, hass_ws_client, hass_admin_user):
         rt = entry.runtime_data
         now = datetime.now(SAST).replace(hour=6, minute=45)
         daily = dict(phone=phone.entry_id, events=[], beaches=["tableview"])
-        assert not await request(7, "save", **daily, plan={"daily": "26:00"})
-        assert await request(8, "save", **daily, plan={"daily": "06:45"})
+        assert not await request(9, "save", **daily, plan={"daily": "26:00"})
+        assert await request(10, "save", **daily, plan={"daily": "06:45"})
         revision = rt.revision
         with patch.object(
             rt.client, "read", side_effect=AssertionError("unexpected provider request")
@@ -123,7 +136,7 @@ async def test_install(hass, hass_ws_client, hass_admin_user):
             await scheduled(hass, rt, now)
         assert rt.revision == revision
         assert len(received) == 3 and "Daily outlook" in received[-1]["title"]
-        assert await request(9, "off")
+        assert await request(11, "off")
         await scheduled(hass, rt, now)
         assert len(received) == 3
         registry = dr.async_get(hass)

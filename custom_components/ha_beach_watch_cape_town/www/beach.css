@@ -2408,3 +2408,530 @@ ha-card.still *::after {
   transition: none !important;
   animation: none !important;
 }
+
+/* Coastal planner · presentation and local controls */
+ha-card {
+  background: linear-gradient(162deg, #0d2e41 0, #081c2b 480px, #061827);
+  box-shadow: 0 12px 36px #00141e35;
+}
+header {
+  background: linear-gradient(110deg, #123b50, #0b2438);
+  border-bottom: 1px solid #ffffff12;
+}
+header strong {
+  letter-spacing: -0.02em;
+}
+nav {
+  background: #071a29;
+}
+nav button[aria-pressed="true"] {
+  background: linear-gradient(0deg, #14505c85, transparent);
+  color: var(--teal);
+}
+.hero,
+.sessionHero,
+.sea,
+.instrument {
+  box-shadow: 0 8px 18px #0002;
+}
+.hero {
+  animation: reveal 0.52s ease both;
+}
+@keyframes reveal {
+  from {
+    opacity: 0.55;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.pickCard,
+.mini,
+.boot {
+  background:
+    radial-gradient(ellipse at 95% 20%, #1b6268aa, transparent 60%),
+    linear-gradient(120deg, #154254, #0e283d);
+  border: 1px solid #347277;
+  border-radius: 18px;
+  padding: clamp(14px, 2.4cqw, 24px);
+  overflow: hidden;
+}
+.pickCard {
+  position: relative;
+  width: 100%;
+  text-align: left;
+  justify-content: space-between;
+  margin: 12px 0;
+  isolation: isolate;
+  gap: 16px;
+}
+.pickCard:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: repeating-radial-gradient(
+    ellipse at 90% 125%,
+    transparent 0 14px,
+    #80f8ee14 15px 16px,
+    transparent 17px 25px
+  );
+  mask-image: linear-gradient(90deg, transparent 12%, black);
+}
+.pickCard:hover {
+  border-color: var(--teal);
+  background-color: #12566a;
+}
+.pickCard b,
+.pickHours,
+.mini b {
+  display: block;
+  font-size: clamp(17px, 2.7cqw, 23px);
+  letter-spacing: -0.025em;
+}
+.pickHours {
+  color: #8affef;
+  font-weight: 700;
+  font-size: clamp(20px, 3cqw, 30px);
+  margin-bottom: 4px;
+}
+.pickHours em {
+  font: 600 11px system-ui;
+  letter-spacing: 0.08em;
+}
+.pickCard small,
+.mini small {
+  color: #d2e7eb;
+}
+.fitRing {
+  flex: none;
+  width: clamp(76px, 13cqw, 104px);
+  aspect-ratio: 1;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  border-radius: 50%;
+  background:
+    radial-gradient(closest-side, #0a2839 85%, transparent 87%),
+    conic-gradient(#74f2dc var(--fit), #b0dddf26 0);
+  box-shadow: 0 0 30px #51ead720;
+}
+.fitRing strong {
+  font-size: clamp(22px, 4cqw, 32px);
+  line-height: 1.15;
+}
+.fitRing small {
+  font-size: 11px;
+}
+.insights,
+.profileBox,
+.gearRow,
+.modelLayers,
+.duelRow {
+  display: grid;
+  gap: 10px;
+}
+.insights {
+  grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
+  align-items: start;
+  margin: 12px 0;
+}
+.insight,
+.duel,
+.phoneExtras,
+.profileBox {
+  border: 1px solid var(--edge);
+  background: #0c2537;
+  border-radius: 14px;
+  padding: 14px;
+}
+.insight summary {
+  cursor: pointer;
+  color: #eefbff;
+  font-size: 14px;
+  font-weight: 650;
+}
+.insight summary small {
+  margin-top: 3px;
+}
+.samples {
+  display: flex;
+  gap: 4px;
+  margin-top: 10px;
+}
+.sampleMark {
+  display: block;
+  width: 12px;
+  height: 7px;
+  border-radius: 4px;
+  background: #a2b5c6;
+}
+.samples .sampleMark {
+  flex: 1;
+  max-width: 38px;
+}
+.sampleMark[data-rating="Green"] {
+  background: #64e4bd;
+}
+.sampleMark[data-rating="Red"] {
+  background: #ff8682;
+}
+.sampleMark[data-rating="Amber"] {
+  background: #ffce80;
+}
+.record,
+.journal article {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 0;
+  border-top: 1px solid var(--edge);
+  font-size: 13px;
+}
+.record time {
+  flex-basis: 100%;
+  color: var(--muted);
+}
+.record b,
+.journal b,
+.sessionTicker {
+  color: var(--teal);
+}
+.journal article {
+  display: grid;
+  overflow-wrap: anywhere;
+  gap: 4px;
+}
+.journal p {
+  white-space: pre-line;
+  margin: 4px 0;
+}
+.phoneExtras,
+.journal {
+  margin: 10px 0;
+}
+.phoneExtras label,
+.gearRow label,
+.profileBox label {
+  display: block;
+  font-size: 13px;
+  color: #cde7f0;
+}
+.phoneExtras label + label {
+  display: flex;
+  align-items: center;
+  margin: 10px 0;
+}
+.gearRow {
+  grid-template-columns: 2fr 1fr 1fr;
+  margin: 10px 0;
+}
+.profileBox {
+  grid-template-columns: 1fr 1fr;
+}
+.profileBox small {
+  grid-column: 1/-1;
+}
+.phoneExtras input[type="text"],
+.gearRow input,
+.profileBox :is(input, select) {
+  display: block;
+  padding: 10px;
+  border-radius: 9px;
+  background: #071b29;
+  border: 1px solid #426173;
+  color: #fff;
+  width: 100%;
+  font: inherit;
+  margin-top: 5px;
+}
+.duel {
+  padding: 0;
+  overflow: hidden;
+  margin-top: 12px;
+}
+.duelRow {
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: 4px;
+  text-align: center;
+  padding: 11px;
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+.duelRow small {
+  grid-column: 1/-1;
+  color: #9dc1d2;
+}
+.duelRow:nth-child(odd) {
+  background: #133249;
+}
+.duelRow button {
+  color: var(--teal);
+  font-weight: 700;
+  padding: 6px;
+}
+.duelRow span + span {
+  border-left: 1px solid #ffffff17;
+}
+.layers button:disabled {
+  opacity: 0.55;
+}
+.modelHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 10px 0;
+}
+.modelLayers {
+  grid-template-columns: repeat(5, 1fr);
+  padding: 4px;
+  background: #051926;
+  border-radius: 13px;
+  gap: 3px;
+}
+.modelLayers button,
+.expandMap {
+  font-size: 13px;
+  font-weight: 650;
+  min-height: 39px;
+  padding: 7px 12px;
+}
+.modelLayers button[aria-pressed="true"] {
+  color: #062635;
+  background: #75e6d8;
+}
+.expandMap {
+  border: 1px solid #3a5b70;
+  color: var(--teal);
+}
+.modelRail {
+  display: flex;
+  gap: 8px;
+  overflow: auto;
+  padding: 8px 0;
+}
+.modelRail button {
+  flex: none;
+  display: grid;
+  justify-items: start;
+  gap: 3px;
+  border: 1px solid var(--edge);
+  background: var(--plate);
+}
+.modelRail button[aria-current="true"] {
+  border-color: var(--teal);
+}
+.modelRail span {
+  display: inline-block;
+  color: #8ffaea;
+  margin-right: 6px;
+}
+.flowArrow {
+  animation: flow 2.8s ease-in-out infinite;
+}
+@keyframes flow {
+  50% {
+    transform: translateY(-2px);
+  }
+}
+dialog.maxMap {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: 100vw;
+  max-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: #071c2b;
+  color: var(--text);
+  overflow: auto;
+  container-type: inline-size;
+}
+.maxMap main {
+  width: min(100%, 1680px);
+  margin: auto;
+  padding: 8px 16px;
+}
+.maxMap .modelHead {
+  position: sticky;
+  top: 0;
+  background: #071c2b;
+  z-index: 5;
+  padding: 6px 0;
+}
+.mini {
+  margin: 12px;
+  background:
+    linear-gradient(100deg, #042338 4%, #062638db 43%, #07374b36),
+    url("coast.svg") center/cover;
+}
+.mini button {
+  display: block;
+  text-align: left;
+  width: 100%;
+}
+.mini .tag {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.mini b {
+  font-size: 26px;
+}
+.mini + main {
+  padding-top: 0;
+}
+.boot {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 40px 16px;
+}
+.boot svg {
+  color: #8cf3df;
+  animation: flow 2s ease infinite;
+}
+@container (min-width:800px) {
+  .coastUpdates {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 14px;
+    align-items: center;
+    padding: 12px 0;
+  }
+  .coastUpdates > .pickCard {
+    grid-column: 1;
+    grid-row: 1/4;
+    align-self: stretch;
+    margin: 0;
+  }
+  .coastUpdates > .strip,
+  .coastUpdates > .fine {
+    grid-column: 2;
+    margin: 0;
+  }
+  .coastUpdates > .insights {
+    grid-column: 1/-1;
+    margin: 4px 0;
+  }
+}
+@container (max-width:570px) {
+  .subtabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .modelLayers {
+    width: 100%;
+  }
+  .modelLayers button {
+    padding: 5px 1px;
+    font-size: 12px;
+  }
+  .expandMap {
+    margin-left: auto;
+  }
+  .duelRow {
+    font-size: 12px;
+    padding: 9px 4px;
+  }
+  .pickCard {
+    gap: 6px;
+  }
+  .profileBox {
+    grid-template-columns: 1fr;
+  }
+  nav button {
+    min-height: 52px;
+  }
+}
+@container (max-width:395px) {
+  nav button {
+    font-size: 10px;
+  }
+  .maxMap main {
+    padding: 6px;
+  }
+}
+.still :is(.hero, .flowArrow, .boot svg) {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero,
+  .flowArrow,
+  .boot svg {
+    animation: none;
+  }
+}
+
+.insight summary {
+  border: 0;
+  padding: 0;
+  flex-wrap: wrap;
+  gap: 5px 10px;
+}
+.insight summary:after {
+  content: "+";
+  color: var(--teal);
+  font: 500 19px system-ui;
+}
+.insight[open] summary:after {
+  content: "−";
+}
+.insight[open] summary small {
+  visibility: visible;
+}
+.insight .samples {
+  order: 3;
+  flex-basis: 100%;
+  margin: 5px 0 0;
+}
+.insight .record time {
+  font-weight: 600;
+}
+.insight .record {
+  overflow-wrap: anywhere;
+}
+.advanced details summary,
+.preferences details summary {
+  color: var(--teal);
+}
+.modelRail button b {
+  display: flex;
+  align-items: center;
+}
+.modelRail button b span {
+  font-size: 17px;
+  line-height: 1;
+}
+.maxMap .picker {
+  padding-top: 0;
+}
+@container (max-width:570px) {
+  .modelHead {
+    flex-wrap: nowrap;
+  }
+  .modelLayers {
+    flex: 1;
+    display: flex;
+  }
+  .modelLayers button {
+    flex: auto;
+    font-size: 11px;
+  }
+  .expandMap {
+    font-size: 11px;
+    padding: 6px;
+    max-width: 56px;
+  }
+  .dialog .insight small {
+    margin-left: 0;
+  }
+}

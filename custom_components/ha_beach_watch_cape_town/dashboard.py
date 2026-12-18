@@ -1,6 +1,7 @@
 """Private, opt-in Companion App delivery. The card never supplies notification text."""
 
 import logging
+import re
 from copy import deepcopy
 from datetime import UTC, datetime
 
@@ -58,7 +59,15 @@ def allowed(hass, user):
 
 def message(site, kind, row):
     title = f"{NAME} · {site}"
-    if kind in ("notice", "shark"):
+    if kind == "unlisted":
+        body = (
+            "No longer listed by the City · "
+            + " / ".join(row["removed_notices"])[:320]
+            + ". Check current advice. Removal does not confirm resolution."
+        )
+    elif kind in ("better", "worse"):
+        body = f"City sample · {row['sample_date']} · {row['previous_sample']} → {row['sample']}. Dated result only."
+    elif kind in ("notice", "shark"):
         body = (
             "City notice · "
             + " / ".join(row["new_notices"])[:320]
@@ -75,6 +84,32 @@ def message(site, kind, row):
         if kind == "sample":
             body += f" · {row['sample_date']} · {row.get('sample') or 'Unrated'}"
     return {"title": title, "message": body}
+
+
+async def submit(hass, user, pref, payload, slug):
+    store, items = hass.data[PREFS]
+    phone = phones(hass, user)[0].get(pref["phone"])
+    status = "Phone unavailable"
+    if phone:
+        path = pref.get("path")
+        url = (path + "?bw_beach=" + slug if slug else path) if path else None
+        try:
+            await phone.deliver(hass, payload, url)
+            status = "Submitted"
+        except (HomeAssistantError, TimeoutError, KeyError, ValueError):
+            status = "Failed"
+            _LOGGER.warning("Companion notification failed")
+    if items.get(user.id) is pref:
+        event = dict(
+            at=datetime.now(SAST).isoformat(timespec="minutes"),
+            status=status,
+            code=pref["phone"][-6:].upper(),
+            title=payload["title"],
+            body=payload["message"][:500],
+            site=slug,
+        )
+        pref["log"] = [event, *pref.get("log", [])[:29]]
+        store.async_delay_save(lambda: items, 1)
 
 
 async def send(hass, runtime, events):
@@ -97,13 +132,12 @@ async def send(hass, runtime, events):
                 continue
             if kind == "shark" and "notice" in pref["events"]:
                 continue
-            phone = phones(hass, user)[0].get(pref["phone"])
-            if not phone:
+            if kind == "sample" and any(
+                site == slug and event in ("better", "worse") and event in pref["events"]
+                for site, event, _ in events
+            ):
                 continue
-            try:
-                await phone.deliver(hass, message(runtime.sites[slug]["name"], kind, row))
-            except (HomeAssistantError, TimeoutError, KeyError, ValueError):
-                _LOGGER.warning("Companion notification failed")
+            await submit(hass, user, pref, message(runtime.sites[slug]["name"], kind, row), slug)
 
 
 async def scheduled(hass, runtime, now):
@@ -125,13 +159,17 @@ async def scheduled(hass, runtime, now):
         if before != pref.get("memory"):
             store.async_delay_save(lambda: items, 1)
         for title, body in messages:
-            phone = phones(hass, user)[0].get(pref["phone"])
-            if items.get(uid) is not pref or not phone:
+            if items.get(uid) is not pref:
                 break
-            try:
-                await phone.deliver(hass, {"title": f"{NAME} · {title}", "message": body})
-            except (HomeAssistantError, TimeoutError, KeyError, ValueError):
-                _LOGGER.warning("Companion notification failed")
+            slug = next(
+                (
+                    k
+                    for k in runtime.selected
+                    if runtime.sites[k]["name"] == title and k in pref["beaches"]
+                ),
+                None,
+            )
+            await submit(hass, user, pref, {"title": f"{NAME} · {title}", "message": body}, slug)
 
 
 @websocket_api.websocket_command(
@@ -139,6 +177,8 @@ async def scheduled(hass, runtime, now):
         vol.Required("type"): DOMAIN + "/dashboard",
         vol.Optional("action", default="read"): vol.In(("read", "save", "off", "test")),
         vol.Optional("phone"): str,
+        vol.Optional("nickname"): vol.All(str, vol.Length(max=36)),
+        vol.Optional("path"): vol.All(str, vol.Length(max=180)),
         vol.Optional("plan"): dict,
         vol.Optional("events"): [vol.In(TRIGGERS)],
         vol.Optional("beaches"): [str],
@@ -192,6 +232,10 @@ async def handle(hass, connection, msg):
     elif msg["action"] == "save":
         beaches = set(msg.get("beaches", []))
         plan = msg.get("plan", pref.get("plan", {}))
+        path = msg.get("path", pref.get("path", ""))
+        if path and not re.fullmatch(r"/[a-zA-Z0-9_-]+(?:/[a-zA-Z0-9_-]+)*/?", path):
+            connection.send_error(msg["id"], "invalid_choice", "Choose a local dashboard view.")
+            return
         if not valid_plan(plan):
             connection.send_error(
                 msg["id"], "invalid_choice", "Check alert times, activities and limits."
@@ -201,7 +245,10 @@ async def handle(hass, connection, msg):
             msg.get("phone") not in devices
             or not (
                 msg.get("events")
-                or any(plan.get(k) for k in ("limits", "turns", "sessions", "daily"))
+                or any(
+                    plan.get(k)
+                    for k in ("limits", "turns", "sessions", "daily", "weekend", "tomorrow")
+                )
             )
             or not beaches
             or beaches - set(rt.selected)
@@ -219,6 +266,11 @@ async def handle(hass, connection, msg):
         pref = items[user.id] = dict(
             plan=plan,
             memory=history,
+            log=pref.get("log", []),
+            path=path,
+            nickname=msg.get(
+                "nickname", pref.get("nickname", "") if pref.get("phone") == msg["phone"] else ""
+            ).strip(),
             phone=msg["phone"],
             beaches=sorted(beaches),
             events=sorted(set(msg.get("events", []))),
@@ -227,7 +279,10 @@ async def handle(hass, connection, msg):
     connection.send_result(
         msg["id"],
         {
-            **rt.payload(),
+            **rt.payload(dashboard=True),
+            "log": pref.get("log", []),
+            "path": pref.get("path", ""),
+            "nickname": pref.get("nickname", ""),
             "phones": {
                 k: (
                     details[k]["name"] + " · " + details[k]["code"]

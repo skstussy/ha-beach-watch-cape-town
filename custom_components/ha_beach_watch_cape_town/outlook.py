@@ -59,10 +59,13 @@ def valid_plan(plan):
         return True
     if plan.keys() - {
         "daily",
+        "weekend",
+        "tomorrow",
         "quiet",
         "profiles",
         "lead",
         "changes",
+        "decline",
         "sessions",
         "turns",
         "advance",
@@ -76,9 +79,9 @@ def valid_plan(plan):
     q = plan.get("quiet", [])
     if not isinstance(q, list) or (q and (len(q) != 2 or not all(map(clock, q)) or q[0] == q[1])):
         return False
-    if "daily" in plan and not clock(plan["daily"]):
+    if any(k in plan and not clock(plan[k]) for k in ("daily", "weekend", "tomorrow")):
         return False
-    if any(type(plan.get(k, False)) is not bool for k in ("changes", "sessions")):
+    if any(type(plan.get(k, False)) is not bool for k in ("changes", "decline", "sessions")):
         return False
     if not all(bounded(plan.get(k, 30), 0, 180) for k in ("lead", "advance")):
         return False
@@ -96,7 +99,9 @@ def valid_plan(plan):
     ):
         return False
     profiles = plan.get("profiles", {})
-    if not isinstance(profiles, dict) or (plan.get("sessions") and not profiles):
+    if not isinstance(profiles, dict) or (
+        any(plan.get(k) for k in ("sessions", "weekend", "tomorrow")) and not profiles
+    ):
         return False
     for sport, p in profiles.items():
         if (
@@ -386,6 +391,27 @@ def briefing(data, keys, profiles, now, home):
     return rows
 
 
+def outlook_rows(data, keys, profiles, day, home, weekend):
+    """Compare complete calendar days, never the remainder against a full day."""
+
+    def best(sport, p, offset):
+        pool = (
+            w for k in keys for w in windows(data, k, sport, p, day + timedelta(days=offset), home)
+        )
+        return max(pool, key=lambda w: (w["score"], w["end"] - w["start"]), default=None)
+
+    for sport, p in profiles.items():
+        if weekend:
+            for offset, label in ((1, "Sat"), (2, "Sun")):
+                w = best(sport, p, offset)
+                if w:
+                    yield f"{label} · {SPORTS[sport]} · {data['sites'][w['site']]['name']} {span(w)} · {w['score']}/100"
+        else:
+            a, b = best(sport, p, 0), best(sport, p, 1)
+            if a and b and b["score"] >= a["score"] + 5:
+                yield f"{SPORTS[sport]} · {data['sites'][b['site']]['name']} {span(b)} · {a['score']} → {b['score']}/100"
+
+
 def notifications(data, pref, now, home):
     """Return local messages and update bounded, per-user deduplication state."""
     plan = pref["plan"]
@@ -400,6 +426,25 @@ def notifications(data, pref, now, home):
     watching = memory.setdefault("watching", {})
     result = []
     profiles = plan.get("profiles", {})
+    for kind in ("weekend", "tomorrow"):
+        if (
+            not keys
+            or plan.get(kind) != clock
+            or kind in sent
+            or (kind == "weekend" and day.weekday() != 4)
+        ):
+            continue
+        sent[kind] = today
+        if muted:
+            continue
+        weekend = kind == "weekend"
+        lines = list(outlook_rows(data, keys, profiles, day, home, weekend))
+        if not lines and not weekend:
+            continue
+        title = "Weekend outlook" if weekend else "Tomorrow looks better"
+        for i in range(0, max(1, len(lines)), 7):
+            text = "\n".join(lines[i : i + 7]) or "No matching windows available"
+            result.append((title, text + "\nSAST · Forecast fit only. Check local notices."))
     if keys and plan.get("daily") == clock and "daily" not in sent:
         sent["daily"] = today
         if not muted:
@@ -465,9 +510,29 @@ def notifications(data, pref, now, home):
         ):
             continue
         runs = windows(data, k, sport, profiles[sport], date.fromisoformat(w["date"]), home)
-        if not any(x["start"] <= w["start"] and x["end"] >= w["end"] for x in runs):
+        match = next((x for x in runs if x["start"] <= w["start"] and x["end"] >= w["end"]), None)
+        if (
+            match
+            and plan.get("decline")
+            and "score" in w
+            and (w["date"] > today or stamp < w["start"])
+        ):
+            # Restrict the average to the original hours if the new run extends beyond them.
+            offset = w["start"] // 60 - match["start"] // 60
+            count = (w["end"] + 59) // 60 - w["start"] // 60
+            scores = match["scores"][offset : offset + count]
+            if scores and (fit := int(sum(scores) / len(scores) + 0.5)) <= w["score"] - 10:
+                old = w.pop("score")
+                if not muted:
+                    result.append(
+                        (
+                            data["sites"][k]["name"],
+                            f"{SPORTS[sport]} · {span(w)} forecast fit fell from {old} to {fit}/100. Recheck conditions.",
+                        )
+                    )
+        if not match:
             del watching[key]
-            if not muted:
+            if plan.get("changes") and not muted:
                 result.append(
                     (
                         data["sites"][k]["name"],
@@ -495,12 +560,13 @@ def notifications(data, pref, now, home):
                         continue
                     body = f"{SPORTS[sport]} · {span(w)} SAST · {w['score']}/100\n{conditions(w['row'])}\n{context(data, k, now)} · Check local notices."
                     result.append((data["sites"][k]["name"], body))
-                    if plan.get("changes"):
+                    if plan.get("changes") or plan.get("decline"):
                         watching[key] = dict(
                             site=k,
                             sport=sport,
                             date=target.date().isoformat(),
                             start=start,
                             end=w["end"],
+                            score=w["score"],
                         )
     return result

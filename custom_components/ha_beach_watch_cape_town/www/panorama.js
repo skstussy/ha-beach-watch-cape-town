@@ -14,6 +14,10 @@ function headland(site) {
 <path fill="var(--shade)" d="M567 159v-18h13v-22h12v21h12v-7h16v-29h9v-4h5v41h11v-19h19v-9h17v22h12V84h6v-7h3v7h7v49h12v-15h5V95h11v31h16v-19h22v21h25v35Z"/>
 <path d="M592 126V145M629 110V145M697 91V144M705 102V149M732 100V150M768 111V150" stroke="#ffc692" opacity=".7" stroke-width="3" stroke-dasharray="2 5"/>
 <path d="M637 166H800m-156 1v8m24-8v8m24-8v8m24-8v8m24-8v8m24-8v8" stroke="var(--ink)" stroke-width="3" transform="translate(0 -18)"/>`;
+  if (site.region === "Eastern Cape")
+    return `<path fill="url(#rock)" d="M290 162Q510 98 549 123L592 116 659 136Q752 95 800 114V162Z"/><path fill="var(--ink)" fill-rule="evenodd" d="M586 162L625 127 651 126 670 95 701 91 725 111 771 110 800 87V162ZM671 151Q677 113 694 115T715 151Z"/><path fill="var(--shade)" d="M669 95L700 91 684 98 653 137 640 142Z"/>`;
+  if (site.region === "Overberg")
+    return `<path fill="url(#rock)" d="M325 165L510 103 570 121 634 75 678 115 735 79 800 104V165Z"/><path fill="var(--shade)" d="M634 75L585 132 573 121ZM735 79L702 129 685 126Z"/><path fill="var(--ink)" d="M435 165L584 135 611 134 664 149 740 118 800 122V165Z"/>`;
   const dunes = site.region?.startsWith("K");
   return `<path fill="url(#rock)" d="${dunes ? "M300 160Q440 115 601 139T800 95V165H300Z" : "M310 160L470 122 510 125 575 99 606 92 631 114 671 122 712 102 740 78 763 76 800 57V165H310Z"}"/>
 <path fill="var(--shade)" d="M350 159Q480 125 536 132T625 144L672 135 713 131 755 115 773 116 800 107V164Z"/>
@@ -62,6 +66,8 @@ export function panorama(site, light, code) {
   ${clear && code === 0 ? "" : '<path d="M422 47q50-27 88-17 20-16 59-6 46-2 74 17l49 6ZM549 76q43-18 70-13 35-16 83-6 26-15 65-7l45 16-60-1Z"/>'}</g>
   <path fill="var(--shade)" opacity=".38" d="M260 165l112-44 79-12 53 18 72-16 32-14 20 7 35 18 65-17 41-17 31-1v79Z"/>
   ${headland(site)}
+  ${site.region === "Garden Route" ? `<g fill="var(--ink)">${Array.from({ length: 32 }, (_, i) => `<path transform="translate(${558 + i * 8} ${157 - Math.max(0, i - 10) * 0.95}) scale(${0.35 + (i % 5) * 0.11})" d="M-14 0L0-45 14 0Z"/>`).join("")}</g>` : ""}
+  ${site.region === "KZN · Far North" ? '<path fill="var(--ink)" d="M750 157Q736 115 749 88Q721 92 711 116Q711 89 740 83Q727 70 704 77Q729 54 751 79Q766 51 791 61Q773 63 758 82Q790 75 798 102Q781 89 757 89Q780 108 765 126Q766 106 753 92Q745 123 762 158Z"/>' : ""}
   <path d="M0 160Q476 162 527 149L599 154 651 151 719 155 800 145V164H0Z" fill="var(--ink)"/>
   <path stroke="#ffda99" stroke-dasharray="1 5 2 7 1 3" stroke-width="2" d="M475 156 575 154 675 157 799 150M661 159H787" opacity="${night ? 1 : 0.55}"/>
   <path fill="url(#ocean)" d="M0 160H800V270H0Z"/>

@@ -6,6 +6,7 @@ from functools import partial
 from pathlib import Path
 
 from .const import DOMAIN, INTERVALS, NAME, VERSION, catalogue
+from .history import remember, revisions
 from .model import SAST, changes, current
 from .providers import Client, Down
 
@@ -41,6 +42,10 @@ class Runtime:
         self.baseline = {}
         self.revision = 0
         self.last_test = {}
+        self.previous = {}
+        self.latest = {}
+        self.samples = {}
+        self.sample_store = None
         self.client = hass.data[DOMAIN]
 
     async def read(self, kind):
@@ -52,6 +57,11 @@ class Runtime:
             self.health[kind]["error"] = str(e)
             retry = max(self.health[kind]["minutes"] * 60, e.retry or 900)
             raise UpdateFailed(str(e), retry_after=retry) from e
+        if kind == "quality" and self.sample_store and remember(self.samples, result):
+            self.sample_store.async_delay_save(lambda: self.samples, 10)
+        if kind in ("air", "marine") and self.health[kind].get("last") != stamp.isoformat():
+            self.previous[kind] = self.latest.get(kind, {})
+            self.latest[kind] = result
         self.health[kind].update(last=stamp.isoformat(), error=None)
         return result
 
@@ -75,7 +85,7 @@ class Runtime:
         self.revision += 1
         async_dispatcher_send(self.hass, DOMAIN + "_update")
 
-    def payload(self):
+    def payload(self, *, dashboard=False):
         return dict(
             sites=self.sites,
             selected=self.selected,
@@ -84,6 +94,14 @@ class Runtime:
             now=datetime.now(SAST).isoformat(),
             snap=self.snap,
             **self.data(),
+            **(
+                dict(
+                    samples={k: self.samples[k] for k in self.selected if k in self.samples},
+                    revisions=revisions(self.previous, self.data(), datetime.now(SAST)),
+                )
+                if dashboard
+                else {}
+            ),
         )
 
 
@@ -117,12 +135,16 @@ def _remove_stale_beaches(hass, entry, runtime):
 async def async_setup_entry(hass, entry):
     from homeassistant.core import callback
     from homeassistant.helpers.event import async_track_time_change
+    from homeassistant.helpers.storage import Store
     from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 
     # Keep custom entry names, entity IDs and the existing integration domain.
     if entry.title == "Beach Watch Cape Town":
         hass.config_entries.async_update_entry(entry, title=NAME)
     rt = entry.runtime_data = Runtime(hass, entry, await hass.async_add_executor_job(catalogue))
+
+    rt.sample_store = Store(hass, 1, DOMAIN + ".samples")
+    rt.samples = await rt.sample_store.async_load() or {}
 
     @callback
     def update(*_):
@@ -161,4 +183,8 @@ async def async_setup_entry(hass, entry):
 
 
 async def async_unload_entry(hass, entry):
-    return await hass.config_entries.async_unload_platforms(entry, ["sensor"])
+    rt = entry.runtime_data
+    unloaded = await hass.config_entries.async_unload_platforms(entry, ["sensor"])
+    if unloaded and rt.samples:
+        await rt.sample_store.async_save(rt.samples)
+    return unloaded

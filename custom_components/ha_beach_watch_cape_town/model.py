@@ -170,6 +170,19 @@ def changes(previous, snapshot):
             value = values.get(field)
             if value is None:
                 continue
+            if field == "sample_date":
+                if field in last and value < last[field]:
+                    continue
+                flags = ["Green", "Amber", "Red"]
+                old, new = last.get("sample"), values.get("sample")
+                if old in flags and new in flags and old != new:
+                    kind = "worse" if flags.index(new) > flags.index(old) else "better"
+                    events.append((slug, kind, dict(values, previous_sample=old)))
+                last["sample"] = new
+            if field == "notices" and field in last:
+                removed = sorted(set(last[field]) - set(value))
+                if removed:
+                    events.append((slug, "unlisted", dict(values, removed_notices=removed)))
             if field in last and value != last[field]:
                 if field == "tide":
                     events.append((slug, value.lower(), values))

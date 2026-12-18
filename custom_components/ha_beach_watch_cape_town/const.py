@@ -5,7 +5,7 @@ from pathlib import Path
 
 DOMAIN = "ha_beach_watch_cape_town"
 NAME = "Beach Watch ZA"
-VERSION = "0.7.2"
+VERSION = "0.8.0"
 DEFAULT = [
     "tableview",
     "big-bay",
@@ -76,5 +76,8 @@ TRIGGERS = {
     "uv": "UV index reaches 6",
     "sample": "New City water sample",
     "notice": "New City coastal notice",
+    "worse": "City sample rating worsens",
+    "better": "City sample rating improves",
+    "unlisted": "City notice no longer listed",
     "shark": "Shark-related City notice",
 }

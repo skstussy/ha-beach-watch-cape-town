@@ -2,7 +2,7 @@
 
 [Installation](#installation) · [Dashboard](#dashboard) · [Automations](#automations) · [Sources](SOURCES.md)
 
-[Download the v0.7.2 demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/0.7.2/Beach-Watch-ZA-0.7.2.html) and open the HTML file in a browser. It opens on **Today** at Big Bay with fictional values. Use **Day**, **Night** or **Overcast night** above the card to change the sample conditions. These controls appear only in the demo. The eight sample favourites include one per region. For the full directory choose **Explore**, pick a beach and tap **Whole coast** and **All sites**. Select a numbered group to zoom in or tap a beach in the list below the map.
+[Download the v0.8.0 demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/0.8.0/Beach-Watch-ZA-0.8.0.html) and open the HTML file in a browser. It opens on **Today** at Big Bay with fictional values. Use **Day**, **Night** or **Overcast night** above the card to change the sample conditions. These controls appear only in the demo. The eight sample favourites include one per region. For the full directory choose **Explore**, pick a beach and tap **Whole coast** and **All sites**. Select a numbered group to zoom in or tap a beach in the list below the map.
 
 The demo uses central Cape Town as its reference for distances. It runs offline and does not connect to Home Assistant. External links open their own websites.
 
@@ -28,6 +28,31 @@ Choose **Edit dashboard → Add card → By card** and search for **Beach Watch 
 <p align="center"><img width="330" src="mobile.png" alt="Example phone layout"></p>
 
 Choose **Dashboard layout** in the visual card editor. Responsive stacks the panels. Tablet and Wall panel place the compass alongside the scene on cards at least 820 pixels wide. Wall panel adds larger type and navigation targets. **Reduce motion** stops the animated sea, rain and clouds. Your device’s reduced-motion preference also applies.
+
+### Plan a visit
+
+1. Choose **Activities** and an activity. Open **Filters** and adjust the limits. Enter a name to save a copy, then select **Save preferences**. Choose a copy from **Saved profiles** and save again to activate it. Reusing a name replaces the copy. Each activity keeps the most recent 20 names in this browser for this HA user. Reset restores the active filters to defaults. Saved copies remain available.
+2. On **Today**, the top match considers the current activity and each activity with personalised filters. It compares all favourites for the rest of today and tries tomorrow if none match. The highest fit wins, with earlier starts breaking ties. A fit score describes your preferences only. Tap the result to open the matching beach, day and hour. Check the name because the pick can differ from the beach above it.
+3. In **Edit card**, set **Travel allowance** to the number of minutes you need, including preparation. A 30-minute allowance for a 14:00 window gives a 13:30 departure. The same allowance applies across favourites. It does not use routing, traffic or GPS. Zero leaves the allowance off.
+4. Open **Planner → Side by side** to compare today's remaining windows, current readings, samples and listed facilities. Deselect a beach to free a column, then pick a replacement. Tap a column heading to open the activity. To put a single favourite on a separate dashboard, add the same card again, choose **Opening beach** and switch on **Favourite beach mini widget**. Tap the artwork to expand.
+
+![Three beaches compared](side-by-side.png)
+
+### Changes and history
+
+Expand **Forecast changes** under Today. Each entry compares the same local hour and grid point against the previous successful refresh of that source. The next 24 forecast hours can show changes in wind, gusts, UV, rain probability, swell and sea temperature. A plus sign means the reading increased. An individual reading moving inside your limits does not guarantee the entire activity matches. Weather and marine arrive separately. Each needs two successful batches after restart or reload. A missing reading is skipped.
+
+**Water history** retains up to 24 distinct Cape Town sample dates per site locally across restarts. It starts from the results received after upgrade, without backfilling. Corrections for the same date replace earlier values. The strip runs oldest to newest. Expand it for dated results and counts, newest first. Historical values are separate from live availability.
+
+### Explore conditions
+
+Choose **Explore → Whole coast**, then **Wind**, **Swell**, **Sea °C** or **UV**. Arrows point in the direction of travel. Tap a forecast in the scrollable row to centre it. Values belong to forecast favourites only. **Pins** returns to the directory. The notices layer works in Cape Town. Toilets start hidden on forecast overlays unless explicitly enabled. Select **Full screen**, then **Exit** or Escape to return.
+
+![Wind forecasts across Cape Town](map-conditions.png)
+
+### Personal watersports equipment
+
+In kitesurfing or windsurfing filters, expand **My equipment**. Record up to four names and your own minimum and maximum sustained winds in knots. Clear a name to remove that entry and save. These ranges are personal notes for the selected hour and do not change scores. Check gust spread and local requirements. The best window counts down to its start or end. Under **Live**, a configured HA wind sensor also shows its difference from the current model if its units are recognised.
 
 ### Today
 
@@ -55,7 +80,7 @@ Pick a favourite, choose an activity and select a day. After sunset, the planner
 
 ![Kitesurfing outlook with wind dial, session times and gusts](activities.png)
 
-- **Kitesurfing and windsurfing** show sustained wind and gusts in knots regardless of the Today unit. The orange dot is the wind source. The arrow shows where it blows. The teal half faces out to sea and the sand line approximates the shore. Spread is the difference between gust and sustained wind. Confirm actual conditions on site. The filter excludes unverified angles, offshore components and direct onshore winds. Only Big Bay, Tableview, Melkbosstrand, Wilderness Main Beach and Hartenbos are candidates for these profiles. No pin represents a launch site.
+- **Kitesurfing and windsurfing** show sustained wind and gusts in knots regardless of the Today unit. The orange dot is the wind source. The arrow shows where it blows. The teal half faces out to sea and the sand line approximates the shore. Spread is the difference between gust and sustained wind. Confirm actual conditions on site. The filter excludes unverified angles, offshore components and direct onshore winds. Candidates include Big Bay, Tableview, Melkbosstrand, Wilderness Main Beach, Hartenbos, Langebaan, Umdloti North and Kings Beach in Gqeberha. Northern Cape sites show forecasts without a verified wind sport area. No pin represents a launch site.
 - **Surfing, swimming, stand-up paddling, kayaking and snorkelling** use separate limits. Check swell and locally generated wind waves separately. Visibility is atmospheric. The current estimate is for the offshore grid and cannot detect rip currents. Swimming uses dated lifeguard schedules where available. Always confirm the flags and actual staffing.
 - **Fishing, beach running and dog walking** include tide information. Dog walking needs a known zone and hours. Verify signs, leash rules, permits and local restrictions.
 - **Family outings, photography and whale watching** are shore activities. Compare the air temperature, light near sunrise and sunset, cloud cover and visibility. The moon estimate is approximate. Wildlife sightings are never guaranteed.
@@ -136,6 +161,22 @@ The shark filter matches “shark” or “sharks” in new City notice titles l
 
 Favourites outside Cape Town support wind, swell, UV and tide changes. City events apply only to Cape Town. Personal activity filters affect the dashboard only.
 
+### Notification centre
+
+Open the bell and expand **Notification centre**. It shows the saved selection and up to 30 recent automatic attempts for your HA user, including SAST time, registration code and status. **Submitted** means Home Assistant accepted the request. Receipt on a specific handset cannot be confirmed here. The log updates with normal dashboard refreshes. Tests and quiet-hour skips are excluded. Turning off alerts clears this history.
+
+Add a nickname to the selected phone and save. The registration code stays visible. On supported routes, enable **Open this dashboard when tapping alerts** on the dashboard you want to use. A single-beach alert opens that favourite. Summaries open the saved view. Save again if you move the dashboard. The option stays unavailable if the phone cannot accept a targeted tap action.
+
+All new subscriptions are optional. After selecting **Friday weekend outlook** or **Tomorrow scores at least 5 points higher**, choose at least one activity under **Activities for alerts and briefing**. Existing subscriptions stay unchanged until you save.
+
+| Option | What to expect |
+| --- | --- |
+| Friday weekend outlook | A Friday summary at your chosen time with Saturday and Sunday matches across the watched favourites. |
+| Tomorrow comparison | A message at the selected time if tomorrow's best match for an activity beats today's by at least five points. Both full days must have a match. |
+| Session decline | With session alerts enabled, warns once before the start if the original interval still matches but loses at least ten points. Enable the separate follow-up to cover windows that stop matching. |
+| City sample improves or worsens | Compares successive rated results, including same-day corrections. Unrated samples do not count. Selecting new samples as well produces one message for the change. |
+| City notice no longer listed | A previously linked title disappeared after a successful refresh. A renamed notice may appear as a removal and a new title. This does not establish that the issue is resolved. |
+
 ### When phones share a name
 
 Known registration dates appear newest first. Older entries with missing or placeholder timestamps appear last with **Date unavailable**. Use the model and **Added** date to narrow your choices. The six-character code distinguishes entries even if the device name and model are identical. When names match, choose a registration explicitly. A saved selection stays tied to that registration across dashboard reloads.
@@ -181,6 +222,8 @@ Home Assistant checks the cached forecasts each minute. A scheduled notification
 | Swell reaches 2 m | Model swell crosses the threshold upwards |
 | UV index reaches 6 | The hourly index crosses 6 upwards |
 | New City water sample | A later sample date appears |
+| City sample rating improves or worsens | A rated result changes on the same or a later sample date |
+| City notice no longer listed | A previously linked title is missing from a successful board refresh |
 | New City coastal notice | A newly seen title is linked to the beach |
 | Shark-related City notice | A new linked title mentions shark or sharks |
 

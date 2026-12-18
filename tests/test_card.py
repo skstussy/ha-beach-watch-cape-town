@@ -58,7 +58,7 @@ def test_visual_card(tmp_path):
         click("mode:warm")
         click("next")
         click("dialog:bell")
-        assert p.locator("form input[name=events],form input[name=beaches]").count() == 16
+        assert p.locator("form input[name=events],form input[name=beaches]").count() == 19
         click("push:test")
         assert "Preview" in p.locator("output").inner_text()
         click("close")
@@ -114,7 +114,7 @@ def test_visual_card(tmp_path):
             p.evaluate(
                 """()=>{const e=card.constructor.getConfigElement();e.setConfig({});e.hass=card.h;return e.querySelector("ha-form").schema.length}"""
             )
-            == 12
+            == 14
         )
         click("tab:best")
         click("compare:quick")

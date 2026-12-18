@@ -175,3 +175,38 @@ def test_outlook_card(tmp_path):
             click("close")
         assert not errors
         browser.close()
+
+
+def test_extended_outlook():
+    d = demo()
+    friday = datetime.fromisoformat(d["now"]).replace(day=18, hour=15, minute=0)
+    pref = dict(beaches=["big-bay"], plan=dict(profiles={"kite": kite()}, weekend="15:00"))
+    assert valid_plan(pref["plan"])
+    assert not valid_plan(dict(tomorrow="05:00"))
+    assert not valid_plan(dict(profiles={"kite": kite()}, weekend="26:00"))
+    assert not notifications(d, pref, friday - timedelta(days=1), None)
+    messages = notifications(d, pref, friday, None)
+    assert len(messages) == 1 and "Sat" in messages[0][1] and "Sun" in messages[0][1]
+    assert not notifications(d, pref, friday, None)
+    pref["plan"]["tomorrow"] = "16:00"
+    for stamp, row in d["air"]["big-bay"]["hours"].items():
+        if stamp.startswith("2026-12-18"):
+            row["precipitation_probability"] = 50
+    assert notifications(d, pref, friday.replace(hour=16), None)[0][0] == "Tomorrow looks better"
+    assert not notifications(d, pref, friday.replace(hour=16), None)
+
+
+def test_session_decline():
+    data = demo()
+    pref = dict(
+        beaches=["big-bay"],
+        plan=dict(profiles={"kite": kite()}, sessions=True, decline=True, lead=30),
+    )
+    now = datetime.fromisoformat(data["now"]).replace(hour=8)
+    assert valid_plan(pref["plan"])
+    assert len(notifications(data, pref, now, None)) == 1
+    for row in data["air"]["big-bay"]["hours"].values():
+        row["precipitation_probability"] = 55
+    result = notifications(data, pref, now + timedelta(minutes=5), None)
+    assert len(result) == 1 and "fit fell" in result[0][1]
+    assert not notifications(data, pref, now + timedelta(minutes=6), None)
