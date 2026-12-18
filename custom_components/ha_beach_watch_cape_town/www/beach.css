@@ -2935,3 +2935,54 @@ dialog.maxMap {
     margin-left: 0;
   }
 }
+
+/* Leave room for Home Assistant's fixed header on recommendation jumps. */
+main [tabindex="-1"] {
+  scroll-margin-top: calc(var(--header-height, 56px) + 16px);
+}
+.maxMap main:has(.mapSplit) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(430px, 50%);
+  column-gap: 18px;
+  align-items: center;
+}
+.maxMap main:has(.mapSplit) .picker,
+.maxMap main:has(.mapSplit) .modelHead {
+  margin: 0 0 8px;
+}
+.maxMap main:has(.mapSplit) .strip {
+  grid-column: 1 / -1;
+}
+.mapSplit {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--panel);
+  align-items: start;
+  gap: 18px;
+}
+.mapPanel {
+  border: 1px solid var(--edge);
+  background: #091f30;
+  border-radius: 16px;
+  padding: 16px;
+}
+.mapPanel .modelRail {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 12px 0;
+  border-bottom: 1px solid var(--edge);
+}
+.mapPanel .modelRail button {
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.mapPanel .mapInfo {
+  padding-top: 6px;
+}
+.mapPanel .maplinks .btn {
+  padding: 8px;
+}
+.sea .pinLabel.insetValue {
+  font-size: 10px;
+}

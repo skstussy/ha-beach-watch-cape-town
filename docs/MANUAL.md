@@ -2,7 +2,7 @@
 
 [Installation](#installation) · [Dashboard](#dashboard) · [Automations](#automations) · [Sources](SOURCES.md)
 
-[Download the v0.8.0 demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/0.8.0/Beach-Watch-ZA-0.8.0.html) and open the HTML file in a browser. It opens on **Today** at Big Bay with fictional values. Use **Day**, **Night** or **Overcast night** above the card to change the sample conditions. These controls appear only in the demo. The eight sample favourites include one per region. For the full directory choose **Explore**, pick a beach and tap **Whole coast** and **All sites**. Select a numbered group to zoom in or tap a beach in the list below the map.
+[Download the v0.8.1 demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/0.8.1/Beach-Watch-ZA-0.8.1.html) and open the HTML file in a browser. It opens on **Today** at Big Bay with fictional values. Use **Day**, **Night** or **Overcast night** above the card to change the sample conditions. These controls appear only in the demo. The eight sample favourites include one per region. For the full directory choose **Explore**, pick a beach and tap **Whole coast** and **All sites**. Select a numbered group to zoom in or tap a beach in the list below the map.
 
 The demo uses central Cape Town as its reference for distances. It runs offline and does not connect to Home Assistant. External links open their own websites.
 
@@ -32,7 +32,7 @@ Choose **Dashboard layout** in the visual card editor. Responsive stacks the pan
 ### Plan a visit
 
 1. Choose **Activities** and an activity. Open **Filters** and adjust the limits. Enter a name to save a copy, then select **Save preferences**. Choose a copy from **Saved profiles** and save again to activate it. Reusing a name replaces the copy. Each activity keeps the most recent 20 names in this browser for this HA user. Reset restores the active filters to defaults. Saved copies remain available.
-2. On **Today**, the top match considers the current activity and each activity with personalised filters. It compares all favourites for the rest of today and tries tomorrow if none match. The highest fit wins, with earlier starts breaking ties. A fit score describes your preferences only. Tap the result to open the matching beach, day and hour. Check the name because the pick can differ from the beach above it.
+2. On **Today**, the top match considers the current activity and each activity with personalised filters. It compares all favourites for the rest of today and tries tomorrow if none match. The highest fit wins, with earlier starts breaking ties. A fit score describes your preferences only. Tap the result to open the matching beach, day and hour. If there is no match, tap the message to open the session planner and review the filters and exclusions. Check the name because the pick can differ from the beach above it.
 3. In **Edit card**, set **Travel allowance** to the number of minutes you need, including preparation. A 30-minute allowance for a 14:00 window gives a 13:30 departure. The same allowance applies across favourites. It does not use routing, traffic or GPS. Zero leaves the allowance off.
 4. Open **Planner → Side by side** to compare today's remaining windows, current readings, samples and listed facilities. Deselect a beach to free a column, then pick a replacement. Tap a column heading to open the activity. To put a single favourite on a separate dashboard, add the same card again, choose **Opening beach** and switch on **Favourite beach mini widget**. Tap the artwork to expand.
 
@@ -46,7 +46,7 @@ Expand **Forecast changes** under Today. Each entry compares the same local hour
 
 ### Explore conditions
 
-Choose **Explore → Whole coast**, then **Wind**, **Swell**, **Sea °C** or **UV**. Arrows point in the direction of travel. Tap a forecast in the scrollable row to centre it. Values belong to forecast favourites only. **Pins** returns to the directory. The notices layer works in Cape Town. Toilets start hidden on forecast overlays unless explicitly enabled. Select **Full screen**, then **Exit** or Escape to return.
+Choose **Explore → Whole coast**, then **Wind**, **Swell**, **Sea °C** or **UV**. Arrows point in the direction of travel. Tap a forecast in the scrollable row to centre it. Values belong to forecast favourites only. **Pins** returns to the directory. The notices layer works in Cape Town. Toilets start hidden on forecast overlays unless explicitly enabled. A coral dot on a forecast pin indicates a notice for that same beach. Nearby notices have separate pins. Dashed lines connect shifted pins to their locations. On wide screens, full-screen mode puts readings and beach details beside the map. Select **Full screen**, then **Exit** or Escape to return.
 
 ![Wind forecasts across Cape Town](map-conditions.png)
 

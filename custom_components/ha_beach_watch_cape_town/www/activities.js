@@ -500,7 +500,7 @@ export function buildSessions({
         (a, b) => b.score - a.score || a.start - b.start,
       )[0];
       if (!top)
-        return `<button class="pickCard emptyPick" data-a="tab:best">${icon("best", 24)}<span><b>No match through tomorrow</b><small>Check filters and exclusions in Planner</small></span>${icon("arrow", 16)}</button>`;
+        return `<button class="pickCard emptyPick" data-a="reviewPlan">${icon("best", 24)}<span><b>No match through tomorrow</b><small>Check filters and exclusions in Planner</small></span>${icon("arrow", 16)}</button>`;
       const { k, sport, offset, score, start, end } = top,
         left = offset * 1440 + start - minute(now),
         lead = start - travel;

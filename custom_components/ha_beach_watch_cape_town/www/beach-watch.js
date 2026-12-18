@@ -1,5 +1,5 @@
-import { buildSessions, sports } from "./activities.js?v=0.8.0";
-import { lightAt, panorama } from "./panorama.js?v=0.8.0";
+import { buildSessions, sports } from "./activities.js?v=0.8.1";
+import { lightAt, panorama } from "./panorama.js?v=0.8.1";
 const root = "/ha_beach_watch_cape_town/",
   city = "https://beachalerts.capetown.gov.za",
   secret = "https://secretcapetown.co.za/cape-town-webcams/",
@@ -502,6 +502,8 @@ const mapKey = (site) =>
         ? "national"
         : "shore";
 const reliefBounds = {
+  // cape.webp covers 156 km square, centred at 18.78 E, 33.85 S.
+  shore: [0.28 * 92350 - 78000, -0.15 * 111195 - 78000, 156000, 156000],
   national: [-900000, -980000, 3060000, 1280000],
   garden: [135000, -120000, 410000, 220000],
   kzn: [800000, -620000, 680000, 400000],
@@ -1058,8 +1060,7 @@ ${rows.map(({ k, pick: r, reason }, i) => `<button data-a="${r ? "forecast" : "d
     };
   }
   layerMenu() {
-    const mode = this.mapMode || "pins",
-      d = this.data;
+    const mode = this.mapMode || "pins";
     return `<div class="modelHead"><div class="modelLayers">${Object.entries({
       pins: "Pins",
       wind: "Wind",
@@ -1072,11 +1073,12 @@ ${rows.map(({ k, pick: r, reason }, i) => `<button data-a="${r ? "forecast" : "d
           `<button data-a="model:${k}" aria-pressed="${mode === k}">${n}</button>`,
       )
       .join("")}</div>
-    <button class="expandMap" data-a="wideMap">${this.fullMap ? "Exit" : "Full screen"}</button></div>
-    ${
-      mode === "pins"
-        ? ""
-        : `<small class="mapLegend">Forecast favourites · Arrows show where wind or swell is going</small>
+    <button class="expandMap" data-a="wideMap">${this.fullMap ? "Exit" : "Full screen"}</button></div>`;
+  }
+  forecastRail() {
+    if (!this.overlayMode) return "";
+    const d = this.data;
+    return `<small class="mapLegend">Forecast favourites · Arrows show where wind or swell is going</small>
     <div class="modelRail">${
       d.selected
         .filter((k) => d.sites[k].region === this.s.region)
@@ -1085,8 +1087,7 @@ ${rows.map(({ k, pick: r, reason }, i) => `<button data-a="${r ? "forecast" : "d
           return `<button aria-current="${k === this.slug}" data-a="site:${k}"><small>${esc(d.sites[k].name)}</small><b>${m?.angle != null ? `<span style="transform:rotate(${m.angle}deg)">↑</span>` : ""}${esc(m?.value || "—")}</b></button>`;
         })
         .join("") || "<small>No forecast favourites in this region</small>"
-    }</div>`
-    }`;
+    }</div>`;
   }
   centreBeach() {
     this.centre = project(this.s.lon, this.s.lat);
@@ -1166,16 +1167,22 @@ ${rows.map(({ k, pick: r, reason }, i) => `<button data-a="${r ? "forecast" : "d
     const a = new Set((this.layers ??= new Set(["fav", "alert", "wc"])));
     // Default to a clean regional overview until facilities are requested.
     if ((regional || this.overlayMode) && !this.explicitWC) a.delete("wc");
+    const split = this.fullMap && window.innerWidth >= 980;
     const cardWidth = this.fullMap
       ? Math.min(window.innerWidth - 12, 1680)
       : this.el.clientWidth || this.atlasWidth || this.clientWidth || 360;
+    // Leave more room for the inspector on short, landscape displays.
+    const panelWidth = split
+      ? clamp(cardWidth - 58 - 2 * (window.innerHeight - 208), 340, 500)
+      : 0;
     const w = Math.max(
       245,
-      Math.floor(cardWidth - (cardWidth > 570 ? 40 : 26)),
+      Math.floor(cardWidth - (cardWidth > 570 ? 40 : 26) - (split ? panelWidth + 18 : 0)),
     );
-    const h = this.fullMap
+    let h = this.fullMap
       ? clamp(
-          window.innerHeight - (this.overlayMode ? (w < 570 ? 310 : 293) : 210),
+          window.innerHeight -
+            (split ? (regional ? 202 : 142) : this.overlayMode ? (w < 570 ? 324 : 293) : 210),
           300,
           1050,
         )
@@ -1191,6 +1198,20 @@ ${rows.map(({ k, pick: r, reason }, i) => `<button data-a="${r ? "forecast" : "d
             : w < 470
               ? 364
               : clamp(Math.round(w * 0.61), 385, 490);
+    // Keep the overview inside the actual image footprint without stretching
+    // the terrain or cropping the northern and southern ends of the coast.
+    const [x0, y0, spanX, spanY] = reliefBounds[key];
+    if (this.zoom <= -3) {
+      if (!gr)
+        h = clamp(
+          h,
+          Math.ceil(66 + w / 2),
+          Math.floor(((w - 62) * spanY) / 55500),
+        );
+      if (key === "garden")
+        h = Math.min(h, Math.floor(((w - 56) * spanY) / 255000));
+      if (kzn) h = Math.max(h, Math.ceil(86 + w * 210000 / spanX));
+    }
     const localScale = Math.min(w / 1970, h / 2080);
     const regionPoints = national
       ? Object.values(d.sites)
@@ -1209,11 +1230,14 @@ ${rows.map(({ k, pick: r, reason }, i) => `<button data-a="${r ? "forecast" : "d
       : kzn
         ? Math.min((w - 60) / 111000, (h - 86) / 210000)
         : Math.min((w - 56) / 255000, (h - 72) / 56000);
-    const scale = (this.mapScale = regional
-      ? fit * (localScale / 4 / fit) ** ((this.zoom + 6) / 4)
-      : this.zoom === -6
-        ? Math.min((w - 62) / 55500, (h - 66) / 73000)
-        : localScale * 2 ** this.zoom);
+    const coastFit = gr ? fit : Math.min((w - 62) / 55500, (h - 66) / 73000);
+    const scale = (this.mapScale = this.zoom <= -3
+      ? Math.max(
+          w / spanX,
+          h / spanY,
+          coastFit * (localScale / 4 / coastFit) ** ((this.zoom + 6) / 4),
+        )
+      : localScale * 2 ** this.zoom);
     if (overview)
       this.centre = national
         ? limits.map(([lo, hi]) => (lo + hi) / 2)
@@ -1221,13 +1245,15 @@ ${rows.map(({ k, pick: r, reason }, i) => `<button data-a="${r ? "forecast" : "d
           ? project(30.84, -30.17)
           : project(22.19, -34.12);
     // Keep the entire viewport on the bundled hillshade while zooming or panning.
-    if (regional) {
-      const [x0, y0, spanX, spanY] = reliefBounds[key];
+    if (this.zoom <= -3) {
       const dx = w / (2 * scale),
         dy = h / (2 * scale);
+      const centre = this.zoom === -6 && !gr
+        ? project(18.59, -33.915)
+        : this.centre;
       this.centre = [
-        clamp(this.centre[0], x0 + dx, x0 + spanX - dx),
-        clamp(this.centre[1], y0 + dy, y0 + spanY - dy),
+        clamp(centre[0], x0 + dx, x0 + spanX - dx),
+        clamp(centre[1], y0 + dy, y0 + spanY - dy),
       ];
     }
     const [cx, cy] = this.centre;
@@ -1303,56 +1329,67 @@ ${rows.map(({ k, pick: r, reason }, i) => `<button data-a="${r ? "forecast" : "d
               : p.t === "wc"
                 ? 4
                 : 3;
-    for (const p of points.sort((a, b) => priority(a) - priority(b))) {
-      let [x, y] = xy(p.lon, p.lat);
-      if (x < 0 || x > w || y < 0 || y > h) continue;
-      let g = groups.find((g) => Math.hypot(g.x - x, g.y - y) < 39);
-      let leader = "";
-      if (g && (this.zoom >= 0 || this.condition(p.k))) {
-        const origin = [x, y];
-        const angle = Math.atan2(y - g.y, x - g.x);
-        for (const delta of [0, 1, -1, 2, -2, Math.PI]) {
-          const u = g.x + Math.cos(angle + delta) * 48,
-            v = g.y + Math.sin(angle + delta) * 48;
-          if (
-            groups.some((t) => Math.hypot(t.x - u, t.y - v) < 41) ||
-            !reserve(u, v, 34, 34)
-          )
-            continue;
-          leader =
-            '<path d="M' +
-            origin.join(" ") +
-            "L" +
-            u +
-            " " +
-            v +
-            '" stroke="#abcada" stroke-width="1.5" stroke-dasharray="3 2"/>';
-          x = u;
-          y = v;
-          g = null;
-          break;
+    // A forecast is a single reading. Never fold another site's notice,
+    // toilet or directory pin into it. A notice at the same site is a badge.
+    function place(x, y) {
+      return reserve(x, y, 40, 42) ? [x, y] : null;
+    }
+    function displace(x, y, limit) {
+      for (let radius = 48; radius <= limit; radius += 42) {
+        const steps = Math.ceil(radius / 5);
+        for (let step = 0; step < steps; step++) {
+          const angle = (2 * Math.PI * step) / steps;
+          const pos = place(
+            x + radius * Math.cos(angle),
+            y + radius * Math.sin(angle),
+          );
+          if (pos) return pos;
         }
       }
-      if (g) g.list.push(p);
-      else {
-        groups.push({ x, y, leader, list: [p] });
-        occupied.push([x - 20, y - 21, x + 20, y + 21]);
+    }
+    for (const p of points.sort((a, b) => priority(a) - priority(b))) {
+      const [x, y] = xy(p.lon, p.lat);
+      if (x < 0 || x > w || y < 0 || y > h) continue;
+      const reading = this.condition(p.k);
+      const close = groups.filter((g) => Math.hypot(g.x - x, g.y - y) < 41);
+      const cluster = close.find((g) => !g.reading);
+      let pos = !close.length && place(x, y);
+      if (!pos && (reading || !cluster || this.zoom >= 0))
+        pos = displace(x, y, reading ? 216 : 90);
+      if (!pos && !reading) {
+        // If controls or other pins take up all nearby space, keep the
+        // directory entry accessible through the nearest regular group.
+        const nearest = cluster || groups
+          .filter((group) => !group.reading)
+          .sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0];
+        if (nearest) {
+          nearest.list.push(p);
+          continue;
+        }
+        pos = displace(x, y, 216);
       }
+      const [u, v] = pos || [x, y];
+      const leader = pos && (u !== x || v !== y)
+        ? `<path d="M${x} ${y}L${u} ${v}" stroke="#abcada" stroke-width="1.5" stroke-dasharray="3 2" pointer-events="none"/>`
+        : "";
+      groups.push({ x: u, y: v, leader, reading, list: [p] });
     }
     const shown = new Set();
     const pins =
       groups.map((g) => g.leader).join("") +
       groups
-        .map(({ x, y, list }, i) => {
+        .map(({ x, y, list, reading: m }, i) => {
           const p = list[0],
             n = list.length,
             selected = p === target,
             alert = list.some((o) => o.t === "alert");
-          const colour = alert
-            ? layers.alert[1]
-            : p.t === "selected"
-              ? "#64e4d9"
-              : layers[p.t][1];
+          const colour =
+            m?.color ||
+            (alert
+              ? layers.alert[1]
+              : p.t === "selected"
+                ? "#64e4d9"
+                : layers[p.t][1]);
           let name =
             p.t === "wc"
               ? w > 410 && this.zoom >= 0
@@ -1373,18 +1410,17 @@ ${rows.map(({ k, pick: r, reason }, i) => `<button data-a="${r ? "forecast" : "d
             name = "";
           if (name.length > (w < 390 ? 23 : 32))
             name = name.slice(0, w < 390 ? 21 : 30) + "…";
-          const m = this.condition(p.k);
-          if (m && n === 1)
+          if (m)
             name = (w > 570 ? p.name.split(" · ")[0] + " · " : "") + m.value;
-          const width = name.length * 7.1 + 18;
-          let offset =
+          let width = name.length * 7.1 + 18;
+          const label = () =>
             name &&
             [
               [0, -38],
               [0, 38],
               [width / 2 + 23, 0],
               [-width / 2 - 23, 0],
-              ...(regional
+              ...(regional || m
                 ? [
                     [width / 2 - 12, -35],
                     [12 - width / 2, -35],
@@ -1393,12 +1429,45 @@ ${rows.map(({ k, pick: r, reason }, i) => `<button data-a="${r ? "forecast" : "d
                   ]
                 : []),
             ].find(([u, v]) => reserve(x + u, y + v, width + 4, 27));
+          let offset = label();
+          if (!offset && m && name !== m.value) {
+            name = m.value;
+            width = name.length * 7.1 + 18;
+            offset = label();
+          }
+          // Dense phone views sometimes only have room on the diagonal.
+          if (!offset && m) {
+            for (const dy of [-39, 39, -54, 54, -70, 70]) {
+              const dx = [0, 22, -22, 44, -44, 66, -66].find((dx) =>
+                reserve(x + dx, y + dy, width + 4, 27),
+              );
+              if (dx !== undefined) {
+                offset = [dx, dy];
+                break;
+              }
+            }
+          }
           if (offset) shown.add(name);
-          return `<g role="button" tabindex="0" aria-label="${esc(list.map((p) => p.name).join(", "))}" data-a="pin:${i}" transform="translate(${x} ${y})">
+          // Keep a reading inside the reserved hit area when even a short
+          // label would collide with another pin or the edge of the map.
+          let symbol;
+          if (m && m.angle !== null) {
+            const inset = offset ? "" : "translate(0 -6) scale(.65)";
+            symbol = `<g transform="${inset} rotate(${m.angle})"><path class="flowArrow" fill="#062338" d="M0-10 8 7 0 4-8 7Z"/></g>`;
+          } else if (n > 1 || (alert && !m) || p.t === "wc") {
+            symbol = `<text class="symbol" y="4">${n > 1 ? n : alert ? "!" : "WC"}</text>`;
+          } else {
+            const inset = m && !offset ? "translate(-6,-12) scale(.5)" : "translate(-9,-9) scale(.75)";
+            symbol = `<path transform="${inset}" d="${icons[p.t === "award" ? "flag" : "coast"]}" stroke="#062339" stroke-width="2.3" stroke-linecap="round" fill="none"/>`;
+          }
+          return `<g role="button" tabindex="0" aria-label="${esc(list.map((p) => p.name).join(", ") + (m ? " · " + m.value : "") + (alert ? " · City notice" : ""))}" data-a="pin:${i}" transform="translate(${x} ${y})">
       <title>${esc(list.map((p) => p.name).join(" · "))}</title>
+      ${m && offset && Math.abs(offset[1]) >= 39 ? `<path d="M0 0L${offset.join(" ")}" stroke="${colour}" stroke-width="1.5"/>` : ""}
       ${selected ? `<circle r="25" fill="${colour}" fill-opacity=".2"/><circle r="19" fill="none" stroke="#fff" stroke-width="2"/>` : ""}
       <circle r="20" fill="transparent"/><circle class="centreDot" r="${n > 1 ? 15 : 13}" fill="${colour}" stroke="#052133" stroke-width="2.5"/>
-      ${m && n === 1 && m.angle !== null ? `<g transform="rotate(${m.angle})"><path class="flowArrow" fill="#062338" d="M0-10 8 7 0 4-8 7Z"/></g>${alert ? '<circle cx="11" cy="-11" r="5" fill="#ff845f" stroke="#041c29"/>' : ""}` : n > 1 || alert || p.t === "wc" ? `<text class="symbol" y="4">${n > 1 ? n : alert ? "!" : "WC"}</text>` : `<path transform="translate(-9,-9) scale(.75)" d="${icons[p.t === "award" ? "flag" : "coast"]}" stroke="#062339" stroke-width="2.3" stroke-linecap="round" fill="none"/>`}
+      ${symbol}
+      ${m && !offset ? `<rect x="-20" y="1" width="40" height="17" rx="5" fill="#061c2e" stroke="${colour}"/><text class="pinLabel insetValue" y="13" textLength="34" lengthAdjust="spacingAndGlyphs">${esc(m.value)}</text>` : ""}
+      ${alert && m ? '<circle class="noticeBadge" cx="11" cy="-11" r="5" fill="#ff845f" stroke="#041c29"/>' : ""}
       ${offset ? `<g transform="translate(${offset.join(" ")})"><rect x="${-width / 2}" y="-12" height="24" width="${width}" rx="7" fill="#061c2ef5" stroke="${m?.color || colour}"/><text class="pinLabel" y="4">${esc(name)}</text></g>` : ""}</g>`;
         })
         .join("");
@@ -1423,9 +1492,7 @@ ${rows.map(({ k, pick: r, reason }, i) => `<button data-a="${r ? "forecast" : "d
         "© OpenStreetMap contributors",
       );
     } else {
-      const [x, y] = xy(18.78, -33.85),
-        side = 156000 * scale;
-      base = `<image href="${root}cape.webp" x="${x - side / 2}" y="${y - side / 2}" width="${side}" height="${side}"/>`;
+      base = `<image href="${root}cape.webp" x="${w / 2 + (x0 - cx) * scale}" y="${h / 2 + (y0 - cy) * scale}" width="${spanX * scale}" height="${spanY * scale}"/>`;
       for (let [lon, lat, label] of [
         [18.32, -33.76, "TABLE BAY"],
         [18.7, -34.22, "FALSE BAY"],
@@ -1484,13 +1551,15 @@ ${rows.map(({ k, pick: r, reason }, i) => `<button data-a="${r ? "forecast" : "d
           `<button data-a="layer:${k}" aria-pressed="${a.has(k)}"><i style="--dot:${c}"></i>${v}</button>`,
       )
       .join("")}</div>`;
-    return `${this.layerMenu()}<div class="maphead ${regional ? "regionHead" : ""}"><div class="switcher"><button data-a="zoom:reset" aria-pressed="${this.zoom >= -2}">Beach</button><button data-a="zoom:coast" aria-pressed="${this.zoom < -2}">Whole coast</button></div>${regional ? controls : `<small>${visible.length} in view</small>`}</div>
+    const rail = this.forecastRail();
+    return `${this.layerMenu()}${split ? `<div class="mapSplit" style="--panel:${panelWidth}px"><div>` : rail}<div class="maphead ${regional ? "regionHead" : ""}"><div class="switcher"><button data-a="zoom:reset" aria-pressed="${this.zoom >= -2}">Beach</button><button data-a="zoom:coast" aria-pressed="${this.zoom < -2}">Whole coast</button></div>${regional ? controls : `<small>${visible.length} in view</small>`}</div>
     ${regional ? toggles : ""}
-    <div class="sea ${regional ? "wide" : ""} ${overview ? "overview" : ""}"><svg viewBox="0 0 ${w} ${h}" aria-label="${overview ? esc(this.s.region) + " beach map" : "Map around " + esc(this.s.name)}" role="group">${base}${pins}</svg>
+    <div class="sea ${regional ? "wide" : ""} ${this.zoom === -6 ? "overview" : ""}"><svg viewBox="0 0 ${w} ${h}" aria-label="${overview ? esc(this.s.region) + " beach map" : "Map around " + esc(this.s.name)}" role="group">${base}${pins}</svg>
     ${regional ? '<span class="north" aria-label="North is up">N<svg viewBox="0 0 18 20"><path fill="#e4fffc" d="M9 1 17 19 9 14 1 19Z"/><path fill="#52cfbf" d="M9 1 17 19 9 14Z"/></svg></span>' : controls}
     <span class="scale" style="width:${bar * scale}px">${bar >= 1000 ? bar / 1000 + " km" : bar + " m"}</span><small>${regional ? "Mapzen · " : ""}${credit}</small></div>
     ${regional ? `<div class="overviewCount"><b>${count} ${count === 1 ? "beach" : "beaches"} in view${facilities ? " · " + facilities + " WC" : ""}</b><small>${count > 1 ? (vertical ? "North → South" : "West → East") : esc(this.s.region)}</small></div>${beachRail(visible, target, d, (v) => this.wind(v), vertical)}` : ""}
     ${(gr || this.zoom >= -2) && !features ? `<small>${this.streetError ? "Street detail unavailable" : "Loading local street detail…"}</small>` : ""}
+    ${split ? '</div><div class="mapPanel">' + rail : ""}
     <div class="mapInfo"><div class="caption"><div class="tag">${target.k ? (gr ? "Beach reference point" : "Beach sampling point") : "Public toilet"}</div><b>${esc(target.name)}</b><small>${esc(meta)}</small></div>
     <div class="maplinks">${ext(satellite(target), "Google Maps · Satellite", "btn satellite")}${ext(map(target.lat, target.lon), "Open pin", "btn")}${target.k ? `<button class="btn" data-a="details:${target.k}">Guide ${icon("arrow", 13)}</button>` : ""}</div></div>
     ${(target.alerts || []).map((n) => ext(city + "/alerts-dashboard/", icon("alert") + esc(n.title), "strip warn")).join("")}
@@ -1498,7 +1567,7 @@ ${rows.map(({ k, pick: r, reason }, i) => `<button data-a="${r ? "forecast" : "d
     ${regional ? "" : toggles}
     ${a.has("wc") ? `<h4>Toilets near ${esc(this.s.name)}</h4>${nearby.map((p) => `<div class="facility"><button data-a="locate:${p.id}"><b>WC</b><span>${esc(p.name)}<small>≈ ${p.dist} m straight line · Show on map</small></span></button>${ext(map(p.lat, p.lon), "Pin", "btn")}</div>`).join("") || "<p>No mapped toilet listed within 1.2 km.</p>"}` : ""}
     ${!gr && a.has("alert") && (!d.alerts || d.alerts.some((n) => !n.sites.length)) ? ext(city + "/alerts-dashboard/", "Check unavailable or unmapped notices", "strip warn") : ""}
-    <p>${overview ? "Zoom in to pan." : "Drag to pan."} Tap a group to zoom. The selected beach stays visible with layers off. ${gr ? "Coastal points are approximate. Check access locally." : "Sampling points can be offshore. Check access locally. Blue Flag includes pilots."}</p>`;
+    <p>${this.zoom === -6 ? "Zoom in to pan." : "Drag to pan."} Tap a group to zoom. The selected beach stays visible with layers off. ${gr ? "Coastal points are approximate. Check access locally." : "Sampling points can be offshore. Check access locally. Blue Flag includes pilots."}</p>${split ? "</div></div>" : ""}`;
   }
   pan() {
     const el = this.el.querySelector(".sea>svg");
@@ -1506,7 +1575,7 @@ ${rows.map(({ k, pick: r, reason }, i) => `<button data-a="${r ? "forecast" : "d
     const key = mapKey(this.s);
     if (!maps[key] && !this.streetError && !this.loadingShore) {
       this.loadingShore = true;
-      pendingMaps[key] ??= fetch(root + key + ".json?v=0.8.0")
+      pendingMaps[key] ??= fetch(root + key + ".json?v=0.8.1")
         .then((r) => {
           if (!r.ok) throw Error("Map unavailable");
           return r.json();
@@ -1526,7 +1595,7 @@ ${rows.map(({ k, pick: r, reason }, i) => `<button data-a="${r ? "forecast" : "d
             this.draw();
         });
     }
-    if (this.s.region && this.zoom === -6) return;
+    if (this.zoom === -6) return;
     el.onpointerdown = (e) => {
       if (!e.isPrimary || e.button !== 0) return;
       const [cx, cy] = this.centre,
@@ -1576,7 +1645,7 @@ class Beach extends Planner {
   constructor() {
     super();
     this.attachShadow({ mode: "open" });
-    this.shadowRoot.innerHTML = `<link rel="stylesheet" href="${root}beach.css?v=0.8.0"><ha-card></ha-card>`;
+    this.shadowRoot.innerHTML = `<link rel="stylesheet" href="${root}beach.css?v=0.8.1"><ha-card></ha-card>`;
     this.el = this.shadowRoot.querySelector("ha-card");
     this.el.addEventListener("submit", (e) => e.preventDefault());
     this.el.addEventListener("click", (e) =>
@@ -1731,7 +1800,11 @@ class Beach extends Planner {
       this.draw();
     }
   };
+  resizeMap = () => {
+    if (this.fullMap && !this.dialog) this.draw();
+  };
   connectedCallback() {
+    window.addEventListener("resize", this.resizeMap);
     window.addEventListener("location-changed", this.followLink);
     window.addEventListener("popstate", this.followLink);
     this.resize ??= new ResizeObserver((entries) => {
@@ -1748,6 +1821,7 @@ class Beach extends Planner {
     if (this.key) this.fetchData();
   }
   disconnectedCallback() {
+    window.removeEventListener("resize", this.resizeMap);
     window.removeEventListener("location-changed", this.followLink);
     window.removeEventListener("popstate", this.followLink);
     clearTimeout(this.loadingTimer);
@@ -1835,6 +1909,11 @@ class Beach extends Planner {
       ].includes(cmd)
     )
       this.tripStart = null;
+    if (cmd === "reviewPlan") {
+      this.quick = this.weekView = this.side = false;
+      this.outing = this.tripStart = null;
+      this.tab = "best";
+    }
     if (cmd === "goPlan") {
       this.tripStart = this.readyAt();
       const [, , sport, offset, h] = a.split(":");
@@ -1912,6 +1991,27 @@ class Beach extends Planner {
     }
     if (cmd === "compact") this.expanded = false;
     this.draw();
+    // Only explicit recommendation jumps should move the dashboard. Leave
+    // the reader in place on data updates, minute ticks and filter changes.
+    const destination = {
+      goPlan: ".sessionHero",
+      weekPick: ".sessionHero",
+      pickSession: ".sessionHero",
+      reviewPlan: ".subtabs",
+      forecast: ".picker",
+      details: ".picker",
+    }[cmd];
+    if (destination) {
+      const section = this.el.querySelector(destination);
+      if (!section) return;
+      section.tabIndex = -1;
+      section.focus({ preventScroll: true });
+      section.scrollIntoView({
+        block: "start",
+        inline: "nearest",
+        behavior: "instant",
+      });
+    }
   }
   wind(v) {
     return fmt(
