@@ -637,17 +637,17 @@ export function buildSessions({
         const hours=Math.max(0,Math.floor((Date.parse(this.now+"+02:00")-Date.parse(t))/3600000));
         return hours<1?"<1 h":hours<48?hours+" h":Math.floor(hours/24)+" d";
       };
-      return `<div class="records"><details class="insight stability"><summary>Forecast stability
+      return `<details class="insight stability"><summary>Forecast stability
         <small>${d.air && d.marine ? grade[stats?.level]||"Collecting updates":"Feed unavailable"}</small>
         <span class="revisionBars" aria-hidden="true">${rows.slice().reverse().map(r=>`<i class="l${r.level}"></i>`).join("")}</span></summary>
         <p>Largest change for the same hour in the next 24 h. Based on the latest comparisons per model. This measures consistency, not accuracy.</p>
         ${rows.map(r=>`<div class="historyRow"><b>${date(r.at)} · ${clock(r.at)} · ${grade[r.level]}</b>
           <small>${date(r.target)} ${clock(r.target)} forecast · ${r.kind==="air"?"Wind / gust":"Swell"} ${r.deltas.map(x=>(x>0?"+":"")+x).join(" / ")} ${r.kind==="air"?"km/h":"m"}</small></div>`).join("")||"<p>Waiting for comparable forecast hours.</p>"}</details>
-        <details class="insight coastLog"><summary>Rain & coastal notices<small>${this.s.region?"No City coverage":d.alerts?logs.length+" recent notices":"Notice feed unavailable"}</small></summary>
+        <details class="insight coastLog"><summary>Rain & coastal notices<small>${this.s.region?"No City coverage":d.alerts?logs.length+(logs.length===1?" recent notice":" recent notices"):"Notice feed unavailable"}</small></summary>
         <div class="rainStats">${[24,48,72].map(n=>`<span>${n} h<b>${fmt(stats?.rain?.[n]," mm")}</b></span>`).join("")}</div>
         <p>Model rain before ${stats?.rain_at?date(stats.rain_at)+" "+clock(stats.rain_at)+" SAST":"the latest weather update"}. A dash means incomplete history.</p>
         ${this.s.region?"<p>Weather only. Local notices and water samples unavailable.</p>":logs.map(t=>`<div class="historyRow"><b>${esc(t.title)}</b><small>First seen ${date(t.since)} · ${clock(t.since)} SAST · ${esc(age(t.since))} ago</small><small>${t.until?"No longer listed · "+date(t.until)+" "+clock(t.until):d.alerts?"On latest board":"Status unavailable"}</small></div>`).join("")}
-        <small>First seen by this installation. Removal does not confirm resolution.</small></details></div>`;
+        <small>First seen by this installation. Removal does not confirm resolution.</small></details>`;
     }
     get mapTime() {
       return new Date(Date.parse(this.now.slice(0,13)+":00Z")+(this.mapOffset||0)*3600000).toISOString().slice(0,16);
@@ -667,9 +667,14 @@ export function buildSessions({
     }
     playback() {
       if(this.mapMode==="quality") return "<p>Dated City tests · Cape Town only. A past result is not a current water assessment.</p>";
+      const offset = this.mapOffset || 0;
+      const caption = this.mapCaption();
+      const lead = offset ? `+${offset} h` : this.book.language === "af" ? "Nou" : "Now";
       return `<div class="playback"><div class="line"><button class="btn" data-a="autoplay">${this.playing?"Pause":"Play"}</button>
-        <b class="mapStamp">${this.mapCaption()}</b><button class="btn" data-a="mapNow">Now</button></div>
-        <input type="range" class="timeRail" min="0" max="48" value="${this.mapOffset||0}" aria-label="Forecast hour up to 48 hours ahead">
+        <b class="mapStamp" id="forecast-time">${caption}</b><button class="btn" data-a="mapNow">Now</button></div>
+        <input type="range" class="timeRail" min="0" max="48" value="${offset}"
+          aria-label="Forecast hour up to 48 hours ahead" aria-valuenow="${offset}"
+          aria-valuetext="${lead}" aria-describedby="forecast-time">
         <div class="line"><small>Now</small><small>+12 h</small><small>+24 h</small><small>+36 h</small><small>+48 h</small></div></div>`;
     }
     stopPlay() {
@@ -695,8 +700,17 @@ export function buildSessions({
       // Keep pointer capture on the slider, the dialog and the user's scroll position.
       const next=document.createElement("template");
       next.innerHTML=this.atlas();
-      slider.value=String(offset);
-      for(const selector of [".sea",".modelRail",".mapStamp",".shoreRail"]) {
+      // Reflect programmatic changes as well as pointer and keyboard input.
+      // Keep the same input so focus and pointer capture survive each frame.
+      const frame = next.content.querySelector(".timeRail");
+      if (!frame) return this.stopPlay();
+      // Preserve the accessible description node while changing its time.
+      this.el.querySelector(".mapStamp").textContent = next.content.querySelector(".mapStamp").textContent;
+      slider.value = frame.value;
+      for (const name of ["value", "aria-valuenow", "aria-valuetext"]) {
+        slider.setAttribute(name, frame.getAttribute(name));
+      }
+      for(const selector of [".sea",".modelRail",".shoreRail"]) {
         const old=this.el.querySelector(selector), fresh=next.content.querySelector(selector);
         if(old && fresh) old.replaceWith(fresh);
       }

@@ -1,5 +1,5 @@
-import { buildSessions, sports } from "./activities.js?v=0.9.0";
-import { lightAt, panorama } from "./panorama.js?v=0.9.0";
+import { buildSessions, sports } from "./activities.js?v=0.9.1";
+import { lightAt, panorama } from "./panorama.js?v=0.9.1";
 const root = "/ha_beach_watch_cape_town/",
   city = "https://beachalerts.capetown.gov.za",
   secret = "https://secretcapetown.co.za/cape-town-webcams/",
@@ -1052,6 +1052,7 @@ ${rows.map(({ k, pick: r, reason }, i) => `<button data-a="${r ? "forecast" : "d
     const words={
       "Minimum sea °C":"Minimum see °C","Maximum swell m":"Maksimum deining m","Minimum kt":"Minimum kn","Maximum kt":"Maksimum kn","Gust limit kt":"Rukwindperk kn","From hour":"Vanaf uur","Until hour":"Tot uur","Minimum hours":"Minimum ure",
       "Mon":"Ma","Tue":"Di","Wed":"Wo","Thu":"Do","Fri":"Vr","Sat":"Sa","Sun":"So","Best fit / 100":"Beste passing / 100","Best window":"Beste tydgleuf","Dated City tests":"Gedateerde stadstoetse","Wind & equipment":"Wind en toerusting","Offshore":"Aflandig","Onshore":"Aanlandig","Cross-shore":"Dwarswind",
+      "Forecast hour up to 48 hours ahead":"Voorspellingsuur tot 48 uur vooruit",
       "Today":"Vandag","Tomorrow":"Môre","Activities":"Aktiwiteite","Forecast":"Voorspelling",
       "Planner":"Beplanner","Explore":"Verken","Guide":"Gids","Live":"Regstreeks",
       "Conditions":"Toestande","Sea °C":"See °C","Modelled":"Model","Sunrise":"Sonsopkoms","Sunset":"Sonsondergang",
@@ -1665,7 +1666,7 @@ ${rows.map(({ k, pick: r, reason }, i) => `<button data-a="${r ? "forecast" : "d
     const key = mapKey(this.s);
     if (!maps[key] && !this.streetError && !this.loadingShore) {
       this.loadingShore = true;
-      pendingMaps[key] ??= fetch(root + key + ".json?v=0.9.0")
+      pendingMaps[key] ??= fetch(root + key + ".json?v=0.9.1")
         .then((r) => {
           if (!r.ok) throw Error("Map unavailable");
           return r.json();
@@ -1735,7 +1736,7 @@ class Beach extends Planner {
   constructor() {
     super();
     this.attachShadow({ mode: "open" });
-    this.shadowRoot.innerHTML = `<link rel="stylesheet" href="${root}beach.css?v=0.9.0"><ha-card></ha-card>`;
+    this.shadowRoot.innerHTML = `<link rel="stylesheet" href="${root}beach.css?v=0.9.1"><ha-card></ha-card>`;
     this.el = this.shadowRoot.querySelector("ha-card");
     this.el.addEventListener("submit", (e) => e.preventDefault());
     this.el.addEventListener("click", (e) =>
@@ -2594,12 +2595,15 @@ ${
           this.hero() +
           "</div>" +
           '<div class="coastUpdates">' +
+          '<div class="coastLead"><div class="coastAdvice">' +
           this.advice() +
-          this.tripList(true) +
+          "</div>" +
           this.picks() +
+          "</div>" +
+          this.tripList(true) +
           this.shortcuts() +
-          this.outlookHistory() +
           '<div class="insights">' +
+          this.outlookHistory() +
           this.changesPanel() +
           this.waterLog() +
           "</div>" +

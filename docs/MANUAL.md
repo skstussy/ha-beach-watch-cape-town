@@ -2,7 +2,7 @@
 
 [Installation](#installation) · [Dashboard](#dashboard) · [Automations](#automations) · [Sources](SOURCES.md)
 
-[Download the v0.9.0 demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/0.9.0/Beach-Watch-ZA-0.9.0.html) and open the HTML file in a browser. It opens on **Today** at Big Bay with fictional values. Use **Day**, **Night** or **Overcast night** above the card to change the sample conditions. These controls appear only in the demo. The eight sample favourites include one per region. For the full directory choose **Explore**, pick a beach and tap **Whole coast** and **All sites**. Select a numbered group to zoom in or tap a beach in the list below the map.
+[Download the v0.9.1 demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/0.9.1/Beach-Watch-ZA-0.9.1.html) and open the HTML file in a browser. It opens on **Today** at Big Bay with fictional values. Use **Day**, **Night** or **Overcast night** above the card to change the sample conditions. These controls appear only in the demo. The eight sample favourites include one per region. For the full directory choose **Explore**, pick a beach and tap **Whole coast** and **All sites**. Select a numbered group to zoom in or tap a beach in the list below the map.
 
 The demo uses central Cape Town as its reference for distances. It runs offline and does not connect to Home Assistant. External links open their own websites.
 
@@ -52,7 +52,7 @@ On Today choose **Afrikaans** or **English** to change navigation and common das
 
 ### Forecast playback
 
-In **Explore**, choose Wind, Swell, Sea °C, UV, Activity or Kite. Drag the time slider up to 48 hours ahead or press **Play**. The caption uses the selected beach’s daylight hours. Choose **Now** to return to the current model hour. Arrows point in the direction of travel. The favourites strip compares that region at the same hour. Activity and Kite show the score of the matching session covering the chosen hour. A missing model has no score. **Samples** shows dated Cape Town results with age in days. It has no future mode. A grey marker may indicate a sample over seven days old or unavailable coverage.
+In **Explore**, choose Wind, Swell, Sea °C, UV, Activity or Kite. Drag the slider up to 48 hours ahead or press **Play**. With the slider focused, use the arrow keys for one-hour steps, Home for now and End for 48 hours ahead. The accessible value includes the selected date, time in SAST and daylight status. The caption uses the selected beach’s daylight hours. Choose **Now** to return to the current model hour. Arrows point in the direction of travel. The favourites strip compares that region at the same hour. Activity and Kite show the score of the matching session covering the chosen hour. A missing model has no score. **Samples** shows dated Cape Town results with age in days. It has no future mode. A grey marker may indicate a sample over seven days old or unavailable coverage.
 
 <p align="center"><img src="playback-090.png" width="335" alt="Sample wind map at Big Bay six hours ahead"></p>
 

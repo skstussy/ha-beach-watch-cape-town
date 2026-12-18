@@ -2525,7 +2525,6 @@ nav button[aria-pressed="true"] {
 .fitRing small {
   font-size: 11px;
 }
-.insights,
 .profileBox,
 .gearRow,
 .modelLayers,
@@ -2534,9 +2533,19 @@ nav button[aria-pressed="true"] {
   gap: 10px;
 }
 .insights {
-  grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
-  align-items: start;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
   margin: 12px 0;
+}
+.insights > .insight {
+  flex: 1 1 100%;
+  overflow-wrap: anywhere;
+}
+@container (min-width: 681px) {
+  .insights > .insight:not([open]) {
+    flex-basis: calc(50% - 5px);
+  }
 }
 .insight,
 .duel,
@@ -2799,29 +2808,30 @@ dialog.maxMap {
   color: #8cf3df;
   animation: flow 2s ease infinite;
 }
+/* Isolate the recommendation from optional trips, shortcuts and history. */
 @container (min-width:800px) {
-  .coastUpdates {
+  .coastLead {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px 14px;
-    align-items: center;
-    padding: 12px 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    padding-top: 12px;
   }
-  .coastUpdates > .pickCard {
-    grid-column: 1;
-    grid-row: 1/4;
-    align-self: stretch;
+  .coastLead > .pickCard {
+    grid-area: 1 / 1;
     margin: 0;
   }
-  .coastUpdates > .strip,
-  .coastUpdates > .fine {
+  .coastAdvice {
     grid-column: 2;
+    display: grid;
+    gap: 8px;
+    align-content: center;
+  }
+  .coastAdvice > :is(.strip, .fine) {
     margin: 0;
   }
-  .coastUpdates > .insights {
-    grid-column: 1/-1;
-    margin: 4px 0;
-  }
+}
+.coastUpdates > .bookStatus:empty {
+  display: none;
 }
 @container (max-width:570px) {
   .subtabs {
@@ -2988,7 +2998,7 @@ main [tabindex="-1"] {
 }
 
 /* Trip planning and forecast playback */
-.dayTools,.tripCtas,.bookFields,.rainStats,.plannerNav,.records {
+.dayTools,.tripCtas,.bookFields,.rainStats,.plannerNav {
   display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr));margin:14px 0;
 }
 .dayTools {grid-template-columns:repeat(4,1fr)}
@@ -3002,17 +3012,53 @@ button.primary:hover,.tripCtas button:first-child:hover {background:#acf9ea}
 button:focus-visible,summary:focus-visible,.timeRail:focus-visible {outline:3px solid #ffe2a3;outline-offset:1px}
 .plannerNav {grid-template-columns:repeat(6,1fr);gap:3px}
 .plannerNav button {font-size:13px;min-height:44px;padding:6px;white-space:normal;line-height:1.24}
-.tripBanner,.windDesk,.playback,.records .insight {
+.tripBanner,.windDesk,.playback,.insights > .insight {
   background:linear-gradient(117deg,#11354a,#0c2335 82%);border:1px solid #2c5265;
   padding:16px;border-radius:17px;margin:12px 0;overflow-wrap:anywhere;
 }
 .tripBanner {background:radial-gradient(ellipse at 100% 130%,#175f67,transparent 64%),linear-gradient(122deg,#11364b,#0b2232);border-left:4px solid var(--teal)}
 .tripBanner h2,.heatIntro h2 {margin:4px 0;font-size:clamp(21px,3.2cqi,30px);letter-spacing:-.03em}
 .tripScore {color:var(--teal);text-align:right}
-.bookFields,.rainStats {grid-template-columns:repeat(3,1fr)}
+.rainStats {grid-template-columns:repeat(3,1fr)}
+.bookForm {
+  container-type: inline-size;
+}
+.bookFields {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px 10px;
+}
+.bookFields > label {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-end;
+  overflow-wrap: anywhere;
+  gap: 6px;
+}
+.bookForm[data-day] .bookFields {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.bookForm[data-day] .bookFields > label:last-child {
+  grid-column: 1 / -1;
+}
+@container (max-width: 350px) {
+  .bookFields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container (max-width: 318px) {
+  .bookForm[data-day] .bookFields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@container (max-width: 230px) {
+  .bookFields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 .bookForm label,.rainStats span,.heatGrid>span {color:var(--muted);font-size:13px;font-weight:550}
 .bookForm input:not([type="checkbox"]) {display:block;background:#061927;border:1px solid #497286;color:white;font:inherit;font-size:16px;
-  padding:8px;border-radius:10px;min-height:44px;width:100%;margin-top:5px}
+  padding:8px;border-radius:10px;min-height:44px;width:100%;max-width:100%;height:auto;margin:0}
 .bookForm label.check {display:flex;gap:10px;align-items:center;min-height:44px;color:var(--text);font-size:14px}
 .bookForm input[type="checkbox"] {accent-color:var(--teal);width:20px;height:20px;flex:none}
 .bookStatus:not(:empty) {display:block;color:#ffb79e;margin-top:10px}
@@ -3033,9 +3079,8 @@ button:focus-visible,summary:focus-visible,.timeRail:focus-visible {outline:3px 
 .windRun button {display:grid;grid-template-columns:45px 62px 1fr 1.4fr 1fr;gap:8px;text-align:left;font-variant-numeric:tabular-nums}
 .windRun button.off {border-color:#91544b;color:#ffcab4;background:#452a33}
 .windTrack {border-radius:6px;height:9px;background:linear-gradient(to right,#61e0d7 var(--speed),#ecbe7d var(--speed) var(--gust),#041827 var(--gust))}
-.records {align-items:start}
-.records .insight {margin:0;padding:14px}
-.records summary {display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:40px}
+.insights > .insight {margin:0;padding:14px}
+.insights summary {display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:40px}
 .historyRow {display:grid;gap:4px;border-top:1px solid var(--edge);padding:10px 0}
 .rainStats span {padding:10px 3px;border-radius:10px;background:#071d2e}
 .revisionBars {display:flex;align-items:end;gap:2px;height:28px}
@@ -3065,7 +3110,7 @@ dialog.graphView {width:100vw;height:100dvh;max-width:none;max-height:none;margi
 }
 @container (max-width:880px) {
  .plannerNav {grid-template-columns:repeat(3,1fr)}
- .dayTools,.records {grid-template-columns:1fr 1fr}
+ .dayTools {grid-template-columns:1fr 1fr}
  .modelHead .modelLayers {grid-template-columns:repeat(4,1fr)}
 }
 @container (max-width:680px) {
@@ -3073,7 +3118,6 @@ dialog.graphView {width:100vw;height:100dvh;max-width:none;max-height:none;margi
  .heatGrid>strong {grid-column:1/-1;padding:8px 0 2px}
  .heatGrid>b {display:none}
  .heatGrid button {height:44px;font-size:14px;border-radius:9px}
- .records {grid-template-columns:1fr}
  .windRun button {grid-template-columns:44px 56px 1fr;gap:4px}
  .windRun button small {grid-column:3;text-align:right}
  .windRun button span:nth-of-type(3) {grid-column:span 2}
@@ -3088,6 +3132,5 @@ dialog.graphView {width:100vw;height:100dvh;max-width:none;max-height:none;margi
  .modelLayers button {font-size:11px}
  .timeRail {height:30px}
 }
-@media (max-width:460px) {.bookFields {grid-template-columns:1fr 1fr}}
 .still .stream path {animation:none}
 @media (prefers-reduced-motion:reduce) {.stream path{animation:none}}
