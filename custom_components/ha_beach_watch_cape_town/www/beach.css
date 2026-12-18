@@ -2091,15 +2091,162 @@ output {
 .advanced {
   margin-bottom: 20px;
 }
-dialog:has(.advanced) {
-  width: min(540px, 94vw);
+.phoneForm {
+  container-type: inline-size;
 }
-form:has(.advanced) .actions {
+dialog:has(.phoneForm) {
+  width: min(550px, 94vw);
+  scroll-padding-bottom: 100px;
+}
+.phoneHead,
+.phoneHead span,
+.phoneFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.phoneHead {
+  background: linear-gradient(115deg, #15495c, #123446);
+  padding: 13px 14px;
+  border: 1px solid #346579;
+  border-radius: 14px;
+  margin-bottom: 15px;
+  color: #dffaff;
+  font-weight: 650;
+  flex-wrap: wrap;
+}
+.phoneHead svg {
+  color: var(--teal);
+}
+.phoneHead b,
+.receiver strong {
+  font-size: 12px;
+  padding: 4px 9px;
+  border-radius: 12px;
+  color: #ffce92;
+  background: #092535;
+}
+.phoneHead b.enabled,
+.receiver:has(:checked) strong {
+  color: #85f8e8;
+}
+.receivers {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.receivers legend {
+  padding: 0;
+  font-size: 16px;
+  font-weight: 650;
+}
+.phoneHint,
+.phoneEmpty {
+  padding: 10px 12px;
+  background: #342f2c;
+  border: 1px solid #644e3c;
+  border-radius: 12px;
+  color: #ffdaa8;
+  font-size: 13px;
+}
+.phoneForm .receiver {
+  border: 1px solid #32536a;
+  border-radius: 13px;
+  padding: 12px 11px;
+  margin: 8px 0 0;
+  background: #102f45;
+  cursor: pointer;
+  gap: 10px;
+}
+.receiver:hover {
+  border-color: #52758b;
+}
+.receiver:has(:checked) {
+  border-color: #53dbc6;
+  background: linear-gradient(120deg, #12494e, #113440);
+}
+.receiver input {
+  margin: 0;
+}
+.receiver span {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.receiver small {
+  display: block;
+  margin: 3px 0 0;
+  font-size: 12px;
+}
+.receiver strong {
+  font:
+    600 13px ui-monospace,
+    monospace;
+  letter-spacing: 1px;
+  color: #bde7f5;
+  border-radius: 7px;
+}
+.phoneNote,
+.blocked {
+  font-size: 13px;
+  color: var(--muted);
+}
+.blocked summary {
+  color: #ffcc8e;
+  cursor: pointer;
+}
+.phoneFoot {
   position: sticky;
   bottom: -16px;
-  padding: 10px 0;
-  background: #0d2435;
-  box-shadow: 0 -8px 16px #0d2435;
+  margin: 12px -16px -16px;
+  padding: 12px 16px;
+  background: #0b2234;
+  border-top: 1px solid #315568;
+  box-shadow: 0 -10px 22px #07182788;
+  z-index: 2;
+  flex-wrap: wrap;
+}
+.phoneFoot output {
+  flex: 1 1 140px;
+}
+.phoneFoot .actions {
+  margin: 0;
+  align-items: center;
+  gap: 6px;
+}
+.phoneFoot button {
+  min-height: 42px;
+  font-weight: 650;
+}
+.phoneFoot button:disabled {
+  opacity: 0.47;
+  cursor: not-allowed;
+}
+.phoneFoot [data-a="push:test"] {
+  border: 1px solid #376479;
+  color: var(--teal);
+  padding: 8px 14px;
+  border-radius: 12px;
+}
+@container (max-width:360px) {
+  .receiver {
+    flex-wrap: wrap;
+  }
+  .receiver small {
+    font-size: 11px;
+  }
+  .phoneFoot .actions {
+    justify-content: space-between;
+    width: 100%;
+  }
+  .phoneFoot button {
+    font-size: 12px;
+    padding: 7px;
+  }
+  .phoneForm .receiver {
+    gap: 7px;
+    padding: 10px;
+  }
 }
 @container (max-width:575px) {
   .duo {

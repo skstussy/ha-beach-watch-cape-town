@@ -1,5 +1,5 @@
-import { buildSessions, sports } from "./activities.js?v=0.7.0";
-import { lightAt, panorama } from "./panorama.js?v=0.7.0";
+import { buildSessions, sports } from "./activities.js?v=0.7.1";
+import { lightAt, panorama } from "./panorama.js?v=0.7.1";
 const root = "/ha_beach_watch_cape_town/",
   city = "https://beachalerts.capetown.gov.za",
   secret = "https://secretcapetown.co.za/cape-town-webcams/",
@@ -878,6 +878,74 @@ ${!rows[0]?.pick ? "<section>No matching daylight forecasts. Check the reasons b
 ${rows.map(({ k, pick: r, reason }, i) => `<button data-a="${r ? "forecast" : "details"}:${k}" class="rank ${i === 0 && r ? "first" : ""}">${i === 0 && r ? '<div class="tag">Closest forecast match</div>' : ""}<div class="line"><b>${esc(d.sites[k].name)}</b>${r ? "<strong>" + (r.t.slice(0, 13) === this.now.slice(0, 13) ? "This hour" : clock(r.t)) + "</strong>" : icon("arrow", 14)}</div>${r ? `<small>${fmt(r.f, "°C")} sea · ${this.wind(r.w)} wind · ${fmt(r.s, " m")} swell</small><small>Rain ${fmt(r.p, "%", 0)} · UV ${fmt(r.u, "", 1)}</small>` : `<small>${reason}</small>`}</button>`).join("")}
 <p>Best daylight hour per favourite · SAST. Prefers lower rain, UV and swell. Breezy targets ${this.wind(25)}. City notices and missing or non-green samples exclude sites. A forecast match does not assess swimming safety.</p>`;
   }
+  destinations() {
+    const { phones = {}, phone_details: details = {}, phone } = this.data;
+    const eligible = Object.keys(phones),
+      saved = phone && Object.hasOwn(phones, phone);
+    const duplicates = Object.values(details).some((x) => x.duplicate);
+    const blocked = Object.values(details).filter(
+      (x) => x.route === "unavailable",
+    );
+    const chosen = saved
+      ? phone
+      : !phone && eligible.length === 1 && !duplicates
+        ? eligible[0]
+        : null;
+    const state = phone
+      ? saved
+        ? "Alerts on"
+        : "Phone unavailable"
+      : "Alerts off";
+    return `<div class="phoneHead"><span>${icon("bell", 19)} Companion App</span><b class="${saved ? "enabled" : ""}">${state}</b></div>
+    ${phone && !saved ? '<p class="phoneHint">Your saved phone is unavailable. Choose a replacement or turn off alerts.</p>' : ""}
+    ${
+      eligible.length
+        ? `<fieldset class="receivers"><legend>Choose one phone</legend>
+    ${duplicates ? '<p class="phoneHint">Matching names found. Each code identifies a separate registration. Test one and check the code on your phone before saving.</p>' : ""}
+    ${eligible
+      .map((id) => {
+        const info = details[id] || {};
+        return `<label class="receiver"><input type="radio" name="phone" value="${esc(id)}" ${id === chosen ? "checked" : ""}>
+        <span><b>${esc(info.name || phones[id])}</b>
+        <small>${esc(info.model || "Companion App")}${info.added ? " · Added " + esc(info.added) + " SAST" : ""}</small>
+        <small>${id === phone ? "Saved · " : ""}${info.route === "named" ? "Unique phone name" : info.route === "entity" ? "Device notification" : "Direct registration"}</small></span>
+        ${info.code ? `<strong>${esc(info.code)}</strong>` : ""}</label>`;
+      })
+      .join(
+        "",
+      )}</fieldset><p class="phoneNote">Test sends one message without saving. Allow a minute between tests. Home Assistant can confirm submission only.</p>`
+        : `<div class="phoneEmpty"><b>No available phone</b><p>Open the Companion App with this Home Assistant account. Check notification permissions, then refresh this dashboard.</p></div>`
+    }
+    ${
+      blocked.length
+        ? `<details class="blocked" ${eligible.length ? "" : "open"}><summary>Unavailable registrations · ${blocked.length}</summary>
+    ${blocked.map((x) => `<p>${esc(x.name)} · ${esc(x.model)} · ${esc(x.code)}</p>`).join("")}
+    <p>Check the phone’s notification entity and connection in Home Assistant. If only a shared notification action exists, give the active phone a unique name in Companion App settings. Shared actions are never used for duplicate names.</p></details>`
+        : ""
+    }`;
+  }
+  phoneStatus(text) {
+    const f = this.el.querySelector(".phoneForm");
+    if (!f) return;
+    const selected = f.querySelector('input[name="phone"]:checked');
+    const detail = this.data.phone_details?.[selected?.value];
+    for (const button of f.querySelectorAll(
+      'button[data-a="push:test"],button[data-a="push:save"]',
+    ))
+      button.disabled = !selected || !!this.sending;
+    f.querySelector("output").textContent =
+      text ||
+      (this.data.demo
+        ? "Preview only · No messages sent"
+        : !selected
+          ? f.querySelector(".receiver")
+            ? "Select a phone to continue"
+            : "No available phone"
+          : detail?.code
+            ? "Selected · " + detail.code
+            : "Phone selected");
+  }
+
   bell() {
     const d = this.data,
       devices = Object.entries(d.phones || {}),
@@ -888,17 +956,14 @@ ${rows.map(({ k, pick: r, reason }, i) => `<button data-a="${r ? "forecast" : "d
               `<label><input type="checkbox" name="${key}" value="${esc(k)}" ${on.includes(k) ? "checked" : ""}>${esc(v)}</label>`,
           )
           .join("");
-    return `<form><p>Choose events or scheduled reminders. Change alerts start silently. City notices can be delayed. Never rely on these alerts for emergencies.</p>
-${
-  devices.length
-    ? `<label>Companion App<select name="phone">${devices.map(([k, v]) => `<option value="${esc(k)}" ${k === d.phone ? "selected" : ""}>${esc(v)}</option>`).join("")}</select></label>
-<h4>Beaches</h4><div class="alertChoices">${list("beaches", Object.fromEntries(d.selected.map((k) => [k, d.sites[k].name])), d.phone ? d.watched : [this.slug])}
+    return `<form class="phoneForm">${this.destinations()}${
+      devices.length
+        ? `<h4>Beaches</h4><p>Choose at least one favourite and an event or reminder. Change alerts start silently. City notices can be delayed. Never rely on these alerts for emergencies.</p><div class="alertChoices">${list("beaches", Object.fromEntries(d.selected.map((k) => [k, d.sites[k].name])), d.phone ? d.watched : [this.slug])}
 </div><h4>Notify me about</h4><div class="alertChoices">${list("events", Object.fromEntries(Object.entries(d.labels).filter(([event]) => d.selected.some((k) => !d.sites[k].region) || !["sample", "notice", "shark"].includes(event))), d.events)}
 </div><p>Sample and notice alerts cover Cape Town only. Shark notifications match City titles. No live flag feed.</p>${this.alertControls(list)}`
-    : "<p>Open the Home Assistant Companion App with this user and enable notifications. Give each phone a unique name.</p>"
-}
-<output role="status">${d.demo ? "Preview only · No messages sent" : d.phone && !Object.hasOwn(d.phones, d.phone) ? "Saved phone unavailable" : d.phone ? "Notifications enabled" : "Notifications off"}</output>
-<div class="actions">${devices.length ? '<button type="button" data-a="push:test">Test</button><button type="button" class="btn" data-a="push:save">Save alerts</button>' : ""}${d.phone ? '<button type="button" class="help" data-a="push:off">Turn off</button>' : ""}</div></form>`;
+        : ""
+    }
+<div class="phoneFoot"><output role="status"></output><div class="actions">${d.phone ? '<button type="button" class="help" data-a="push:off">Turn off</button>' : ""}${devices.length ? '<button type="button" data-a="push:test">Test</button><button type="button" class="btn" data-a="push:save">Save alerts</button>' : ""}</div></div></form>`;
   }
   async push(action) {
     const f = this.el.querySelector("form"),
@@ -911,6 +976,9 @@ ${
       return;
     }
     this.sending = true;
+    this.phoneStatus(
+      action === "test" ? "Submitting test…" : "Updating alerts…",
+    );
     try {
       const d = await this.h.callWS({
         type: "ha_beach_watch_cape_town/dashboard",
@@ -921,7 +989,11 @@ ${
         ...(action === "save" ? { plan: this.readPlan(info) } : {}),
       });
       if (user !== this.user) return;
-      if (action === "test") out.textContent = "Test sent to Home Assistant";
+      if (action === "test")
+        out.textContent =
+          "Test submitted" +
+          (d.code ? " · " + d.code : "") +
+          ". Check your phone.";
       else {
         this.data = d;
         this.draw();
@@ -934,6 +1006,10 @@ ${
       out.textContent = e.message || "Could not apply settings";
     } finally {
       this.sending = false;
+      if (user === this.user)
+        this.phoneStatus(
+          this.el.querySelector(".phoneForm output")?.textContent,
+        );
     }
   }
   centreBeach() {
@@ -1339,7 +1415,7 @@ ${
     const key = mapKey(this.s);
     if (!maps[key] && !this.streetError && !this.loadingShore) {
       this.loadingShore = true;
-      pendingMaps[key] ??= fetch(root + key + ".json?v=0.7.0")
+      pendingMaps[key] ??= fetch(root + key + ".json?v=0.7.1")
         .then((r) => {
           if (!r.ok) throw Error("Map unavailable");
           return r.json();
@@ -1409,7 +1485,7 @@ class Beach extends Planner {
   constructor() {
     super();
     this.attachShadow({ mode: "open" });
-    this.shadowRoot.innerHTML = `<link rel="stylesheet" href="${root}beach.css?v=0.7.0"><ha-card></ha-card>`;
+    this.shadowRoot.innerHTML = `<link rel="stylesheet" href="${root}beach.css?v=0.7.1"><ha-card></ha-card>`;
     this.el = this.shadowRoot.querySelector("ha-card");
     this.el.addEventListener("click", (e) =>
       this.click(e.target.closest("[data-a]")?.dataset.a),
@@ -1442,6 +1518,7 @@ class Beach extends Planner {
       if (e.target.matches(".tideScrub")) this.scrubTide();
     });
     this.el.addEventListener("change", (e) => {
+      if (e.target.matches('input[name="phone"]')) this.phoneStatus();
       if (e.target.matches("select.sport")) {
         this.activeSport = e.target.value;
         this.chosenHour = null;
@@ -2094,6 +2171,7 @@ ${this.dialog ? `<dialog aria-label="${this.dialog === "prefs" ? "Activity prefe
     this.scrubCompare(this.compareHour || 0);
     this.scheduleClock();
     this.pan();
+    this.phoneStatus();
     this.el.querySelector("dialog")?.showModal();
     if (this.tab === "tides" && !this.day) {
       const table = this.el.querySelector(".table"),

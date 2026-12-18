@@ -4,7 +4,7 @@ import logging
 from copy import deepcopy
 from datetime import UTC, datetime
 
-from homeassistant.auth.permissions.const import POLICY_READ
+from homeassistant.auth.permissions.const import POLICY_CONTROL, POLICY_READ
 from homeassistant.components import websocket_api
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
@@ -13,6 +13,7 @@ from homeassistant.util import slugify
 
 from .config_flow import vol
 from .const import DOMAIN, NAME, TRIGGERS
+from .delivery import directory
 from .model import SAST
 from .outlook import notifications, quiet, valid_plan
 
@@ -21,19 +22,33 @@ _LOGGER = logging.getLogger(__name__)
 
 
 def phones(hass, user):
-    names = {}
-    for e in hass.config_entries.async_entries("mobile_app"):
-        if name := e.data.get("device_name"):
-            names.setdefault(slugify("mobile_app_" + name), []).append(e)
-    return {
-        e.entry_id: (e.data["device_name"], service)
-        for service, rows in names.items()
-        if len(rows) == 1
-        for e in rows
-        if e.data.get("user_id") == user.id
-        and not e.disabled_by
-        and hass.services.has_service("notify", service)
-    }
+    registry = er.async_get(hass)
+
+    def entity_for(entry):
+        # None means a legacy installation. False means a per-device route
+        # exists but cannot be used by this user.
+        entities = [
+            e
+            for e in er.async_entries_for_config_entry(registry, entry.entry_id)
+            if e.platform == "mobile_app" and e.entity_id.startswith("notify.")
+        ]
+        if not entities:
+            return None
+        if len(entities) != 1:
+            return False
+        entity = entities[0]
+        state = hass.states.get(entity.entity_id)
+        if (
+            entity.disabled_by
+            or state is None
+            or state.state == "unavailable"
+            or not hass.services.has_service("notify", "send_message")
+            or not user.permissions.check_entity(entity.entity_id, POLICY_CONTROL)
+        ):
+            return False
+        return entity.entity_id
+
+    return directory(hass, user, slugify, entity_for)
 
 
 def allowed(hass, user):
@@ -82,17 +97,12 @@ async def send(hass, runtime, events):
                 continue
             if kind == "shark" and "notice" in pref["events"]:
                 continue
-            phone = phones(hass, user).get(pref["phone"])
+            phone = phones(hass, user)[0].get(pref["phone"])
             if not phone:
                 continue
             try:
-                await hass.services.async_call(
-                    "notify",
-                    phone[1],
-                    message(runtime.sites[slug]["name"], kind, row),
-                    blocking=True,
-                )
-            except (HomeAssistantError, TimeoutError):
+                await phone.deliver(hass, message(runtime.sites[slug]["name"], kind, row))
+            except (HomeAssistantError, TimeoutError, KeyError, ValueError):
                 _LOGGER.warning("Companion notification failed")
 
 
@@ -115,17 +125,12 @@ async def scheduled(hass, runtime, now):
         if before != pref.get("memory"):
             store.async_delay_save(lambda: items, 1)
         for title, body in messages:
-            phone = phones(hass, user).get(pref["phone"])
+            phone = phones(hass, user)[0].get(pref["phone"])
             if items.get(uid) is not pref or not phone:
                 break
             try:
-                await hass.services.async_call(
-                    "notify",
-                    phone[1],
-                    {"title": f"{NAME} · {title}", "message": body},
-                    blocking=True,
-                )
-            except (HomeAssistantError, TimeoutError):
+                await phone.deliver(hass, {"title": f"{NAME} · {title}", "message": body})
+            except (HomeAssistantError, TimeoutError, KeyError, ValueError):
                 _LOGGER.warning("Companion notification failed")
 
 
@@ -147,7 +152,7 @@ async def handle(hass, connection, msg):
         connection.send_error(msg["id"], "unavailable", f"{NAME} unavailable or permission denied.")
         return
     rt = entries[0].runtime_data
-    devices = phones(hass, user)
+    devices, details = phones(hass, user)
 
     store, items = hass.data[PREFS]
     pref = items.get(user.id, {})
@@ -156,26 +161,29 @@ async def handle(hass, connection, msg):
     if msg["action"] == "test":
         target = devices.get(msg.get("phone"))
         if not target:
-            connection.send_error(msg["id"], "invalid_choice", "Select your registered phone.")
+            connection.send_error(
+                msg["id"],
+                "invalid_choice",
+                "Choose an available phone. Reopen the dashboard if registrations changed.",
+            )
             return
         if now - rt.last_test.get(user.id, 0) < 60:
             connection.send_error(msg["id"], "cooldown", "Wait one minute between tests.")
             return
         rt.last_test[user.id] = now
         try:
-            await hass.services.async_call(
-                "notify",
-                target[1],
+            code = details[msg["phone"]]["code"]
+            await target.deliver(
+                hass,
                 {
-                    "title": f"{NAME} · Test",
-                    "message": "Your test notification arrived. No alert settings were changed.",
+                    "title": f"{NAME} · Test {code}",
+                    "message": "Check the code against your selected phone. No alert settings were changed.",
                 },
-                blocking=True,
             )
-        except (HomeAssistantError, TimeoutError):
+        except (HomeAssistantError, TimeoutError, KeyError, ValueError):
             connection.send_error(msg["id"], "failed", "Home Assistant could not send the test.")
             return
-        connection.send_result(msg["id"], {"sent": True})
+        connection.send_result(msg["id"], {"sent": True, "code": code})
         return
     if msg["action"] == "off":
         pref = {}
@@ -220,7 +228,15 @@ async def handle(hass, connection, msg):
         msg["id"],
         {
             **rt.payload(),
-            "phones": {k: v[0] for k, v in devices.items()},
+            "phones": {
+                k: (
+                    details[k]["name"] + " · " + details[k]["code"]
+                    if details[k]["duplicate"]
+                    else details[k]["name"]
+                )
+                for k in devices
+            },
+            "phone_details": details,
             "phone": pref.get("phone"),
             "events": pref.get("events", []),
             "watched": pref.get("beaches", []),

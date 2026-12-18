@@ -170,3 +170,45 @@ async def test_install(hass, hass_ws_client, hass_admin_user):
         assert active() == original - {beach.id}
         assert sensors(garden) == removed
         assert await entries.async_unload(entry.entry_id)
+
+
+@pytest.mark.usefixtures("enable_custom_integrations")
+async def test_phone_registry(hass, hass_admin_user):
+    """Real HA registry lookups with three identical device names, plus another owner."""
+    from custom_components.ha_beach_watch_cape_town.dashboard import phones
+
+    registry = er.async_get(hass)
+    entries = []
+    entities = []
+    calls = []
+
+    async def record(call):
+        calls.append((call.service, dict(call.data)))
+
+    hass.services.async_register("notify", "mobile_app_same_phone", record)
+    hass.services.async_register("notify", "send_message", record)
+    for i in range(4):
+        entry = MockConfigEntry(
+            domain="mobile_app",
+            unique_id=f"device{i}",
+            data=dict(
+                device_name="Same phone", user_id=hass_admin_user.id if i != 3 else "different"
+            ),
+        )
+        entry.add_to_hass(hass)
+        entries.append(entry)
+        entity = registry.async_get_or_create(
+            "notify", "mobile_app", f"device{i}", config_entry=entry
+        )
+        entities.append(entity.entity_id)
+        hass.states.async_set(entity.entity_id, "unknown")
+    devices, details = phones(hass, hass_admin_user)
+    assert len(devices) == len(details) == 3
+    assert entries[3].entry_id not in details
+    assert all(info["route"] == "entity" and info["duplicate"] for info in details.values())
+    await devices[entries[1].entry_id].deliver(hass, dict(message="test"))
+    assert calls == [("send_message", {"message": "test", "entity_id": entities[1]})]
+    hass.states.async_set(entities[1], "unavailable")
+    devices, details = phones(hass, hass_admin_user)
+    assert entries[1].entry_id not in devices
+    assert details[entries[1].entry_id]["route"] == "unavailable"

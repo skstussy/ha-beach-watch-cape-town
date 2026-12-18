@@ -2,7 +2,7 @@
 
 [Installation](#installation) · [Dashboard](#dashboard) · [Automations](#automations) · [Sources](SOURCES.md)
 
-[Download the v0.7.0 demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/0.7.0/Beach-Watch-ZA-0.7.0.html) and open the HTML file in a browser. It opens on **Today** at Big Bay with fictional values. Use **Day**, **Night** or **Overcast night** above the card to change the sample conditions. These controls appear only in the demo. The eight sample favourites include one per region. For the full directory choose **Explore**, pick a beach and tap **Whole coast** and **All sites**. Select a numbered group to zoom in or tap a beach in the list below the map.
+[Download the v0.7.1 demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/0.7.1/Beach-Watch-ZA-0.7.1.html) and open the HTML file in a browser. It opens on **Today** at Big Bay with fictional values. Use **Day**, **Night** or **Overcast night** above the card to change the sample conditions. These controls appear only in the demo. The eight sample favourites include one per region. For the full directory choose **Explore**, pick a beach and tap **Whole coast** and **All sites**. Select a numbered group to zoom in or tap a beach in the list below the map.
 
 The demo uses central Cape Town as its reference for distances. It runs offline and does not connect to Home Assistant. External links open their own websites.
 
@@ -127,7 +127,7 @@ The selected coastline appears first. The camera links open independent host pag
 
 ## Phone alerts
 
-1. Open the bell beside the source counter. Use the same Home Assistant account as your Companion App. Check notification permission on your phone and give each registered device a distinct name.
+1. Open the bell beside the source counter. Use the same Home Assistant account as your Companion App. Check notification permission on your phone.
 2. Pick your phone. **Test** requests a single test message without saving changes. Wait one minute between tests.
 3. Select one or more forecast favourites and at least one event, reminder, briefing or custom threshold, then **Save alerts**. Each user manages one phone and their own selection across all cards. To stop messages choose **Turn off**. Review your choices after editing favourites.
 4. The first reading establishes a baseline. Alerts arrive on changes while Home Assistant runs. The integration does not send a catch-up summary. The offline demo never sends messages.
@@ -135,6 +135,20 @@ The selected coastline appears first. The camera links open independent host pag
 The shark filter matches “shark” or “sharks” in new City notice titles linked to the beach. Selecting both notice options produces one push per beach per update. This cannot detect every incident. It does not subscribe to a live Shark Spotters service. City notices refresh every 30 minutes by default and may be published late. Use official warnings at the beach.
 
 Favourites outside Cape Town support wind, swell, UV and tide changes. City events apply only to Cape Town. Personal activity filters affect the dashboard only.
+
+### When phones share a name
+
+The newest registration is listed first. Use the model and **Added** date to narrow your choices. The six-character code distinguishes entries even if the device name and model are identical. When names match, choose a registration explicitly. A saved selection stays tied to that registration across dashboard reloads.
+
+1. Select a phone and press **Test**. Look for the matching code in the notification title on your intended phone.
+2. If you see the code, select your beaches and events and choose **Save alerts**. A test alone never subscribes you.
+3. If the test does not appear, check notification permissions and open the Companion App. If necessary, wait one minute and try the next registration. **Test submitted** means Home Assistant accepted the request. Only the receiving phone confirms delivery.
+
+<p align="center"><img width="390" src="phone-alerts.png" alt="Example registrations with matching names and individual test codes"></p>
+
+**Unavailable registrations** lists phones that lack an unambiguous, usable destination. Check the Mobile App integration and the phone’s notification entity in Home Assistant. Refresh the dashboard after changes. If Home Assistant exposes only a shared name and cannot address the registration directly, give the active phone a distinct device name in the Companion App and restart Home Assistant. Review existing automations that refer to the old notification action. See the [Companion App notification guide](https://companion.home-assistant.io/docs/notifications/notifications-basic/).
+
+Only enabled registrations belonging to the signed-in user are shown. Beach Watch uses the device notification entity where available, a unique named action or a single loaded Mobile App registration. Duplicate names never use a shared action. If the saved phone becomes unavailable, alerts won't switch to another phone. Select and save a replacement or turn off the subscription. Delivery credentials stay in Home Assistant.
 
 ### Personalise your alerts
 

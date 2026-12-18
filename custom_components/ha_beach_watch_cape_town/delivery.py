@@ -1,0 +1,100 @@
+"""Bind Companion App alerts to one user-owned registration, even for identical names."""
+
+from collections import Counter
+from dataclasses import dataclass, field
+
+from .model import SAST
+
+
+@dataclass(frozen=True, slots=True)
+class Destination:
+    """Server-only address. The dashboard never handles push credentials."""
+
+    kind: str
+    address: str = field(repr=False)
+    sender: object = field(default=None, repr=False)
+
+    async def deliver(self, hass, data):
+        if not self.address:
+            raise ValueError("Missing Companion App destination")
+        if self.kind == "entity":
+            await hass.services.async_call(
+                "notify", "send_message", dict(data, entity_id=self.address), blocking=True
+            )
+        elif self.kind == "registration":
+            # Use the loaded mobile_app notifier directly on Core versions without
+            # per-device entities. Passing no target here would broadcast.
+            await self.sender.async_send_message(**data, target=[self.address])
+        elif self.kind == "named" and self.address.startswith("mobile_app_"):
+            await hass.services.async_call("notify", self.address, data, blocking=True)
+        else:
+            raise ValueError("Invalid Companion App destination")
+
+
+def _registration(hass, entry):
+    """Check the live Core registration. Fail closed when internals differ."""
+    mobile = hass.data.get("mobile_app")
+    if not isinstance(mobile, dict):
+        return None
+    key = entry.data.get("webhook_id")
+    if (
+        not isinstance(key, str)
+        or not key
+        or mobile.get("config_entries", {}).get(key) is not entry
+    ):
+        return None
+    notifier = mobile.get("notify")
+    app = entry.data.get("app_data") or {}
+    if not callable(getattr(notifier, "async_send_message", None)):
+        return None
+    if key not in mobile.get("push_channel", {}) and not (
+        app.get("push_url") and app.get("push_token")
+    ):
+        return None
+    return Destination("registration", key, notifier)
+
+
+def directory(hass, user, slugify, entity_for):
+    """Return separate server routes and display metadata for this user only."""
+    entries = sorted(
+        hass.config_entries.async_entries("mobile_app"),
+        key=lambda e: (e.created_at, e.entry_id),
+        reverse=True,
+    )
+    services = {
+        e.entry_id: slugify("mobile_app_" + e.data["device_name"])
+        for e in entries
+        if e.data.get("device_name")
+    }
+    # Include disabled entries and other owners when detecting an unsafe name.
+    counts = Counter(services.values())
+    routes = {}
+    details = {}
+    for entry in entries:
+        eid = entry.entry_id
+        if entry.data.get("user_id") != user.id or entry.disabled_by or eid not in services:
+            continue
+        service = services[eid]
+        duplicate = counts[service] > 1
+        dest = None
+        entity = entity_for(entry)
+        if entity:
+            dest = Destination("entity", entity)
+        elif entity is None:
+            if not duplicate and hass.services.has_service("notify", service):
+                dest = Destination("named", service)
+            else:
+                dest = _registration(hass, entry)
+        # A blocked or unavailable notify entity must never silently fall
+        # through to an action with the same name.
+        if dest:
+            routes[eid] = dest
+        details[eid] = dict(
+            name=entry.data["device_name"],
+            model=entry.data.get("model") or entry.data.get("os_name") or "Companion App",
+            added=entry.created_at.astimezone(SAST).strftime("%d %b %Y · %H:%M"),
+            code=eid[-6:].upper(),
+            duplicate=duplicate,
+            route=dest.kind if dest else "unavailable",
+        )
+    return routes, details

@@ -147,7 +147,7 @@ def render(data=None):
         .replace("${root}garden-relief.webp", uri("garden-relief.webp", "webp"))
         .replace("${root}icon.png", uri("icon.png", "png"))
         .replace(
-            '<link rel="stylesheet" href="${root}beach.css?v=0.7.0">', "<style>" + css + "</style>"
+            '<link rel="stylesheet" href="${root}beach.css?v=0.7.1">', "<style>" + css + "</style>"
         )
     )
     if (WEB / "shore.json").exists():
@@ -178,6 +178,17 @@ card.setConfig({tab:"activities",start:"big-bay",activity:"kite"});card.hass={co
 def review_preview():
     """Switch sample snapshots locally, without changing the integration or fetching data."""
     sample = demo(national=True)
+    sample["phones"] = {"coast": "My iPhone · A2F91B", "bay": "My iPhone · C7D45F"}
+    sample["phone_details"] = {
+        k: dict(
+            name="My iPhone", model="iPhone17,5", added=stamp, code=code, duplicate=True, route=kind
+        )
+        for k, stamp, code, kind in [
+            ("coast", "12 Dec 2026 · 08:15", "A2F91B", "entity"),
+            ("bay", "09 Apr 2026 · 14:20", "C7D45F", "registration"),
+            ("old", "06 Jun 2024 · 17:08", "D221EF", "unavailable"),
+        ]
+    }
     variants = []
     for hour, minute, code in [(9, 30, 0), (21, 15, 0), (23, 37, 3)]:
         now = datetime.fromisoformat(sample["now"]).replace(hour=hour, minute=minute)
@@ -216,7 +227,7 @@ if __name__ == "__main__":
     dest = ROOT / "dist"
     dest.mkdir(exist_ok=True)
     (ROOT / "docs").mkdir(exist_ok=True)
-    f = dest / "Beach-Watch-ZA-0.7.0.html"
+    f = dest / "Beach-Watch-ZA-0.7.1.html"
     f.write_text(
         review_preview(),
         encoding="utf8",
