@@ -135,15 +135,40 @@ export function coastal(Base,{esc,fmt,icon,sports,compass,date,clock,areas}) {
       const scores=w.rows.filter(r=>r.start<end).map(r=>r.score);
       return Math.round(scores.reduce((a,b)=>a+b,0)/scores.length)+"/100";
     }
+    comparisonStatus(old,latest){
+      const missing=[];
+      // Use the last successful refresh plus the configured interval as an
+      // estimate. The coordinator alone decides when to make another request.
+      for(const [source,label,keys] of [["air","Weather",["air","wind","gust"]],["marine","Marine",["sea","swell"]]]){
+        if(keys.every(k=>n(old[k])))continue;
+        const h=this.data.health?.[source]||{};
+        const next=Date.parse(h.last)+h.minutes*60000;
+        let status="After the next successful refresh";
+        if(!this.data[source]?.[this.slug]||h.stale||h.error)status="Waiting for the feed to recover";
+        else if(!keys.every(k=>n(latest[k])))status="Incomplete forecast for these hours";
+        else if(n(next)&&h.minutes>0){
+          const at=new Date(next+7200000).toISOString().slice(0,16);
+          if(at>this.now)status="Next refresh · ≈ "+date(at)+" "+clock(at)+" SAST";
+        }
+        missing.push(`<div><b>${label}</b><small>${status}</small></div>`);
+      }
+      if(!missing.length)return "";
+      return `<div class="forecastWait" role="status">
+        <b>${!Object.keys(latest).length?"Forecast unavailable":Object.keys(old).length?"Partial comparison":"Waiting for a second forecast"}</b>
+        <small>Comparisons need two forecasts for the same hours and location. After a restart, each feed builds history on its own schedule.</small>
+        ${missing.join("")}</div>`;
+    }
     deltaView(){
       const offset=Math.min(this.deltaOffset||0,24-this.ruleFor(this.slug).profile.duration),t=time(this.now.slice(0,13)+":00",offset*60),day=t.slice(0,10),m=minute(t);
       const hours=this.ruleFor(this.slug).profile.duration,end=m+60*hours;
       const old=this.frameStats(this.slug,day,m,Math.min(end,1440),true),latest=this.frameStats(this.slug,day,m,Math.min(end,1440));
       const first=this.intervalFit(day,m,true),last=this.intervalFit(day,m,false);
+      const comparison=Object.keys(old).length?this.deltaRows(old,latest):
+        `<div class="coastMetrics">${metrics.map(([key,label,,unit])=>summary(label,fmt(latest[key],unit))).join("")}</div>`;
       return `<div class="tag">${esc(this.s.name)} · ${date(t)} · ${clock(t)} SAST</div>
         <div class="studioBar">${[...new Set([0,1,3,6,12,18,24-hours])].filter(x=>x<=24-hours).map(x=>button("deltaAt:"+x,x?"+"+x+" h":"Now",x===offset)).join("")}</div>
         ${end>1440?"<p>No matching window</p>":`<div class="signalNote"><small>${sports[this.activity]} · ${rowText({start:m,end})} SAST</small>
-        <b>${first} → ${last}</b></div>${this.deltaRows(old,latest)}`}
+        <b>${first==="—"?"Latest · "+last:first+" → "+last}</b></div>${this.comparisonStatus(old,latest)}${comparison}`}
         <small>Same interval and profile. Dashes indicate missing data or no earlier forecast. Gusts are peaks. Other values are averages.</small>`;
     }
     familyView(){
@@ -162,31 +187,52 @@ export function coastal(Base,{esc,fmt,icon,sports,compass,date,clock,areas}) {
       }
       const day=time(this.now,offset*1440).slice(0,10);
       const results=this.data.selected.map(k=>{
-        const site=this.data.sites[k],area=areas[k]||{},q=this.data.quality?.[k];
+        const q=this.data.quality?.[k];
         const rule=this.ruleFor(k,"family");
-        rule.profile={...rule.profile,duration:val("duration"),high:Math.min(rule.profile.high,val("wind"))};
+        rule.wc ||= form.has("wc");
+        rule.chair ||= form.has("chair");
+        rule.family_limits={low:val("low"),high:val("high"),sea:val("sea"),park:form.has("park"),sample:form.has("sample"),roster:form.has("roster")};
+        rule.profile.duration=val("duration");
+        rule.profile.high=Math.min(rule.profile.high,val("wind"));
         const p=this.computePlan(rule,k,day,this.readyAt(k));
-        let reason=(form.has("wc")&&!site.wc?.length||form.has("park")&&!area.park||form.has("chair")&&!area.chair)?"Facility unconfirmed":
-          form.has("sample")&&(!q||q.flag!=="Green")?"No qualifying City result":
-          form.has("roster")&&((!site.roster&&(!area.guard||area.patrol||/unconfirmed/i.test(area.guard)))||day<"2026-12-01"||day>(site.district==="George"?"2027-01-31":"2027-02-28"))?"No confirmed roster":"";
+        // Rank qualifying prefixes as well as full runs. A cooler or calmer
+        // morning can be a better fit than the entire remaining day.
         let best=null;
-        const george=site.district==="George"&&site.roster;
-        const from=george?(day<"2026-12-14"?9:7):10,until=george?(day<"2026-12-14"?17:19):18;
-        if(!reason)for(const w of p.windows){
-          let run=[];
-          for(const r of w.rows){
-            if(!n(r.temperature_2m)||r.temperature_2m<val("low")||r.temperature_2m>val("high")||!n(r.sea_surface_temperature)||r.sea_surface_temperature<val("sea")||form.has("roster")&&(r.h<from||r.h>=until)){run=[];continue;}
-            run.push(r);
-            if(r.end-run[0].start>=val("duration")*60){
-              const score=Math.round(run.reduce((a,b)=>a+b.score,0)/run.length);
-              if(!best||score>best.score)best={start:run[0].start,end:r.end,score};
-            }
+        for(const w of p.windows){
+          let sum=0;
+          for(const [i,r] of w.rows.entries()){
+            sum+=r.score;
+            if(r.end-w.start<rule.profile.duration*60)continue;
+            const score=Math.round(sum/(i+1));
+            if(!best||score>best.score)best={start:w.start,end:r.end,score};
           }
         }
-        return {k,sport:"family",offset,w:best,reason:reason||p.reason||"Outside family limits",q};
+        return {k,sport:"family",offset,w:best,reason:p.reason||"Outside family limits",q,day,rule};
       }).sort((a,b)=>(b.w?.score||0)-(a.w?.score||0));
+      this.familyPicks=new Map(results.map(r=>[r.k,r]));
       this.el.querySelector(".familyResults").innerHTML=results.map(x=>this.windowRow(x)+`<small>${x.q?esc(x.q.flag)+" · "+date(x.q.date):"No City sample"} · ${esc(this.data.sites[x.k].roster||((areas[x.k]?.guard&&!areas[x.k]?.patrol)?"Seasonal roster":"Check staffing"))}</small>`).join("");
       this.localise();
+    }
+    get selectedFamily(){
+      const pick=this.familySelection;
+      return pick && pick.k===this.slug && this.activity==="family" ? pick : null;
+    }
+    activityPlan(){
+      const pick=this.selectedFamily,now=this.tripStart>this.now?this.tripStart:this.now;
+      if(!pick)return this.plan(this.slug,this.sessionIndex,now);
+      // Revalidate against the current snapshot and never substitute a
+      // different window when the chosen interval no longer qualifies.
+      const {day,rule,k,w}=pick;
+      const plan=this.computePlan(rule,k,day,now);
+      if(!w)return {...plan,best:null,windows:[],reason:plan.reason||pick.reason};
+      const start=Math.max(w.start,day===now.slice(0,10)?minute(now):0);
+      const match=plan.windows.find(v=>v.start<=start && v.end>=w.end);
+      if(!match || w.end-start<rule.profile.duration*60){
+        return {...plan,windows:[],best:null,reason:plan.reason||"The family window has changed. Search again."};
+      }
+      const rows=match.rows.filter(r=>r.start<w.end&&r.end>start);
+      const best={start,end:w.end,rows,score:Math.round(rows.reduce((s,r)=>s+r.score,0)/rows.length)};
+      return {...plan,best,windows:[best]};
     }
     houseView(){
       return `<p>Only include profiles and trips with household sharing enabled. Other Home Assistant users can see the recommended beach, window, departure, minutes remaining, trip changes and readiness. Journal entries and phones stay private.</p>
@@ -298,6 +344,12 @@ export function coastal(Base,{esc,fmt,icon,sports,compass,date,clock,areas}) {
         <div>${values.map((v,i)=>`<i class="${i===offset?"cursor":""}" style="height:${n(v)?12+88*(v-lo)/range:3}%"></i>`).join("")}</div></div>`;
     }
     bindCoastal(){
+      this.el.addEventListener("input",e=>{
+        if(e.target.closest(".familyForm")){
+          this.familyPicks=null;
+          this.el.querySelector(".familyResults").replaceChildren();
+        }
+      });
       this.el.addEventListener("change",e=>{
         const f=e.target.closest(".watchForm");if(!f)return;
         f.querySelector("output").textContent="";
@@ -339,10 +391,17 @@ export function coastal(Base,{esc,fmt,icon,sports,compass,date,clock,areas}) {
     coastClick(a){
       const [cmd,id,arg,x,y]=a.split(":");
       switch(cmd){
-        case "inspectSpot":
+        case "allDay":this.familySelection=null;this.chosenHour=null;this.tripStart=null;break;
+        case "inspectSpot":{
+          const pick=this.dialog==="family"?this.familyPicks?.get(id):null;
           this.dialog=null;
-          if(+y>=0){this.click("goPlan:"+id+":"+arg+":"+x+":"+Math.floor(+y/60));return true;}
+          if(+y>=0){
+            this.click("goPlan:"+id+":"+arg+":"+(pick?this.daysFromNow(pick.day):x)+":"+Math.floor(+y/60)+(pick?":familyPick":""));
+            return true;
+          }
+          this.familySelection=pick;
           this.chosenHour=null;this.activeSport=arg;this.slug=id;this.outing=+x;this.tripStart=null;this.tab="activities";break;
+        }
         case "coastTab":this.dialog=null;this.click("tab:"+id);return true;
         case "chooseGroup":this.groupFilter=id;break;
         case "seeGroup":this.groupFilter=id;this.dialog="decisions";break;

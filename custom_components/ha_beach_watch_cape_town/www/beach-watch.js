@@ -1,7 +1,7 @@
-import { buildSessions, sports } from "./activities.js?v=1.1.0";
-import { lightAt, panorama } from "./panorama.js?v=1.1.0";
-import {studio,afCopy} from "./studio.js?v=1.1.0";
-import {coastal} from "./coastal.js?v=1.1.0";
+import { buildSessions, sports } from "./activities.js?v=1.1.1";
+import { lightAt, panorama } from "./panorama.js?v=1.1.1";
+import {studio,afCopy} from "./studio.js?v=1.1.1";
+import {coastal} from "./coastal.js?v=1.1.1";
 const root = "/ha_beach_watch_cape_town/",
   city = "https://beachalerts.capetown.gov.za",
   secret = "https://secretcapetown.co.za/cape-town-webcams/",
@@ -1697,7 +1697,7 @@ ${rows.map(({ k, pick: r, reason }, i) => `<button data-a="${r ? "forecast" : "d
     const key = mapKey(this.s);
     if (!maps[key] && !this.streetError && !this.loadingShore) {
       this.loadingShore = true;
-      pendingMaps[key] ??= fetch(root + key + ".json?v=1.1.0")
+      pendingMaps[key] ??= fetch(root + key + ".json?v=1.1.1")
         .then((r) => {
           if (!r.ok) throw Error("Map unavailable");
           return r.json();
@@ -1767,7 +1767,7 @@ class Beach extends coastal(studio(Planner,{esc,fmt,date,clock,icon,sports,compa
   constructor() {
     super();
     this.attachShadow({ mode: "open" });
-    this.shadowRoot.innerHTML = `<link rel="stylesheet" href="${root}beach.css?v=1.1.0"><ha-card></ha-card>`;
+    this.shadowRoot.innerHTML = `<link rel="stylesheet" href="${root}beach.css?v=1.1.1"><ha-card></ha-card>`;
     this.el = this.shadowRoot.querySelector("ha-card");
     this.bindStudio();
     this.bindCoastal();
@@ -1825,6 +1825,7 @@ class Beach extends coastal(studio(Planner,{esc,fmt,date,clock,icon,sports,compa
       }
       if (e.target.matches("select.sport")) {
         this.tripStart = null;
+        this.familySelection=null;
         this.activeSport = e.target.value;
         this.chosenHour = null;
         this.draw();
@@ -1856,6 +1857,7 @@ class Beach extends coastal(studio(Planner,{esc,fmt,date,clock,icon,sports,compa
   setConfig(c) {
     this.c = c;
     this.centre = null;
+    this.familySelection=this.familyPicks=null;
     this.activeSport = c.activity||this.look?.activity;
     this.duel = null;
     this.side = false;
@@ -2022,6 +2024,7 @@ class Beach extends coastal(studio(Planner,{esc,fmt,date,clock,icon,sports,compa
   choose(s) {
     if (!Object.hasOwn(this.data.sites, s)) return;
     this.tripStart = null;
+    this.familySelection=null;
     this.streetError = false;
     this.slug = s;
     this.chosenHour = null;
@@ -2039,6 +2042,8 @@ class Beach extends coastal(studio(Planner,{esc,fmt,date,clock,icon,sports,compa
     if (!a) return;
     if(this.data&&this.coastClick(a))return;
     let [cmd, v] = a.split(":");
+    if(["tab","site","sessionDay","pickSession","weekPick","goPlan","visit","reviewPlan","journeys","compare","heat","saveChoice","clearChoice","useProfile","removeProfile"].includes(cmd))
+      this.familySelection=null;
     const fromMap = this.tab === "atlas";
     if(cmd==="skipSetup")this.saveView({skipped:true});
     if(this.data&&this.studioClick(cmd,v,a.split(":")[2]))return;
@@ -2118,7 +2123,8 @@ class Beach extends coastal(studio(Planner,{esc,fmt,date,clock,icon,sports,compa
     }
     if (cmd === "goPlan") {
       this.tripStart = this.readyAt(v);
-      const [, , sport, offset, h] = a.split(":");
+      const [, , sport, offset, h, source] = a.split(":");
+      if(source==="familyPick")this.familySelection=this.familyPicks.get(v);
       this.slug = v;
       this.activeSport = sport;
       this.outing = +offset;

@@ -56,6 +56,19 @@ def valid_profile(sport, profile):
     return isinstance(sport, str) and valid_plan({"profiles": {sport: profile}})
 
 
+def valid_family_limits(limits):
+    """Trip-only criteria from the family search. Never change the saved profile."""
+    return (
+        isinstance(limits, dict)
+        and set(limits) == {"low", "high", "sea", "park", "roster", "sample"}
+        and bounded(limits["low"], -10, 48)
+        and bounded(limits["high"], 0, 55)
+        and limits["low"] <= limits["high"]
+        and bounded(limits["sea"], 0, 35)
+        and all(type(limits[field]) is bool for field in ("park", "roster", "sample"))
+    )
+
+
 def valid_choice(p):
     """Validate the complete personal rule, including all locally computed limits."""
     return (
@@ -86,7 +99,16 @@ def matches(d, k, rule, day, home, after=0):
         or (rule["family"] and (not site.get("wc") or not (k in GUARDS or site.get("roster"))))
     ):
         return []
-    return windows(d, k, rule["sport"], rule["profile"], day, home, after)
+    return windows(
+        d,
+        k,
+        rule["sport"],
+        rule["profile"],
+        day,
+        home,
+        after,
+        family_limits=rule.get("family_limits"),
+    )
 
 
 def trip_fit(d, trip, home, k):
@@ -109,7 +131,7 @@ def trip_fit(d, trip, home, k):
     }
     if sport in WET | {"fish"} or profile["minWave"] or profile["maxWave"] < 6:
         fields.add("swell_wave_height")
-    if sport in WET or profile["temp"]:
+    if sport in WET or profile["temp"] or trip.get("family_limits"):
         fields.add("sea_surface_temperature")
     if sport == "surf" or profile["period"]:
         fields.add("swell_wave_period")
@@ -279,7 +301,17 @@ def update_book(book, request, d, now, home, route=None):
         book.pop("baseline", None)
         return
     rule = request.get("rule")
-    if not valid_choice(rule):
+    if op == "trip" and isinstance(rule, dict) and "family_limits" in rule:
+        rule = dict(rule)
+        limits = rule.pop("family_limits")
+        if (
+            rule.get("sport") != "family"
+            or not valid_family_limits(limits)
+            or not valid_choice(rule)
+        ):
+            raise ValueError("Check the family outing limits.")
+        rule["family_limits"] = limits
+    elif not valid_choice(rule):
         raise ValueError("Check activity limits, travel time and preferred hours.")
     if op == "choice":
         if name:
@@ -375,8 +407,10 @@ def update_book(book, request, d, now, home, route=None):
             sent=["leave"] if leave < now.replace(second=0, microsecond=0) else [],
         ),
     )
-    if old and all(
-        t[key] == old[key] for key in ("day", "site", "sport", "start", "end", "profile")
+    if (
+        old
+        and t.get("family_limits") == old.get("family_limits")
+        and all(t[key] == old[key] for key in ("day", "site", "sport", "start", "end", "profile"))
     ):
         t["initial"] = old["initial"]
         t["memory"] = deepcopy(old["memory"])

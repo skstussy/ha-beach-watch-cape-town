@@ -248,7 +248,7 @@ def notices(data, k):
     return [n["title"] for n in data.get("alerts") or [] if not n["sites"] or k in n["sites"]]
 
 
-def windows(data, k, sport, p, day, home, after=0):
+def windows(data, k, sport, p, day, home, after=0, *, family_limits=None):
     site = data["sites"][k]
     air = (data.get("air") or {}).get(k, {})
     sea = (data.get("marine") or {}).get(k, {})
@@ -282,6 +282,13 @@ def windows(data, k, sport, p, day, home, after=0):
             return []
     george = site.get("district") == "George" and site.get("roster")
     guard = george or k in GUARDS
+    if family_limits:
+        sample = (data.get("quality") or {}).get(k, {})
+        if (family_limits["park"] and k not in PARKING) or (
+            family_limits["sample"] and (site.get("region") or sample.get("flag") != "Green")
+        ):
+            return []
+    roster = sport == "swim" or (family_limits and family_limits["roster"])
     if not {
         "any": True,
         "wc": site.get("wc"),
@@ -298,7 +305,7 @@ def windows(data, k, sport, p, day, home, after=0):
         return []
     if sport in WET - {"swim"} and "tidal-pool" in k:
         return []
-    if sport == "swim" and (
+    if roster and (
         not guard or not "2026-12-01" <= key <= ("2027-01-31" if george else "2027-02-28")
     ):
         return []
@@ -308,12 +315,22 @@ def windows(data, k, sport, p, day, home, after=0):
         a, b = max(h * 60, sun[0], p["start"] * 60, after), min(h * 60 + 60, sun[1], p["end"] * 60)
         if (
             a >= b
-            or (sport == "swim" and not start <= h < end)
+            or (roster and not start <= h < end)
             or (sport == "dog" and not dog_hour(k, day.month, h))
         ):
             continue
         stamp = key + "T" + hhmm(h * 60)
         r = {**air["hours"].get(stamp, {}), **sea["hours"].get(stamp, {})}
+        if family_limits:
+            air_temp = r.get("temperature_2m")
+            sea_temp = r.get("sea_surface_temperature")
+            if (
+                air_temp is None
+                or sea_temp is None
+                or not family_limits["low"] <= air_temp <= family_limits["high"]
+                or sea_temp < family_limits["sea"]
+            ):
+                continue
         level = r.get("sea_level_height_msl")
         nxt = sea["hours"].get(key + "T" + hhmm(h * 60 + 60), {}).get("sea_level_height_msl")
         r["tide"] = (

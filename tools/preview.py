@@ -192,7 +192,7 @@ def render(data=None):
         .replace("${root}garden-relief.webp", uri("garden-relief.webp", "webp"))
         .replace("${root}icon.png", uri("icon.png", "png"))
         .replace(
-            '<link rel="stylesheet" href="${root}beach.css?v=1.1.0">', "<style>" + css + "</style>"
+            '<link rel="stylesheet" href="${root}beach.css?v=1.1.1">', "<style>" + css + "</style>"
         )
     )
     if (WEB / "shore.json").exists():
@@ -313,7 +313,7 @@ if __name__ == "__main__":
     dest = ROOT / "dist"
     dest.mkdir(exist_ok=True)
     (ROOT / "docs").mkdir(exist_ok=True)
-    f = dest / "Beach-Watch-ZA-1.1.0.html"
+    f = dest / "Beach-Watch-ZA-1.1.1.html"
     f.write_text(
         review_preview(),
         encoding="utf8",

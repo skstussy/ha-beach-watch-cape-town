@@ -229,11 +229,15 @@ function evaluate(id, p, r, ref) {
   if (id === "photo") required.push(cloud);
   if (["run", "dog", "fish"].includes(id))
     required.push(r.sea_level_height_msl);
+  const family = p.requirements?.family_limits;
+  if (family) required.push(f);
   if (!required.every(finite)) return "Incomplete forecast";
+  if (family && (air < family.low || air > family.high || f < family.sea))
+    return "Outside family limits";
   if (c >= 95) return "Thunderstorms forecast";
   if (id === "dog" && !dogHour(k, month, h))
     return "Dog zone or hours unconfirmed";
-  if (id === "swim" && (h < ref.from || h >= ref.until))
+  if ((id === "swim" || family?.roster) && (h < ref.from || h >= ref.until))
     return "Outside roster hours";
   if (windSport(id) && shore.delta == null) return "Coast angle unverified";
   if (windSport(id) && shore.off) return "Offshore wind component";
@@ -308,6 +312,7 @@ export function calculate(d, k, id, p, day, areas, home) {
     from = george ? (day < "2026-12-14" ? 9 : 7) : 10,
     until = george ? (day < "2026-12-14" ? 17 : 19) : 18;
   let reason = "";
+  const family = p.requirements?.family_limits;
   if (!air || !sea || !finite(rise) || !finite(set))
     reason = "Forecast unavailable";
   else if (!regional && !notes) reason = "City notices unavailable";
@@ -323,6 +328,7 @@ export function calculate(d, k, id, p, day, areas, home) {
     reason =
       km == null ? "Home distance unavailable" : "Outside distance limit";
   else if (
+    (family?.park && !a.park) ||
     (p.requirements?.wc && !site.wc.length) ||
     (p.requirements?.chair && !a.chair) ||
     (p.requirements?.family && (!site.wc.length || !(george || (a.guard && !a.patrol)))) ||
@@ -332,19 +338,20 @@ export function calculate(d, k, id, p, day, areas, home) {
     (p.facility === "guard" && ((!george && !a.guard) || a.patrol))
   )
     reason = "Facility unconfirmed";
+  else if (family?.sample && (regional || sampled?.flag !== "Green")) reason = "No qualifying City result";
   else if (kiters.includes(id) && !kiteAreas.has(k) && !site.kite)
     reason = "Wind sport area unverified";
   else if (wet(id) && id !== "swim" && k.includes("tidal-pool"))
     reason = "Pool sampling site";
   else if (
-    id === "swim" &&
+    (id === "swim" || family?.roster) &&
     ((!george && !a.guard) ||
       a.patrol ||
       /unconfirmed/i.test(a.guard) ||
       day < "2026-12-01" ||
       day > (george ? "2027-01-31" : "2027-02-28"))
   )
-    reason = "No matching summer roster";
+    reason = family?.roster ? "No confirmed roster" : "No matching summer roster";
   let windows = [],
     run = [],
     hours = [],
@@ -511,8 +518,10 @@ export function buildSessions({
               throw Error("Choose a matching interval within the displayed window.");
             const kept=this.trips.filter(t=>t.id!==edit.replace);
             if(kept.length>=12||kept.some(t=>t.day===day&&t.start===start&&t.site===site&&t.sport===rule.sport))throw Error("Trip already saved or 12 active trips reached.");
-            book.trips = [...kept, { ...rule, site, start, end, day, score: match.score,
-              lead:edit.lead,original:this.frameStats(site,day,start,end),latest:this.frameStats(site,day,start,end),initial:match.score, track:[{at:this.now,score:match.score}],pack:edit.pack,id:edit.replace||String(Date.now()), alerts: edit.alerts||[] }];
+            const chosen=match.rows.filter(r=>r.start<end && r.end>start);
+            const score=Math.round(chosen.reduce((sum,r)=>sum+r.score,0)/chosen.length);
+            book.trips = [...kept, { ...rule, site, start, end, day, score,
+              lead:edit.lead,original:this.frameStats(site,day,start,end),latest:this.frameStats(site,day,start,end),initial:score, track:[{at:this.now,score}],pack:edit.pack,id:edit.replace||String(Date.now()), alerts: edit.alerts||[] }];
           }
         } else {
           book = await this.h.callWS({ type: "ha_beach_watch_cape_town/dashboard", action: "planner", edit });
@@ -534,8 +543,7 @@ export function buildSessions({
       return (Date.parse(day) - Date.parse(this.now.slice(0,10))) / 86400000;
     }
     get booking() {
-      const plan = this.plan(this.slug, this.sessionIndex,
-        this.tripStart > this.now ? this.tripStart : this.now);
+      const plan = this.activityPlan();
       return {plan, window: plan.windows[this.bookingIndex || 0]};
     }
     tripForm() {
@@ -548,7 +556,7 @@ export function buildSessions({
         alternative:"Another favourite scores 5+ points higher"};
       return `<form class="bookForm" data-day="${plan.day}"><div class="tripBanner"><div class="tag">${esc(sports[this.activity])} · ${date(plan.day)} SAST</div>
         <h2>${esc(this.s.name)}</h2><b>${rangeText(w)} · ${w.score}/100</b></div>
-        <p>Choose a time inside this window. Minimum ${this.ruleFor(this.slug).profile.duration} h.</p>
+        <p>Choose a time inside this window. Minimum ${(this.selectedFamily?.rule||this.ruleFor(this.slug)).profile.duration} h.</p>
         <div class="bookFields">${["start","end"].map((k,i)=>`<label>${i?"End":"Start"}<input name="${k}" type="time" min="${displayMinute(w.start)}" max="${displayMinute(w.end)}" value="${displayMinute(w[k])}" required></label>`).join("")}
         <label>Travel minutes<input type="number" min="0" max="240" name="travel" required value="${this.travelFor(this.slug)}"></label></div>
         <label class="kitLine">Packing list<input name="equipment" maxlength="240" placeholder="Board, towel, wetsuit" value="${esc(this.book.profiles?.[this.slug]?.[this.book.active?.[this.slug]]?.gear||"")}"></label>
@@ -578,7 +586,7 @@ export function buildSessions({
     saveBooking(cmd) {
       const form=this.el.querySelector(".bookForm");
       if (!form?.reportValidity()) return;
-      const f=new FormData(form), site=this.slug, rule=this.ruleFor(site);
+      const f=new FormData(form), site=this.slug, rule=cmd==="bookTrip"&&this.selectedFamily?{...this.selectedFamily.rule}:this.ruleFor(site);
       rule.travel=+f.get("travel");
       rule.share=f.has("share");
       if(cmd==="saveChoice") {
@@ -597,6 +605,13 @@ export function buildSessions({
         return this.editBook({op:"choice",site,rule,name,gear,notify:f.has("notify"),route:this.data.phone});
       }
       const day=form.dataset.day;
+      if (rule.family_limits) {
+        const w=this.booking.window;
+        if(!w || day!==this.selectedFamily.day || minute(day+"T"+f.get("start"))<w.start || minute(day+"T"+f.get("end"))>w.end) {
+          form.querySelector("output").textContent="The family window has changed. Search again.";
+          this.localise();return;
+        }
+      }
       return this.editBook({op:"trip",site,day,rule,start:minute(day+"T"+f.get("start")),end:minute(day+"T"+f.get("end")),
         lead:+f.get("lead")||30,pack:this.packItems(f.get("equipment")),alerts:f.getAll("alerts"),route:this.data.phone},"journeys");
     }
@@ -873,7 +888,7 @@ export function buildSessions({
             : "";
         })
         .filter(Boolean);
-      return `<details class="insight changes"><summary>Forecast changes <small>${rows.length ? rows.length + " revised hours · Next 24h" : Object.keys(hours).length ? "No changes at displayed precision" : "Waiting for the next forecast"}</small></summary><p>Same hour versus the previous successful refresh of each source. Rain is in percentage points. Gaps are skipped. Range changes use your ${sports[this.activity]} filters for individual readings.</p><button class="btn" data-a="dialog:delta">Same interval</button>${rows.join("")}</details>`;
+      return `<details class="insight changes"><summary>Forecast changes <small>${rows.length ? rows.length + " revised hours · Next 24h" : Object.keys(hours).length ? "No changes at displayed precision" : "Waiting for the next forecast"}</small></summary><p>Same hour versus the previous successful refresh of each source. Rain is in percentage points. Gaps are skipped. Range changes use your ${sports[this.activity]} filters for individual readings.</p>${!Object.keys(hours).length?this.comparisonStatus({},this.frameStats(this.slug,this.coastDay,+this.now.slice(11,13)*60,(+this.now.slice(11,13)+1)*60)):""}<button class="btn" data-a="dialog:delta">Same interval</button>${rows.join("")}</details>`;
     }
     journal() {
       const d = this.data;
@@ -1562,11 +1577,7 @@ ${finite(dir) ? `<g class="needle" style="--angle:${dir}deg"><path d="M90 139 75
       );
     }
     activities() {
-      let plan = this.plan(
-          this.slug,
-          this.sessionIndex,
-          this.tripStart > this.now ? this.tripStart : this.now,
-        ),
+      const plan = this.activityPlan(),
         { best, day, site, windows, hours } = plan,
         id = this.activity;
       const hour =
@@ -1591,6 +1602,7 @@ ${finite(dir) ? `<g class="needle" style="--angle:${dir}deg"><path d="M90 139 75
 <strong>${r.shore.label}</strong><small>Gust ${kt(r.gust)} · Spread ${kt(diff)}</small></div>
 ${this.dial(r, site.facing)}</div>
 <div class="key"><i></i>Wind from ${compass(r.wind_direction_10m)} · ${fmt(r.wind_direction_10m, "°", 0)}<span></span>Sea side ${compass(site.facing)} · est.</div>
+${this.selectedFamily?`<div class="studioBar"><b>Family filters applied</b><button class="btn" data-a="dialog:family">Family outing</button><button class="btn" data-a="allDay">Show full day</button></div>`:""}
 ${this.warning(plan, r)}${this.kit(r)}
 <div class="sessionStats">
 ${card("Swell", fmt(r.swell_wave_height, " m"), compass(r.swell_wave_direction) + " · " + fmt(r.swell_wave_period, " s"))}
@@ -1601,7 +1613,7 @@ ${card("Feels like", fmt(r.apparent_temperature, "°C"), "Air " + fmt(r.temperat
 ${card("Visibility", fmt(finite(r.visibility) ? r.visibility / 1000 : null, " km"), "Cloud " + fmt(r.cloud_cover, "%", 0))}
 ${card("UV index", fmt(r.uv_index), "Rain " + fmt(r.precipitation_probability, "%", 0))}
 ${card("Daylight", clock(plan.sun[0]), "Sunset " + clock(plan.sun[1]))}</div>
-${best ? `<div class="window"><div><div class="tag">Best window · ${date(day)}</div><b>${rangeText(best)}</b><small class="sessionTicker">${this.countdown()}</small><small>Wind range ${fmt(minWind, "", 0)}–${kt(maxWind)} · ${windows.length} window${windows.length > 1 ? "s" : ""}</small></div><div class="score ${grade(best.score)}"><strong>${best.score}</strong><small>Fit / 100</small></div></div>` : ""}
+${best ? `<div class="window"><div><div class="tag">${this.selectedFamily?"Family window":"Best window"} · ${date(day)}</div><b>${rangeText(best)}</b><small class="sessionTicker">${this.countdown()}</small><small>Wind range ${fmt(minWind, "", 0)}–${kt(maxWind)} · ${windows.length} window${windows.length > 1 ? "s" : ""}</small></div><div class="score ${grade(best.score)}"><strong>${best.score}</strong><small>Fit / 100</small></div></div>` : ""}
 ${windows
   .slice(1)
   .map(

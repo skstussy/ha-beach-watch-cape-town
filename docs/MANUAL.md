@@ -1,10 +1,10 @@
 # Beach Watch ZA · User manual
 
-**New in 1.1.0**　[Session mode, family planning, collections, notifications, the journal and shared sensors](REVIEW-1.1.md)
+**In 1.1.1**　[Session mode, family planning, collections, notifications, the journal and shared sensors](REVIEW-1.1.md)
 
 [Installation](#installation) · [Dashboard](#dashboard) · [Automations](#automations) · [Sources](SOURCES.md)
 
-[Read the five-minute tour](REVIEW-1.1.md) or [download the v1.1.0 demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.1.0/Beach-Watch-ZA-1.1.0.html) and open the HTML file in a browser. It opens on **Today** at Big Bay with fictional values. Use **Day**, **Night** or **Overcast night** above the card to change the sample conditions. These controls appear only in the demo. The eight sample favourites include one per region. For the full directory choose **Explore**, pick a beach and tap **Whole coast** and **All sites**. Select a numbered group to zoom in or tap a beach in the list below the map.
+[Read the five-minute tour](REVIEW-1.1.md) or [download the v1.1.1 demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.1.1/Beach-Watch-ZA-1.1.1.html) and open the HTML file in a browser. It opens on **Today** at Big Bay with fictional values. Use **Day**, **Night** or **Overcast night** above the card to change the sample conditions. These controls appear only in the demo. The eight sample favourites include one per region. For the full directory choose **Explore**, pick a beach and tap **Whole coast** and **All sites**. Select a numbered group to zoom in or tap a beach in the list below the map.
 
 The demo uses central Cape Town as its reference for distances. It runs offline and does not connect to Home Assistant. External links open their own websites.
 
@@ -39,6 +39,10 @@ Choose **Dashboard layout** in the visual card editor. Responsive stacks the pan
 ### Plan from Today
 
 The six shortcuts below Conditions open **Session**, **Windows**, **Family**, **Collections**, **Journal** and **Rules**. Pick an activity first to use its limits in Session and Windows. Tap **Forecast changes** in either view to compare identical hours. The [1.1 walkthrough](REVIEW-1.1.md) includes a sample rule and explains how to interpret gaps.
+
+A **Family** result opens **Activities** with the selected hours and filters. **Plan a trip** keeps that interval, which you can shorten within your minimum duration. Select **Show full day** to return to your usual activity limits. New family trips keep their filters for later checks and rescheduling. Existing trips keep the criteria they were saved with.
+
+After a restart, **Forecast changes** shows the latest readings and an estimated next refresh for each feed in SAST. Comparisons appear as matching forecast hours become available. Weather and marine refresh independently. A delayed or unavailable source can take longer.
 
 ### Save a trip
 

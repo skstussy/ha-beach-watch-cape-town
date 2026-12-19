@@ -323,6 +323,7 @@ export function studio(Base,{esc,fmt,date,clock,icon,sports,compass,ext,cams}) {
       const toMin=s=>+s.slice(0,2)*60 + +s.slice(3);
       const {sport,profile,wc,chair,family}=t;
       const rule={sport,profile,wc,chair,family,travel:+f.get("travel"),share:f.has("share")};
+      if(t.family_limits)rule.family_limits=t.family_limits;
       const alerts=f.getAll("alerts").filter(k=>k!=="notice"||!this.data.sites[site].region);
       this.editBook({op:"trip",site,day,rule,alerts,lead:+f.get("lead")||30,route:this.data.phone,replace:duplicate?null:t.id,
         start:toMin(f.get("start")),end:toMin(f.get("end")),pack:(t.pack||[]).map(x=>({...x,done:!duplicate&&x.done}))},"journeys");
@@ -422,6 +423,17 @@ export function studio(Base,{esc,fmt,date,clock,icon,sports,compass,ext,cams}) {
 
 // Interface copy only. Do not translate names or provider content.
 export const afCopy = {
+  "Family filters applied": "Gesinsfilters toegepas",
+  "Family window": "Gesinstyd",
+  "Show full day": "Wys volle dag",
+  "The family window has changed. Search again.": "Die gesinstyd het verander. Soek weer.",
+  "Waiting for a second forecast": "Wag vir 'n tweede voorspelling",
+  "Partial comparison": "Gedeeltelike vergelyking",
+  "After the next successful refresh": "Ná die volgende suksesvolle bywerking",
+  "Next refresh": "Volgende bywerking",
+  "Incomplete forecast for these hours": "Onvolledige voorspelling vir hierdie ure",
+  "Waiting for the feed to recover": "Wag vir die databron om te herstel",
+  "Comparisons need two forecasts for the same hours and location. After a restart, each feed builds history on its own schedule.": "Vergelykings vereis twee voorspellings vir dieselfde ure en plek. Ná 'n herbegin bou elke bron geskiedenis volgens sy eie skedule op.",
   "Session mode": "Sessiemodus",
   "Session": "Sessie",
   "Find a window": "Vind 'n tydgleuf",

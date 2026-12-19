@@ -3377,7 +3377,10 @@ ha-card[data-theme=light] {
 .coastUpdates {container-type:inline-size}
 @container (max-width:510px){.coastDock button{overflow-wrap:anywhere}.coastDock{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
-.liveReadings h2{font-size:clamp(26px,5vw,40px);letter-spacing:-.04em;text-shadow:none}
+.liveReadings>.line:first-child{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px}
+.liveReadings>.line:first-child>div{min-width:0}
+@media(max-width:480px){.liveReadings>.line:first-child{grid-template-columns:1fr;gap:0}}
+.liveReadings h2{max-width:none;overflow-wrap:break-word;text-wrap:balance;font-size:clamp(26px,5vw,40px);letter-spacing:-.04em;text-shadow:none}
 .sessionPath{padding:10px 14px;border:1px solid var(--edge);border-radius:18px;margin:0 0 10px;background:linear-gradient(170deg,transparent,color-mix(in srgb,var(--teal) 9%,transparent))}
 .sessionPath>div:last-child{display:flex;align-items:end;gap:6px;padding-top:6px}
 .sessionPath span {display:grid;justify-items:center;gap:3px;flex:1}
@@ -3387,3 +3390,10 @@ ha-card[data-theme=light] {
 @media(max-height:880px){.session .coastBody{padding-top:8px}.sessionDial{margin:10px 0 16px}.session .readout{padding:10px}.session .signalNote{margin:8px 0;padding:10px}.session .windFace{width:min(30vw,115px)}}
 @media(max-height:710px){.sessionPath{display:none}}
 @media(min-width:800px) and (max-height:820px){.session .coastMetrics{grid-template-columns:repeat(4,1fr)}.session .readout b{font-size:22px}}
+
+.forecastWait {display:grid;gap:9px;padding:14px 16px;border:1px solid var(--edge);border-radius:16px;background:var(--plate);color:var(--text);margin:12px 0}
+.forecastWait>b {color:var(--teal)}
+.forecastWait>div {display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;justify-content:space-between;border-top:1px solid var(--edge);padding-top:8px;font-size:13px;font-variant-numeric:tabular-nums}
+.delta .readout {padding:12px}
+.delta .readout b {font-size:20px}
+.delta .readout:last-child {grid-column:1/-1}
