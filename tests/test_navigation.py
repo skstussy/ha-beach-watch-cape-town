@@ -102,3 +102,45 @@ def test_map_and_recommendations(tmp_path):
         assert "Review City notice" in page.locator(".rank").first.inner_text()
         assert not errors
         browser.close()
+
+
+def test_compare_two_lands_on_beach_names(tmp_path):
+    """The map can be scrolled far below where the shorter comparison starts."""
+    file = tmp_path / "comparison.html"
+    file.write_text(render(demo()), "utf8")
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch()
+        requests = []
+        for width, height in [(1536, 696), (390, 844), (812, 375)]:
+            page = browser.new_page(viewport={"width": width, "height": height}, offline=True)
+            page.set_default_timeout(5000)
+            page.on(
+                "request",
+                lambda req: requests.append(req.url) if req.url.startswith("http") else None,
+            )
+            page.goto(file.as_uri())
+            page.locator(".sessionHero").wait_for()
+            page.add_style_tag(
+                content="""
+                body {height:100vh;overflow:auto;--header-height:64px}
+                html {overflow:hidden}
+                aside {height:64px;position:sticky;top:0;z-index:10;box-sizing:border-box}
+                beach-watch-cape-town {padding-bottom:100vh}
+            """
+            )
+            page.locator('[data-a="tab:atlas"]').first.click()
+            page.locator('[data-a="pair:big-bay"]').click()
+            page.select_option(".picker select", "tableview")
+            page.locator('[data-a="pair:tableview"]').click()
+            pair = page.locator('[data-a="viewPair"]')
+            pair.evaluate("e=>e.scrollIntoView({block:'center'})")
+            pair.click()
+            header = page.locator(".duelRow").first
+            assert header.locator("button").all_text_contents() == ["Big Bay", "Tableview"]
+            bounds = header.bounding_box()
+            assert 64 <= bounds["y"] < 130, (width, bounds)
+            assert bounds["y"] + bounds["height"] < height
+            assert page.locator(".duel").evaluate("e=>e===card.shadowRoot.activeElement")
+            assert not requests
+            page.close()
+        browser.close()

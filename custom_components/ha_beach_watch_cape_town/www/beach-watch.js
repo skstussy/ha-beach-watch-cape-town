@@ -1,6 +1,6 @@
-import { buildSessions, sports } from "./activities.js?v=1.0.0";
-import { lightAt, panorama } from "./panorama.js?v=1.0.0";
-import {studio,afCopy} from "./studio.js?v=1.0.0";
+import { buildSessions, sports } from "./activities.js?v=1.0.1";
+import { lightAt, panorama } from "./panorama.js?v=1.0.1";
+import {studio,afCopy} from "./studio.js?v=1.0.1";
 const root = "/ha_beach_watch_cape_town/",
   city = "https://beachalerts.capetown.gov.za",
   secret = "https://secretcapetown.co.za/cape-town-webcams/",
@@ -1691,7 +1691,7 @@ ${rows.map(({ k, pick: r, reason }, i) => `<button data-a="${r ? "forecast" : "d
     const key = mapKey(this.s);
     if (!maps[key] && !this.streetError && !this.loadingShore) {
       this.loadingShore = true;
-      pendingMaps[key] ??= fetch(root + key + ".json?v=1.0.0")
+      pendingMaps[key] ??= fetch(root + key + ".json?v=1.0.1")
         .then((r) => {
           if (!r.ok) throw Error("Map unavailable");
           return r.json();
@@ -1761,7 +1761,7 @@ class Beach extends studio(Planner,{esc,fmt,date,clock,icon,sports,compass,ext,c
   constructor() {
     super();
     this.attachShadow({ mode: "open" });
-    this.shadowRoot.innerHTML = `<link rel="stylesheet" href="${root}beach.css?v=1.0.0"><ha-card></ha-card>`;
+    this.shadowRoot.innerHTML = `<link rel="stylesheet" href="${root}beach.css?v=1.0.1"><ha-card></ha-card>`;
     this.el = this.shadowRoot.querySelector("ha-card");
     this.bindStudio();
     this.el.addEventListener("change",e=>{
@@ -2031,6 +2031,7 @@ class Beach extends studio(Planner,{esc,fmt,date,clock,icon,sports,compass,ext,c
   click(a) {
     if (!a) return;
     let [cmd, v] = a.split(":");
+    const fromMap = this.tab === "atlas";
     if(cmd==="skipSetup")this.saveView({skipped:true});
     if(this.data&&this.studioClick(cmd,v,a.split(":")[2]))return;
     if (cmd === "savePrefs" || cmd === "resetPrefs")
@@ -2185,9 +2186,10 @@ class Beach extends studio(Planner,{esc,fmt,date,clock,icon,sports,compass,ext,c
     }
     if (cmd === "compact") this.expanded = false;
     this.draw();
-    // Only explicit recommendation jumps should move the dashboard. Leave
+    // Only explicit navigation should move the dashboard. Leave
     // the reader in place on data updates, minute ticks and filter changes.
     const destination = {
+      compare: fromMap && v === "side" ? ".duel" : null,
       heat: ".plannerNav",
       journeys: ".plannerNav",
       visit: ".sessionHero",

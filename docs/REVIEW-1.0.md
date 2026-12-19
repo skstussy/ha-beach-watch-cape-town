@@ -1,6 +1,6 @@
-# Beach Watch ZA 1.0.0 · Feature tour
+# Beach Watch ZA 1.0.1 · Feature tour
 
-[Download the offline demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.0.0/Beach-Watch-ZA-1.0.0.html) and open it in a browser. Everything in the demo uses fictional conditions, including the history and the phone registrations. Your Home Assistant setup stays separate. The demo records display settings in this browser. Trips and profiles reset on reload. Directions, webcams and emergency phone links open real destinations.
+[Download the offline demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.0.1/Beach-Watch-ZA-1.0.1.html) and open it in a browser. Everything in the demo uses fictional conditions, including the history and the phone registrations. Your Home Assistant setup stays separate. The demo records display settings in this browser. Trips and profiles reset on reload. Directions, webcams and emergency phone links open real destinations.
 
 ## A five-minute tour
 
@@ -10,7 +10,7 @@
 4. Choose the sliders beside the beach picker. Try **Essential**, **Explorer** and **Pro**. Reorder sections, hide a section, switch to Light or reduce motion. Try **Quick setup** to choose an opening beach, activity and layout from the configured favourites. Swipe across the illustrated scene on a touch screen to change favourites.
 5. In **Beach preferences**, save a profile called Weekend and enter comma-separated equipment. Use another name to keep two versions. Choose a saved profile to activate it. Only the active profile at that beach drives new personal automation events and profile reminders.
 6. Select **Simulate phone** above the card to try the trip options. Switch to **Activities → Plan a trip** in a matching window. Review the packing list and save the trip. In **Planner → My trips**, try Edit, Duplicate and Calendar. Calendar exports an independent file. Imported calendar events do not update when you edit a trip.
-7. In **Explore**, enable Trips or Webcams below the map. Use **Add to comparison**, choose a second forecast favourite and add it, then select **Compare two**. Try Sea °C and the 48-hour slider. The colours belong to the model points. There is no interpolation between beaches.
+7. In **Explore**, enable Trips or Webcams below the map. Use **Add to comparison**, choose a second forecast favourite and add it, then select **Compare two**. The planner scrolls to the two beach names and places keyboard focus on the comparison. Try Sea °C and the 48-hour slider. The colours belong to the model points. There is no interpolation between beaches.
 
 ## What is stored where
 
