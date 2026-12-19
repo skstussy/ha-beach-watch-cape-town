@@ -1,6 +1,6 @@
-# Beach Watch ZA 1.0.0 · Local review
+# Beach Watch ZA 1.0.0 · Feature tour
 
-Open **Beach-Watch-ZA-1.0.0.html** in a browser. Everything in the demo uses fictional conditions, including the history and the phone registrations. Your Home Assistant setup stays separate. The demo records display settings in this browser. Trips and profiles reset on reload. Directions, webcams and emergency phone links open real destinations.
+[Download the offline demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.0.0/Beach-Watch-ZA-1.0.0.html) and open it in a browser. Everything in the demo uses fictional conditions, including the history and the phone registrations. Your Home Assistant setup stays separate. The demo records display settings in this browser. Trips and profiles reset on reload. Directions, webcams and emergency phone links open real destinations.
 
 ## A five-minute tour
 
@@ -24,7 +24,7 @@ The current model hour is recorded once per hour from the existing snapshots. A 
 
 The default model history is 30 days. **Configure** offers 7, 30 or 90 days. New installations build their own history. No backfill runs. Completed trips are optional, limited to the selected period and 60 entries. Turning that option off clears completed trips after confirmation. Cancelled trips do not enter history.
 
-## Connected features to check on a staging system
+## Features to try in Home Assistant
 
 - Add the integration through the UI. Filter by coast or leave the first selection empty. Pick one to eight favourites and confirm the intervals. Existing installations skip those steps. Their saved beach choices become **Original** profiles. Existing trips, registration choices and polling settings carry over.
 - Save a phone with all events off. Check that the card says **Phone saved**. Turn on just the events you want. The bell offers a six-hour weather or marine outage alert and recovery. Individual trip reminders can fire 30 minutes before departure. Quiet hours and per-beach pauses suppress delivery.
@@ -32,9 +32,9 @@ The default model history is 30 days. **Configure** offers 7, 30 or 90 days. New
 - In **Configure**, enable the optional automation blueprints. In **Settings → Automations & scenes → Blueprints**, select a Beach Watch blueprint and choose a beach device and actions. The integration creates five local templates and skips existing files. Personal events require sharing on the relevant profile or trip. The configuration screen requires no YAML editing.
 - Check **Data sources** during a provider failure. Cached readings appear separately. Session scoring requires the corresponding live data. A missing source retries on the existing schedule and honours provider cooldowns. Use **Download diagnostics** on the integration entry for a technical report that excludes coordinates, names, plans and registrations.
 
-## Review scope
+## Demo limitations
 
-The browser demo does not deliver messages, run a Home Assistant automation or verify physical devices. The English and Afrikaans interfaces preserve proper names, original reports and external links. Some long guidance, dynamic descriptions, validation messages and notification text remain in English. Check an actual iPhone and a Home Assistant installation before release.
+The browser demo does not deliver messages, run a Home Assistant automation or verify physical devices. The English and Afrikaans interfaces preserve proper names, original reports and external links. Some long guidance, dynamic descriptions, validation messages and notification text remain in English. Use the test notification in Home Assistant to check which registration reaches your phone.
 
 ### Maintainer checks
 
