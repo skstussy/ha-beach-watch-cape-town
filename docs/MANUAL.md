@@ -1,10 +1,10 @@
 # Beach Watch ZA · User manual
 
-**Local review · 1.1.0**　[Session mode, family planning, collections, notifications, the journal and shared sensors](REVIEW-1.1.md). The public demo linked below predates these changes.
+**New in 1.1.0**　[Session mode, family planning, collections, notifications, the journal and shared sensors](REVIEW-1.1.md)
 
 [Installation](#installation) · [Dashboard](#dashboard) · [Automations](#automations) · [Sources](SOURCES.md)
 
-[Read the five-minute tour](REVIEW-1.0.md) or [download the v1.0.1 demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.0.1/Beach-Watch-ZA-1.0.1.html) and open the HTML file in a browser. It opens on **Today** at Big Bay with fictional values. Use **Day**, **Night** or **Overcast night** above the card to change the sample conditions. These controls appear only in the demo. The eight sample favourites include one per region. For the full directory choose **Explore**, pick a beach and tap **Whole coast** and **All sites**. Select a numbered group to zoom in or tap a beach in the list below the map.
+[Read the five-minute tour](REVIEW-1.1.md) or [download the v1.1.0 demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.1.0/Beach-Watch-ZA-1.1.0.html) and open the HTML file in a browser. It opens on **Today** at Big Bay with fictional values. Use **Day**, **Night** or **Overcast night** above the card to change the sample conditions. These controls appear only in the demo. The eight sample favourites include one per region. For the full directory choose **Explore**, pick a beach and tap **Whole coast** and **All sites**. Select a numbered group to zoom in or tap a beach in the list below the map.
 
 The demo uses central Cape Town as its reference for distances. It runs offline and does not connect to Home Assistant. External links open their own websites.
 
@@ -36,11 +36,15 @@ Choose **Edit dashboard → Add card → By card** and search for **Beach Watch 
 
 Choose **Dashboard layout** in the visual card editor. Responsive stacks the panels. Tablet and Wall panel place the compass alongside the scene on cards at least 820 pixels wide. Wall panel adds larger type and navigation targets. **Reduce motion** stops the animated sea, rain and clouds. Your device’s reduced-motion preference also applies.
 
+### Plan from Today
+
+The six shortcuts below Conditions open **Session**, **Windows**, **Family**, **Collections**, **Journal** and **Rules**. Pick an activity first to use its limits in Session and Windows. Tap **Forecast changes** in either view to compare identical hours. The [1.1 walkthrough](REVIEW-1.1.md) includes a sample rule and explains how to interpret gaps.
+
 ### Save a trip
 
 1. On **Today** select **Seven days**, or open **Planner → Seven days**. Choose an activity. Each score is the best matching daylight interval for that favourite in SAST. A dash means no match, a question mark means missing data and an exclamation mark flags a City notice. Tap any cell to see the hours or exclusions.
 2. In **Activities**, select **Plan a trip** for the window you want. You can shorten it within the displayed limits. Allow at least the activity minimum. Enter travel time in minutes. For example, a 09:00 start with 30 minutes of travel gives an 08:30 departure.
-3. **Save trip** works without a phone. With a reachable phone saved in **Phone alerts**, choose individual messages for departure, a score rising or falling by 10 points from the original, a lost match, a new City notice or another favourite scoring at least five points higher for the same time. An alternative uses the original trip filters and needs a separate travel check.
+3. **Save trip** works without a phone. **Suggest equipment** adds items to the editable packing list. Optional phone reminders include the prior evening, the trip morning and a 5–120 minute lead before departure. **Forecast shift** compares against the booking once per trip. With a reachable phone saved in **Phone alerts**, choose individual messages for departure, a score rising or falling by 10 points from the original, a lost match, a new City notice or another favourite scoring at least five points higher for the same time. An alternative uses the original trip filters and needs a separate travel check.
 4. Find your next departure on **Today** or see all trips in **Planner → My trips**. **Current forecast** opens the beach and activity. Choose **Edit trip** to change the beach, date, hours, travel or reminders. The original stays in place if the new interval fails validation. **Duplicate** makes a separate plan and starts with alerts and automation sharing off. **Calendar** exports a single event in UTC for import into your preferred calendar.
 
 ![Sample saved trip at Big Bay](trips-090.png)
@@ -252,6 +256,8 @@ Home Assistant checks the cached forecasts each minute. A scheduled notification
 
 ## Automations
 
+For the seven new sensors, enable **Today → Rules → Household sensors** and share specific profiles or trips with household automations. The overview device shows the recommended beach, session, departure and remaining minutes from the best shared profile, plus the next shared trip’s readiness, score change and alternative. Shared sensor values can be recorded in Home Assistant history.
+
 1. Open **Settings → Automations & scenes → Create automation → Create new automation**.
 2. Choose **Add trigger → Device** and select the beach-specific Beach Watch device.
 3. Choose **New City coastal notice**. Under **Add action**, choose a notification action for your Companion App phone. Enter a message such as “Check the City's Tableview alert before heading out.” Save.
@@ -274,6 +280,9 @@ Home Assistant checks the cached forecasts each minute. A scheduled notification
 | A planned trip reaches departure time | The saved trip reaches its start time minus travel minutes |
 | A three-hour activity window becomes available | A saved rule changes from no qualifying three-hour window to at least one |
 | A preferred activity window starts in 30 minutes | A matching session starts in half an hour |
+| A shared session starts within an hour | An explicitly shared profile has a matching window beginning in the next 60 minutes. Requires household sensors |
+| Shared trip readiness changes | A shared trip changes between Ready, Packing, Review or Unavailable. Requires household sensors |
+| A trip forecast changes materially | The shared trip crosses a [forecast shift threshold](REVIEW-1.1.md) before the session |
 | A trip improves or deteriorates by 10 points | Two triggers compare the current fit with the booking score |
 | A different favourite fits the trip better | Another beach scores at least five points more for the original interval |
 | A personal gust or swell limit is exceeded | The combined reading changes from within both limits to over either limit |

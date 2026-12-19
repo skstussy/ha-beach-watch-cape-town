@@ -1,6 +1,6 @@
-# Beach Watch ZA 1.1.0 · Local review
+# Beach Watch ZA 1.1.0 · Five-minute tour
 
-Open **Beach-Watch-ZA-1.1.0.html** in a desktop browser. No installation, sign-in, YAML or API key is needed. The file includes eight fictional forecast favourites and the local maps. It opens on Big Bay at 09:30 SAST. Day, Night and Overcast night select fixed times. Reloading resets edits. External links and telephone buttons can open real websites or the dialler.
+[Download the offline demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.1.0/Beach-Watch-ZA-1.1.0.html) and open the HTML file in a desktop browser. No installation, sign-in, YAML or API key is needed. The file includes eight fictional forecast favourites and the local maps. It opens on Big Bay at 09:30 SAST. Day, Night and Overcast night select fixed times. Reloading resets edits. External links and telephone buttons can open real websites or the dialler.
 
 ## Try a session
 
@@ -30,4 +30,6 @@ Use **Today → Rules → Household sensors** to opt in. Enable household sharin
 
 In the visual automation editor choose a Beach Watch beach device. New triggers cover a shared session starting within an hour, a shared trip changing readiness and a material shared-trip forecast change. The latter uses the trip’s sharing switch. Session and readiness events require the household switch too. These events use the existing local minute check.
 
-The preview is local. There is no new provider, polling schedule, background geocoder or paid service. The integration retains the existing providers’ usage terms. The optional local ZIP contains the custom component for later testing. No installation is needed for this review.
+The demo runs locally. There is no new provider, polling schedule, background geocoder or paid service. The integration retains the existing providers’ usage terms.
+
+[Installation and upgrade instructions](MANUAL.md#installation) · [All releases](https://github.com/skstussy/ha-beach-watch-cape-town/releases)
