@@ -1,8 +1,24 @@
 """Local observations, kept separate from live availability and sensor state."""
 
 METRICS = {
-    "air": ("wind_speed_10m", "wind_gusts_10m", "uv_index", "precipitation_probability"),
-    "marine": ("sea_surface_temperature", "swell_wave_height"),
+    "air": (
+        "weather_code",
+        "wind_direction_10m",
+        "visibility",
+        "cloud_cover",
+        "temperature_2m",
+        "wind_speed_10m",
+        "wind_gusts_10m",
+        "uv_index",
+        "precipitation_probability",
+    ),
+    "marine": (
+        "sea_surface_temperature",
+        "swell_wave_height",
+        "swell_wave_period",
+        "wind_wave_height",
+        "sea_level_height_msl",
+    ),
 }
 
 

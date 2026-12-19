@@ -16,8 +16,12 @@ from .outlook import (
     valid_plan,
     windows,
 )
+from .sessions import LEADS, assess, trip_weather, update_extra
 
 SIGNALS = {
+    "trip_weather": "A trip forecast changes materially",
+    "hour_ahead": "A shared session starts within an hour",
+    "readiness": "Shared trip readiness changes",
     "feed_stale": "A forecast source becomes unavailable or stale",
     "feed_back": "A forecast source recovers",
     "three_hours": "A three-hour activity window becomes available",
@@ -34,7 +38,18 @@ SIGNALS = {
     "unstable": "Forecast stability deteriorates",
     "winner": "This beach becomes the highest-ranked match",
 }
-ALERTS = {"remind", "leave", "gain", "drop", "lost", "notice", "alternative"}
+ALERTS = {
+    "evening",
+    "morning",
+    "weather",
+    "remind",
+    "leave",
+    "gain",
+    "drop",
+    "lost",
+    "notice",
+    "alternative",
+}
 
 
 def valid_profile(sport, profile):
@@ -169,9 +184,28 @@ def public_book(book, now):
     return dict(
         **{
             key: book[key]
-            for key in ("profiles", "active", "past", "keep", "scores")
+            for key in (
+                "profiles",
+                "active",
+                "past",
+                "keep",
+                "scores",
+                "groups",
+                "visits",
+                "publish_plan",
+            )
             if key in book
         },
+        **(
+            {
+                "watches": [
+                    {k: v for k, v in item.items() if k not in ("route", "last")}
+                    for item in book["watches"]
+                ]
+            }
+            if "watches" in book
+            else {}
+        ),
         choices=book.get("choices", {}),
         language=book.get("language", "en"),
         trips=[
@@ -189,6 +223,8 @@ def expired(t, now):
 def update_book(book, request, d, now, home, route=None):
     """The signed-in user can change only their own record."""
     op = request.get("op")
+    if update_extra(book, request, d, now, route, valid_choice):
+        return
     if op in ("activate", "choice", "remove", "reset"):
         book.pop("stamp", None)
     if op == "language" and request.get("value") in ("en", "af"):
@@ -298,8 +334,12 @@ def update_book(book, request, d, now, home, route=None):
         for t in trips
     ):
         raise ValueError("Trip already saved or 12 active trips reached.")
+    lead = request.get("lead", 30)
+    if type(lead) is not int or lead not in LEADS:
+        raise ValueError("Select a departure reminder interval.")
     t = dict(
         rule,
+        lead=lead,
         id=replace or uuid4().hex,
         pack=checklist(request.get("pack", [])),
         site=k,
@@ -317,8 +357,10 @@ def update_book(book, request, d, now, home, route=None):
     leave = datetime.fromisoformat(day + "T" + hhmm(start)).replace(tzinfo=now.tzinfo) - timedelta(
         minutes=rule["travel"]
     )
-    if "remind" in alerts and leave - timedelta(minutes=30) < now.replace(second=0, microsecond=0):
-        raise ValueError("The 30-minute reminder has passed. Choose a later start or uncheck it.")
+    if "remind" in alerts and leave - timedelta(minutes=lead) < now.replace(
+        second=0, microsecond=0
+    ):
+        raise ValueError("This reminder time has passed. Choose a later start or uncheck it.")
     if "leave" in alerts and leave < now.replace(second=0, microsecond=0):
         raise ValueError(
             "Departure time has passed. Choose a later start or turn off Time to leave."
@@ -326,6 +368,8 @@ def update_book(book, request, d, now, home, route=None):
     t.update(
         score=score,
         initial=score,
+        original=trip_weather(d, t),
+        latest=trip_weather(d, t),
         memory=dict(
             notices=notices(d, k),
             sent=["leave"] if leave < now.replace(second=0, microsecond=0) else [],
@@ -337,7 +381,10 @@ def update_book(book, request, d, now, home, route=None):
         t["initial"] = old["initial"]
         t["memory"] = deepcopy(old["memory"])
         t["track"] = old.get("track", [])
-        if t["travel"] != old["travel"]:
+        for field in ("previous", "original", "latest"):
+            if field in old:
+                t[field] = old[field]
+        if t["travel"] != old["travel"] or lead != old.get("lead", 30):
             t["memory"]["sent"] = [e for e in t["memory"]["sent"] if e not in ("leave", "remind")]
     record_score(t, now)
     book["trips"] = [*trips, t]
@@ -363,11 +410,12 @@ def monitor_trip(t, d, now, home):
     if k not in d["selected"]:
         t["score"] = None
         return result
+    lead = t.get("lead", 30)
     if (
-        leave - timedelta(minutes=30) <= now < leave - timedelta(minutes=29)
+        leave - timedelta(minutes=lead) <= now < leave - timedelta(minutes=lead - 1)
         and "remind" in t["alerts"]
     ):
-        emit("remind", f"30 min to departure · Leave at {leave:%H:%M} SAST.")
+        emit("remind", f"{lead} min to departure · Leave at {leave:%H:%M} SAST.")
     if leave <= now < start + timedelta(minutes=1):
         emit("leave", f"Departure {leave:%H:%M} SAST. Review the latest conditions.", "trip_due")
     if city_site(k) and d.get("alerts") is not None:
@@ -379,6 +427,28 @@ def monitor_trip(t, d, now, home):
     score = trip_fit(d, t, home, k)
     t["score"] = score
     record_score(t, now)
+    t.pop("alternative", None)
+    for event, hour, offset in (("morning", 6, 0), ("evening", 18, 1)):
+        if (
+            event in t["alerts"]
+            and now < leave
+            and now.hour == hour
+            and now.minute == 0
+            and (now + timedelta(days=offset)).date() == start.date()
+        ):
+            fit = (
+                "Forecast unavailable"
+                if score is None
+                else "Review conditions"
+                if score < 0
+                else f"Fit {score}/100"
+            )
+            emit(
+                event,
+                f"{fit} · Leave {leave:%d %b %H:%M} SAST · {sum(not x['done'] for x in t.get('pack', []))} to pack.",
+            )
+    if score is not None:
+        assess(t, d, now, emit)
     if score is None:
         return result
     if score < 0:
@@ -391,11 +461,7 @@ def monitor_trip(t, d, now, home):
         emit("gain", f"Forecast fit improved from {t['initial']} to {score}/100.", "trip_gain")
     elif score <= t["initial"] - 10:
         emit("drop", f"Forecast fit fell from {t['initial']} to {score}/100.", "trip_drop")
-    if (
-        (t["share"] or "alternative" in t["alerts"])
-        and "alternative" not in mem["sent"]
-        and now < start
-    ):
+    if (t["share"] or "alternative" in t["alerts"]) and now < start:
         options = [
             (s, site)
             for site in d["selected"]
@@ -406,6 +472,7 @@ def monitor_trip(t, d, now, home):
         ]
         if options:
             value, site = max(options)
+            t["alternative"] = d["sites"][site]["name"]
             emit(
                 "alternative",
                 f"{d['sites'][site]['name']} fits the same interval at {value}/100. Check travel and local conditions.",

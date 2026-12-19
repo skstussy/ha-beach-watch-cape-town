@@ -30,7 +30,7 @@ export function studio(Base,{esc,fmt,date,clock,icon,sports,compass,ext,cams}) {
     get view(){return this.look?.view||"Explorer";}
     get hasAlerts(){
       const d=this.data,plan=d.plan||{};
-      return !!(d.events?.length||["daily","sessions","outage","weekend","tomorrow","limits","turns"].some(k=>plan[k])||
+      return !!(this.myRules.length||d.events?.length||["daily","sessions","outage","weekend","tomorrow","limits","turns"].some(k=>plan[k])||
         this.trips.some(t=>t.alerts.length)||Object.entries(this.book.active||{}).some(([k,id])=>this.book.profiles[k][id].notify));
     }
     readView(){
@@ -227,7 +227,7 @@ export function studio(Base,{esc,fmt,date,clock,icon,sports,compass,ext,cams}) {
       };
       const order=this.look.order||Object.keys(sections);
       return `<div class="coastGrid"><div>${this.hero()}</div><div class="coastUpdates">
-        <div class="coastAdvice">${this.advice()}</div>${this.tripList(true)}
+        ${this.coastDock()}<div class="coastAdvice">${this.advice()}</div>${this.tripList(true)}
         ${order.map(k=>(essential&&!["recommend","readings"].includes(k))||this.look.hidden?.includes(k)?"":parts[k]?.()).join("")}
         ${this.shortcuts()}</div></div>`;
     }
@@ -275,7 +275,7 @@ export function studio(Base,{esc,fmt,date,clock,icon,sports,compass,ext,cams}) {
     }
     tripTools(t){
       return `<div class="studioBar">${btn("editTrip:"+t.id,"Edit trip")}${btn("cloneTrip:"+t.id,"Duplicate")}${btn("ics:"+t.id,"Calendar")}</div>
-        ${details("Packing list · "+(t.pack||[]).filter(x=>x.done).length+"/"+(t.pack||[]).length,`<form class="pack">${(t.pack||[]).map((x,i)=>`<label class="check"><input type="checkbox" name="item${i}" ${x.done?"checked":""}>${esc(x.text)}</label>`).join("")}
+        ${this.tripCheck(t)}${details("Packing list · "+(t.pack||[]).filter(x=>x.done).length+"/"+(t.pack||[]).length,`<form class="pack">${(t.pack||[]).map((x,i)=>`<label class="check"><input type="checkbox" name="item${i}" ${x.done?"checked":""}>${esc(x.text)}</label>`).join("")}
         <label>Add items<input name="more" maxlength="240" placeholder="Towel, sunscreen"></label>${btn("savePack:"+t.id,"Save list")}</form>`)}
         ${details("Forecast since booking",(t.track||[]).map(x=>`<p>${date(x.at)} · ${clock(x.at)} · ${x.score==null?"Unavailable":x.score<0?"No fit":x.score+"/100"}</p>`).join("")||"<p>Collecting updates</p>")}
         ${this.alternatives(t)}`;
@@ -313,7 +313,7 @@ export function studio(Base,{esc,fmt,date,clock,icon,sports,compass,ext,cams}) {
         <label>Date<select data-tripdate name="day">${selectOptions(Object.fromEntries(dates.map(k=>[k,date(k)])),day)}</select></label>
         <div class="slotList studioBar"></div><div class="bookFields"><label>Start<input required type="time" name="start"></label><label>End<input required type="time" name="end"></label><label>Travel minutes<input required type="number" min="0" max="240" name="travel"></label></div>
         <small>Uses the original activity limits. Moving a trip resets its forecast comparison and reminders.</small>
-        ${d.phone&&d.phones?.[d.phone]?Object.entries({leave:"Time to leave",remind:"30 min before departure",gain:"Fit improves by 10 points",drop:"Fit drops by 10 points",lost:"Window stops matching",notice:"New City notice",alternative:"Better alternative"}).map(([id,label])=>`<label class="check"><input type="checkbox" name="alerts" value="${id}" ${!duplicate&&t.alerts.includes(id)?"checked":""}>${label}</label>`).join(""):""}
+        ${d.phone&&d.phones?.[d.phone]?this.leadSelect(t.lead)+Object.entries({leave:"Time to leave",remind:"Before departure",evening:"Evening before · 18:00",morning:"Trip morning · 06:00",weather:"Forecast shift",gain:"Fit improves by 10 points",drop:"Fit drops by 10 points",lost:"Window stops matching",notice:"New City notice",alternative:"Better alternative"}).map(([id,label])=>`<label class="check"><input type="checkbox" name="alerts" value="${id}" ${!duplicate&&t.alerts.includes(id)?"checked":""}>${label}</label>`).join(""):""}
         <label class="check"><input type="checkbox" name="share" ${!duplicate&&t.share?"checked":""}>Enable trip events for household automations</label>
         <output class="bookStatus" role="status"></output>${btn("applyTrip",duplicate?"Save copy":"Save changes")}</form>`;
     }
@@ -324,7 +324,7 @@ export function studio(Base,{esc,fmt,date,clock,icon,sports,compass,ext,cams}) {
       const {sport,profile,wc,chair,family}=t;
       const rule={sport,profile,wc,chair,family,travel:+f.get("travel"),share:f.has("share")};
       const alerts=f.getAll("alerts").filter(k=>k!=="notice"||!this.data.sites[site].region);
-      this.editBook({op:"trip",site,day,rule,alerts,route:this.data.phone,replace:duplicate?null:t.id,
+      this.editBook({op:"trip",site,day,rule,alerts,lead:+f.get("lead")||30,route:this.data.phone,replace:duplicate?null:t.id,
         start:toMin(f.get("start")),end:toMin(f.get("end")),pack:(t.pack||[]).map(x=>({...x,done:!duplicate&&x.done}))},"journeys");
     }
     pastTrips(){
@@ -422,6 +422,140 @@ export function studio(Base,{esc,fmt,date,clock,icon,sports,compass,ext,cams}) {
 
 // Interface copy only. Do not translate names or provider content.
 export const afCopy = {
+  "Session mode": "Sessiemodus",
+  "Session": "Sessie",
+  "Find a window": "Vind 'n tydgleuf",
+  "Windows": "Tydgleuwe",
+  "Family": "Gesin",
+  "Collections": "Versamelings",
+  "Journal": "Dagboek",
+  "Rules": "Reëls",
+  "Beach collections": "Strandversamelings",
+  "Beach journal": "Stranddagboek",
+  "Notification rules": "Kennisgewingreëls",
+  "Household sensors": "Huishoudelike sensors",
+  "Hourly model": "Uurlikse model",
+  "Wind from": "Wind vanaf",
+  "Daylight left": "Daglig oor",
+  "Next hour": "Volgende uur",
+  "Improving": "Verbeter",
+  "Steady": "Bestendig",
+  "Deteriorating": "Verswak",
+  "No comparable fit": "Geen vergelykbare passing",
+  "Window remaining": "Tyd oor",
+  "Forecast fit only. Check local notices, flags and actual conditions.": "Slegs 'n voorspelling. Gaan plaaslike kennisgewings, vlae en werklike toestande na.",
+  "All favourites": "Alle gunstelinge",
+  "Right now": "Op die oomblik",
+  "This afternoon": "Vanmiddag",
+  "Right now assumes you are on site. Later matches include travel. Scores measure personal fit only.": "Die huidige passing aanvaar jy is reeds daar. Latere tye sluit reistyd in. Tellings meet slegs persoonlike voorkeure.",
+  "Alternative": "Alternatief",
+  "All beaches": "Alle strande",
+  "No match now": "Geen passing nou nie",
+  "Read the notice before planning": "Lees die kennisgewing voor jy beplan",
+  "Choose a verified spot": "Kies 'n bevestigde plek",
+  "Check another spot": "Probeer 'n ander plek",
+  "Metric": "Maatstaf",
+  "Latest": "Jongste",
+  "Change": "Verandering",
+  "Same forecast hour at the same model point. Dashes indicate missing data or no earlier forecast. Saved trips include a comparison with booking.": "Dieselfde uur en modelpunt. 'n Strepie dui ontbrekende data of geen vorige voorspelling aan. Vergelyk gestoorde uitstappies met die oorspronklike voorspelling.",
+  "Minimum air °C": "Minimum lug °C",
+  "Maximum air °C": "Maksimum lug °C",
+  "Wind ceiling": "Windperk",
+  "Hours together": "Ure saam",
+  "Published guard hours": "Gepubliseerde lewensredderure",
+  "Green City sample": "Groen stadsmonster",
+  "Find family windows": "Vind gesinstye",
+  "Listed facilities and historical samples only. Check actual staffing, local notices and flags.": "Slegs gelyste geriewe en vorige monsters. Gaan personeel, plaaslike kennisgewings en vlae na.",
+  "No qualifying City result": "Geen toepaslike stadstoets",
+  "No confirmed roster": "Geen bevestigde rooster",
+  "Outside family limits": "Buite gesinsperke",
+  "No City sample": "Geen stadsmonster",
+  "Seasonal roster": "Seisoenrooster",
+  "Check staffing": "Bevestig personeel",
+  "Only include profiles and trips with household sharing enabled. Other Home Assistant users can see the recommended beach, window, departure, minutes remaining, trip changes and readiness. Journal entries and phones stay private.": "Slegs profiele en uitstappies wat jy deel tel. Ander Home Assistant-gebruikers kan die voorgestelde strand, tyd, vertrek, oorblywende minute, veranderinge en gereedheid sien. Jou dagboek en fone bly privaat.",
+  "Enable household sensors": "Aktiveer huishoudelike sensors",
+  "Disable household sensors": "Deaktiveer huishoudelike sensors",
+  "New rule": "Nuwe reël",
+  "Cooldown": "Wagtyd",
+  "Repeats daily with the chosen activity limits and travel time. Quiet hours apply. Matching rules are grouped per beach.": "Herhaal daagliks met die gekose perke en reistyd. Stil ure geld. Reëls word per strand gegroepeer.",
+  "Save a phone in Phone alerts first.": "Stoor eers 'n foon in Foonkennisgewings.",
+  "Preview": "Voorskou",
+  "Save rule": "Stoor reël",
+  "Check wind limits and duration": "Gaan windperke en duur na",
+  "Awaiting check": "Wag vir kontrole",
+  "Already processed": "Reeds verwerk",
+  "Cooling down": "Wagtyd geld",
+  "Phone changed": "Foon het verander",
+  "Queued": "In die ry",
+  "New collection": "Nuwe versameling",
+  "Drag to reorder or use the arrows.": "Sleep om te rangskik of gebruik die pyltjies.",
+  "Move up": "Skuif op",
+  "Move down": "Skuif af",
+  "Save collection": "Stoor versameling",
+  "Visit": "Besoek",
+  "Rating": "Gradering",
+  "Observed wind": "Gemete wind",
+  "Observed sea °C": "Gemete see °C",
+  "Notes": "Notas",
+  "Log visit": "Teken besoek aan",
+  "Top beaches by month": "Beste strande per maand",
+  "Observed / model": "Waarneming / model",
+  "Reminder lead": "Herinner vooraf",
+  "Review trip": "Hersien uitstappie",
+  "Booking": "Bespreking",
+  "Other windows": "Ander tydgleuwe",
+  "Matching now": "Pas nou",
+  "Large dots match saved equipment": "Groot kolletjies pas by gestoorde toerusting",
+  "Sustained wind and gusts in knots": "Aanhoudende wind en rukwinde in knope",
+  "Before departure": "Voor vertrek",
+  "Evening before": "Vorige aand",
+  "Trip morning": "Oggend van uitstappie",
+  "Forecast shift": "Verandering in voorspelling",
+  "Suggest equipment": "Stel toerusting voor",
+  "Estimated tide direction over the next hour": "Beraamde getyrigting oor die volgende uur",
+  "↑ Rising": "↑ Stygend",
+  "↓ Falling": "↓ Dalend",
+  "→ Level": "→ Gelyk",
+  "Session fit": "Sessiepassing",
+  "Same interval": "Dieselfde tydperk",
+  "Selected profile": "Gekose profiel",
+  "View rules": "Bekyk reëls",
+  "Remove this item?": "Verwyder hierdie item?",
+  "Best fit": "Beste passing",
+  "No match": "Geen passing",
+  "Visit saved": "Besoek gestoor",
+  "Rule saved": "Reël gestoor",
+  "Collection saved": "Versameling gestoor",
+  "Choose a name and beaches": "Kies 'n naam en strande",
+  "No previous forecast": "Geen vorige voorspelling",
+  "No change": "Geen verandering",
+  "Cross-offshore": "Skuins aflandig",
+  "Cross-onshore": "Skuins aanlandig",
+  "Pause 1 h": "Onderbreek 1 u",
+  "Pause 24 h": "Onderbreek 24 u",
+  "Day": "Dag",
+  "Beach": "Strand",
+  "Activity": "Aktiwiteit",
+  "Remove": "Verwyder",
+  "Phone alerts": "Foonkennisgewings",
+  "Forecast changes": "Voorspellingsveranderinge",
+  "No scheduled hours": "Geen geskeduleerde ure",
+  "Growing": "Neem toe",
+  "Easing": "Neem af",
+  "Earlier forecast": "Vroeër voorspelling",
+  "Matching hours": "Gepaste ure",
+  "Review limits": "Hersien perke",
+  "Top pick": "Beste keuse",
+  "Open planner": "Maak beplanner oop",
+  "Historical sample": "Vorige monster",
+  "Tide direction": "Getyrigting",
+  "Session duration": "Sessieduur",
+  "From now": "Van nou af",
+  "Last check": "Laaste kontrole",
+  "Local time": "Plaaslike tyd",
+  "Trip changes": "Veranderinge aan uitstappie",
+  "Minimum air must be below maximum": "Minimum lugtemperatuur moet laer wees as die maksimum",
+  "Same interval and profile. Dashes indicate missing data or no earlier forecast. Gusts are peaks. Other values are averages.": "Dieselfde tydperk en profiel. Strepe dui ontbrekende data of geen vorige voorspelling aan. Rukwinde is pieke. Ander waardes is gemiddeldes.",
   "Dashboard settings": "Paneelinstellings",
   "Opening beach": "Beginstrand",
   "Quick setup": "Vinnige opstelling",

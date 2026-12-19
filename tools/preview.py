@@ -154,7 +154,8 @@ def render(data=None):
         + "\nreturn {sports,buildSessions}})();\n"
         + (WEB / "panorama.js").read_text("utf8").replace("export ", "")
         + (WEB / "studio.js").read_text("utf8").replace("export ", "")
-        + js.split(";", 3)[3]
+        + (WEB / "coastal.js").read_text("utf8").replace("export ", "")
+        + js.split(";", 4)[4]
     )
     garden = json.loads((WEB / "garden.json").read_text("utf8"))["features"]
     js = js.replace(
@@ -191,7 +192,7 @@ def render(data=None):
         .replace("${root}garden-relief.webp", uri("garden-relief.webp", "webp"))
         .replace("${root}icon.png", uri("icon.png", "png"))
         .replace(
-            '<link rel="stylesheet" href="${root}beach.css?v=1.0.1">', "<style>" + css + "</style>"
+            '<link rel="stylesheet" href="${root}beach.css?v=1.1.0">', "<style>" + css + "</style>"
         )
     )
     if (WEB / "shore.json").exists():
@@ -224,6 +225,23 @@ def review_preview():
     sample = demo(national=True)
     # Bounded fictional history for reviewing the trend controls without backfill.
     sample["retention"] = 90
+    from custom_components.ha_beach_watch_cape_town.history import METRICS
+
+    sample["revisions"] = {}
+    for k in sample["selected"]:
+        changes = sample["revisions"][k] = {}
+        for source, fields in METRICS.items():
+            for hour, values in sample[source][k]["hours"].items():
+                row = changes.setdefault(hour, {})
+                for key in fields:
+                    if values.get(key) is not None:
+                        row[key] = {
+                            "wind_speed_10m": -4,
+                            "wind_gusts_10m": -5,
+                            "swell_wave_height": 0.2,
+                            "temperature_2m": 2,
+                            "sea_surface_temperature": 0.4,
+                        }.get(key, 0)
     sample["daily"] = {}
     end = datetime.fromisoformat(sample["now"]).date()
     for i, k in enumerate(sample["selected"]):
@@ -295,7 +313,7 @@ if __name__ == "__main__":
     dest = ROOT / "dist"
     dest.mkdir(exist_ok=True)
     (ROOT / "docs").mkdir(exist_ok=True)
-    f = dest / "Beach-Watch-ZA-1.0.1.html"
+    f = dest / "Beach-Watch-ZA-1.1.0.html"
     f.write_text(
         review_preview(),
         encoding="utf8",

@@ -3304,3 +3304,86 @@ ha-card[data-theme=light] {
 @container(max-width:340px){.outlook{flex-wrap:wrap}.outlook .inlinePlot{margin-left:0}.outlook button:last-child{padding:3px}}
 [data-theme=light] .hero .line {color:#fff}
 [data-theme=light] .dayPlotPanel .hourRead small {color:var(--muted)}
+
+/* Coastal tools · inherit the user's palette and use container sizes. */
+.coastDock,.coastActions,.orderSite,.coastRow,.coastMetrics,.sessionDial,.deltaGrid {display:grid;align-items:center;gap:8px}
+.coastDock {grid-template-columns:repeat(6,minmax(0,1fr));margin:14px 0}
+.coastDock button,.coastBlock,.signalNote,.readout,.windGlass,.coastBody form {
+  background:linear-gradient(125deg,color-mix(in srgb,var(--teal) 5%,var(--plate)),var(--plate));
+  border:1px solid var(--edge);border-radius:18px;padding:16px;color:var(--text);min-width:0
+}
+.coastDock button {display:flex;align-items:center;justify-content:center;gap:7px;padding:13px 4px;font-size:13px;font-weight:620;min-height:54px;transition:background .16s,transform .16s}
+.coastDock svg,.coastRow strong,.coastRow svg,.signalNote b,.coastBody details summary,.liveReadings h2 {color:var(--teal)}
+.coastDock button:hover,.coastBody button[aria-pressed=true],.coastRow:hover {background:color-mix(in srgb,var(--teal) 12%,var(--plate));border-color:var(--teal)}
+.coastBody :is(button,summary),.coastActions button,.coastBlock button {min-height:44px;font-weight:600;white-space:normal;overflow-wrap:anywhere}
+.coastBody summary {cursor:pointer;align-content:center}
+.coastBlock,.signalNote,.windGlass {margin:12px 0}
+.coastBlock h3,.liveReadings h2,.coastBody h3 {margin:4px 0 10px}
+.coastModal {width:min(660px,96vw);max-height:90dvh;overflow-y:auto;overscroll-behavior:contain;color:var(--text)}
+.coastModal.session {position:fixed;inset:0;width:100vw;height:100dvh;max-height:none;max-width:none;border:0;border-radius:0;margin:0;padding:max(18px,env(safe-area-inset-top)) 16px max(22px,env(safe-area-inset-bottom));background:radial-gradient(ellipse at 30% 16%,color-mix(in srgb,var(--teal) 16%,var(--plot)),var(--plot))}
+.session .coastBody,.session>.line {max-width:800px;margin:auto}
+.session .coastBody {padding-top:clamp(8px,4vh,60px)}
+.coastBody {font-size:15px;line-height:1.45;overflow-wrap:anywhere}
+.coastBody small,.signalNote small,.windGlass small,.coastBody label {display:block;font-size:13px;color:var(--muted)}
+.coastBody :is(input:not([type=checkbox]),select),.bookForm select {box-sizing:border-box;display:block;min-width:0;width:100%;height:46px;color:var(--text);border:1px solid var(--edge);border-radius:12px;background:var(--plot);font-size:16px;padding:7px;margin-top:5px}
+.coastBody :is(input[type=checkbox],progress),.signalNote progress {accent-color:var(--teal)}
+.coastBody label {min-width:0;margin:6px 0}
+.coastBody label.check {display:flex;align-items:center;gap:8px;min-height:42px;margin:0;color:var(--text)}
+.coastBody .bookFields {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(148px,100%),1fr));gap:6px 12px}
+.coastBody output {display:block;color:var(--teal);padding-top:10px}
+.coastActions {grid-template-columns:repeat(auto-fit,minmax(min(130px,100%),1fr));margin:14px 0}
+.coastActions button {margin:0;height:100%}
+.orderSite,.coastRow {border-top:1px solid var(--edge);grid-template-columns:1fr auto auto;padding:5px 0}
+.orderSite button {width:44px;color:var(--teal);font-size:20px}
+.coastRow {width:100%;padding:14px 0;text-align:left;color:var(--text)}
+.coastRow span {display:grid;gap:4px}
+.sessionDial {grid-template-columns:auto 1fr;gap:clamp(12px,5vw,52px);margin:16px 0 24px}
+.sessionDial>div:last-child strong {display:block;font-size:clamp(38px,9vw,74px);letter-spacing:-.06em;font-variant-numeric:tabular-nums;line-height:1.15}
+.windFace {width:clamp(102px,34vw,204px);aspect-ratio:1;display:grid;place-items:center;position:relative;border-radius:50%;box-shadow:inset 0 0 0 1px var(--edge);background:repeating-conic-gradient(var(--muted) 0 1deg,transparent 1deg 10deg)}
+.windFace:before,.windFace:after {content:"";position:absolute;inset:6%;border-radius:50%;background:var(--plot)}
+.windFace:after {inset:27%;background:var(--plate);border:1px solid var(--edge)}
+.windFace b,.windFace strong {position:relative;z-index:1}
+.windFace b {position:absolute;top:6%;font-size:12px}
+.windFace i {position:absolute;inset:1%;transform:rotate(var(--wind));transition:transform .6s;clip-path:polygon(50% 0,58% 39%,42% 39%);background:var(--teal)}
+.coastMetrics {grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+.readout {display:flex;flex-direction:column;justify-content:center;padding:clamp(10px,3vw,24px)}
+.readout b {font-size:clamp(20px,5.5vw,34px);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.signalNote {border-left:3px solid var(--teal);display:grid;gap:5px}
+.signalNote progress {width:100%;height:6px}
+.deltaGrid {grid-template-columns:1.1fr 1fr 1fr .9fr;font-variant-numeric:tabular-nums;text-align:right;gap:0;font-size:clamp(12px,3.2vw,15px);margin:14px 0}
+.deltaGrid>* {padding:10px 0;border-bottom:1px solid var(--edge);align-self:stretch}
+.deltaGrid>:nth-child(4n+1){text-align:left}
+.deltaGrid>:nth-child(4n){color:var(--teal)}
+.windGlass svg {display:block;width:100%;max-height:210px;margin:12px 0}
+.mapBadge {position:absolute;pointer-events:none;top:12px;left:12px;max-width:calc(100% - 80px);background:#081e30ed;color:#e2fffb;border:1px solid #67ddce80;border-radius:12px;padding:8px 12px;font-size:12px;text-transform:capitalize;line-height:1.25}
+.coastTrack {margin:0 0 10px;display:flex;align-items:center;gap:12px}
+.coastTrack>div {display:flex;align-items:end;height:27px;flex:1;gap:2px;min-width:140px}
+.coastTrack i {background:var(--teal);opacity:.38;border-radius:3px;flex:1}
+.coastTrack i.cursor {opacity:1;box-shadow:0 0 6px var(--teal);outline:1px solid var(--text)}
+.duel {overflow:visible}
+.duelRow:first-child {position:sticky;top:var(--header-height,56px);z-index:2;background:var(--plate);box-shadow:0 4px 12px #001a302b;border-radius:12px}
+@container (max-width: 940px) {.coastDock button {flex-direction:column;gap:5px}}
+@container (max-width: 630px) {.coastDock {grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.coastDock button{padding:10px 1px;font-size:12px;border-radius:13px}}
+@media(max-width:480px){.coastModal:not(.session){padding:12px}.coastBlock,.coastBody form{padding:12px}.sessionDial span {font-size:13px}.coastBody .bookFields{grid-template-columns:repeat(2,minmax(0,1fr))}.diaryForm .bookFields label:nth-child(3){grid-column:1/-1}.deltaGrid small{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.coastDock button,.windFace i{transition:none}}
+
+.coastModal .coastBody button[aria-pressed=true]{color:var(--text)}
+.coastModal .coastBody .bookFields label.check{display:flex;flex-direction:row;align-items:center;gap:8px;text-align:left;font-size:13px}
+.coastModal .coastBody .bookFields input[type=checkbox]{height:19px;width:19px;flex:none}
+.coastModal .coastBody output {color:var(--teal)}
+.session .coastActions{grid-template-columns:repeat(2,1fr)}
+.session .coastActions button:last-child {grid-column:1/-1}
+.session .coastActions button:first-child {border-color:#d95b62;color:var(--text);background:color-mix(in srgb,#ed6666 16%,var(--plate))}
+.coastUpdates {container-type:inline-size}
+@container (max-width:510px){.coastDock button{overflow-wrap:anywhere}.coastDock{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+.liveReadings h2{font-size:clamp(26px,5vw,40px);letter-spacing:-.04em;text-shadow:none}
+.sessionPath{padding:10px 14px;border:1px solid var(--edge);border-radius:18px;margin:0 0 10px;background:linear-gradient(170deg,transparent,color-mix(in srgb,var(--teal) 9%,transparent))}
+.sessionPath>div:last-child{display:flex;align-items:end;gap:6px;padding-top:6px}
+.sessionPath span {display:grid;justify-items:center;gap:3px;flex:1}
+.sessionPath i {width:100%;border-radius:6px 6px 2px 2px;background:linear-gradient(var(--teal),color-mix(in srgb,var(--teal) 15%,transparent))}
+.sessionPath b {font-size:13px;font-variant-numeric:tabular-nums}
+.sessionPath span:first-child {color:var(--teal)}
+@media(max-height:880px){.session .coastBody{padding-top:8px}.sessionDial{margin:10px 0 16px}.session .readout{padding:10px}.session .signalNote{margin:8px 0;padding:10px}.session .windFace{width:min(30vw,115px)}}
+@media(max-height:710px){.sessionPath{display:none}}
+@media(min-width:800px) and (max-height:820px){.session .coastMetrics{grid-template-columns:repeat(4,1fr)}.session .readout b{font-size:22px}}

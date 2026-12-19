@@ -52,6 +52,9 @@
   },
   "device_automation": {
     "trigger_type": {
+      "trip_weather": "’n Uitstappie se voorspelling verander aansienlik",
+      "hour_ahead": "’n Gedeelde sessie begin binne ’n uur",
+      "readiness": "Gedeelde uitstappie se gereedheid verander",
       "rising": "Geraamde gety begin styg",
       "falling": "Geraamde gety begin daal",
       "wind": "Wind bereik 35 km/h",

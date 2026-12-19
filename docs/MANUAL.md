@@ -1,5 +1,7 @@
 # Beach Watch ZA · User manual
 
+**Local review · 1.1.0**　[Session mode, family planning, collections, notifications, the journal and shared sensors](REVIEW-1.1.md). The public demo linked below predates these changes.
+
 [Installation](#installation) · [Dashboard](#dashboard) · [Automations](#automations) · [Sources](SOURCES.md)
 
 [Read the five-minute tour](REVIEW-1.0.md) or [download the v1.0.1 demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.0.1/Beach-Watch-ZA-1.0.1.html) and open the HTML file in a browser. It opens on **Today** at Big Bay with fictional values. Use **Day**, **Night** or **Overcast night** above the card to change the sample conditions. These controls appear only in the demo. The eight sample favourites include one per region. For the full directory choose **Explore**, pick a beach and tap **Whole coast** and **All sites**. Select a numbered group to zoom in or tap a beach in the list below the map.

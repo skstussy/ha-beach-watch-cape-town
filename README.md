@@ -7,7 +7,9 @@
 
 # Beach Watch ZA
 
-**Beach Watch ZA v1.0.1** covers 160 selected coastal locations across South Africa’s four coastal provinces. Compare conditions, choose an activity and find a daylight window across your favourite beaches. Check tide estimates, read City notices, find a nearby toilet and open a webcam from one Home Assistant card. **No YAML, API keys or paid plans** for personal, non-commercial use.
+**Local review · 1.1.0**　[Explore the new session tools, trip planner and visual rules](docs/REVIEW-1.1.md). Open the standalone HTML supplied with this build. The public download links below still refer to 1.0.1.
+
+**Beach Watch ZA** covers 160 selected coastal locations across South Africa’s four coastal provinces. Compare conditions, choose an activity and find a daylight window across your favourite beaches. Check tide estimates, read City notices, find a nearby toilet and open a webcam from one Home Assistant card. **No YAML, API keys or paid plans** for personal, non-commercial use.
 
 [User manual](docs/MANUAL.md) · [Sources and limitations](docs/SOURCES.md) · [Releases](https://github.com/skstussy/ha-beach-watch-cape-town/releases)
 

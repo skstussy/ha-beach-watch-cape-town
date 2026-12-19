@@ -91,7 +91,7 @@ async def test_install(hass, hass_ws_client, hass_admin_user):
                     if s.entity_id.startswith("sensor.beach_watch")
                 ]
             )
-            == 33
+            == 40
         )
         assert data["phones"] == {phone.entry_id: "Test phone"}
 

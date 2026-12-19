@@ -46,6 +46,7 @@ class Runtime:
         self.health = {}
         self.snap = {}
         self.baseline = {}
+        self.shared = {}
         self.revision = 0
         self.last_test = {}
         self.previous = {}

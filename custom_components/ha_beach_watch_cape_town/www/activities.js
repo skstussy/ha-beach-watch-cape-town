@@ -486,6 +486,7 @@ export function buildSessions({
         let book;
         if (data.demo) {
           book = structuredClone(this.book);
+          this.demoExtras(book,edit);
           if (edit.op === "language") book.language = edit.value;
           const {site,name}=edit;
           if (edit.op==="pack") book.trips.find(t=>t.id===edit.id).pack=edit.pack;
@@ -511,7 +512,7 @@ export function buildSessions({
             const kept=this.trips.filter(t=>t.id!==edit.replace);
             if(kept.length>=12||kept.some(t=>t.day===day&&t.start===start&&t.site===site&&t.sport===rule.sport))throw Error("Trip already saved or 12 active trips reached.");
             book.trips = [...kept, { ...rule, site, start, end, day, score: match.score,
-              initial:match.score, track:[{at:this.now,score:match.score}],pack:edit.pack,id:edit.replace||String(Date.now()), alerts: edit.alerts||[] }];
+              lead:edit.lead,original:this.frameStats(site,day,start,end),latest:this.frameStats(site,day,start,end),initial:match.score, track:[{at:this.now,score:match.score}],pack:edit.pack,id:edit.replace||String(Date.now()), alerts: edit.alerts||[] }];
           }
         } else {
           book = await this.h.callWS({ type: "ha_beach_watch_cape_town/dashboard", action: "planner", edit });
@@ -541,7 +542,7 @@ export function buildSessions({
       const {plan, window:w} = this.booking;
       if (!w) return "<p>This session is no longer available. Choose a new window.</p>";
       const d = this.data, code = d.phones?.[d.phone] && d.phone_details?.[d.phone]?.code;
-      const options = {remind:"30 min before departure",leave:"Time to leave",gain:"Fit improves by 10 points",
+      const options = {remind:"Before departure",evening:"Evening before · 18:00",morning:"Trip morning · 06:00",weather:"Forecast shift",leave:"Time to leave",gain:"Fit improves by 10 points",
         drop:"Fit drops by 10 points",lost:"Window stops matching",
         ...(!this.s.region ? {notice:"New City notice"} : {}),
         alternative:"Another favourite scores 5+ points higher"};
@@ -551,9 +552,9 @@ export function buildSessions({
         <div class="bookFields">${["start","end"].map((k,i)=>`<label>${i?"End":"Start"}<input name="${k}" type="time" min="${displayMinute(w.start)}" max="${displayMinute(w.end)}" value="${displayMinute(w[k])}" required></label>`).join("")}
         <label>Travel minutes<input type="number" min="0" max="240" name="travel" required value="${this.travelFor(this.slug)}"></label></div>
         <label class="kitLine">Packing list<input name="equipment" maxlength="240" placeholder="Board, towel, wetsuit" value="${esc(this.book.profiles?.[this.slug]?.[this.book.active?.[this.slug]]?.gear||"")}"></label>
-        <h4>Trip alerts</h4>
+        <button class="btn" type="button" data-a="suggestGear">Suggest equipment</button><h4>Trip alerts</h4>
         ${code && (!d.demo||d.simulatedPhone) ? `<p>Saved phone · ${esc(code)} · Quiet hours apply. Only for this trip.</p>
-        ${Object.entries(options).map(([k,label])=>`<label class="check"><input type="checkbox" name="alerts" value="${k}">${label}</label>`).join("")}` :
+        ${this.leadSelect()}${Object.entries(options).map(([k,label])=>`<label class="check"><input type="checkbox" name="alerts" value="${k}">${label}</label>`).join("")}` :
         "<p>Save a phone in Phone alerts to enable trip messages. You can still save a trip without messages.</p>"}
         <label class="check"><input type="checkbox" name="share">Enable trip events for household automations</label>
         <small>Expires at the end of this session. A fit score is a preference match only.</small>
@@ -597,7 +598,7 @@ export function buildSessions({
       }
       const day=form.dataset.day;
       return this.editBook({op:"trip",site,day,rule,start:minute(day+"T"+f.get("start")),end:minute(day+"T"+f.get("end")),
-        pack:this.packItems(f.get("equipment")),alerts:f.getAll("alerts"),route:this.data.phone},"journeys");
+        lead:+f.get("lead")||30,pack:this.packItems(f.get("equipment")),alerts:f.getAll("alerts"),route:this.data.phone},"journeys");
     }
     tripList(short=false) {
       const trips=this.trips.sort((a,b)=>a.day.localeCompare(b.day)||a.start-b.start);
@@ -635,7 +636,7 @@ export function buildSessions({
       const peak=Math.max(...rows.map(r=>r.gust||0),...rows.map(r=>r.wind||0),1);
       const options=this.data.selected.filter(k=>k!==this.slug).map(k=>this.plan(k)).filter(p=>p.best).sort((a,b)=>b.best.score-a.best.score);
       return `<section class="windDesk"><div class="line"><div><div class="tag">Wind & equipment · kt</div><b>${plan.best?"Best window":"Daylight"} · ${fmt(range," kt")} variation</b></div><button class="btn" data-a="dialog:prefs">My equipment</button></div>
-        <p>Wind range across the interval · compass shows source. Teal is sustained wind, amber is gust.</p>
+        ${this.kiteGraph(plan,rows,gear)}<p>Wind range across the interval · compass shows source. Teal is sustained wind, amber is gust.</p>
         <div class="windRun">${rows.map(r=>`<button class="${r.shore.off?"off":""}" data-a="slot:${r.h}"><b>${hr(r.h)}</b><span>${fmt(r.wind,"",0)} / ${fmt(r.gust,"",0)}</span>
           <span class="windTrack" style="--gust:${100*(r.gust||0)/peak}%;--speed:${100*(r.wind||0)/peak}%"></span>
           <span>${r.shore.off?"⚠ ":""}${r.shore.label} · ${compass(r.wind_direction_10m)}</span>
@@ -644,6 +645,9 @@ export function buildSessions({
         ${options.length?"<h4>Other matching spots</h4>"+options.slice(0,3).map(p=>`<button class="row" data-a="pickSession:${p.k}">${esc(p.site.name)} · ${rangeText(p.best)} <b>${p.best.score}/100</b></button>`).join(""):""}</section>`;
     }
 
+    computePlan(rule,k,day,now,source=this.data){
+      return calculate({...source,now},k,rule.sport,{...rule.profile,requirements:rule},day,areas,this.h.config);
+    }
     fixedPlan(rule,k,day){
       return calculate({...this.data,now:this.now},k,rule.sport,{...rule.profile,requirements:rule},day,areas,this.h.config);
     }
@@ -732,7 +736,7 @@ export function buildSessions({
       for (const name of ["value", "aria-valuenow", "aria-valuetext"]) {
         slider.setAttribute(name, frame.getAttribute(name));
       }
-      for(const selector of [".sea",".modelRail",".shoreRail"]) {
+      for(const selector of [".sea",".modelRail",".shoreRail",".coastTrack"]) {
         const old=this.el.querySelector(selector), fresh=next.content.querySelector(selector);
         if(old && fresh) old.replaceWith(fresh);
       }
@@ -869,7 +873,7 @@ export function buildSessions({
             : "";
         })
         .filter(Boolean);
-      return `<details class="insight changes"><summary>Forecast changes <small>${rows.length ? rows.length + " revised hours · Next 24h" : Object.keys(hours).length ? "No changes at displayed precision" : "Waiting for the next forecast"}</small></summary><p>Same hour versus the previous successful refresh of each source. Rain is in percentage points. Gaps are skipped. Range changes use your ${sports[this.activity]} filters for individual readings.</p>${rows.join("")}</details>`;
+      return `<details class="insight changes"><summary>Forecast changes <small>${rows.length ? rows.length + " revised hours · Next 24h" : Object.keys(hours).length ? "No changes at displayed precision" : "Waiting for the next forecast"}</small></summary><p>Same hour versus the previous successful refresh of each source. Rain is in percentage points. Gaps are skipped. Range changes use your ${sports[this.activity]} filters for individual readings.</p><button class="btn" data-a="dialog:delta">Same interval</button>${rows.join("")}</details>`;
     }
     journal() {
       const d = this.data;

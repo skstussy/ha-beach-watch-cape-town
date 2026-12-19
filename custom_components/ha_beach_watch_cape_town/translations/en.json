@@ -52,6 +52,9 @@
   },
   "device_automation": {
     "trigger_type": {
+      "trip_weather": "A trip forecast changes materially",
+      "hour_ahead": "A shared session starts within an hour",
+      "readiness": "Shared trip readiness changes",
       "rising": "Estimated tide starts rising",
       "falling": "Estimated tide starts falling",
       "wind": "Wind reaches 35 km/h",

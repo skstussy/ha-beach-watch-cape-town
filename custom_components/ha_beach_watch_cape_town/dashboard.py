@@ -28,6 +28,7 @@ from .planner import (
     public_book,
     update_book,
 )
+from .sessions import household, watch_matches
 
 BOOKS = DOMAIN + "_books"
 PREFS = DOMAIN + "_preferences"
@@ -251,8 +252,9 @@ async def watch_trips(hass, runtime, now):
         items = hass.data[PREFS][1]
         d = runtime.payload()
         home = (hass.config.latitude, hass.config.longitude)
+        summaries = []
         for uid, book in list(books.items()):
-            if not book.get("trips") and not book.get("choices") and not book.get("past"):
+            if not any(book.get(field) for field in ("trips", "choices", "past", "watches")):
                 continue
             user = await hass.auth.async_get_user(uid)
             if not allowed(hass, user) or books.get(uid) is not book:
@@ -347,14 +349,40 @@ async def watch_trips(hass, runtime, now):
                     title = f"{NAME} · {d['sites'][k]['name']}"
                     message = f"{SPORTS[t['sport']]} · {t['day']} {hhmm(t['start'])} SAST · {body}"
                     queue.append((t, k, dict(title=title, message=message, trip=t["id"][-10:])))
+            summary, signals = household(book, d, now, home, available, matches)
+            for site, kind in signals:
+                async_dispatcher_send(hass, DOMAIN + "_event", site, kind, {})
+            if summary:
+                summaries.append((uid, book, summary))
+            hits = watch_matches(book, d, now, home, pref, available, matches)
             if before != book:
                 store.async_delay_save(lambda: books, 1)
+            for site, lines in hits.items():
+                if books.get(uid) is book and items.get(uid) is pref:
+                    await submit(
+                        hass,
+                        user,
+                        pref,
+                        dict(
+                            title=f"{NAME} · {d['sites'][site]['name']}",
+                            message="\n".join(dict.fromkeys(lines)),
+                        ),
+                        site,
+                    )
             for k, payload in profiles:
                 if books.get(uid) is book and items.get(uid) is pref:
                     await submit(hass, user, pref, payload, k)
             for t, k, payload in queue:
                 if items.get(uid) is pref and t in books.get(uid, {}).get("trips", []):
                     await submit(hass, user, pref, payload, k)
+        shared = [s for user_id, b, s in summaries if books.get(user_id) is b]
+        best = max(shared, key=lambda s: s.get("rank", -1), default={})
+        next_trip = min((s for s in shared if "order" in s), key=lambda s: s["order"], default={})
+        readings = {k: best.get(k) for k in ("recommended", "session", "remaining", "departure")}
+        readings.update({k: next_trip.get(k) for k in ("readiness", "change", "alternative")})
+        if readings != runtime.shared:
+            runtime.shared = readings
+            async_dispatcher_send(hass, DOMAIN + "_shared")
     finally:
         runtime.planning = False
 
@@ -436,6 +464,11 @@ async def handle(hass, connection, msg):
             connection.send_error(msg["id"], "invalid_choice", str(e))
             return
         books[user.id] = book
+        if msg.get("edit", {}).get("op") == "publish_plan" and not book["publish_plan"]:
+            from homeassistant.helpers.dispatcher import async_dispatcher_send
+
+            rt.shared = {}
+            async_dispatcher_send(hass, DOMAIN + "_shared")
         book_store.async_delay_save(lambda: books, 1)
         connection.send_result(msg["id"], public_book(book, datetime.now(SAST)))
         return
@@ -460,6 +493,7 @@ async def handle(hass, connection, msg):
             for profile in profiles.values():
                 profile["notify"] = False
         book.pop("destinations", None)
+        book.pop("watches", None)
         for trip in book.get("trips", []):
             trip.update(alerts=[], route=None)
         book_store.async_delay_save(lambda: books, 1)
