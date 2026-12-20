@@ -74,6 +74,11 @@ def test_concierge_and_living_card(tmp_path):
         page.click('[data-mode="overview"]')
         assert page.evaluate("""()=>[document.documentElement,compact.el,living.el].every(
             e=>e.scrollWidth<=e.clientWidth+1)""")
+        page.click('[data-mode="card"]')
+        page.click("#outlook .outlookCard>button")
+        assert page.evaluate("""()=>el('outlook').tab==='activities' &&
+            !!el('outlook').activityPlan().best""")
+        page.click('[data-mode="overview"]')
         page.click('[data-mode="activities"]')
         dashboard = page.locator("beach-watch-cape-town")
         picker = dashboard.locator(".picker select")

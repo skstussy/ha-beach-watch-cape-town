@@ -398,7 +398,7 @@ export function studio(Base,{esc,fmt,date,clock,icon,sports,compass,ext,cams,coa
         <label>Date<select data-tripdate name="day">${selectOptions(Object.fromEntries(dates.map(k=>[k,date(k)])),day)}</select></label>
         <div class="slotList studioBar"></div><div class="bookFields"><label>Start<input required type="time" name="start"></label><label>End<input required type="time" name="end"></label><label>Travel minutes<input required type="number" min="0" max="240" name="travel"></label></div>
         <small>Uses the original activity limits. Moving a trip resets its forecast comparison and reminders.</small>
-        ${d.phone&&d.phones?.[d.phone]?this.leadSelect(t.lead)+Object.entries({leave:"Time to leave",remind:"Before departure",evening:"Evening before · 18:00",morning:"Trip morning · 06:00",weather:"Forecast shift",gain:"Fit improves by 10 points",drop:"Fit drops by 10 points",lost:"Window stops matching",notice:"New City notice",alternative:"Better alternative"}).map(([id,label])=>`<label class="check"><input type="checkbox" name="alerts" value="${id}" ${!duplicate&&t.alerts.includes(id)?"checked":""}>${label}</label>`).join(""):""}
+        ${d.phone&&d.phones?.[d.phone]?this.prepField(t.prep)+this.leadSelect(t.lead)+Object.entries({prepare:"Get ready · use prep minutes",leave:"Time to leave",remind:"Before departure",evening:"Evening before · 18:00",morning:"Trip morning · 06:00",weather:"Forecast shift",gain:"Fit improves by 10 points",drop:"Fit drops by 10 points",lost:"Window stops matching",notice:"New City notice",alternative:"Better alternative"}).map(([id,label])=>`<label class="check"><input type="checkbox" name="alerts" value="${id}" ${!duplicate&&t.alerts.includes(id)?"checked":""}>${label}</label>`).join(""):""}
         <label class="check"><input type="checkbox" name="share" ${!duplicate&&t.share?"checked":""}>Enable trip events for household automations</label>
         <output class="bookStatus" role="status"></output>${btn("applyTrip",duplicate?"Save copy":"Save changes")}</form>`;
     }
@@ -410,7 +410,7 @@ export function studio(Base,{esc,fmt,date,clock,icon,sports,compass,ext,cams,coa
       const rule={sport,profile,wc,chair,family,travel:+f.get("travel"),share:f.has("share")};
       if(t.family_limits)rule.family_limits=t.family_limits;
       const alerts=f.getAll("alerts").filter(k=>k!=="notice"||!this.data.sites[site].region);
-      this.editBook({op:"trip",site,day,rule,alerts,lead:+f.get("lead")||30,route:this.data.phone,replace:duplicate?null:t.id,
+      this.editBook({op:"trip",site,day,rule,alerts,prep:+f.get("prep")||0,lead:+f.get("lead")||30,route:this.data.phone,replace:duplicate?null:t.id,
         start:toMin(f.get("start")),end:toMin(f.get("end")),pack:(t.pack||[]).map(x=>({...x,done:!duplicate&&x.done}))},"journeys");
     }
     pastTrips(){

@@ -261,8 +261,8 @@ function rainCurtain(code,lean){
     `M${(i*137+depth*37)%870-30} ${(i*53+depth*31)%350-50}l${lean*depth} ${6*depth}`
   ).join("");
   return `<g class="shower" data-intensity="${strength}" stroke="#e3f5ff" opacity="${.25+.09*strength}">
-    <path stroke-width=".75" d="${layer(42*strength,1)}"/>
-    <path stroke-width="1.2" d="${layer(17*strength,2)}"/></g>`;
+    <path class="farRain" stroke-width=".65" d="${layer(51*strength,1)}"/>
+    <path class="nearRain" stroke-width="1.15" d="${layer(19*strength,2)}"/></g>`;
 }
 // The same SAST clock drives Today, widget, wall display and activity hour.
 export function skyAt(now, sun, code) {
@@ -329,7 +329,7 @@ export function panorama(art, now, sun, reading = {}) {
   const altitude=event?(Date.parse(now.slice(0,16)+"Z")-Date.parse(event.slice(0,16)+"Z"))/60000*(sky==="sunrise"?1:-1):0;
   const top=Math.max(9,Math.min(35,29-altitude*.43));
   const haze=sky==="storm"?1:golden?.36:light==="night"?.18:cover*.86;
-  return `<div class="panorama" aria-hidden="true" data-art="${art.key}" data-light="${light}"
+  return `<div class="panorama" aria-hidden="true" data-art="${art.key}" ${art.photo?"data-photo":""} data-light="${light}"
       data-sky="${sky}" style="--elevation:${top}%;--haze:${haze};--flight:${wind > 25 ? 13 : 21}s;--drift:${(42/(1+speed/14)).toFixed(1)}s;--flow:${east>=0?"normal":"reverse"};--slant:${lean*6}px;--fall:${(1.3-speed*.009).toFixed(2)}s">
     <div class="coastFrame">
       ${landscape(art,true)}
@@ -353,7 +353,7 @@ export function panorama(art, now, sun, reading = {}) {
         </g>` : ""}
         ${wet ? rainCurtain(code,lean) : ""}
       </svg>
+      ${surf}
     </div>
-    ${surf}
   </div>`;
 }

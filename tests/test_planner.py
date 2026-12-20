@@ -87,6 +87,33 @@ def test_trips():
     assert not book["trips"]
 
 
+def test_prep_and_departure():
+    d = demo(national=True)
+    book = {}
+    edit = dict(
+        op="trip",
+        site=SITE,
+        day="2026-12-17",
+        start=660,
+        end=780,
+        rule=RULE,
+        alerts=["prepare", "leave"],
+        route="phone",
+        prep=15,
+    )
+    for prep in (0, 121, True):
+        with pytest.raises(ValueError):
+            update_book(book, dict(edit, prep=prep), d, NOW, HOME, "phone")
+    update_book(book, edit, d, NOW, HOME, "phone")
+    trip = book["trips"][0]
+    ready = NOW + timedelta(minutes=45)
+    assert not monitor_trip(trip, d, ready - timedelta(minutes=1), HOME)
+    event = monitor_trip(trip, d, ready, HOME)
+    assert event[0][2] == "prepare" and "10:30" in event[0][3]
+    assert not monitor_trip(trip, d, ready, HOME)
+    assert monitor_trip(trip, d, ready + timedelta(minutes=15), HOME)[0][2] == "leave"
+
+
 def test_rules():
     d = demo()
     book = {}

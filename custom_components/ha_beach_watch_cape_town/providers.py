@@ -1,4 +1,4 @@
-"""Provider client shared across reloads. Only selected forecast coordinates are sent to Open-Meteo."""
+"""Provider client shared across reloads. Only shared or explicitly requested beach coordinates are sent to Open-Meteo."""
 
 import asyncio
 import json
@@ -36,6 +36,39 @@ class Client:
         self.cache = {}
         self.locks = {}
         self.requests = {}
+        self.lookups = {}
+        self.pending = set()
+
+    async def lookup(self, sites, site, uid):
+        """One directory site, no subscriptions. Reuse the regular provider cache."""
+        now = time.monotonic()
+        if uid in self.pending:
+            raise Down("A beach forecast is already loading.")
+        self.lookups = {
+            user: [t for t in times if now - t < 60]
+            for user, times in self.lookups.items()
+            if times and now - times[-1] < 60
+        }
+        recent = self.lookups.setdefault(uid, [])
+        if len(recent) >= 6 or sum(map(len, self.lookups.values())) >= 18:
+            raise Down("Please wait a minute before loading another forecast.")
+        recent.append(now)
+        self.pending.add(uid)
+        try:
+            kinds = ("air", "marine")
+            results = await asyncio.gather(
+                *(self.read(kind, sites, [site]) for kind in kinds), return_exceptions=True
+            )
+            data = {"site": site, "updated": {}}
+            for kind, result in zip(kinds, results, strict=True):
+                if isinstance(result, BaseException):
+                    raise result
+                series, stamp = result
+                data[kind] = series[site]
+                data["updated"][kind] = stamp.isoformat()
+            return data
+        finally:
+            self.pending.discard(uid)
 
     async def read(self, kind, sites, selected):
         host = urlsplit(URLS[kind]).netloc

@@ -150,14 +150,14 @@ export function buildNational(Base,{esc,fmt,icon,ext,root,project,clamp,reliefBo
     const cards=keys.map(k=>{
       const s=this.data.sites[k], art=this.artFor(k), d=this.data, r=d.snap[k];
       const km=this.fromHome(k);
-      const forecast=d.selected.includes(k)&&d.air?.[k]&&d.marine?.[k];
+      const forecast=(d.selected.includes(k)||this.isTemporary(k))&&d.air?.[k]&&d.marine?.[k];
       const trip=forecast?this.tripMatch(k,0):null;
       const facility=(key)=>this.zaFeature(s,k,key)?"Listed":"Unknown";
       const facts=[["Toilets",s.wc.length?s.wc[0][0]+" m":facility("wc")],["Parking",s.nearby?.parking?s.nearby.parking.metres+" m":facility("parking")],["Showers",facility("shower")],["Access",esc(s.visitor?.access?.text||areas[k]?.access||"")||facility("access")],["Lifeguards",this.zaRoster(s,k)?"Info listed":"Unknown"],["Blue Flag",s.award?esc(s.award):"No listing"]];
       return `<article>
         <button class="tripImage" data-a="details:${k}" data-art="${art.key}">${landscape(art)}<span>${esc(s.name)}</span></button>
         <small>${km==null?"Home distance unknown":fmt(km," km from home",1)}</small>
-        <div class="tripForecast">${forecast?`${r?this.wind(r.wind_speed_10m)+" · "+fmt(r.swell_wave_height," m swell"):""}<br>${this.tripTiming(trip)}`:"Guide & activities · No forecast"}</div>
+        <div class="tripForecast">${forecast?`${r?this.wind(r.wind_speed_10m)+" · "+fmt(r.swell_wave_height," m swell"):""}<br>${this.tripTiming(trip)}`:"Guide & activities · No forecast"}${!forecast&&!d.selected.includes(k)?this.forecastButton(k):""}</div>
         ${facts.map(([label,value])=>`<div class="tripFact"><small>${label}</small><b>${value}</b></div>`).join("")}
         <div class="tripBar"><button data-a="activityAt:${k}">Activities</button>${this.saveBeachButton(k)}<button data-a="za:remove/${k}">Remove</button></div>
       </article>`;
@@ -166,7 +166,7 @@ export function buildNational(Base,{esc,fmt,icon,ext,root,project,clamp,reliefBo
       ${keys.length<3?`<select class="tripAdd" aria-label="Add beach to comparison"><option value="">Add a beach from this map…</option>${options.map(([k,s])=>`<option value="${k}">${esc(s.name)}</option>`).join("")}</select>`:""}
       ${this.activityPick()}
       <div class="tripCards">${cards}</div>
-      <small>Today · SAST · Straight-line distances. Lifeguard listings do not confirm duty. Only shared forecast beaches show conditions. Your comparison does not change them.</small>
+      <small>Today · SAST · Straight-line distances. Lifeguard listings do not confirm duty. Load a forecast for unmonitored beaches. Your comparison does not change them.</small>
     </section>`;
   }
   focusNational(key){
@@ -409,7 +409,7 @@ export function buildNational(Base,{esc,fmt,icon,ext,root,project,clamp,reliefBo
     const svg=this.el.querySelector(".zaCanvas>svg");
     if(!svg)return;
     if(!nationalLine && !this.zaError){
-      lineRequest??=fetch(root+"shoreline.json?v=1.7.0").then(r=>{
+      lineRequest??=fetch(root+"shoreline.json?v=1.8.0").then(r=>{
         if(!r.ok)throw Error();
         return r.json();
       });

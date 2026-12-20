@@ -138,6 +138,14 @@ class BeachAction extends customElements.get("bwza-surf") {
         if(u>.82||u<.2)dot("#ffffff99",0,1,15,1.2);
       });
     };
+    g.save();
+    if(this.zone){
+      const [left,right,top,bottom]=this.zone;
+      const scale=min(1,(right-left)*10/386,(bottom-top)*3.33/60);
+      const x=left*10+min(306,(right-left)*4.67);
+      const y=(45+top+(bottom-top)*.54)*300/90;
+      g.translate(x,y);g.scale(scale,scale);g.translate(-300,-222);
+    }
     const season=this.dataset.season==="true";
     if(sport!=="whale"&&!this.lite){
       if(season){
@@ -152,7 +160,7 @@ class BeachAction extends customElements.get("bwza-surf") {
         });
       }
       const delay=season?8:["kite","sup","living"].includes(sport)?0:4+sport.length;
-      for(let i=0;i<2;i++)dolphin((t+delay+i*.74)%14,319+i*42,202-i*6,.69-i*.14);
+      for(let i=0;i<2;i++)dolphin((t+delay+i*.87)%14,315+i*32,205-i*5,.65-i*.16);
     }
     // The board tracks the curling face. The lip spills over just behind the tail.
     const breaker=(lift,cut)=>{
@@ -349,16 +357,21 @@ class BeachAction extends customElements.get("bwza-surf") {
         }
       });
     }
+    g.restore();
     if(["dog","family","photo","run","fish"].includes(sport)){
       // An oscillating edge leaves a glossy band between the foam and dry sand.
-      const edge=x=>295-.109*(x-320)+max(0,340-x)*.13+3*sin(x*.034+t*2)+5*sin(t*1.3+x*.01);
+      const wash=(t/(6.4+sea*4))%1;
+      const reach=wash<.35?sin(wash/.35*PI/2):cos((wash-.35)/.65*PI/2);
+      const edge=x=>291-.109*(x-320)+max(0,340-x)*.13+3*sin(x*.034+t*2)+4*sin(t*1.3+x*.01)+reach*(7+sea*6);
       g.beginPath();g.moveTo(250,316);
       for(let x=250;x<=910;x+=5)g.lineTo(x,edge(x));
       g.lineTo(910,316);g.closePath();
       const sand=g.createLinearGradient(648,251,653,305);
       [warm?"#ae8177":"#85acb1",warm?"#d99764":"#f0cc92",warm?"#aa5c42":"#d79e68"].forEach((c,i)=>sand.addColorStop(i*.5,c));
       g.fillStyle=sand;g.fill();
-      g.strokeStyle="#fff2cebb";g.lineWidth=2;g.stroke();
+      const wet=g.createLinearGradient(0,249,0,300);
+      wet.addColorStop(0,"#468ea577");wet.addColorStop(1,"#ffffff06");
+      g.fillStyle=wet;g.fill();
       // A wet border retreats behind the leading foam. Fine sand blows inland.
       for(let i=0;i<104;i+=this.lite?3:1){
         const x=390+i*101%510;
@@ -441,7 +454,8 @@ class BeachAction extends customElements.get("bwza-surf") {
       });
     }
     if(sport==="fish"||sport==="photo"){
-      onSand(628,275,0,-1.36,()=>{
+      const anchor=this.zone?.[4]*10||628;
+      onSand(anchor,275-(anchor-628)*.09,0,-1.36,()=>{
         dot(shade,-8,0,39,4);
         const fish=sport==="fish",s=sin(t*1.9),cast=max(0,s)**3;
         person([0,-36],fish?.04+cast*.18:.26+.09*s,[[-9,-2],[11,-2]],
@@ -468,7 +482,8 @@ class BeachAction extends customElements.get("bwza-surf") {
       });
     }
     if(sport==="family"){
-      onSand(644,271,0,1.1,()=>{
+      const anchor=this.zone?.[4]*10||644;
+      onSand(anchor,271-(anchor-644)*.09,0,1.1,()=>{
         dot(shade,-22,1,83,7);
         path(coral,"M-80 0 L3 -5 19 7 -63 12Z");
         for(let i=0;i<5;i++)line(white,5,-74+16*i,1,-62+16*i,10);

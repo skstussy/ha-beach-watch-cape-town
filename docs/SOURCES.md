@@ -11,6 +11,8 @@ Source review and directory snapshot · 20 December 2026.
 | [Open-Meteo marine](https://open-meteo.com/en/docs/marine-weather-api) | 180 min | 180–720 min |
 | [City sample results](https://beachalerts.capetown.gov.za/api/beaches) | 360 min | 360–1,440 min |
 
+**On-demand forecasts in 1.8.0** use the same providers. Only choosing **Load forecast** requests the coordinates of an additional directory beach. Home Assistant makes up to two requests per lookup, reuses cached data and respects provider cooldowns. Lookups are limited to six per user and eighteen per installation per minute. They leave scheduled polling and shared forecast favourites unchanged. The browser remembers recent selections separately for each Home Assistant user.
+
 The defaults schedule about 84 HTTP requests per day under continuous operation. Provider billing or quota units can count each location and variable separately. One batch covers all forecast favourites. Additional cards share data. Restarting Core clears in-memory caches. HTTP 429 and 503 responses pause requests on the affected host for at least 15 minutes or longer if Retry-After requests it. A normal interval can further delay recovery.
 
 ## Marine and weather data

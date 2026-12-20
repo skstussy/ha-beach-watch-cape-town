@@ -46,6 +46,34 @@ button[aria-pressed=true],#openPlanner{background:#8de9d7;color:#032b33;border-c
 #scenario[aria-pressed=true]{background:#ffcb9d;color:#281915}
 #closeCompact{margin:14px 0}
 #help{margin-bottom:0}
+#cardShelf{display:none;margin-top:20px;gap:30px;grid-template-columns:1fr 1fr}
+#stage[data-view=card] #cardShelf{display:grid}
+#cardShelf:has(.expanded){grid-template-columns:1fr}
+@media(max-width:720px){#stage[data-view=card] #cardShelf{grid-template-columns:1fr}}
+@media(min-width:801px){header small{width:100%;text-align:right}header nav{margin-left:auto}}
+body>header{gap:8px}
+body>header nav{gap:5px}
+body>header nav button{padding:9px 12px}
+#stage[data-view=card] #lower{grid-template-columns:1fr 1fr;gap:30px}
+@media(max-width:720px){#stage[data-view=card] #lower{grid-template-columns:1fr}}
+@media(min-width:721px){
+ #stage[data-view=card]{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin-top:22px}
+ #stage[data-view=card] #lower{display:contents}
+ #stage[data-view=card] #compact{grid-column:1;grid-row:1;align-self:center}
+ #stage[data-view=card] #cardShelf{grid-column:2;grid-row:1;display:grid;grid-template-columns:minmax(0,1fr);gap:18px;margin:0}
+ #stage[data-view=card] #intro{grid-column:1/-1;grid-row:2}
+ #stage[data-view=card]:has(.expanded){display:block}
+ #stage[data-view=card]:has(#compact.expanded) #cardShelf{display:none}
+ #stage[data-view=card]:has(#cardShelf .expanded) :is(#compact,#intro,#cardShelf>div:not(:has(.expanded))){display:none}
+}
+#cardShelf p{margin:0 0 8px}
+#stage[data-view=card] #intro h1{font-size:24px}
+@media(max-width:720px){
+ #stage[data-view=card] #lower{display:contents}
+ #stage[data-view=card]{display:flex;flex-direction:column;gap:16px}
+ #stage[data-view=card] #intro{order:3}
+ #cardShelf{margin-top:0;gap:16px}
+}
 @media(max-width:800px){
  #lower{grid-template-columns:1fr;gap:10px}
  nav{margin:0;order:3;width:100%;gap:5px}
@@ -70,8 +98,8 @@ button[aria-pressed=true],#openPlanner{background:#8de9d7;color:#032b33;border-c
 <path d="M3 21Q9 28 19 21T37 21M7 28Q12 34 22 28T35 27" stroke="#74e7d5" stroke-width="3"/></svg>
 <b>Beach Watch ZA</b>
 <nav><button data-mode="overview">Overview</button><button data-mode="living">Living beach</button>
-<button data-mode="card">Card</button><button data-mode="planner">Concierge</button><button data-mode="activities">Activities</button></nav>
-<small>1.7.0 &nbsp;·&nbsp; Offline preview &nbsp;·&nbsp; Sample data</small>
+<button data-mode="browser">Beach browser</button><button data-mode="timeline">Timeline</button><button data-mode="card">Cards</button><button data-mode="planner">Concierge</button><button data-mode="activities">Activities</button></nav>
+<small>1.8.0 &nbsp;·&nbsp; Offline preview &nbsp;·&nbsp; Sample data</small>
 </header>
 <section id="stage" data-view="overview">
 <div class="rail" id="sceneControls"><select id="place" aria-label="Living beach"></select>
@@ -89,6 +117,7 @@ button[aria-pressed=true],#openPlanner{background:#8de9d7;color:#032b33;border-c
 <button id="weekend">Weekend</button><button id="scenario">Storm at top pick</button></div>
 <p id="help">The clock scene and trip forecast are independent examples. Change the sample forecast to try Plan B. All times are SAST.</p>
 </div><beach-watch-za-concierge id="compact"></beach-watch-za-concierge></section>
+<section id="cardShelf"><div><p class="label">Beach Outlook</p><beach-watch-za-outlook id="outlook"></beach-watch-za-outlook></div><div><p class="label">Living Beach</p><beach-watch-za-living id="miniLiving"></beach-watch-za-living></div></section>
 <button hidden id="closeCompact">Back to cards</button>
 </section>
 <div id="plannerRail" class="rail" hidden><button id="resetPlanner">Today</button>
@@ -142,14 +171,22 @@ function resetShortlist(c){
 }
 function update(){
  resetShortlist(compact);compact.draw();sync();
+ for(const c of [el("outlook"),el("miniLiving")]){
+   if(!c.data)continue;
+   Object.assign(c.look,compact.look);resetShortlist(c);c.draw();
+ }
 }
 function switchMode(mode,period="today"){
- stop();const planner=mode==="planner",activities=mode==="activities";
+ stop();const planner=mode==="planner",activities=["activities","browser","timeline"].includes(mode);
  el("stage").hidden=planner||activities;el("stage").dataset.view=mode;
  card.style.display=planner||activities?"block":"none";el("plannerRail").hidden=!planner;
  document.querySelectorAll("nav [data-mode]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===mode));
  if(activities){
-   card.dialog=null;card.forYou=false;card.expanded=true;card.tab="activities";card.choose("tableview");
+   card.dialog=null;card.forYou=false;card.expanded=true;card.tab="activities";card.browse.sport="";
+   if(mode==="browser")Object.assign(card.browse,{side:false,group:"all",province:"",term:""});
+   card.choose(mode==="activities"?"tableview":"big-bay");
+   if(mode==="browser")card.click("dialog:browser");
+   if(mode==="timeline"){card.activeSport="kite";card.chosenHour=16;card.draw()}
  }else if(planner){
    Object.assign(card.look,compact.look);card.dialog=null;card.weekendFamily=period==="family";
    card.weekendPair=period==="weekend";card.click("compare:you");
@@ -194,8 +231,11 @@ el("closeCompact").onclick=()=>{scene(sky);update();window.scrollTo(0,0)};
 card.style.display="none";
 living.setConfig({start:"big-bay"});living.hass={...card.h,callWS:async()=>ocean};
 compact.setConfig({activity:"kite",preparation:15});compact.hass=card.h;
+el("outlook").setConfig({activity:"kite",preparation:15});el("outlook").hass=card.h;
+el("miniLiving").setConfig({start:"kzn-umhlanga"});el("miniLiving").hass={...card.h,callWS:async()=>ocean};
+for(const c of [el("outlook"),el("miniLiving")])new MutationObserver(()=>c.classList.toggle("expanded",c.expanded)).observe(c.el,{childList:true});
 function begin(){
- if(!living.data||!compact.data||!card.data)return requestAnimationFrame(begin);
+ if(!living.data||!compact.data||!card.data||!el("outlook").data||!el("miniLiving").data)return requestAnimationFrame(begin);
  for(const c of [card,compact,living])Object.assign(c.look,{interests:["kite","surf","swim"],theme:"Midnight",prepare:15,useJournal:false});
  scene("Sunset");switchMode("overview");
 }
@@ -234,7 +274,7 @@ def preview():
 
 
 if __name__ == "__main__":
-    dest = ROOT / "dist" / "Beach-Watch-ZA-1.7.0-Preview.html"
+    dest = ROOT / "dist" / "Beach-Watch-ZA-1.8.0-Preview.html"
     dest.parent.mkdir(exist_ok=True)
     dest.write_text(preview(), encoding="utf8")
     print(dest, dest.stat().st_size)

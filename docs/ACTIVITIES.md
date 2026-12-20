@@ -1,10 +1,24 @@
-# Beach Watch ZA 1.7.0 · Activities and dashboard cards
+# Beach Watch ZA 1.8.0 preview · Activities and dashboard cards
 
 Open **Activities** and choose any beach and activity. You can also open Activities from the beach guide or map. All 221 directory beaches include the 13 illustrated activities, tips and packing lists. These are general examples. Check access and local rules before you go.
 
-Browsing keeps your shared forecast favourites unchanged. For hourly scores and session times, an administrator can select **Add to forecast favourites** and confirm **Add beach**. If all 16 slots are full, change the list in **Beach Watch ZA → Configure**.
+## Find a beach
 
-For a forecast favourite, drag the hour slider. The illustration follows the hourly SAST forecast. **Full screen** keeps the selected beach, hour, wind and activity readings visible. Close it to continue planning at the last hour you viewed.
+Use the magnifying glass beside the beach name to open **Browse beaches**. Search by beach or town, choose a province or switch between **Nearest**, **Saved**, **Recent** and **Forecasts**. Nearest uses straight-line distance from the Home Assistant home location. Recent keeps up to ten beaches locally for your user in this browser. An explicit starting beach or activity in the card configuration takes priority.
+
+Choose **+ Compare** on up to three tiles. You can change the search between selections. Tap **Compare** above the results to see the selected beaches together. The activity filter uses today’s matching windows among loaded forecasts. A beach without a match may lack data. It does not imply an access restriction.
+
+**Load forecast** requests the selected beach’s weather and marine forecast from Open-Meteo through Home Assistant. The card keeps up to 12 temporary forecasts until the earlier of the weather and marine cache expiries. Close and reload the dashboard to clear these temporary views. No new sensors, scheduled updates or alerts are created. The offline demo uses fictional readings copied from a sample beach.
+
+For automatic updates, trips, sensors and alerts, an administrator can select **Add to forecast favourites** and confirm **Add beach**. If all 16 slots are full, change the list in **Beach Watch ZA → Configure**.
+
+## Explore a day
+
+With a forecast loaded, choose a day and drag the hour slider or tap a column on the **Day timeline**. Swipe the hours sideways on a phone. **Top fit** selects the strongest matching hour. The highlighted window meets the minimum duration for your activity. The tide arrows show the modelled direction of change and a dash means the rating or reading is unavailable. **Why this rating?** shows the reasons and relevant local information.
+
+Surfing takes the angle of incoming swell relative to the estimated sea-facing direction into account when both bearings are available. Fishing considers proximity to sunrise or sunset alongside swell and tide. Both adjustments apply to the dashboard and saved profiles.
+
+The illustration follows the hourly SAST forecast. **Full screen** keeps the selected beach, hour, wind and activity readings visible. Close it to continue planning at the last hour you viewed.
 
 The canvas shows an illustration over your beach panorama or local photo. Weather and sea conditions influence its motion. In forecast scenes, activity figures disappear at night, in thunderstorms or when key weather inputs are missing. The drawings never indicate a real participant, whale sighting, swimming clearance or permitted launch zone. Always check local signs, closures and conditions.
 
@@ -19,7 +33,7 @@ The canvas shows an illustration over your beach panorama or local photo. Weathe
 
 ## Personal beach concierge
 
-Open **Planner → For you → Set prep time**. Select extra minutes for getting ready only if they are missing from your travel allowance. The planner checks which sessions you can still reach. The return estimate uses one-way travel only. Prep is a local planning preference and does not change saved phone reminders.
+Open **Planner → For you → Set prep time**. Select extra minutes for getting ready only if they are missing from your travel allowance. The planner checks which sessions you can still reach. The return estimate uses one-way travel only. Prep stays local until you choose a reminder when saving a trip. With a phone configured, set **Prep minutes** and tick **Get ready** for a reminder at that time before departure. Select **Time to leave** separately. Quiet hours apply. Existing trips keep their saved settings.
 
 **Use journal ratings** is off by default. Enabling it lets your previous ratings for the same activity at the same beach influence close decisions. One visit can shift ranking by up to two points, two or more by up to four. The displayed fit and the qualifying limits stay unchanged. Record a visit in **Today → Journal**.
 
@@ -38,10 +52,11 @@ Dashboard settings offer Auto, High, Balanced, Lite and Off animation quality. B
 
 ## Optional dashboard cards
 
-These six custom cards use the same frontend resource and shared forecast as the main dashboard. Tap a card to expand it, then choose Collapse to return.
+These seven custom cards use the same frontend resource and shared forecast as the main dashboard. Tap a card to expand it, then choose Collapse to return.
 
 | Card type | View |
 |---|---|
+| `custom:beach-watch-za-outlook` | Earliest qualifying session on the first available day, prioritising known travel times |
 | `custom:beach-watch-za-concierge` | Today's recommended outing with timing, countdown and a backup when available |
 | `custom:beach-watch-za-living` | A SAST clock with local weather and animated coastal conditions |
 | `custom:beach-watch-za-activity` | Selected activity at the current hour |
@@ -73,9 +88,11 @@ activity: kite
 
 Choose a configured favourite for `start`. Activity IDs are `kite`, `surf`, `swim`, `sup`, `snorkel`, `fish`, `kayak`, `sail`, `dog`, `family`, `photo`, `run` and `whale`.
 
+Open **Status** in Activities to check frontend and integration versions, temporary lookups, feed freshness and optional automation ideas. No suggested automations run until you set them up.
+
 ## Rebuild the demo and HACS package
 
-Run `python -m tools.living_preview` for the 1.7.0 concierge and Living Beach demo. The clock scene and planning time can be changed independently. The demo uses fictional visits and readings.
+Run `python -m tools.living_preview` for the 1.8.0 demo. Open **Beach browser**, **Timeline**, **Living beach** or **Cards** to try the new views. The clock scene and planning time can be changed independently. The demo uses fictional visits and readings.
 
 Run `python -m tools.activity_preview` from the repository root for a self-contained tour using 15 representative HD images and fictional conditions. Scene weather overrides in the tour are illustrative. Open planner to use the sample hourly forecast.
 

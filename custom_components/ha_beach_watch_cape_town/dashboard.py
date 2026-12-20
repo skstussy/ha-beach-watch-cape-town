@@ -13,10 +13,10 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import slugify
 
 from .config_flow import vol
-from .const import DOMAIN, MAX_FAVOURITES, NAME, TRIGGERS
+from .const import DOMAIN, MAX_FAVOURITES, NAME, TRIGGERS, VERSION
 from .coordinates import parse_pins
 from .delivery import directory
-from .model import SAST
+from .model import SAST, current
 from .outlook import SPORTS, hhmm, notifications, quiet, valid_plan
 from .planner import (
     activity_history,
@@ -29,6 +29,7 @@ from .planner import (
     public_book,
     update_book,
 )
+from .providers import Down
 from .sessions import household, watch_matches
 
 BOOKS = DOMAIN + "_books"
@@ -339,7 +340,7 @@ async def watch_trips(hass, runtime, now):
                         and not any(not n["sites"] for n in d.get("alerts") or [])
                     ):
                         continue
-                    if event == "leave":
+                    if event in ("leave", "prepare"):
                         body += (
                             " Current fit unavailable."
                             if t["score"] is None
@@ -392,7 +393,7 @@ async def watch_trips(hass, runtime, now):
     {
         vol.Required("type"): DOMAIN + "/dashboard",
         vol.Optional("action", default="read"): vol.In(
-            ("read", "save", "off", "test", "planner", "mute", "favourite")
+            ("read", "save", "off", "test", "planner", "mute", "favourite", "forecast")
         ),
         vol.Optional("phone"): str,
         vol.Optional("actions"): bool,
@@ -415,6 +416,23 @@ async def handle(hass, connection, msg):
         connection.send_error(msg["id"], "unavailable", f"{NAME} unavailable or permission denied.")
         return
     rt = entries[0].runtime_data
+    if msg["action"] == "forecast":
+        site = msg.get("site")
+        if not site or site not in rt.sites or site in rt.selected or site.startswith("za-gps-"):
+            connection.send_error(
+                msg["id"], "invalid_site", "Choose a directory beach outside your favourites."
+            )
+            return
+        try:
+            result = await rt.client.lookup(rt.sites, site, user.id)
+        except Down as exc:
+            connection.send_error(msg["id"], "unavailable", str(exc))
+            return
+        now = datetime.now(SAST)
+        feeds = {kind: {site: result[kind]} for kind in ("air", "marine")}
+        result["snap"] = current({**rt.data(), **feeds}, site, now)
+        connection.send_result(msg["id"], result)
+        return
     if msg["action"] == "favourite":
         if not user.is_admin:
             connection.send_error(
@@ -601,6 +619,7 @@ async def handle(hass, connection, msg):
         msg["id"],
         {
             **rt.payload(dashboard=True),
+            "version": VERSION,
             "can_add": user.is_admin,
             "book": public_book(book, datetime.now(SAST)),
             "log": pref.get("log", []),

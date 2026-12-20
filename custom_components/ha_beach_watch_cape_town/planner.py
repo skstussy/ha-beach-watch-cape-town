@@ -43,6 +43,7 @@ ALERTS = {
     "morning",
     "weather",
     "remind",
+    "prepare",
     "leave",
     "gain",
     "drop",
@@ -383,8 +384,14 @@ def update_book(book, request, d, now, home, route=None):
     lead = request.get("lead", 30)
     if type(lead) is not int or lead not in LEADS:
         raise ValueError("Select a departure reminder interval.")
+    prep = request.get("prep", 0)
+    if type(prep) is not int or not 0 <= prep <= 120 or ("prepare" in alerts and not prep):
+        raise ValueError("Choose 1 to 120 minutes for a preparation reminder.")
+    if "prepare" in alerts and "remind" in alerts and prep == lead:
+        raise ValueError("Choose one reminder or give them different times.")
     t = dict(
         rule,
+        prep=prep,
         lead=lead,
         id=replace or uuid4().hex,
         pack=checklist(request.get("pack", [])),
@@ -403,6 +410,10 @@ def update_book(book, request, d, now, home, route=None):
     leave = datetime.fromisoformat(day + "T" + hhmm(start)).replace(tzinfo=now.tzinfo) - timedelta(
         minutes=rule["travel"]
     )
+    if "prepare" in alerts and leave - timedelta(minutes=prep) < now.replace(
+        second=0, microsecond=0
+    ):
+        raise ValueError("Preparation time has passed. Pick a later trip or turn off the reminder.")
     if "remind" in alerts and leave - timedelta(minutes=lead) < now.replace(
         second=0, microsecond=0
     ):
@@ -432,6 +443,8 @@ def update_book(book, request, d, now, home, route=None):
         for field in ("previous", "original", "latest"):
             if field in old:
                 t[field] = old[field]
+        if t["travel"] != old["travel"] or prep != old.get("prep", 0):
+            t["memory"]["sent"] = [e for e in t["memory"]["sent"] if e != "prepare"]
         if t["travel"] != old["travel"] or lead != old.get("lead", 30):
             t["memory"]["sent"] = [e for e in t["memory"]["sent"] if e not in ("leave", "remind")]
     record_score(t, now)
@@ -458,6 +471,10 @@ def monitor_trip(t, d, now, home):
     if k not in d["selected"]:
         t["score"] = None
         return result
+    prep = t.get("prep", 0)
+    ready = leave - timedelta(minutes=prep)
+    if "prepare" in t["alerts"] and ready <= now < ready + timedelta(minutes=1):
+        emit("prepare", f"Get ready now · {prep} min until departure at {leave:%H:%M} SAST.")
     lead = t.get("lead", 30)
     if (
         leave - timedelta(minutes=lead) <= now < leave - timedelta(minutes=lead - 1)

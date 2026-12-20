@@ -239,6 +239,16 @@ async def test_install(hass, hass_ws_client, hass_admin_user):
         ]
         assert entry.runtime_data.selected == ["tableview"]
         assert await request(27, "planner", edit=dict(private, saved=False))
+        assert not await request(28, "forecast", site="unknown")
+        assert not await request(29, "forecast", site="tableview")
+        await client.send_json(
+            {"type": DOMAIN + "/dashboard", "id": 30, "action": "forecast", "site": "kzn-margate"}
+        )
+        one = (await client.receive_json())["result"]
+        assert one["site"] == "kzn-margate" and one["snap"]["wind_speed_10m"] == 14
+        assert set(one["updated"]) == {"air", "marine"}
+        assert entry.runtime_data.selected == ["tableview"]
+        assert "kzn-margate" not in entry.runtime_data.snap
         assert await entries.async_unload(entry.entry_id)
 
 

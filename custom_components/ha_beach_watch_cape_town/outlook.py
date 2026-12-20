@@ -217,6 +217,8 @@ def score(sport, p, r, site, sun, month, h):
                 + max(0, 13 - period) * 2
                 + (0 if delta is not None and delta > 90 else 6)
             )
+            if face is not None and r.get("swell_wave_direction") is not None:
+                cost += min(10, angle(r["swell_wave_direction"], face) / 12)
         if sport in PADDLE | {"swim"}:
             wave = r.get("wind_wave_height")
             cost += s * 6 + max(0, 19 - temp) * 1.3 + (wave if wave is not None else 1) * 5
@@ -225,7 +227,11 @@ def score(sport, p, r, site, sun, month, h):
         if sport in {"dog", "run"}:
             cost += abs(17 - air) * 1.3 + min(20, max(0, (r["sea_level_height_msl"] + 1) * 8))
         if sport == "fish":
-            cost += s * 5 + (0 if tide == "Rising" else 5)
+            cost += (
+                s * 5
+                + (0 if tide == "Rising" else 5)
+                + min(4, min(abs(h * 60 + 30 - t) for t in sun) / 45)
+            )
         if sport == "photo":
             cost += (
                 min(35, min(abs(h * 60 + 30 - t) for t in sun) * 0.16)

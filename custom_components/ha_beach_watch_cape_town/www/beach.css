@@ -4080,3 +4080,115 @@ ha-card[data-theme] dialog.cinema[open]>.line>b{color:#f5ffff;font-size:inherit}
 }
 @keyframes stormPulse{0%,10%,30%,100%{opacity:0}15%{opacity:.85}22%{opacity:.12}}
 ha-card.scenePaused *,ha-card.scenePaused *::before,ha-card.scenePaused *::after{animation-play-state:paused!important}
+
+/* Search and compare directory beaches without changing shared favourites. */
+.picker:has(.browseKey){padding-left:0}
+.picker .browseKey{width:auto;gap:6px;padding:0 12px;color:var(--teal);font-weight:650;border:0;border-right:1px solid var(--edge)}
+.picker .browseKey:first-of-type svg{transform:none}
+.picker .browseKey+select+button:not(.settingsKey) svg{transform:rotate(180deg)}
+.picker select{min-width:0}
+dialog.beachBrowser{width:min(1000px,96vw);height:min(870px,94dvh);max-height:94dvh;padding:clamp(12px,2vw,24px);box-sizing:border-box;overscroll-behavior:contain;container-type:inline-size;background:var(--plate);border:1px solid var(--edge);color:var(--text)}
+.beachBrowser>.line{font-size:21px;margin:0 0 16px}
+.findBar{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:8px}
+.findBar select,.findBar input{min-width:0;width:100%;padding:11px;border-radius:12px;font-size:15px;background:var(--mild);color:var(--text);border:1px solid var(--edge)}
+.findBar option{background:var(--plate)}
+.findTabs,.findCount,.dayTop,.fetchStrip,.offerForecast,.outlookFoot{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.findTabs{margin:12px 0}
+.findTabs button,.findCount button,.markCompare,.dayTop button,.outlookFoot button{font-weight:600;border:1px solid var(--edge);padding:8px 14px;border-radius:22px;background:var(--mild);color:var(--text)}
+.findTabs button[aria-pressed=true],.findCount button:enabled,.markCompare[aria-pressed=true]{background:#72e6d5;color:#052739;border-color:transparent}
+.findCount,.fetchStrip,.dayTop,.outlookFoot,.offerForecast{justify-content:space-between}
+.findCount{border-top:1px solid var(--edge);padding-top:10px}
+.findGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
+.findTile{display:flex;flex-direction:column;content-visibility:auto;contain-intrinsic-size:auto 212px;border:1px solid var(--edge);border-radius:16px;background:var(--mild);overflow:hidden}
+.findPick{display:block;padding:0 0 10px;width:100%;text-align:left;color:var(--text)}
+.findPick strong,.findPick small,.findFacts>*{display:block;margin:4px 12px;overflow-wrap:anywhere}
+.findPick strong{font-size:17px;line-height:1.25;margin-top:12px}
+.findPick:hover strong{color:var(--teal)}
+.findArt{aspect-ratio:3;overflow:hidden;position:relative;background:#164762}
+.findArt span{position:absolute;left:7px;bottom:7px;border:1px solid #ffffff30;background:#042137df;color:white;font-size:11px;padding:3px 8px;border-radius:14px}
+.findTile .markCompare{align-self:flex-start;margin:auto 10px 12px;padding:6px 11px;font-size:13px}
+.findFacts{margin:0 0 12px}
+.findContent button:disabled{opacity:.52}
+.findContent small,.fetchStrip small,.offerForecast small,.installState small{display:block;color:var(--muted)}
+.fetchStrip,.offerForecast,.installState{margin:10px 0;font-size:13px}
+.offerForecast,.installState{border:1px solid var(--edge);padding:13px;border-radius:14px;background:var(--plate)}
+.offerForecast>div{flex:1;min-width:155px}
+.fetchStrip b,.offerForecast b,.installState b{color:var(--teal)}
+.installState details{margin-top:10px}
+.fetchStrip .btn{padding:7px 12px}
+.dayRibbon{padding:12px 10px;border-radius:15px;background:var(--plate);border:1px solid var(--edge);margin-top:8px}
+.dayTop{margin:0 4px 10px}
+.dayTop button,.outlookFoot button{font-size:13px;color:var(--teal);padding:5px 11px}
+.dayGrid,.dayHours{display:flex;gap:4px}
+.dayHours{min-width:0;flex:1;position:relative;overflow:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--edge) transparent;padding-bottom:7px}
+.dayHour,.dayLabels{display:grid;grid-template-rows:23px 26px repeat(4,22px);padding:5px 3px;line-height:1;align-items:center;color:var(--text);font-size:13px}
+.dayLabels{flex:0 0 54px;min-width:max-content;font-size:12px;white-space:nowrap;color:var(--muted)}
+.dayHour{flex:1 0 60px;justify-items:center;gap:0;background:var(--mild);border-radius:12px;border:1px solid transparent}
+.dayHour i{font:20px/1 system-ui;color:#e9a03c}
+.dayHour.prime{border-color:var(--teal)}
+.dayHour b{color:var(--teal)}
+.dayHour[aria-pressed=true],.dayHour:hover{color:#062b3b;background:#8feada;border-color:transparent}
+.dayHour[aria-pressed=true] :is(i,b),.dayHour:hover :is(i,b){color:#073745}
+.fitExplanation{margin:9px 0}
+.fitExplanation summary,.installState summary{font-weight:650;cursor:pointer;color:var(--teal)}
+.fitExplanation p{margin:6px 0}
+.smallActivity.outlookCard>button{display:block;padding:0;position:relative;isolation:isolate}
+.outlookCard .actionStage{min-height:174px}
+.outlookCard .outlookBody small{color:#befff2}
+@container(max-width:455px){
+ .outlookCard .actionStage{aspect-ratio:2}
+ .outlookCard bwza-action{width:150%;left:-20%}
+}
+.outlookCard .outlookBody{position:absolute;inset:0;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;text-align:right;padding:14px 16px 14px 24%;background:linear-gradient(-90deg,#061b2ff5,#061b2fa3 46%,transparent);color:#fff}
+.outlookBody h3{margin:6px 0;font-size:clamp(21px,5cqw,36px);line-height:1.08}
+.outlookBody :is(.tag,small){color:#b7ffeb}
+.outlookFoot{padding:10px 14px;background:var(--plate);font-size:13px}
+.outlookEmpty{background:var(--plate);padding:16px;color:var(--teal)}
+@container(max-width:660px){
+ .findBar,.findGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .findBar input{grid-column:1/-1}
+ .findTabs{gap:5px}
+ .findTabs button,.findCount button,.findTile .markCompare{font-size:12px;padding:8px 9px}
+ .findPick strong{font-size:15px}
+ .findArt{aspect-ratio:2}
+ .findArt .landscape{width:150%;left:-25%}
+ .findArt span{font-size:10px;bottom:4px;left:4px}
+ .findFacts>*{margin:5px 8px;padding:3px}
+ .findBar select{font-size:13px;padding:10px 6px}
+}
+@container(max-width:530px){
+ .picker .browseKey{padding:0 9px}
+ .picker .browseKey span{display:none}
+ .picker select{margin:0 3px}
+ .picker button{width:36px}
+ .dayHour{flex-basis:51px;font-size:12px}
+ .dayLabels{flex-basis:48px;font-size:11px}
+ .dayTop{gap:4px}
+ .dayTop button{padding:6px;font-size:11px}
+ .outlookBody b{font-size:15px}
+}
+
+
+@media(min-height:570px){
+ dialog.beachBrowser[open]{display:flex;flex-direction:column}
+ .findContent{min-height:0;display:flex;flex-direction:column;flex:1}
+ .findGrid{overflow-y:auto;grid-auto-rows:max-content;align-content:start;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--edge) transparent}
+}
+.findBar input:focus-visible{outline:2px solid var(--teal);outline-offset:1px}
+.findBar input::placeholder{color:var(--muted)}
+.dayHours .dayHour{flex:0 0 calc((100% + 4px)/var(--hours,5) - 4px);box-sizing:border-box}
+.dayHours{scroll-snap-type:x proximity}
+.dayHours .dayHour{scroll-snap-align:start}
+@media(prefers-reduced-motion:no-preference){
+ ha-card:not(.still) .shower .farRain{opacity:.56;animation:farRain calc(var(--fall)*1.6) linear infinite}
+ ha-card:not(.still) .shower .nearRain{animation:nearRain var(--fall) linear infinite}
+ ha-card:not(.still) .sheetBolt{animation:lightning 10s -1s ease-out infinite}
+ ha-card:not(.still) .stormGlow{animation:stormPulse 10s -1s ease-out infinite}
+ ha-card:not(.still,[data-motion=Lite]) .highCirrus{animation-direction:var(--flow)}
+ ha-card:not(.still) .sunDisc{animation:sunHaze 14s ease-in-out infinite alternate}
+}
+@keyframes farRain{from{transform:translate(0,-17px);opacity:.08}40%,70%{opacity:.5}to{transform:translate(var(--slant),28px);opacity:.08}}
+@keyframes nearRain{from{transform:translate(0,-32px);opacity:0}20%,65%{opacity:.6}to{transform:translate(calc(2*var(--slant)),60px);opacity:0}}
+@keyframes sunHaze{from{opacity:.87}to{opacity:1;translate:0 -3%}}
+@keyframes stormPulse{0%,13%,24%,57%,69%,100%{opacity:0}15%{opacity:.83}18%{opacity:.25}60%{opacity:.43}}
+@keyframes lightning{0%,13.5%,20%,57%,67%,100%{opacity:0}15%{opacity:.97}17%{opacity:.2}60%{opacity:.38}}
