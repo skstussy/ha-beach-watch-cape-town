@@ -97,17 +97,15 @@ def test_map_preview(tmp_path):
             ("shower", 35),
             ("parking", 158),
             ("access", 30),
-            ("art", 148),
+            ("art", 221),
         ]:
             filters.select_option(f)
             assert count() == n
-        assert page.locator(".zaGallery button").count() == 148
+        assert page.locator(".zaGallery button").count() == 221
         tile = page.locator(".zaGallery button").first
         assert tile.bounding_box()["height"] >= 96
         assert tile.evaluate("e=>e.scrollHeight<=e.clientHeight+1")
-        assert page.evaluate(
-            "Object.keys(card.data.sites).every(k=>!(card.data.sites[k].award || card.zaRoster(card.data.sites[k],k) || /main beach/i.test(card.data.sites[k].name)) || Object.hasOwn(beachScenes,k))"
-        )
+        assert page.evaluate("Object.keys(card.data.sites).every(k=>Object.hasOwn(beachScenes,k))")
         filters.select_option("flag")
         click("region/0")
         assert count() == 0 and page.locator(".zaOpen").is_visible()
@@ -155,7 +153,7 @@ def test_panorama_files_and_sources():
     from tools.preview import WEB
 
     files = list((WEB / "hd").glob("*.webp"))
-    assert len(files) == 156
+    assert len(files) == 229
     for file in files:
         with file.open("rb") as stream:
             head = stream.read(30)
@@ -167,4 +165,4 @@ def test_panorama_files_and_sources():
     for record in records["listings"]:
         assert set(record["beaches"]) <= sites.keys()
         assert records["sources"][record["source"]].startswith("https://")
-    assert FULL | PILOT <= {f.stem for f in files}
+    assert sites.keys() <= {f.stem for f in files}

@@ -76,19 +76,21 @@ def test_appearance(tmp_path):
                 div.innerHTML = card.guideBanner();
                 card.el.append(div);
                 const {art} = div.querySelector(".panorama").dataset;
+                if (art !== key) throw Error("Regional fallback for " + key);
                 const style = getComputedStyle(div.querySelector(".landscape"));
                 sources.set(art, [style.backgroundImage,style.backgroundPosition]);
                 div.remove();
             }
-            // West Coast and Northern Cape entries now all have dedicated art.
-            // Include the regional override, which remains available for custom beaches.
-            const override = document.createElement("div");
-            override.dataset.art = 'west';
-            override.innerHTML = landscape({key:'west'});
-            card.el.append(override);
-            const css = getComputedStyle(override.firstChild);
-            sources.set('west',[css.backgroundImage,css.backgroundPosition]);
-            override.remove();
+            // Regional overrides remain available for custom beaches.
+            for (const key of Object.keys(beachScenes).filter(k=>!mock.sites[k])) {
+                const override = document.createElement("div");
+                override.dataset.art = key;
+                override.innerHTML = landscape({key});
+                card.el.append(override);
+                const css = getComputedStyle(override.firstChild);
+                sources.set(key,[css.backgroundImage,css.backgroundPosition]);
+                override.remove();
+            }
             const sheets = new Set([...sources.values()].map(pair=>pair[0]));
             for (const url of sheets) {
                 const img = new Image();
@@ -99,7 +101,7 @@ def test_appearance(tmp_path):
             return [Object.keys(mock.sites).length, sources.size, sheets.size,
                 new Set([...sources.values()].map(pair=>pair.join())).size];
         }""")
-        assert art == [221, 156, 39, 156]
+        assert art == [221, 229, 58, 229]
         page.locator(".picker select").select_option("muizenberg-surfers-corner")
         assert scene.get_attribute("data-art") == "muizenberg-surfers-corner"
         page.evaluate('card.setConfig({widget:true, start:"big-bay"})')

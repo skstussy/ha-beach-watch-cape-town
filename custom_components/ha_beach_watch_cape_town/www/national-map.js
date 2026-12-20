@@ -217,7 +217,7 @@ export function buildNational(Base,{esc,fmt,icon,ext,root,project,clamp,reliefBo
     const bar=[.1,.2,.5,1,2,5,10,20,50,100,200,500].filter(v=>v*1000*scale<w*.21).pop()||.05;
     const active=d.selected.includes(this.slug),s=this.s,r=d.snap[this.slug],canAdd=d.demo||d.can_add;
     const art=this.artFor(this.slug);
-    const filters={"":"All features",flag:"Blue Flag",pilot:"Blue Flag pilot",guard:"Lifeguard service",wc:"Toilets",parking:"Parking",chair:"Beach wheelchair",access:"Access information",shower:"Showers",art:"Beach artwork"};
+    const filters={"":"All features",flag:"Blue Flag",pilot:"Blue Flag pilot",guard:"Lifeguard service",wc:"Toilets",parking:"Parking",chair:"Beach wheelchair",access:"Access information",shower:"Showers",art:"Artwork gallery"};
     const tabs=["All coasts",...provinces].map((n,i)=>`<button data-a="za:${i?"region/"+(i-1):"all"}" aria-pressed="${i===0?this.zaProvince==null:this.zaProvince===i-1}">${n}</button>`).join("");
     return `<div class="zaAtlas">
       <div class="zaTop"><div><strong>South African coast</strong><small>${sites.length} ${sites.length===1?"beach":"beaches"} · ${this.zaProvince==null?"4 provinces":provinces[this.zaProvince]}</small></div>
