@@ -321,7 +321,9 @@ def test_local_shore_fetch():
                     route.abort()
 
         page.route("**/*", respond)
-        page.goto("https://home.test/")
+        # Playwright transfers the entire embedded demo through route.fulfill.
+        # Allow its normal navigation budget while keeping the shorter UI waits.
+        page.goto("https://home.test/", timeout=30_000)
         assert not requests
         page.locator('nav button[data-a="tab:atlas"]').click()
         page.locator(".sea .road").first.wait_for()
