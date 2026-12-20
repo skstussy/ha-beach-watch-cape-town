@@ -473,7 +473,7 @@ def notifications(data, pref, now, home):
         sent["daily"] = today
         if not muted:
             rows = briefing(data, keys, profiles, now, home)
-            # Keep individual mobile payloads small, even with eight watched sites.
+            # Keep individual mobile payloads small, even at the favourite limit.
             chunk = ""
             for row in rows:
                 if len(chunk) + len(row) > 920:

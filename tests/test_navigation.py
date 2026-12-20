@@ -10,8 +10,8 @@ def test_map_and_recommendations(tmp_path):
     data["alerts"].append(
         {
             "sites": [
-                "muizenberg-pavilion",
-                "fish-hoek-beach-jager-walk",
+                "mnandi-beach",
+                "clovelly-beach",
                 "gordons-bay-east-beach",
             ],
             "title": "Nearby notice",
@@ -62,8 +62,8 @@ def test_map_and_recommendations(tmp_path):
             assert page.locator(".flowArrow").count() == 6
             assert page.locator(".sea .pinLabel").filter(has_text="km/h").count() == 6
 
-        page.locator('.sea [aria-label^="Muizenberg Pavilion"]').press("Enter")
-        assert "Muizenberg Pavilion" in page.locator(".mapInfo").inner_text()
+        page.locator('.sea [aria-label^="Mnandi Beach"]').press("Enter")
+        assert "Mnandi Beach" in page.locator(".mapInfo").inner_text()
         assert "Nearby notice" in page.locator(".maxMap").inner_text()
         page.set_viewport_size({"width": 1536, "height": 696})
         page.locator(".mapSplit").wait_for()

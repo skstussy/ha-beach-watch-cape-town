@@ -90,7 +90,7 @@ def test_appearance(tmp_path):
             return [Object.keys(mock.sites).length, sources.size, sheets.size,
                 new Set([...sources.values()].map(pair=>pair.join())).size];
         }""")
-        assert art == [160, 16, 4, 16]
+        assert art == [221, 84, 21, 84]
         page.locator(".picker select").select_option("muizenberg-surfers-corner")
         assert scene.get_attribute("data-art") == "muizenberg-surfers-corner"
         page.evaluate('card.setConfig({widget:true, start:"big-bay"})')

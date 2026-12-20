@@ -8,24 +8,34 @@ try:
     import probatio as vol
 except ImportError:
     import voluptuous as vol
-from .const import DEFAULT, DOMAIN, INTERVALS, NAME, catalogue
+from .const import DEFAULT, DOMAIN, INTERVALS, MAX_FAVOURITES, NAME, catalogue
+from .coordinates import parse_pins
 
 
 class Setup:
     async def form(self, step, old, values, regions=None):
         options = await self.hass.async_add_executor_job(catalogue)
+        all_sites = options
         if regions:
             options = {k: v for k, v in options.items() if v.get("region", "Cape Town") in regions}
         errors = {}
         if values is not None:
             keys = values["beaches"]
+            try:
+                pins = await self.hass.async_add_executor_job(
+                    parse_pins, values.get("coordinates", ""), all_sites, keys
+                )
+            except ValueError:
+                errors["coordinates"] = "invalid_pin"
+                pins = {}
             if (
-                not 1 <= len(keys) <= 8
+                not 1 <= len(keys) + len(pins) <= MAX_FAVOURITES
                 or not set(keys) <= options.keys()
                 or len(set(keys)) != len(keys)
             ):
                 errors["beaches"] = "choose"
-            else:
+            if not errors:
+                values = dict(values, pins=pins)
                 return self.async_create_entry(
                     title=NAME if step == "favourites" else "", data=values
                 )
@@ -34,7 +44,9 @@ class Setup:
             DEFAULT if all(k in options for k in DEFAULT) else list(options)[: min(6, len(options))]
         )
         fields = {
-            vol.Required("beaches", default=defaults.get("beaches", fallback)): s.SelectSelector(
+            vol.Required(
+                "beaches", default=[k for k in defaults.get("beaches", fallback) if k in options]
+            ): s.SelectSelector(
                 s.SelectSelectorConfig(
                     options=[
                         {"value": k, "label": v.get("region", "Cape Town") + " · " + v["name"]}
@@ -45,6 +57,9 @@ class Setup:
                 )
             )
         }
+        fields[vol.Optional("coordinates", default=defaults.get("coordinates", ""))] = (
+            s.TextSelector(s.TextSelectorConfig(multiline=True))
+        )
         for k, (low, high) in INTERVALS.items():
             fields[vol.Required(k, default=defaults.get(k, low))] = s.NumberSelector(
                 s.NumberSelectorConfig(min=low, max=high, step=30, mode=s.NumberSelectorMode.BOX)

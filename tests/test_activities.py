@@ -9,8 +9,8 @@ from tools.preview import WEB, demo
 
 def test_activity_planner():
     sample = demo(kzn=True)
-    assert len(sample["sites"]) == 160
-    assert sum((s.get("region") == "Garden Route") for s in sample["sites"].values()) == 19
+    assert len(sample["sites"]) == 221
+    assert sum((s.get("region") == "Garden Route") for s in sample["sites"].values()) == 32
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
         p = browser.new_page(viewport=dict(width=375, height=900))
@@ -27,7 +27,7 @@ def test_activity_planner():
             if url.path == "/":
                 return route.fulfill(
                     content_type="text/html",
-                    body="""<beach-watch-cape-town></beach-watch-cape-town><script type="module" src="/ha_beach_watch_cape_town/beach-watch.js?v=1.2.1"></script>""",
+                    body="""<beach-watch-cape-town></beach-watch-cape-town><script type="module" src="/ha_beach_watch_cape_town/beach-watch.js?v=1.3.0"></script>""",
                 )
             asset = url.path.split("/")[-1]
             fetched.append(asset)
@@ -135,7 +135,7 @@ def test_activity_planner():
         p.locator(".sea g[stroke-linejoin] path").first.wait_for(state="attached")
         assert fetched.count("garden.json") == 1 and "shore.json" not in fetched
         click("zoom:coast")
-        assert p.locator(".layers button").count() == 3
+        assert p.locator(".layers button").count() == 4
         assert not p.locator('main a[href*="beachalerts.capetown.gov.za"]').count()
         # The HA host can be inline. Use the actual card width for SVG hit boxes.
         p.evaluate("card.style.display='inline'")
@@ -159,9 +159,9 @@ def test_activity_planner():
         assert p.locator(".sea .centreDot").count() == 2
         assert "WC" not in p.locator(".overviewCount").inner_text()
         click("layer:all")
-        check_map(19)
+        check_map(32)
         click("layer:wc")
-        assert "24 WC" in p.locator(".overviewCount").inner_text()
+        assert "28 WC" in p.locator(".overviewCount").inner_text()
         click("layer:wc")
         click("layer:all")
         check_map(2)
@@ -191,7 +191,7 @@ def test_activity_planner():
         click("layer:all")
         for width in (310, 375, 720, 1030):
             p.set_viewport_size({"width": width, "height": 900})
-            check_map(25)
+            check_map(46)
             assert p.locator(".shoreStop").first.get_attribute("data-a") == "locate:kzn-zinkwazi"
             assert p.locator(".shoreStop").last.get_attribute("data-a") == "locate:kzn-edward"
         assert "kzn-relief.webp" in fetched
@@ -210,11 +210,11 @@ def test_activity_planner():
         assert p.locator('a[href^="https://durbancoastlive.com/"]').count()
         click("tab:atlas")
         for slug, total in [
-            ("za-nolloth", 4),
+            ("za-nolloth", 5),
             ("za-langebaan", 7),
-            ("za-grotto", 10),
-            ("za-hobie", 18),
-            ("za-vidal", 5),
+            ("za-grotto", 15),
+            ("za-hobie", 40),
+            ("za-vidal", 15),
         ]:
             p.locator(".picker select").select_option(slug)
             p.locator(".sea g[stroke-linejoin] path").first.wait_for(state="attached")

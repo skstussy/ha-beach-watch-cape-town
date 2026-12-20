@@ -13,7 +13,8 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import slugify
 
 from .config_flow import vol
-from .const import DOMAIN, NAME, TRIGGERS
+from .const import DOMAIN, MAX_FAVOURITES, NAME, TRIGGERS
+from .coordinates import parse_pins
 from .delivery import directory
 from .model import SAST
 from .outlook import SPORTS, hhmm, notifications, quiet, valid_plan
@@ -391,12 +392,13 @@ async def watch_trips(hass, runtime, now):
     {
         vol.Required("type"): DOMAIN + "/dashboard",
         vol.Optional("action", default="read"): vol.In(
-            ("read", "save", "off", "test", "planner", "mute")
+            ("read", "save", "off", "test", "planner", "mute", "favourite")
         ),
         vol.Optional("phone"): str,
         vol.Optional("actions"): bool,
         vol.Optional("pause"): vol.In(("hour", "today", "resume")),
         vol.Optional("site"): str,
+        vol.Optional("pin"): vol.All(str, vol.Length(max=96)),
         vol.Optional("nickname"): vol.All(str, vol.Length(max=36)),
         vol.Optional("path"): vol.All(str, vol.Length(max=180)),
         vol.Optional("plan"): dict,
@@ -413,6 +415,55 @@ async def handle(hass, connection, msg):
         connection.send_error(msg["id"], "unavailable", f"{NAME} unavailable or permission denied.")
         return
     rt = entries[0].runtime_data
+    if msg["action"] == "favourite":
+        if not user.is_admin:
+            connection.send_error(
+                msg["id"], "unauthorized", "Only administrators can change shared forecasts."
+            )
+            return
+        entry = entries[0]
+        previous = entry.options or entry.data
+        if len(rt.selected) >= MAX_FAVOURITES or previous != rt.options:
+            connection.send_error(
+                msg["id"],
+                "unavailable",
+                "Review your 16 favourites in Configure or wait for a reload.",
+            )
+            return
+        options = dict(previous)
+        if "pin" in msg:
+            raw = msg["pin"].strip()
+            try:
+                pins = await hass.async_add_executor_job(parse_pins, raw, rt.sites, rt.selected)
+                if len(pins) != 1 or len(raw.splitlines()) != 1:
+                    raise ValueError
+            except ValueError:
+                connection.send_error(
+                    msg["id"],
+                    "invalid_choice",
+                    "Check the beach name and coordinates. Avoid duplicate favourites.",
+                )
+                return
+            key = next(iter(pins))
+            options["pins"] = {**options.get("pins", {}), **pins}
+            options["coordinates"] = (options.get("coordinates", "").strip() + "\n" + raw).strip()
+        else:
+            key = msg.get("site")
+            if key not in rt.sites or key in rt.selected:
+                connection.send_error(msg["id"], "invalid_choice", "Choose a different beach.")
+                return
+            options["beaches"] = [*options["beaches"], key]
+        if (
+            (entry.options or entry.data) != previous
+            or entry not in hass.config_entries.async_loaded_entries(DOMAIN)
+            or entry.runtime_data is not rt
+        ):
+            connection.send_error(msg["id"], "unavailable", "Settings have changed. Try again.")
+            return
+        hass.config_entries.async_update_entry(entry, options=options)
+        hass.config_entries.async_schedule_reload(entry.entry_id)
+        connection.send_result(msg["id"], {"site": key})
+        return
     devices, details = phones(hass, user)
 
     store, items = hass.data[PREFS]
@@ -550,6 +601,7 @@ async def handle(hass, connection, msg):
         msg["id"],
         {
             **rt.payload(dashboard=True),
+            "can_add": user.is_admin,
             "book": public_book(book, datetime.now(SAST)),
             "log": pref.get("log", []),
             "path": pref.get("path", ""),

@@ -4,7 +4,7 @@
     "step": {
       "favourites": {
         "title": "South African coastal forecasts",
-        "description": "Choose 1 to 8 favourites. Mix beaches from all four coastal provinces. City alerts and water tests only cover Cape Town. Forecasts are free for personal, non-commercial use. Larger intervals make fewer requests.",
+        "description": "Choose 1–16 favourites including GPS pins. Enter one pin per line, e.g. My beach, -33.82731, 18.47976. Selected coordinates are shared with Open-Meteo and HA dashboard users. Automatic water tests and notices only cover Cape Town. Free for personal, non-commercial use.",
         "data": {
           "beaches": "Favourite beaches",
           "air": "Weather refresh (minutes)",
@@ -12,7 +12,8 @@
           "alerts": "City coastal notices (minutes)",
           "quality": "Water sample results (minutes)",
           "retention": "Local model history (days)",
-          "blueprints": "Install visual automation blueprints"
+          "blueprints": "Install visual automation blueprints",
+          "coordinates": "GPS pins (name, latitude, longitude)"
         }
       },
       "user": {
@@ -24,7 +25,8 @@
       }
     },
     "error": {
-      "choose": "Select one to eight different beaches."
+      "choose": "Choose 1 to 16 distinct locations including GPS pins.",
+      "invalid_pin": "Use a unique name and decimal coordinates within 2 km of the South African mainland coastline. Remove duplicate pins."
     },
     "abort": {
       "already_configured": "Beach Watch ZA is already set up. Choose Configure to edit your favourites."
@@ -34,7 +36,7 @@
     "step": {
       "init": {
         "title": "South African coastal forecasts",
-        "description": "Choose 1 to 8 favourites. Mix beaches from all four coastal provinces. City alerts and water tests only cover Cape Town. Forecasts are free for personal, non-commercial use. Larger intervals make fewer requests.",
+        "description": "Choose 1–16 favourites including GPS pins. Enter one pin per line, e.g. My beach, -33.82731, 18.47976. Selected coordinates are shared with Open-Meteo and HA dashboard users. Automatic water tests and notices only cover Cape Town. Free for personal, non-commercial use.",
         "data": {
           "beaches": "Favourite beaches",
           "air": "Weather refresh (minutes)",
@@ -42,12 +44,14 @@
           "alerts": "City coastal notices (minutes)",
           "quality": "Water sample results (minutes)",
           "retention": "Local model history (days)",
-          "blueprints": "Install visual automation blueprints"
+          "blueprints": "Install visual automation blueprints",
+          "coordinates": "GPS pins (name, latitude, longitude)"
         }
       }
     },
     "error": {
-      "choose": "Select one to eight different beaches."
+      "choose": "Choose 1 to 16 distinct locations including GPS pins.",
+      "invalid_pin": "Use a unique name and decimal coordinates within 2 km of the South African mainland coastline. Remove duplicate pins."
     }
   },
   "device_automation": {

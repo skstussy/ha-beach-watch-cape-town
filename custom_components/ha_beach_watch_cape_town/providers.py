@@ -1,4 +1,4 @@
-"""Provider client shared across reloads. Only public beach coordinates leave HA."""
+"""Provider client shared across reloads. Only selected forecast coordinates are sent to Open-Meteo."""
 
 import asyncio
 import json

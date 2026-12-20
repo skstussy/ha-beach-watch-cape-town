@@ -1,0 +1,2577 @@
+{
+  "silwerstroomstrand": {
+    "parking": {
+      "metres": 351,
+      "name": "Mapped parking",
+      "lat": -33.5845,
+      "lon": 18.36186,
+      "osm": "way/447062080",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "melkbosstrand": {
+    "parking": {
+      "metres": 342,
+      "name": "Mapped parking",
+      "lat": -33.72938,
+      "lon": 18.43817,
+      "osm": "way/761594283",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "big-bay": {
+    "parking": {
+      "metres": 147,
+      "name": "Mapped parking",
+      "lat": -33.7931,
+      "lon": 18.45802,
+      "osm": "way/241125971",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "small-bay": {
+    "parking": {
+      "metres": 290,
+      "name": "Mapped parking",
+      "lat": -33.80125,
+      "lon": 18.46008,
+      "osm": "way/914777495",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "tableview": {
+    "parking": {
+      "metres": 83,
+      "name": "Mapped parking",
+      "lat": -33.82284,
+      "lon": 18.47696,
+      "osm": "way/917591973",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "milnerton-lighthouse": {
+    "parking": {
+      "metres": 228,
+      "name": "Mapped parking",
+      "lat": -33.88154,
+      "lon": 18.48911,
+      "osm": "way/5064401",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "mouille-point-beach": {
+    "parking": {
+      "metres": 190,
+      "name": "Mapped parking",
+      "lat": -33.90048,
+      "lon": 18.40891,
+      "osm": "way/695512975",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "three-anchor-bay-beach": {
+    "parking": {
+      "metres": 66,
+      "name": "Mapped parking",
+      "lat": -33.90602,
+      "lon": 18.39869,
+      "osm": "way/447819450",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "rocklands-beach": {
+    "parking": {
+      "metres": 85,
+      "name": "Mapped parking",
+      "lat": -33.90919,
+      "lon": 18.39382,
+      "osm": "way/856099705",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "milton-beach-tidal-pool": {
+    "parking": {
+      "metres": 189,
+      "name": "Mapped parking",
+      "lat": -33.91423,
+      "lon": 18.38822,
+      "osm": "way/1458490346",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "queens-beach-tidal-pool": {
+    "parking": {
+      "metres": 56,
+      "name": "Mapped parking",
+      "lat": -33.92083,
+      "lon": 18.37921,
+      "osm": "way/1372696077",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "queens-beach-gully": {
+    "parking": {
+      "metres": 61,
+      "name": "Mapped parking",
+      "lat": -33.92191,
+      "lon": 18.37824,
+      "osm": "way/1372991099",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "saunders-rocks-tidal-pool-outside": {
+    "parking": {
+      "metres": 162,
+      "name": "Mapped parking",
+      "lat": -33.92374,
+      "lon": 18.37884,
+      "osm": "way/1372762118",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "saunders-rocks-tidal-pool": {
+    "parking": {
+      "metres": 178,
+      "name": "Mapped parking",
+      "lat": -33.92374,
+      "lon": 18.37884,
+      "osm": "way/1372762118",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "clifton-second-beach": {
+    "parking": {
+      "metres": 266,
+      "name": "Mapped parking",
+      "lat": -33.93972,
+      "lon": 18.37772,
+      "osm": "way/150139723",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "clifton-fourth-beach": {
+    "shower": {
+      "metres": 68,
+      "name": "Mapped shower",
+      "lat": -33.94122,
+      "lon": 18.37457,
+      "osm": "node/13410614015",
+      "chair": false,
+      "fee": false
+    },
+    "parking": {
+      "metres": 114,
+      "name": "Mapped parking",
+      "lat": -33.94149,
+      "lon": 18.37375,
+      "osm": "way/693067118",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "maidens-cove-north-sandy-cove": {
+    "shower": {
+      "metres": 320,
+      "name": "Mapped shower",
+      "lat": -33.94122,
+      "lon": 18.37457,
+      "osm": "node/13410614015",
+      "chair": false,
+      "fee": false
+    },
+    "parking": {
+      "metres": 199,
+      "name": "Mapped parking",
+      "lat": -33.94409,
+      "lon": 18.37426,
+      "osm": "way/695640090",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "maidens-cove-tidal-pool-west-inside": {
+    "parking": {
+      "metres": 122,
+      "name": "Mapped parking",
+      "lat": -33.94409,
+      "lon": 18.37426,
+      "osm": "way/695640090",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "maidens-cove-tidal-pool-east-inside": {
+    "parking": {
+      "metres": 129,
+      "name": "Mapped parking",
+      "lat": -33.94454,
+      "lon": 18.37581,
+      "osm": "way/136623902",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "glen-beach": {
+    "parking": {
+      "metres": 248,
+      "name": "Mapped parking",
+      "lat": -33.945,
+      "lon": 18.37629,
+      "osm": "way/447810079",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "camps-bay-north": {
+    "parking": {
+      "metres": 208,
+      "name": "Mapped parking",
+      "lat": -33.95006,
+      "lon": 18.37966,
+      "osm": "way/1030180546",
+      "chair": false,
+      "fee": false
+    },
+    "shower": {
+      "metres": 251,
+      "name": "Mapped shower",
+      "lat": -33.9511,
+      "lon": 18.37783,
+      "osm": "way/1267125696",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "camps-bay-central": {
+    "parking": {
+      "metres": 156,
+      "name": "Mapped parking",
+      "lat": -33.95216,
+      "lon": 18.37791,
+      "osm": "way/1030180545",
+      "chair": false,
+      "fee": false
+    },
+    "shower": {
+      "metres": 70,
+      "name": "Mapped shower",
+      "lat": -33.9511,
+      "lon": 18.37783,
+      "osm": "way/1267125696",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "camps-bay-south": {
+    "parking": {
+      "metres": 177,
+      "name": "Mapped parking",
+      "lat": -33.95353,
+      "lon": 18.37724,
+      "osm": "node/1184560252",
+      "chair": false,
+      "fee": false
+    },
+    "shower": {
+      "metres": 263,
+      "name": "Mapped shower",
+      "lat": -33.9511,
+      "lon": 18.37783,
+      "osm": "way/1267125696",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "camps-bay-tidal-pool": {
+    "parking": {
+      "metres": 161,
+      "name": "Mapped parking",
+      "lat": -33.95609,
+      "lon": 18.37641,
+      "osm": "way/5061129",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "barley-bay": {
+    "parking": {
+      "metres": 179,
+      "name": "Mapped parking",
+      "lat": -33.95609,
+      "lon": 18.37641,
+      "osm": "way/5061129",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "beta-beach": {
+    "parking": {
+      "metres": 424,
+      "name": "Mapped parking",
+      "lat": -33.95609,
+      "lon": 18.37641,
+      "osm": "way/5061129",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "cosy-bay": {
+    "parking": {
+      "metres": 62,
+      "name": "Mapped parking",
+      "lat": -33.98262,
+      "lon": 18.36183,
+      "osm": "way/316212590",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "oudekraal": {
+    "toilets": {
+      "metres": 43,
+      "name": "Mapped toilets",
+      "lat": -33.98761,
+      "lon": 18.34956,
+      "osm": "node/5500211904",
+      "chair": false,
+      "fee": false
+    },
+    "parking": {
+      "metres": 95,
+      "name": "Mapped parking",
+      "lat": -33.98807,
+      "lon": 18.34984,
+      "osm": "way/316082798",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "llandudno": {
+    "parking": {
+      "metres": 133,
+      "name": "Mapped parking",
+      "lat": -34.00844,
+      "lon": 18.34227,
+      "osm": "way/316213578",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "hout-bay-mariners-wharf": {
+    "parking": {
+      "metres": 175,
+      "name": "Mapped parking",
+      "lat": -34.04591,
+      "lon": 18.34973,
+      "osm": "way/370877689",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "hout-bay-chapmans-peak": {
+    "parking": {
+      "metres": 64,
+      "name": "Mapped parking",
+      "lat": -34.04684,
+      "lon": 18.36029,
+      "osm": "way/222251066",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "long-beach-kommetjie": {
+    "parking": {
+      "metres": 91,
+      "name": "Mapped parking",
+      "lat": -34.13759,
+      "lon": 18.32828,
+      "osm": "way/225999339",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "scarborough-beach": {
+    "parking": {
+      "metres": 127,
+      "name": "Mapped parking",
+      "lat": -34.19888,
+      "lon": 18.37254,
+      "osm": "way/316352616",
+      "chair": false,
+      "fee": false
+    },
+    "toilets": {
+      "metres": 177,
+      "name": "Mapped toilets",
+      "lat": -34.19852,
+      "lon": 18.37288,
+      "osm": "way/1148922364",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "millers-point-tidal-pool": {
+    "parking": {
+      "metres": 192,
+      "name": "Mapped parking",
+      "lat": -34.2322,
+      "lon": 18.4742,
+      "osm": "way/318067785",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "fishermans-beach": {
+    "parking": {
+      "metres": 406,
+      "name": "Mapped parking",
+      "lat": -34.20372,
+      "lon": 18.45491,
+      "osm": "way/694048825",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "windmill-beach": {
+    "parking": {
+      "metres": 113,
+      "name": "Mapped parking",
+      "lat": -34.20046,
+      "lon": 18.45534,
+      "osm": "way/690333179",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "boulders-beach": {
+    "parking": {
+      "metres": 123,
+      "name": "Boulders Parking",
+      "lat": -34.19815,
+      "lon": 18.45354,
+      "osm": "way/46188674",
+      "chair": true,
+      "fee": false
+    }
+  },
+  "seaforth-beach": {
+    "parking": {
+      "metres": 99,
+      "name": "Mapped parking",
+      "lat": -34.1948,
+      "lon": 18.44639,
+      "osm": "way/210874547",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "simons-town-long-beach": {
+    "parking": {
+      "metres": 62,
+      "name": "Mapped parking",
+      "lat": -34.18736,
+      "lon": 18.42589,
+      "osm": "way/318065327",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "glencairn-tidal-pool": {
+    "parking": {
+      "metres": 128,
+      "name": "Mapped parking",
+      "lat": -34.1637,
+      "lon": 18.4319,
+      "osm": "way/224350620",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "glencairn-beach": {
+    "parking": {
+      "metres": 227,
+      "name": "Mapped parking",
+      "lat": -34.16029,
+      "lon": 18.42978,
+      "osm": "way/525729430",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "fish-hoek-beach-jager-walk": {
+    "parking": {
+      "metres": 154,
+      "name": "Fish Hoek Beach Parking",
+      "lat": -34.14019,
+      "lon": 18.43193,
+      "osm": "way/7797482",
+      "chair": false,
+      "fee": false
+    },
+    "lifeguard": {
+      "metres": 101,
+      "name": "Lifeguard facility",
+      "lat": -34.14073,
+      "lon": 18.43208,
+      "osm": "way/1347486572",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "fish-hoek-beach": {
+    "parking": {
+      "metres": 57,
+      "name": "Mapped parking",
+      "lat": -34.13913,
+      "lon": 18.43228,
+      "osm": "way/7797481",
+      "chair": false,
+      "fee": false
+    },
+    "lifeguard": {
+      "metres": 28,
+      "name": "Lifeguard facility",
+      "lat": -34.13925,
+      "lon": 18.43258,
+      "osm": "way/318063482",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "clovelly-beach": {
+    "parking": {
+      "metres": 155,
+      "name": "Clovelly Surfers Parking",
+      "lat": -34.132,
+      "lon": 18.43819,
+      "osm": "way/318062691",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "woolleys-tidal-pool": {
+    "parking": {
+      "metres": 463,
+      "name": "Mapped parking",
+      "lat": -34.12949,
+      "lon": 18.44859,
+      "osm": "way/1234792470",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "kalk-bay-harbour-beach": {
+    "parking": {
+      "metres": 87,
+      "name": "Mapped parking",
+      "lat": -34.12949,
+      "lon": 18.44859,
+      "osm": "way/1234792470",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "kalk-bay-tidal-pool": {
+    "parking": {
+      "metres": 96,
+      "name": "Mapped parking",
+      "lat": -34.12648,
+      "lon": 18.44956,
+      "osm": "node/458701127",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "dalebrook-tidal-pool": {
+    "parking": {
+      "metres": 117,
+      "name": "Mapped parking",
+      "lat": -34.12459,
+      "lon": 18.45184,
+      "osm": "node/458701590",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "dangers-beach": {
+    "parking": {
+      "metres": 161,
+      "name": "Mapped parking",
+      "lat": -34.12022,
+      "lon": 18.45706,
+      "osm": "way/318062491",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "st-james-tidal-pool": {
+    "parking": {
+      "metres": 151,
+      "name": "Mapped parking",
+      "lat": -34.11944,
+      "lon": 18.45804,
+      "osm": "way/232146662",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "muizenberg-surfers-corner": {
+    "shower": {
+      "metres": 28,
+      "name": "Mapped shower",
+      "lat": -34.10825,
+      "lon": 18.47047,
+      "osm": "node/3170144247",
+      "chair": false,
+      "fee": false
+    },
+    "parking": {
+      "metres": 56,
+      "name": "Mapped parking",
+      "lat": -34.10803,
+      "lon": 18.47028,
+      "osm": "way/863783601",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "muizenberg-pavilion": {
+    "shower": {
+      "metres": 202,
+      "name": "Mapped shower",
+      "lat": -34.10825,
+      "lon": 18.47047,
+      "osm": "node/3170144247",
+      "chair": false,
+      "fee": false
+    },
+    "parking": {
+      "metres": 107,
+      "name": "Mapped parking",
+      "lat": -34.10756,
+      "lon": 18.47158,
+      "osm": "way/674476919",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "sunrise-beach-parking-area": {
+    "parking": {
+      "metres": 93,
+      "name": "Mapped parking",
+      "lat": -34.10356,
+      "lon": 18.48183,
+      "osm": "way/62598828",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "strandfontein-tidal-pool": {
+    "parking": {
+      "metres": 104,
+      "name": "Mapped parking",
+      "lat": -34.08833,
+      "lon": 18.55293,
+      "osm": "way/316797319",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "strandfontein-beach": {
+    "parking": {
+      "metres": 222,
+      "name": "Mapped parking",
+      "lat": -34.08642,
+      "lon": 18.55529,
+      "osm": "way/316058102",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "blue-waters-resort": {
+    "parking": {
+      "metres": 216,
+      "name": "Mapped parking",
+      "lat": -34.07986,
+      "lon": 18.58087,
+      "osm": "way/818834255",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "mnandi-beach": {
+    "parking": {
+      "metres": 93,
+      "name": "Mapped parking",
+      "lat": -34.07487,
+      "lon": 18.62135,
+      "osm": "way/448846371",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "monwabisi-tidal-pool": {
+    "parking": {
+      "metres": 160,
+      "name": "Mapped parking",
+      "lat": -34.07226,
+      "lon": 18.69001,
+      "osm": "way/316056597",
+      "chair": false,
+      "fee": false
+    },
+    "lifeguard": {
+      "metres": 68,
+      "name": "Lifeguard facility",
+      "lat": -34.07255,
+      "lon": 18.68887,
+      "osm": "way/316934603",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "monwabisi-beach": {
+    "parking": {
+      "metres": 65,
+      "name": "Mapped parking",
+      "lat": -34.07226,
+      "lon": 18.69001,
+      "osm": "way/316056597",
+      "chair": false,
+      "fee": false
+    },
+    "lifeguard": {
+      "metres": 106,
+      "name": "Lifeguard facility",
+      "lat": -34.07255,
+      "lon": 18.68887,
+      "osm": "way/316934603",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "macassar-beach": {
+    "parking": {
+      "metres": 89,
+      "name": "Mapped parking",
+      "lat": -34.07682,
+      "lon": 18.74954,
+      "osm": "way/1322922994",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "strand-pipe-surfing": {
+    "parking": {
+      "metres": 229,
+      "name": "Mapped parking",
+      "lat": -34.10278,
+      "lon": 18.8166,
+      "osm": "way/1294684278",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "strand-lifesaving-club": {
+    "parking": {
+      "metres": 386,
+      "name": "Mapped parking",
+      "lat": -34.10278,
+      "lon": 18.8166,
+      "osm": "way/1294684278",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "strand-harmonie-park-jetty": {
+    "parking": {
+      "metres": 310,
+      "name": "Mapped parking",
+      "lat": -34.14085,
+      "lon": 18.84897,
+      "osm": "way/315439758",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "gordons-bay-east-beach": {
+    "parking": {
+      "metres": 93,
+      "name": "Mapped parking",
+      "lat": -34.16117,
+      "lon": 18.86679,
+      "osm": "way/315749968",
+      "chair": false,
+      "fee": true
+    }
+  },
+  "gordons-bay-milkwoods": {
+    "parking": {
+      "metres": 11,
+      "name": "Mapped parking",
+      "lat": -34.16206,
+      "lon": 18.86542,
+      "osm": "way/320057574",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "gordons-bay-bikini-beach": {
+    "parking": {
+      "metres": 77,
+      "name": "Mapped parking",
+      "lat": -34.16526,
+      "lon": 18.85944,
+      "osm": "way/315292928",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "kogel-bay-beach": {
+    "parking": {
+      "metres": 131,
+      "name": "Mapped parking",
+      "lat": -34.23512,
+      "lon": 18.85178,
+      "osm": "node/3214316254",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "gr-stilbaai": {
+    "parking": {
+      "metres": 101,
+      "name": "Mapped parking",
+      "lat": -34.37305,
+      "lon": 21.42873,
+      "osm": "way/177204753",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "gr-santos": {
+    "parking": {
+      "metres": 118,
+      "name": "Mapped parking",
+      "lat": -34.17859,
+      "lon": 22.13748,
+      "osm": "way/253536940",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "gr-diaz": {
+    "parking": {
+      "metres": 358,
+      "name": "Mapped parking",
+      "lat": -34.13283,
+      "lon": 22.11453,
+      "osm": "way/104859522",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "gr-herolds": {
+    "shower": {
+      "metres": 114,
+      "name": "Mapped shower",
+      "lat": -34.05389,
+      "lon": 22.39202,
+      "osm": "node/12071106165",
+      "chair": false,
+      "fee": false
+    },
+    "parking": {
+      "metres": 95,
+      "name": "Mapped parking",
+      "lat": -34.05422,
+      "lon": 22.39135,
+      "osm": "way/572531343",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "gr-victoria": {
+    "parking": {
+      "metres": 247,
+      "name": "Mapped parking",
+      "lat": -34.00393,
+      "lon": 22.54665,
+      "osm": "way/572598825",
+      "chair": false,
+      "fee": false
+    },
+    "shower": {
+      "metres": 82,
+      "name": "Mapped shower",
+      "lat": -34.00452,
+      "lon": 22.54834,
+      "osm": "way/946763797",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "gr-wilderness": {
+    "parking": {
+      "metres": 234,
+      "name": "Touws River",
+      "lat": -33.99453,
+      "lon": 22.5789,
+      "osm": "way/534233829",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "gr-kleinkrantz": {
+    "parking": {
+      "metres": 176,
+      "name": "Mapped parking",
+      "lat": -34.00421,
+      "lon": 22.65178,
+      "osm": "way/194294083",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "gr-myoli": {
+    "parking": {
+      "metres": 311,
+      "name": "Mapped parking",
+      "lat": -34.03317,
+      "lon": 22.80199,
+      "osm": "way/572534198",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "gr-buffalo": {
+    "parking": {
+      "metres": 310,
+      "name": "Buffelsbaai Wildside Parking",
+      "lat": -34.0835,
+      "lon": 22.95883,
+      "osm": "way/205371580",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "gr-brenton": {
+    "parking": {
+      "metres": 236,
+      "name": "Mapped parking",
+      "lat": -34.0738,
+      "lon": 23.02059,
+      "osm": "way/319355449",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "gr-knysna": {
+    "parking": {
+      "metres": 156,
+      "name": "Mapped parking",
+      "lat": -34.08051,
+      "lon": 23.06345,
+      "osm": "way/372572894",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "gr-robberg": {
+    "parking": {
+      "metres": 136,
+      "name": "Mapped parking",
+      "lat": -34.07632,
+      "lon": 23.37148,
+      "osm": "way/572536863",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "gr-central": {
+    "parking": {
+      "metres": 35,
+      "name": "Mapped parking",
+      "lat": -34.05827,
+      "lon": 23.3781,
+      "osm": "way/572537336",
+      "chair": false,
+      "fee": false
+    },
+    "lifeguard": {
+      "metres": 147,
+      "name": "Lifeguard facility",
+      "lat": -34.05961,
+      "lon": 23.37829,
+      "osm": "node/8338238045",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "gr-lookout": {
+    "parking": {
+      "metres": 183,
+      "name": "Mapped parking",
+      "lat": -34.05169,
+      "lon": 23.37667,
+      "osm": "way/572540725",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "gr-valley": {
+    "parking": {
+      "metres": 205,
+      "name": "Mapped parking",
+      "lat": -33.98183,
+      "lon": 23.55599,
+      "osm": "way/1581408462",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "kzn-zinkwazi": {
+    "parking": {
+      "metres": 330,
+      "name": "Mapped parking",
+      "lat": -29.283,
+      "lon": 31.44307,
+      "osm": "way/169759642",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "kzn-salt-rock": {
+    "parking": {
+      "metres": 120,
+      "name": "Salt Rock Beach",
+      "lat": -29.50631,
+      "lon": 31.23542,
+      "osm": "node/730635578",
+      "chair": false,
+      "fee": false
+    },
+    "shower": {
+      "metres": 96,
+      "name": "Mapped shower",
+      "lat": -29.50658,
+      "lon": 31.2357,
+      "osm": "node/11257848906",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "kzn-thompson": {
+    "parking": {
+      "metres": 178,
+      "name": "Mapped parking",
+      "lat": -29.52154,
+      "lon": 31.22626,
+      "osm": "node/737153830",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "kzn-willard": {
+    "parking": {
+      "metres": 195,
+      "name": "Mapped parking",
+      "lat": -29.53151,
+      "lon": 31.22216,
+      "osm": "node/63326807",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "kzn-umdloti": {
+    "parking": {
+      "metres": 277,
+      "name": "Mapped parking",
+      "lat": -29.66184,
+      "lon": 31.12354,
+      "osm": "way/172726329",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "kzn-umhlanga": {
+    "parking": {
+      "metres": 328,
+      "name": "Mapped parking",
+      "lat": -29.72318,
+      "lon": 31.08727,
+      "osm": "way/1287041108",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "kzn-suncoast": {
+    "parking": {
+      "metres": 299,
+      "name": "Mapped parking",
+      "lat": -29.8367,
+      "lon": 31.03478,
+      "osm": "way/655866622",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "kzn-north": {
+    "parking": {
+      "metres": 212,
+      "name": "Mapped parking",
+      "lat": -29.84859,
+      "lon": 31.03614,
+      "osm": "way/1545702721",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "kzn-new": {
+    "parking": {
+      "metres": 287,
+      "name": "Mapped parking",
+      "lat": -29.85802,
+      "lon": 31.0402,
+      "osm": "way/691134099",
+      "chair": false,
+      "fee": false
+    },
+    "shower": {
+      "metres": 136,
+      "name": "Mapped shower",
+      "lat": -29.8564,
+      "lon": 31.04017,
+      "osm": "node/13825486701",
+      "chair": false,
+      "fee": false
+    },
+    "lifeguard": {
+      "metres": 289,
+      "name": "Lifeguard facility",
+      "lat": -29.85817,
+      "lon": 31.04068,
+      "osm": "way/691137684",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "kzn-south": {
+    "parking": {
+      "metres": 167,
+      "name": "Mapped parking",
+      "lat": -29.85802,
+      "lon": 31.0402,
+      "osm": "way/691134099",
+      "chair": false,
+      "fee": false
+    },
+    "shower": {
+      "metres": 253,
+      "name": "Mapped shower",
+      "lat": -29.8564,
+      "lon": 31.04017,
+      "osm": "node/13825486701",
+      "chair": false,
+      "fee": false
+    },
+    "lifeguard": {
+      "metres": 121,
+      "name": "Lifeguard facility",
+      "lat": -29.85817,
+      "lon": 31.04068,
+      "osm": "way/691137684",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "kzn-ushaka": {
+    "shower": {
+      "metres": 176,
+      "name": "Mapped shower",
+      "lat": -29.86445,
+      "lon": 31.04418,
+      "osm": "node/13825460399",
+      "chair": false,
+      "fee": false
+    },
+    "lifeguard": {
+      "metres": 248,
+      "name": "Marine Surf Lifesaving Club",
+      "lat": -29.86404,
+      "lon": 31.04358,
+      "osm": "node/13825486707",
+      "chair": false,
+      "fee": false
+    },
+    "parking": {
+      "metres": 163,
+      "name": "Mapped parking",
+      "lat": -29.86518,
+      "lon": 31.04419,
+      "osm": "way/691134096",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "kzn-toti": {
+    "parking": {
+      "metres": 373,
+      "name": "Mapped parking",
+      "lat": -30.05111,
+      "lon": 30.8859,
+      "osm": "way/182832627",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "kzn-warner": {
+    "parking": {
+      "metres": 172,
+      "name": "Mapped parking",
+      "lat": -30.08332,
+      "lon": 30.86761,
+      "osm": "way/1413501528",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "kzn-scottburgh": {
+    "parking": {
+      "metres": 105,
+      "name": "Mapped parking",
+      "lat": -30.28084,
+      "lon": 30.75907,
+      "osm": "node/1429032928",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "kzn-pennington": {
+    "parking": {
+      "metres": 423,
+      "name": "Pennington Beach",
+      "lat": -30.386,
+      "lon": 30.69613,
+      "osm": "node/487552151",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "kzn-st-michaels": {
+    "parking": {
+      "metres": 130,
+      "name": "Mapped parking",
+      "lat": -30.8211,
+      "lon": 30.40545,
+      "osm": "way/229896493",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "kzn-margate": {
+    "parking": {
+      "metres": 486,
+      "name": "Mapped parking",
+      "lat": -30.86333,
+      "lon": 30.36874,
+      "osm": "way/229899184",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "kzn-ramsgate": {
+    "parking": {
+      "metres": 106,
+      "name": "Mapped parking",
+      "lat": -30.89149,
+      "lon": 30.34874,
+      "osm": "way/142776597",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "kzn-trafalgar": {
+    "shower": {
+      "metres": 57,
+      "name": "Mapped shower",
+      "lat": -30.95154,
+      "lon": 30.30051,
+      "osm": "node/6594224401",
+      "chair": false,
+      "fee": false
+    },
+    "parking": {
+      "metres": 112,
+      "name": "Trafalgar Beach",
+      "lat": -30.95115,
+      "lon": 30.3001,
+      "osm": "way/702193403",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "za-nolloth": {
+    "parking": {
+      "metres": 331,
+      "name": "Mapped parking",
+      "lat": -29.2549,
+      "lon": 16.86827,
+      "osm": "node/2554985953",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "za-kleinzee": {
+    "parking": {
+      "metres": 232,
+      "name": "Mapped parking",
+      "lat": -29.67802,
+      "lon": 17.05417,
+      "osm": "way/335215407",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "za-paternoster": {
+    "parking": {
+      "metres": 384,
+      "name": "Mapped parking",
+      "lat": -32.80816,
+      "lon": 17.89033,
+      "osm": "way/1235485590",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "za-langebaan": {
+    "parking": {
+      "metres": 273,
+      "name": "Mapped parking",
+      "lat": -33.09112,
+      "lon": 18.03299,
+      "osm": "way/91452017",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "za-yzerfontein": {
+    "parking": {
+      "metres": 105,
+      "name": "Mapped parking",
+      "lat": -33.34395,
+      "lon": 18.15981,
+      "osm": "node/2624635288",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "za-pringle": {
+    "parking": {
+      "metres": 240,
+      "name": "Mapped parking",
+      "lat": -34.34158,
+      "lon": 18.83117,
+      "osm": "node/1369688356",
+      "chair": true,
+      "fee": false
+    }
+  },
+  "za-bettys": {
+    "parking": {
+      "metres": 395,
+      "name": "Parking for Main Beach",
+      "lat": -34.35825,
+      "lon": 18.90545,
+      "osm": "way/46257361",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "za-onrus": {
+    "parking": {
+      "metres": 326,
+      "name": "Mapped parking",
+      "lat": -34.41842,
+      "lon": 19.17763,
+      "osm": "way/572538092",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "za-grotto": {
+    "parking": {
+      "metres": 83,
+      "name": "Mapped parking",
+      "lat": -34.41368,
+      "lon": 19.2883,
+      "osm": "way/267164393",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "za-voelklip": {
+    "parking": {
+      "metres": 127,
+      "name": "Mapped parking",
+      "lat": -34.41049,
+      "lon": 19.28086,
+      "osm": "way/49180427",
+      "chair": false,
+      "fee": false
+    },
+    "lifeguard": {
+      "metres": 85,
+      "name": "Lifeguard facility",
+      "lat": -34.4108,
+      "lon": 19.28115,
+      "osm": "way/974342434",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "za-pearly": {
+    "parking": {
+      "metres": 143,
+      "name": "Mapped parking",
+      "lat": -34.66657,
+      "lon": 19.49698,
+      "osm": "way/550089053",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "za-struis": {
+    "parking": {
+      "metres": 101,
+      "name": "Mapped parking",
+      "lat": -34.79835,
+      "lon": 20.05101,
+      "osm": "way/179089844",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "za-arniston": {
+    "parking": {
+      "metres": 73,
+      "name": "Mapped parking",
+      "lat": -34.66673,
+      "lon": 20.23197,
+      "osm": "way/1458034285",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "za-storms": {
+    "parking": {
+      "metres": 194,
+      "name": "Mapped parking",
+      "lat": -34.02344,
+      "lon": 23.89701,
+      "osm": "way/414173604",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "za-dolphin": {
+    "parking": {
+      "metres": 201,
+      "name": "Pellrus Park",
+      "lat": -34.05825,
+      "lon": 24.92379,
+      "osm": "way/4071489",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "za-supers": {
+    "parking": {
+      "metres": 309,
+      "name": "Mapped parking",
+      "lat": -34.03546,
+      "lon": 24.9307,
+      "osm": "way/814288256",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "za-sardinia": {
+    "lifeguard": {
+      "metres": 85,
+      "name": "Lifeguard facility",
+      "lat": -34.03479,
+      "lon": 25.49768,
+      "osm": "node/12022102855",
+      "chair": false,
+      "fee": false
+    },
+    "parking": {
+      "metres": 299,
+      "name": "Mapped parking",
+      "lat": -34.03291,
+      "lon": 25.49817,
+      "osm": "way/106531396",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "za-kings": {
+    "parking": {
+      "metres": 451,
+      "name": "Mapped parking",
+      "lat": -33.97258,
+      "lon": 25.64311,
+      "osm": "way/1550413755",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "za-hobie": {
+    "lifeguard": {
+      "metres": 137,
+      "name": "Lifeguard facility",
+      "lat": -33.98079,
+      "lon": 25.65918,
+      "osm": "node/13441793816",
+      "chair": false,
+      "fee": false
+    },
+    "parking": {
+      "metres": 245,
+      "name": "Mapped parking",
+      "lat": -33.98081,
+      "lon": 25.65795,
+      "osm": "way/4076653",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "za-humewood": {
+    "parking": {
+      "metres": 150,
+      "name": "Mapped parking",
+      "lat": -33.97964,
+      "lon": 25.65234,
+      "osm": "way/27392310",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "za-kent": {
+    "shower": {
+      "metres": 185,
+      "name": "Mapped shower",
+      "lat": -33.68965,
+      "lon": 26.67479,
+      "osm": "node/13302052555",
+      "chair": false,
+      "fee": false
+    },
+    "parking": {
+      "metres": 140,
+      "name": "Mapped parking",
+      "lat": -33.68928,
+      "lon": 26.67534,
+      "osm": "way/1216016540",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "za-nahoon": {
+    "parking": {
+      "metres": 194,
+      "name": "Mapped parking",
+      "lat": -32.98791,
+      "lon": 27.94902,
+      "osm": "way/839039009",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "za-gonubie": {
+    "parking": {
+      "metres": 152,
+      "name": "Mapped parking",
+      "lat": -32.93397,
+      "lon": 28.03105,
+      "osm": "way/682892000",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "za-stjohns": {
+    "parking": {
+      "metres": 216,
+      "name": "Mapped parking",
+      "lat": -31.64857,
+      "lon": 29.51812,
+      "osm": "way/104529253",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "za-lucia": {
+    "parking": {
+      "metres": 266,
+      "name": "Mapped parking",
+      "lat": -28.37534,
+      "lon": 32.42657,
+      "osm": "node/5401747052",
+      "chair": false,
+      "fee": false
+    },
+    "shower": {
+      "metres": 275,
+      "name": "Mapped shower",
+      "lat": -28.37558,
+      "lon": 32.42657,
+      "osm": "node/11229837641",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "za-vidal": {
+    "parking": {
+      "metres": 175,
+      "name": "Cape Vidal",
+      "lat": -28.12759,
+      "lon": 32.55805,
+      "osm": "node/301424822",
+      "chair": false,
+      "fee": false
+    },
+    "shower": {
+      "metres": 272,
+      "name": "Mapped shower",
+      "lat": -28.12609,
+      "lon": 32.5582,
+      "osm": "node/10589508651",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "za-sodwana": {
+    "parking": {
+      "metres": 345,
+      "name": "Sodwana",
+      "lat": -27.54176,
+      "lon": 32.67679,
+      "osm": "node/301011321",
+      "chair": false,
+      "fee": false
+    },
+    "shower": {
+      "metres": 168,
+      "name": "Mapped shower",
+      "lat": -27.54136,
+      "lon": 32.67878,
+      "osm": "node/3270398901",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "za-osm-n12513757917": {
+    "parking": {
+      "metres": 206,
+      "name": "Mapped parking",
+      "lat": -27.42976,
+      "lon": 32.71235,
+      "osm": "node/3656906374",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "za-osm-n12987636646": {
+    "toilets": {
+      "metres": 96,
+      "name": "Mapped toilets",
+      "lat": -30.07889,
+      "lon": 30.87136,
+      "osm": "way/1413230436",
+      "chair": false,
+      "fee": false
+    },
+    "parking": {
+      "metres": 91,
+      "name": "Mapped parking",
+      "lat": -30.07953,
+      "lon": 30.87086,
+      "osm": "way/1413230434",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "za-osm-n12987636647": {
+    "parking": {
+      "metres": 248,
+      "name": "Mapped parking",
+      "lat": -30.0748,
+      "lon": 30.87131,
+      "osm": "way/593658456",
+      "chair": false,
+      "fee": false
+    },
+    "toilets": {
+      "metres": 116,
+      "name": "Mapped toilets",
+      "lat": -30.07484,
+      "lon": 30.87294,
+      "osm": "way/1413048792",
+      "chair": false,
+      "fee": false
+    },
+    "lifeguard": {
+      "metres": 109,
+      "name": "Lifeguard facility",
+      "lat": -30.07494,
+      "lon": 30.87291,
+      "osm": "way/1413048793",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "za-osm-n3497177661": {
+    "toilets": {
+      "metres": 597,
+      "name": "Mapped toilets",
+      "lat": -28.37567,
+      "lon": 32.42645,
+      "osm": "node/5401138421",
+      "chair": true,
+      "fee": false
+    }
+  },
+  "za-osm-n3497177669": {
+    "toilets": {
+      "metres": 277,
+      "name": "Mapped toilets",
+      "lat": -28.36846,
+      "lon": 32.42912,
+      "osm": "node/301436545",
+      "chair": false,
+      "fee": false
+    },
+    "shower": {
+      "metres": 234,
+      "name": "Mapped shower",
+      "lat": -28.36877,
+      "lon": 32.42939,
+      "osm": "node/10693422546",
+      "chair": false,
+      "fee": false
+    },
+    "parking": {
+      "metres": 252,
+      "name": "Mapped parking",
+      "lat": -28.36881,
+      "lon": 32.42909,
+      "osm": "way/101698638",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "za-osm-n3497177675": {
+    "toilets": {
+      "metres": 299,
+      "name": "Mapped toilets",
+      "lat": -28.36391,
+      "lon": 32.43164,
+      "osm": "node/11375472217",
+      "chair": false,
+      "fee": false
+    },
+    "shower": {
+      "metres": 361,
+      "name": "Mapped shower",
+      "lat": -28.3683,
+      "lon": 32.42965,
+      "osm": "node/7050241876",
+      "chair": false,
+      "fee": false
+    },
+    "parking": {
+      "metres": 374,
+      "name": "Mapped parking",
+      "lat": -28.36805,
+      "lon": 32.42931,
+      "osm": "way/650953113",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "za-osm-n3656906378": {
+    "toilets": {
+      "metres": 102,
+      "name": "Mapped toilets",
+      "lat": -28.27816,
+      "lon": 32.48519,
+      "osm": "node/3656904173",
+      "chair": false,
+      "fee": false
+    },
+    "parking": {
+      "metres": 102,
+      "name": "Mission Rocks",
+      "lat": -28.27793,
+      "lon": 32.48525,
+      "osm": "way/1166071369",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "za-osm-n4043765967": {
+    "parking": {
+      "metres": 161,
+      "name": "Mapped parking",
+      "lat": -29.51328,
+      "lon": 31.23069,
+      "osm": "node/845323714",
+      "chair": false,
+      "fee": false
+    },
+    "toilets": {
+      "metres": 946,
+      "name": "Mapped toilets",
+      "lat": -29.50637,
+      "lon": 31.23557,
+      "osm": "node/11257848903",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "za-osm-n4043765972": {
+    "parking": {
+      "metres": 275,
+      "name": "Mapped parking",
+      "lat": -29.48925,
+      "lon": 31.2517,
+      "osm": "node/725266061",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "za-osm-n5053661139": {
+    "toilets": {
+      "metres": 694,
+      "name": "Mapped toilets",
+      "lat": -31.94007,
+      "lon": 29.21397,
+      "osm": "way/517972902",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "za-osm-n589028388": {
+    "parking": {
+      "metres": 93,
+      "name": "Leentjies Klip",
+      "lat": -33.9957,
+      "lon": 22.5655,
+      "osm": "way/252637941",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "za-osm-n5941029911": {
+    "parking": {
+      "metres": 158,
+      "name": "Mapped parking",
+      "lat": -33.60184,
+      "lon": 26.89971,
+      "osm": "way/5737403",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "za-osm-n9073668920": {
+    "parking": {
+      "metres": 133,
+      "name": "Mapped parking",
+      "lat": -30.85542,
+      "lon": 30.38066,
+      "osm": "way/1075543951",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "za-osm-w1067810038": {
+    "toilets": {
+      "metres": 581,
+      "name": "Mapped toilets",
+      "lat": -34.04274,
+      "lon": 23.37652,
+      "osm": "node/2183502806",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "za-osm-w1221855389": {
+    "toilets": {
+      "metres": 935,
+      "name": "Mapped toilets",
+      "lat": -33.68966,
+      "lon": 26.67472,
+      "osm": "node/10720048521",
+      "chair": true,
+      "fee": false
+    }
+  },
+  "za-osm-w1234253882": {
+    "parking": {
+      "metres": 56,
+      "name": "Mapped parking",
+      "lat": -33.85692,
+      "lon": 18.48946,
+      "osm": "way/524874441",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "za-osm-w1322587550": {
+    "parking": {
+      "metres": 160,
+      "name": "Mapped parking",
+      "lat": -33.76645,
+      "lon": 18.44465,
+      "osm": "way/892039300",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "za-osm-w1326466336": {
+    "lifeguard": {
+      "metres": 144,
+      "name": "Life Guard Building",
+      "lat": -30.66073,
+      "lon": 30.51756,
+      "osm": "way/1326462161",
+      "chair": false,
+      "fee": false
+    },
+    "toilets": {
+      "metres": 229,
+      "name": "Ablutions",
+      "lat": -30.66133,
+      "lon": 30.51676,
+      "osm": "way/1326462164",
+      "chair": false,
+      "fee": false
+    },
+    "parking": {
+      "metres": 105,
+      "name": "Mapped parking",
+      "lat": -30.65866,
+      "lon": 30.51709,
+      "osm": "way/1326466334",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "za-osm-w1460684416": {
+    "parking": {
+      "metres": 40,
+      "name": "Haakgat Parking",
+      "lat": -33.75094,
+      "lon": 18.4421,
+      "osm": "way/892053947",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "za-osm-w1481417103": {
+    "toilets": {
+      "metres": 1147,
+      "name": "Mapped toilets",
+      "lat": -34.3509,
+      "lon": 18.48414,
+      "osm": "node/770465106",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "za-osm-w1530058722": {
+    "parking": {
+      "metres": 48,
+      "name": "Mapped parking",
+      "lat": -34.40792,
+      "lon": 19.27264,
+      "osm": "node/623878225",
+      "chair": false,
+      "fee": false
+    },
+    "toilets": {
+      "metres": 602,
+      "name": "Mapped toilets",
+      "lat": -34.41009,
+      "lon": 19.27895,
+      "osm": "node/623878139",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "za-osm-w1573333274": {
+    "parking": {
+      "metres": 297,
+      "name": "Mapped parking",
+      "lat": -33.7863,
+      "lon": 18.45571,
+      "osm": "way/446935205",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "za-osm-w1573333277": {
+    "parking": {
+      "metres": 101,
+      "name": "Mapped parking",
+      "lat": -33.74716,
+      "lon": 18.44191,
+      "osm": "node/2552009196",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "za-osm-w175663469": {
+    "parking": {
+      "metres": 370,
+      "name": "Mapped parking",
+      "lat": -34.17739,
+      "lon": 18.34418,
+      "osm": "way/265362515",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "za-osm-w175827090": {
+    "parking": {
+      "metres": 222,
+      "name": "Mapped parking",
+      "lat": -34.17041,
+      "lon": 18.42764,
+      "osm": "way/993216387",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "za-osm-w207529568": {
+    "parking": {
+      "metres": 389,
+      "name": "Mapped parking",
+      "lat": -31.08481,
+      "lon": 30.18659,
+      "osm": "way/531524538",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "za-osm-w207529572": {
+    "parking": {
+      "metres": 219,
+      "name": "Mapped parking",
+      "lat": -31.03176,
+      "lon": 30.23587,
+      "osm": "way/805252483",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "za-osm-w222397483": {
+    "toilets": {
+      "metres": 163,
+      "name": "Mapped toilets",
+      "lat": -33.98813,
+      "lon": 25.67285,
+      "osm": "way/190782640",
+      "chair": false,
+      "fee": false
+    },
+    "parking": {
+      "metres": 154,
+      "name": "Mapped parking",
+      "lat": -33.98793,
+      "lon": 25.67255,
+      "osm": "way/116822556",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "za-osm-w229797080": {
+    "toilets": {
+      "metres": 432,
+      "name": "Mapped toilets",
+      "lat": -34.04445,
+      "lon": 18.35866,
+      "osm": "node/13416458122",
+      "chair": false,
+      "fee": true
+    },
+    "parking": {
+      "metres": 314,
+      "name": "Mapped parking",
+      "lat": -34.04433,
+      "lon": 18.35151,
+      "osm": "way/373596710",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "za-osm-w253509542": {
+    "parking": {
+      "metres": 161,
+      "name": "Mapped parking",
+      "lat": -34.2248,
+      "lon": 18.84006,
+      "osm": "way/696691742",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "za-osm-w315291173": {
+    "toilets": {
+      "metres": 475,
+      "name": "Mapped toilets",
+      "lat": -34.16122,
+      "lon": 18.86646,
+      "osm": "node/5642638521",
+      "chair": false,
+      "fee": false
+    },
+    "parking": {
+      "metres": 71,
+      "name": "Mapped parking",
+      "lat": -34.15746,
+      "lon": 18.8677,
+      "osm": "way/315294265",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "za-osm-w390001827": {
+    "parking": {
+      "metres": 384,
+      "name": "visitor parking",
+      "lat": -34.61031,
+      "lon": 19.33122,
+      "osm": "way/390001826",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "za-osm-w677059936": {
+    "toilets": {
+      "metres": 720,
+      "name": "Mapped toilets",
+      "lat": -34.00687,
+      "lon": 24.93229,
+      "osm": "node/6339882009",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "za-osm-w754916286": {
+    "toilets": {
+      "metres": 464,
+      "name": "Mapped toilets",
+      "lat": -34.3509,
+      "lon": 18.48414,
+      "osm": "node/770465106",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "za-osm-w88819991": {
+    "parking": {
+      "metres": 429,
+      "name": "Parking (limited)",
+      "lat": -34.36735,
+      "lon": 18.86878,
+      "osm": "node/3270416241",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "za-osm-w95121953": {
+    "parking": {
+      "metres": 119,
+      "name": "Mapped parking",
+      "lat": -34.54643,
+      "lon": 19.37873,
+      "osm": "way/316401467",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "za-geo-939350": {
+    "toilets": {
+      "metres": 778,
+      "name": "Mapped toilets",
+      "lat": -33.99127,
+      "lon": 25.67603,
+      "osm": "node/5502604081",
+      "chair": false,
+      "fee": false
+    },
+    "parking": {
+      "metres": 186,
+      "name": "Mapped parking",
+      "lat": -33.997,
+      "lon": 25.68195,
+      "osm": "way/338113449",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "za-geo-947673": {
+    "parking": {
+      "metres": 290,
+      "name": "Mapped parking",
+      "lat": -29.22164,
+      "lon": 31.5032,
+      "osm": "node/847297334",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "za-geo-950810": {
+    "parking": {
+      "metres": 114,
+      "name": "Mapped parking",
+      "lat": -34.02647,
+      "lon": 22.77449,
+      "osm": "way/194282352",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "za-geo-952733": {
+    "parking": {
+      "metres": 300,
+      "name": "Mapped parking",
+      "lat": -29.37212,
+      "lon": 31.35078,
+      "osm": "way/332816686",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "za-geo-956099": {
+    "toilets": {
+      "metres": 688,
+      "name": "Mapped toilets",
+      "lat": -34.38848,
+      "lon": 21.42669,
+      "osm": "way/1234546231",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "za-geo-966294": {
+    "toilets": {
+      "metres": 260,
+      "name": "Mapped toilets",
+      "lat": -34.1602,
+      "lon": 22.10978,
+      "osm": "node/509047884",
+      "chair": false,
+      "fee": false
+    },
+    "parking": {
+      "metres": 160,
+      "name": "Mapped parking",
+      "lat": -34.16225,
+      "lon": 22.10954,
+      "osm": "way/572520840",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "za-geo-971286": {
+    "parking": {
+      "metres": 229,
+      "name": "Mapped parking",
+      "lat": -29.6704,
+      "lon": 31.11822,
+      "osm": "way/1104816939",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "za-geo-979561": {
+    "parking": {
+      "metres": 165,
+      "name": "Mapped parking",
+      "lat": -30.85457,
+      "lon": 30.38223,
+      "osm": "way/1075543947",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "za-geo-990588": {
+    "parking": {
+      "metres": 176,
+      "name": "Mapped parking",
+      "lat": -34.08983,
+      "lon": 22.15009,
+      "osm": "way/52531572",
+      "chair": false,
+      "fee": false
+    },
+    "shower": {
+      "metres": 122,
+      "name": "Mapped shower",
+      "lat": -34.08915,
+      "lon": 22.15053,
+      "osm": "way/398343478",
+      "chair": false,
+      "fee": false
+    },
+    "toilets": {
+      "metres": 119,
+      "name": "Mapped toilets",
+      "lat": -34.08909,
+      "lon": 22.15057,
+      "osm": "way/398343479",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "za-geo-999286": {
+    "parking": {
+      "metres": 130,
+      "name": "Mapped parking",
+      "lat": -34.43343,
+      "lon": 21.33231,
+      "osm": "way/1479355595",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "za-geo-1001518": {
+    "parking": {
+      "metres": 215,
+      "name": "Mapped parking",
+      "lat": -34.0499,
+      "lon": 22.30363,
+      "osm": "way/217347841",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "za-geo-1006995": {
+    "parking": {
+      "metres": 318,
+      "name": "Mapped parking",
+      "lat": -33.0095,
+      "lon": 27.92376,
+      "osm": "way/1507057757",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "za-geo-1012646": {
+    "toilets": {
+      "metres": 747,
+      "name": "Mapped toilets",
+      "lat": -29.83576,
+      "lon": 31.03506,
+      "osm": "node/842020145",
+      "chair": false,
+      "fee": false
+    },
+    "parking": {
+      "metres": 146,
+      "name": "Mapped parking",
+      "lat": -29.82867,
+      "lon": 31.0358,
+      "osm": "way/687977758",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "za-geo-1017816": {
+    "lifeguard": {
+      "metres": 339,
+      "name": "Lifeguard facility",
+      "lat": -33.72562,
+      "lon": 26.58749,
+      "osm": "node/13148728576",
+      "chair": false,
+      "fee": false
+    },
+    "parking": {
+      "metres": 123,
+      "name": "Mapped parking",
+      "lat": -33.72736,
+      "lon": 26.58514,
+      "osm": "way/1236304463",
+      "chair": false,
+      "fee": false
+    },
+    "toilets": {
+      "metres": 177,
+      "name": "Mapped toilets",
+      "lat": -33.72681,
+      "lon": 26.58519,
+      "osm": "way/1236304465",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "za-geo-1020843": {
+    "parking": {
+      "metres": 127,
+      "name": "Mapped parking",
+      "lat": -29.83847,
+      "lon": 31.03543,
+      "osm": "way/751308451",
+      "chair": false,
+      "fee": false
+    },
+    "toilets": {
+      "metres": 109,
+      "name": "Mapped toilets",
+      "lat": -29.83941,
+      "lon": 31.03582,
+      "osm": "node/13935481113",
+      "chair": false,
+      "fee": false
+    },
+    "lifeguard": {
+      "metres": 115,
+      "name": "Pirates Surf Lifesaving Club",
+      "lat": -29.83803,
+      "lon": 31.03587,
+      "osm": "node/13935481114",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "za-geo-1023677": {
+    "toilets": {
+      "metres": 242,
+      "name": "Mapped toilets",
+      "lat": -29.86401,
+      "lon": 31.04366,
+      "osm": "node/13825460400",
+      "chair": false,
+      "fee": false
+    },
+    "shower": {
+      "metres": 294,
+      "name": "Mapped shower",
+      "lat": -29.86445,
+      "lon": 31.04418,
+      "osm": "node/13825460399",
+      "chair": false,
+      "fee": false
+    },
+    "lifeguard": {
+      "metres": 245,
+      "name": "Marine Surf Lifesaving Club",
+      "lat": -29.86404,
+      "lon": 31.04358,
+      "osm": "node/13825486707",
+      "chair": false,
+      "fee": false
+    },
+    "parking": {
+      "metres": 374,
+      "name": "Mapped parking",
+      "lat": -29.86518,
+      "lon": 31.04419,
+      "osm": "way/691134096",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "za-geo-3359463": {
+    "toilets": {
+      "metres": 78,
+      "name": "Mapped toilets",
+      "lat": -34.10623,
+      "lon": 18.47438,
+      "osm": "node/14166525901",
+      "chair": false,
+      "fee": false
+    },
+    "parking": {
+      "metres": 181,
+      "name": "Mapped parking",
+      "lat": -34.10515,
+      "lon": 18.4751,
+      "osm": "way/19792343",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "za-geo-3360876": {
+    "parking": {
+      "metres": 360,
+      "name": "Mapped parking",
+      "lat": -34.09894,
+      "lon": 18.48817,
+      "osm": "way/68339233",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "za-geo-3362631": {
+    "parking": {
+      "metres": 29,
+      "name": "Mapped parking",
+      "lat": -33.92191,
+      "lon": 18.37824,
+      "osm": "way/1372991099",
+      "chair": false,
+      "fee": false
+    },
+    "toilets": {
+      "metres": 55,
+      "name": "Mapped toilets",
+      "lat": -33.92197,
+      "lon": 18.37777,
+      "osm": "node/10026213017",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "za-geo-3367007": {
+    "parking": {
+      "metres": 285,
+      "name": "Mapped parking",
+      "lat": -34.14085,
+      "lon": 18.84897,
+      "osm": "way/315439758",
+      "chair": false,
+      "fee": false
+    }
+  },
+  "za-geo-10235553": {
+    "parking": {
+      "metres": 298,
+      "name": "Mapped parking",
+      "lat": -29.75301,
+      "lon": 31.0704,
+      "osm": "way/855651306",
+      "chair": false,
+      "fee": false
+    }
+  }
+}

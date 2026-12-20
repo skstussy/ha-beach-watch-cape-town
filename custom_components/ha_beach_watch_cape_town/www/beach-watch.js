@@ -1,8 +1,9 @@
-import { buildSessions, sports } from "./activities.js?v=1.2.1";
-import "./surf.js?v=1.2.1";
-import { lightAt, panorama, skyAt, coastArt, beachScenes, landscape } from "./panorama.js?v=1.2.1";
-import {studio,afCopy} from "./studio.js?v=1.2.1";
-import {coastal} from "./coastal.js?v=1.2.1";
+import { buildSessions, sports } from "./activities.js?v=1.3.0";
+import "./surf.js?v=1.3.0";
+import { lightAt, panorama, skyAt, coastArt, beachScenes, landscape } from "./panorama.js?v=1.3.0";
+import {studio,afCopy} from "./studio.js?v=1.3.0";
+import {coastal} from "./coastal.js?v=1.3.0";
+import {buildNational, municipalReport} from "./national-map.js?v=1.3.0";
 const root = "/ha_beach_watch_cape_town/",
   city = "https://beachalerts.capetown.gov.za",
   secret = "https://secretcapetown.co.za/cape-town-webcams/",
@@ -372,10 +373,9 @@ class Editor extends HTMLElement {
   }
 }
 
-const [duty, dogs, awards] = [
+const [duty, dogs] = [
   "https://beachalerts.capetown.gov.za/media/a1od5gjo/ctbeaches_lifeguard_duty_schedule.pdf",
   "https://www.capetown.gov.za/media/yzcj40m4/dogs_and_-horses_on-ctbeaches.pdf",
-  "https://www.capetown.gov.za/media-and-news/eight-cape-town-beaches-earn-blue-flag-status-with-four-more-named-pilot-sites/",
 ];
 const spotting =
     "https://www.capetown.gov.za/city-connect/activities-and-programmes/nature-and-environment/shark-spotters-programme/",
@@ -557,6 +557,7 @@ function regionalBackdrop(features, w, h, cx, cy, scale, key) {
 
 function regionalLabels(sites, xy, reserve, w, h, scale, kzn, region, shown) {
   const towns = {
+    "Cape Town":[],
     "Northern Cape": [
       ["nolloth", "Port Nolloth"],
       ["kleinzee", "Kleinzee"],
@@ -774,9 +775,8 @@ ${[
   facilities() {
     const a = areas[this.slug] || {},
       dog = this.slug.includes("tidal-pool") ? "No dogs at tidal pools" : a.dog;
-    return `<section class="facilities"><div class="tag">Plan your visit · Beach area</div>
+    return `<section class="facilities"><div class="tag">Local access and dog zones</div>
 ${[
-  [awards, "Blue Flag · 2026/27", a.award || "No matched designation"],
   [
     "https://www.google.com/maps/search/?api=1&query=" +
       encodeURIComponent(
@@ -1267,6 +1267,7 @@ ${rows.map(({ k, pick: r, reason }, i) => `<button data-a="${r ? "forecast" : "d
     this.zoom = p.k ? 0 : 1;
   }
   atlas() {
+    if(this.nationalView) return this.nationalMap();
     if (!this.centre) {this.centreBeach();this.zoom=this.look.zoom??0;}
     const key = mapKey(this.s),
       kzn = key === "kzn",
@@ -1383,7 +1384,7 @@ ${rows.map(({ k, pick: r, reason }, i) => `<button data-a="${r ? "forecast" : "d
       nearby = [];
     for (const [k, s] of Object.entries(d.sites)) {
       if (s.region !== this.s.region) continue;
-      const info = areas[k] || {},
+      const info = {...areas[k],award:s.award},
         alerts = (d.alerts || []).filter((n) => n.sites.includes(k));
       const kind = ["alert", "fav", "award", "spot", "chair", "all"].find(
         (t) =>
@@ -1668,14 +1669,14 @@ ${rows.map(({ k, pick: r, reason }, i) => `<button data-a="${r ? "forecast" : "d
       )
       .join("")}</div>`;
     const toggles = `<div class="layers">${Object.entries(layers)
-      .filter(([k]) => !gr || ["fav", "all", "wc"].includes(k))
+      .filter(([k]) => !gr || ["fav", "all", "wc", "award"].includes(k))
       .map(
         ([k, [v, c]]) =>
           `<button data-a="layer:${k}" aria-pressed="${a.has(k)}"><i style="--dot:${c}"></i>${v}</button>`,
       )
       .join("")}</div>`;
     const rail = this.forecastRail();
-    return `${this.layerMenu()}${split ? `<div class="mapSplit" style="--panel:${panelWidth}px"><div>` : rail}<div class="maphead ${regional ? "regionHead" : ""}"><div class="switcher"><button data-a="zoom:reset" aria-pressed="${this.zoom >= -2}">Beach</button><button data-a="zoom:coast" aria-pressed="${this.zoom < -2}">Whole coast</button></div>${regional ? controls : `<small>${visible.length} in view</small>`}</div>
+    return `<button class="zaOpen" data-a="za:all/reset">${icon("atlas",18)} South Africa · National map ${icon("arrow",15)}</button>${this.layerMenu()}${split ? `<div class="mapSplit" style="--panel:${panelWidth}px"><div>` : rail}<div class="maphead ${regional ? "regionHead" : ""}"><div class="switcher"><button data-a="zoom:reset" aria-pressed="${this.zoom >= -2}">Beach</button><button data-a="zoom:coast" aria-pressed="${this.zoom < -2}">Region</button></div>${regional ? controls : `<small>${visible.length} in view</small>`}</div>
     ${regional ? toggles : ""}
     <div class="sea ${this.overlayMode && this.mapMode!=="quality" && this.mapCaption().endsWith("Night")?"nightMap":""} ${regional ? "wide" : ""} ${this.zoom === -6 ? "overview" : ""}"><svg viewBox="0 0 ${w} ${h}" aria-label="${overview ? esc(this.s.region) + " beach map" : "Map around " + esc(this.s.name)}" role="group">${base}${pins}</svg>
     ${regional ? '<span class="north" aria-label="North is up">N<svg viewBox="0 0 18 20"><path fill="#e4fffc" d="M9 1 17 19 9 14 1 19Z"/><path fill="#52cfbf" d="M9 1 17 19 9 14Z"/></svg></span>' : controls}
@@ -1691,7 +1692,7 @@ ${rows.map(({ k, pick: r, reason }, i) => `<button data-a="${r ? "forecast" : "d
     ${regional ? "" : toggles}
     ${a.has("wc") ? `<h4>Toilets near ${esc(this.s.name)}</h4>${nearby.map((p) => `<div class="facility"><button data-a="locate:${p.id}"><b>WC</b><span>${esc(p.name)}<small>≈ ${p.dist} m straight line · Show on map</small></span></button>${ext(map(p.lat, p.lon), "Pin", "btn")}</div>`).join("") || "<p>No mapped toilet listed within 1.2 km.</p>"}` : ""}
     ${!gr && a.has("alert") && (!d.alerts || d.alerts.some((n) => !n.sites.length)) ? ext(city + "/alerts-dashboard/", "Check unavailable or unmapped notices", "strip warn") : ""}
-    <p>${this.zoom === -6 ? "Zoom in to pan." : "Drag to pan."} Tap a group to zoom. The selected beach stays visible with layers off. ${gr ? "Coastal points are approximate. Check access locally." : "Sampling points can be offshore. Check access locally. Blue Flag includes pilots."}</p>${split ? "</div></div>" : ""}`;
+    <p>${this.zoom === -6 ? "Zoom in to pan." : "Drag to pan."} Tap a group to zoom. The selected beach stays visible with layers off. ${this.slug.startsWith("za-osm-") || (this.slug.startsWith("za-geo-") || this.s.kind==="custom") ? "Coastal reference only. Local street and facility detail may be missing. Check access locally." : gr ? "Coastal points are approximate. Check access locally." : "Sampling points can be offshore. Check access locally. Blue Flag includes pilots."}</p>${split ? "</div></div>" : ""}`;
   }
   pan() {
     const el = this.el.querySelector(".sea>svg");
@@ -1699,7 +1700,7 @@ ${rows.map(({ k, pick: r, reason }, i) => `<button data-a="${r ? "forecast" : "d
     const key = mapKey(this.s);
     if (!maps[key] && !this.streetError && !this.loadingShore) {
       this.loadingShore = true;
-      pendingMaps[key] ??= fetch(root + key + ".json?v=1.2.1")
+      pendingMaps[key] ??= fetch(root + key + ".json?v=1.3.0")
         .then((r) => {
           if (!r.ok) throw Error("Map unavailable");
           return r.json();
@@ -1759,7 +1760,7 @@ ${rows.map(({ k, pick: r, reason }, i) => `<button data-a="${r ? "forecast" : "d
     };
   }
 }
-class Beach extends coastal(studio(Planner,{esc,fmt,date,clock,icon,sports,compass,ext,cams,coastArt,beachScenes,landscape}),{esc,fmt,icon,sports,compass,date,clock,areas}) {
+class Beach extends coastal(studio(buildNational(Planner,{esc,fmt,icon,ext,root,project,clamp,reliefBounds,areas,landscape,beachScenes}),{esc,fmt,date,clock,icon,sports,compass,ext,cams,coastArt,beachScenes,landscape}),{esc,fmt,icon,sports,compass,date,clock,areas}) {
   static getConfigElement() {
     return document.createElement("beach-watch-cape-town-editor");
   }
@@ -1769,7 +1770,7 @@ class Beach extends coastal(studio(Planner,{esc,fmt,date,clock,icon,sports,compa
   constructor() {
     super();
     this.attachShadow({ mode: "open" });
-    this.shadowRoot.innerHTML = `<link rel="stylesheet" href="${root}beach.css?v=1.2.1"><ha-card></ha-card>`;
+    this.shadowRoot.innerHTML = `<link rel="stylesheet" href="${root}beach.css?v=1.3.0"><ha-card></ha-card>`;
     this.el = this.shadowRoot.querySelector("ha-card");
     this.bindStudio();
     this.bindCoastal();
@@ -1858,6 +1859,7 @@ class Beach extends coastal(studio(Planner,{esc,fmt,date,clock,icon,sports,compa
   }
   setConfig(c) {
     this.c = c;
+    this.nationalView=c.national===true;
     this.centre = null;
     this.familySelection=this.familyPicks=null;
     this.activeSport = c.activity||this.look?.activity;
@@ -2031,6 +2033,7 @@ class Beach extends coastal(studio(Planner,{esc,fmt,date,clock,icon,sports,compa
     this.familySelection=null;
     this.streetError = false;
     this.slug = s;
+    if(this.nationalView && this.tab==="atlas") this.focusNational(s);
     this.chosenHour = null;
     this.day = 0;
     if (this.tab === "atlas") {
@@ -2044,6 +2047,7 @@ class Beach extends coastal(studio(Planner,{esc,fmt,date,clock,icon,sports,compa
   }
   click(a) {
     if (!a) return;
+    if(a.startsWith("za:")) return this.nationalAction(a.slice(3));
     if(this.data&&this.coastClick(a))return;
     let [cmd, v] = a.split(":");
     if(["tab","site","sessionDay","pickSession","weekPick","goPlan","visit","reviewPlan","journeys","compare","heat","saveChoice","clearChoice","useProfile","removeProfile"].includes(cmd))
@@ -2341,7 +2345,7 @@ class Beach extends coastal(studio(Planner,{esc,fmt,date,clock,icon,sports,compa
   };
   advice() {
     if (this.s.region)
-      return ext(
+      return municipalReport(this.slug,this.s,ext,esc) + ext(
         this.s.source,
         icon("alert") +
           `<span><b>${esc(this.s.region)} · ${this.s.district === "eThekwini" ? "Check municipal water results" : "Check local updates"}</b><small>Weather and marine forecasts only. No live closure, water test or flag feed.</small></span>`,
@@ -2472,21 +2476,40 @@ ${times
     const art=this.artFor(this.slug);
     return `<div class="guideBanner">
       ${panorama(art)}
-      <div class="tag">${esc(this.s.coast)} · ${art.photo ? "My photo" : "Regional art"}</div>
+      <div class="tag">${esc(this.s.coast)} · ${art.photo ? "My photo" : art.key===this.slug?"Beach illustration":"Regional art"}</div>
       <h2>${esc(this.s.name)}</h2>
       <button class="btn" data-a="tab:atlas">${this.s.region ? "Explore map" : "Map"} ${icon("atlas", 15)}</button>
     </div>`;
+  }
+  visitGuide(){
+    const s=this.s,fac=s.nearby||{},a=areas[this.slug]||{};
+    const pin=(record,label)=>record?ext("https://www.openstreetmap.org/"+record.osm,`${label} · ${record.metres} m${record.fee?" · Fee":""}`):"Unverified";
+    const rows=[
+      ["Toilets",s.wc.length?ext(map(s.wc[0][2],s.wc[0][3]),`Nearest · ${s.wc[0][0]} m${fac.toilets?.chair?" · Wheelchair access":""}`):"Unverified"],
+      ["Lifeguards",s.roster?ext(s.roster_url||s.source,esc(s.roster)):a.guard?ext(duty,a.patrol?"Patrol only":this.zaRoster(s,this.slug)?"10:00–18:00 · "+esc(a.guard):esc(a.guard)):s.patrol_link?ext(s.patrol_link,esc(s.patrol_note||"Check local service")):"Hours unverified"],
+      ["Blue Flag · 2026/27",s.award?ext(s.award_url,esc(s.award)):"No matched listing"],
+      ["Parking",fac.parking?pin(fac.parking,"Car park"):esc(a.park||"Unverified")],
+      ["Showers",pin(fac.shower,"Shower")],
+      ["Accessibility",a.chair?ext(chairs,"Beach wheelchair listed"):esc(a.access||"Unverified")],
+    ];
+    if(fac.lifeguard)rows.push(["Lifeguard station",pin(fac.lifeguard,"Mapped only")]);
+    return `<div class="zaVisit"><b>Plan your visit</b><div>${rows.map(([title,value])=>`<div><small>${title}</small>${value}</div>`).join("")}</div>
+      <small>${esc(s.award_note||"")} Distances are straight line. Check access, duty hours and flags on site.</small></div>`;
+  }
+  poolNote(){
+    const p=this.s.pool;
+    return p?`<div class="zaReport"><b>Nearby tidal pool</b><p>${esc(p[1])} · About ${p[0]} m straight line from the beach pin. Check access and conditions locally. Beach readings do not apply to the pool.</p></div>`:"";
   }
   guide() {
     if (this.s.region) return this.regionalGuide();
     const s = this.s,
       profile = profiles.find(([prefix]) => this.slug.startsWith(prefix));
-    return `${this.guideBanner()}
+    return `${this.guideBanner()}${this.visitGuide()}${this.poolNote()}
 <div class="maplinks">${ext(satellite(s), "Google Maps · Satellite", "btn satellite")}${ext(map(s.lat, s.lon), "Open pin", "btn")}</div><p>${esc(s.coast)} · City monitoring point · ${Math.abs(s.lat)}° S, ${s.lon}° E</p>
 ${profile ? `<p>${profile[2]} ${ext(beachInfo + profile[1] + "/", "City facilities")}</p>` : ext(beachInfo, "City facilities directory", "row")}
 ${this.advice()}${this.safety()}${this.facilities()}
-<section><b>Nearby public toilets</b><p>City locations within 1.2 km, measured in a straight line. Opening hours and access may vary.</p>
-${s.wc.map(([dist, n, y, x]) => ext(map(y, x), `<span>${esc(n)}<small>≈ ${dist} m · Open map</small></span>`, "row")).join("") || "<p>No nearby pin in the City directory.</p>"}
+<section><b>Nearby public toilets</b><p>Locations within 1.2 km, measured in a straight line. Opening hours and access may vary.</p>
+${s.nearby?.toilets?"<small>OpenStreetMap · Check access on site</small>":""}${s.wc.map(([dist, n, y, x]) => ext(map(y, x), `<span>${esc(n)}<small>≈ ${dist} m · Open map</small></span>`, "row")).join("") || "<p>No nearby pin in the City directory.</p>"}
 ${ext("https://www.capetown.gov.za/local-and-communities/see-all-city-facilities/our-service-facilities/public-toilets/", "Public toilet directory")}</section>
 ${ext(city + "/" + this.slug + "/", "City beach information & lifeguard schedule", "row")}
 ${ext(city + "/water-quality-guidelines", "Understanding sample results", "row")}
@@ -2496,13 +2519,13 @@ ${this.sos()}`;
 
   regionalSafety() {
     const s = this.s;
-    return `<section class="watch"><div class="line"><b>${esc(s.district)} · Beach patrol</b>${ext(s.source, "Area guide")}</div><p>${esc(s.roster || "No verified duty hours here. Check local information and lifeguard flags.")}${s.roster ? " · SAST · Schedule only. Check staffing on site." : ""}</p>${s.kite ? ext(s.kite, "Wind sports spot guide") : ""}${s.district === "Bitou" ? ext("https://sharkspotters.org.za/", "Shark Spotters · Confirm local flags") : ""}</section>`;
+    return `<section class="watch"><div class="line"><b>${esc(s.district)} · Beach patrol</b>${ext(s.roster_url||s.patrol_link||s.source, s.roster?"Duty schedule":"Local information")}</div><p>${esc(s.roster || "No verified duty hours here. Check local information and lifeguard flags.")}${s.roster ? " · SAST · Schedule only. Check staffing on site." : ""}</p>${s.kite ? ext(s.kite, "Wind sports spot guide") : ""}${s.district === "Bitou" ? ext("https://sharkspotters.org.za/", "Shark Spotters · Confirm local flags") : ""}</section>`;
   }
   regionalGuide() {
     let s = this.s;
-    return `${this.guideBanner()}<p>${esc(s.district)} · ${esc(s.region)} · Approximate coastal point</p><div class="maplinks">${ext(satellite(s), "Google Maps · Satellite", "btn satellite")}${ext(map(s.lat, s.lon), "Open pin", "btn")}</div>
+    return `${this.guideBanner()}${this.visitGuide()}${this.poolNote()}<p>${s.district===s.region?"":esc(s.district)+" · "}${esc(s.region)} · Approximate beach location</p><div class="maplinks">${ext(satellite(s), "Google Maps · Satellite", "btn satellite")}${ext(map(s.lat, s.lon), "Open pin", "btn")}</div>
     ${this.advice()}${this.regionalSafety()}
-    <section><b>Nearby toilets</b><p>OpenStreetMap · Straight-line distance. Access, fees and hours unverified.</p>${s.wc.map(([dist, n, y, x]) => ext(map(y, x), esc(n) + " · ≈ " + dist + " m", "row")).join("") || "No mapped toilet within 1.2 km."}</section>
+    <section><b>Nearby toilets</b><p>OpenStreetMap · Straight-line distance. Access, fees and hours unverified.</p>${s.wc.map(([dist, n, y, x]) => ext(map(y, x), esc(n) + " · ≈ " + dist + " m", "row")).join("") || (this.slug.startsWith("za-osm-") || (this.slug.startsWith("za-geo-") || s.kind==="custom") ? "No facility survey for this point." : "No mapped toilet within 1.2 km.")}</section>
     ${!this.data.selected.includes(this.slug) ? "<p>Add this beach in the integration’s Configure menu for forecasts.</p>" : ""}
     ${this.sos()}`;
   }
@@ -2597,6 +2620,10 @@ ${ext(secret, "Full guide · Secret Cape Town", "row")}`
       this.el.innerHTML = `<main><b>Beach Watch ZA</b><p>${esc(this.error || (this.key ? "Loading…" : "Check the integration and connection"))}</p>${this.key && this.error ? '<button data-a="retry">Retry</button>' : ""}${this.sos()}</main>`;
       return;
     }
+    if (!d.selected.length) {
+      this.el.innerHTML="<main><b>Choose a favourite beach</b><p>Your previous favourites are outside the beach directory. Open Settings → Devices & services → Beach Watch ZA → Configure to choose a beach.</p></main>";
+      return;
+    }
     if (
       !Object.hasOwn(d.sites, this.slug) ||
       (!d.selected.includes(this.slug) &&
@@ -2637,7 +2664,7 @@ ${ext(secret, "Full guide · Secret Cape Town", "row")}`
       ok = applicable.filter((k) => d[k] != null).length;
     const titles={...this.coastTitles,move:"Reschedule trip",wizard:"Quick setup",custom:"Dashboard settings",timeline:"24-hour timeline",mute:"Alert controls",trip:"Plan a trip",choice:"Beach preferences",prefs:"Activity preferences",bell:"Phone alerts",sos:"Sea rescue",graph:"Forecast charts"};
     const title=titles[this.dialog]||"Data sources";
-    this.el.innerHTML = `<header><img alt="" src="${root}icon.png"><div><strong>${esc(this.c.title || "Beach Watch ZA")}</strong><small>${esc(this.s.region?.toUpperCase() || "CAPE TOWN")}</small></div><button class="feeds ${ok === total ? "" : "warn"}" data-a="dialog:feeds" aria-label="Data sources"><i></i>${ok}/${total}</button><button class="bell ${d.phone ? "on" : ""}" aria-label="Phone alerts" data-a="dialog:bell">${icon("bell")}</button><button class="help" data-a="dialog:sos">${icon("sos", 17)} SOS</button></header>
+    this.el.innerHTML = `<header><img alt="" src="${root}icon.png"><div><strong>${esc(this.c.title || "Beach Watch ZA")}</strong><small>${esc(this.tab==="atlas" && this.nationalView ? "SOUTH AFRICA" : this.s.region?.toUpperCase() || "CAPE TOWN")}</small></div><button class="feeds ${ok === total ? "" : "warn"}" data-a="dialog:feeds" aria-label="Data sources"><i></i>${ok}/${total}</button><button class="bell ${d.phone ? "on" : ""}" aria-label="Phone alerts" data-a="dialog:bell">${icon("bell")}</button><button class="help" data-a="dialog:sos">${icon("sos", 17)} SOS</button></header>
 ${
   compact
     ? ""
@@ -2672,6 +2699,7 @@ ${
           )}</optgroup>`,
       )
       .join("")}</select>${shortcuts}${compact?"":`<button class="settingsKey" data-a="dialog:custom" aria-label="Dashboard settings">${icon("tune",18)}</button>`}</div>
+${d.retired?'<small>Some past locations were outside the beach directory. Review favourites in Beach Watch ZA → Configure.</small>':""}
 ${!compact&&this.tab==="coast"&&!this.look.start&&!this.c.start&&!this.book.trips?.length&&!Object.keys(this.book.choices||{}).length&&!d.phone&&!this.look.skipped?'<div class="onboard"><button data-a="setupStart">Quick setup</button><button data-a="skipSetup">Skip</button></div>':""}
 ${ok<total&&d.cached?.[this.slug]?`<div class="staleBand">Last available · ${this.wind(d.cached[this.slug].wind_speed_10m)} · ${fmt(d.cached[this.slug].sea_surface_temperature,"°C")} · Cached only</div>`:""}
 ${ok < total ? '<button class="strip warn" data-a="dialog:feeds">Some sources unavailable · View status</button>' : ""}
@@ -2712,7 +2740,8 @@ ${this.dialog ? `<dialog class="${this.coastTitles[this.dialog]?"coastModal "+th
     this.scrubTide();
     this.scrubCompare(this.compareHour || 0);
     this.scheduleClock();
-    this.pan();
+    if(this.tab==="atlas" && this.nationalView) this.bindNational();
+    else this.pan();
     if(this.dialog==="move")this.refreshSlots(this.el.querySelector(".moveForm"));
     if(this.tab==="atlas"&&this.layers){
       const state={mode:this.mapMode,layers:[...this.layers],zoom:this.zoom,explicitWC:this.explicitWC};

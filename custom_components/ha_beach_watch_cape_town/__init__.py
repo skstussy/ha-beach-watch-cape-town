@@ -51,7 +51,13 @@ class Runtime:
         self.entry = entry
         self.sites = sites
         self.options = entry.options or entry.data
-        self.selected = self.options["beaches"]
+        self.sites.update(self.options.get("pins", {}))
+        self.selected = [k for k in self.options["beaches"] if k in sites] + list(
+            self.options.get("pins", {})
+        )
+        self.retired = (
+            len(self.options["beaches"]) + len(self.options.get("pins", {})) - len(self.selected)
+        )
         self.feeds = {}
         self.health = {}
         self.snap = {}
@@ -141,6 +147,7 @@ class Runtime:
         return dict(
             sites=self.sites,
             selected=self.selected,
+            retired=self.retired,
             health=self.health,
             requests=self.client.requests,
             now=datetime.now(SAST).isoformat(),
@@ -175,7 +182,9 @@ def _remove_stale_beaches(hass, entry, runtime):
         if len(device.identifiers) != 1:
             continue
         domain, slug = next(iter(device.identifiers))
-        if domain != DOMAIN or slug not in stale:
+        if domain != DOMAIN or (
+            slug not in stale and not (slug.startswith("za-gps-") and slug not in runtime.selected)
+        ):
             continue
         owner = getattr(device, "config_entry_id", None)
         if owner is None:
@@ -217,6 +226,8 @@ async def async_setup_entry(hass, entry):
         rt.refresh(datetime.now(UTC))
 
     for kind, (minimum, maximum) in INTERVALS.items():
+        if not rt.selected:
+            break
         minutes = max(minimum, min(maximum, int(rt.options.get(kind, minimum))))
         rt.health[kind] = {"minutes": minutes}
         coord = rt.feeds[kind] = DataUpdateCoordinator(

@@ -156,7 +156,12 @@ def render(data=None):
         + (WEB / "panorama.js").read_text("utf8").replace("export ", "")
         + (WEB / "studio.js").read_text("utf8").replace("export ", "")
         + (WEB / "coastal.js").read_text("utf8").replace("export ", "")
-        + js.split(";", 5)[5]
+        + (WEB / "national-map.js").read_text("utf8").replace("export ", "")
+        + js.split(";", 6)[6]
+    )
+    js = js.replace(
+        "const embeddedLine = null;",
+        "const embeddedLine = " + (WEB / "shoreline.json").read_text() + ";",
     )
     garden = json.loads((WEB / "garden.json").read_text("utf8"))["features"]
     js = js.replace(
@@ -192,6 +197,7 @@ def render(data=None):
         "landmarks-cape.webp",
         "landmarks-coast.webp",
         "coastal-skies.webp",
+        *(asset.name for asset in sorted(WEB.glob("beaches-*.webp"))),
     ):
         css = css.replace(coast, uri(coast, "webp"))
     js = (
@@ -201,7 +207,7 @@ def render(data=None):
         .replace("${root}garden-relief.webp", uri("garden-relief.webp", "webp"))
         .replace("${root}icon.png", uri("icon.png", "png"))
         .replace(
-            '<link rel="stylesheet" href="${root}beach.css?v=1.2.1">', "<style>" + css + "</style>"
+            '<link rel="stylesheet" href="${root}beach.css?v=1.3.0">', "<style>" + css + "</style>"
         )
     )
     if (WEB / "shore.json").exists():
@@ -226,6 +232,18 @@ const mock="""
 const card=document.querySelector("beach-watch-cape-town");
 card.setConfig({tab:"activities",start:"big-bay",activity:"kite"});card.hass={config:{latitude:-33.92,longitude:18.42},states:{demo:{attributes:{beach_watch_cape_town:true,favourites:Object.fromEntries(mock.selected.map(k=>[k,mock.sites[k].name]))}}},callWS:async()=>mock};
 </script></html>"""
+    )
+
+
+def map_preview():
+    """Standalone review with the full interactive map open and simulated forecasts."""
+    return (
+        render(demo(national=True))
+        .replace('tab:"activities"', 'tab:"atlas",national:true')
+        .replace(
+            "Offline preview · Sample data only · Links open external sites or your phone dialler",
+            "Beach Watch ZA 1.3.0 · Offline preview · Sample forecasts",
+        )
     )
 
 
@@ -386,7 +404,8 @@ if __name__ == "__main__":
     dest = ROOT / "dist"
     dest.mkdir(exist_ok=True)
     (ROOT / "docs").mkdir(exist_ok=True)
-    f = dest / "Beach-Watch-ZA-1.2.1.html"
+    (dest / "Beach-Watch-ZA-1.3.0-Map.html").write_text(map_preview(), encoding="utf8")
+    f = dest / "Beach-Watch-ZA-1.3.0.html"
     f.write_text(
         review_preview(),
         encoding="utf8",
@@ -416,7 +435,7 @@ if __name__ == "__main__":
         p.locator("ha-card").screenshot(path=dest / "kzn-phone.png")
         p.set_viewport_size({"width": 720, "height": 960})
         p.locator('[data-a="layer:all"]').click()
-        for stop in ("za-nolloth", "za-hobie", "za-langebaan", "za-grotto", "za-kosi"):
+        for stop in ("za-nolloth", "za-hobie", "za-langebaan", "za-grotto", "za-vidal"):
             p.locator(".picker select").select_option(stop)
             p.locator('[data-a="zoom:coast"]').click()
             p.locator('[data-a="layer:all"]').click()

@@ -4,7 +4,7 @@
     "step": {
       "favourites": {
         "title": "Suid-Afrikaanse kusvoorspellings",
-        "description": "Kies een tot agt gunstelinge uit die vier kusprovinsies. Stadskennisgewings en watermonsters dek net Kaapstad. Gratis vir persoonlike, niekommersiële gebruik. Langer tussenposes verminder versoeke.",
+        "description": "Kies 1–16 gunstelinge, insluitend GPS-punte. Voeg een punt per reël by, bv. Strand, -33.93, 18.37. Gekose koördinate word met Open-Meteo en gebruikers van hierdie HA-paneel gedeel. Stadskennisgewings en outomatiese watermonsters dek net Kaapstad. Gratis vir persoonlike, niekommersiële gebruik.",
         "data": {
           "beaches": "Gunstelingstrande",
           "air": "Weeropdatering (minute)",
@@ -12,7 +12,8 @@
           "alerts": "Kuskennisgewings (minute)",
           "quality": "Watermonsters (minute)",
           "retention": "Plaaslike modelgeskiedenis (dae)",
-          "blueprints": "Installeer visuele outomatiseringsbloudrukke"
+          "blueprints": "Installeer visuele outomatiseringsbloudrukke",
+          "coordinates": "GPS-punte (naam, breedtegraad, lengtegraad)"
         }
       },
       "user": {
@@ -24,7 +25,8 @@
       }
     },
     "error": {
-      "choose": "Kies een tot agt verskillende strande."
+      "choose": "Kies een tot 16 verskillende plekke.",
+      "invalid_pin": "Gebruik unieke name en koördinate binne 2 km van die Suid-Afrikaanse vastelandkus."
     },
     "abort": {
       "already_configured": "Beach Watch ZA is reeds opgestel. Kies Stel op om jou gunstelinge te wysig."
@@ -34,7 +36,7 @@
     "step": {
       "init": {
         "title": "Suid-Afrikaanse kusvoorspellings",
-        "description": "Kies een tot agt gunstelinge uit die vier kusprovinsies. Stadskennisgewings en watermonsters dek net Kaapstad. Gratis vir persoonlike, niekommersiële gebruik. Langer tussenposes verminder versoeke.",
+        "description": "Kies 1–16 gunstelinge, insluitend GPS-punte. Voeg een punt per reël by, bv. Strand, -33.93, 18.37. Gekose koördinate word met Open-Meteo en gebruikers van hierdie HA-paneel gedeel. Stadskennisgewings en outomatiese watermonsters dek net Kaapstad. Gratis vir persoonlike, niekommersiële gebruik.",
         "data": {
           "beaches": "Gunstelingstrande",
           "air": "Weeropdatering (minute)",
@@ -42,12 +44,14 @@
           "alerts": "Kuskennisgewings (minute)",
           "quality": "Watermonsters (minute)",
           "retention": "Plaaslike modelgeskiedenis (dae)",
-          "blueprints": "Installeer visuele outomatiseringsbloudrukke"
+          "blueprints": "Installeer visuele outomatiseringsbloudrukke",
+          "coordinates": "GPS-punte (naam, breedtegraad, lengtegraad)"
         }
       }
     },
     "error": {
-      "choose": "Kies een tot agt verskillende strande."
+      "choose": "Kies een tot 16 verskillende plekke.",
+      "invalid_pin": "Gebruik unieke name en koördinate binne 2 km van die Suid-Afrikaanse vastelandkus."
     }
   },
   "device_automation": {

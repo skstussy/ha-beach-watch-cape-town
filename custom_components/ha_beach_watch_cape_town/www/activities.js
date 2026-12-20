@@ -291,7 +291,7 @@ function evaluate(id, p, r, ref) {
 }
 export function calculate(d, k, id, p, day, areas, home) {
   const site = d.sites[k],
-    a = areas[k] || {},
+    a = {...areas[k],park:areas[k]?.park||site.nearby?.parking},
     air = d.air?.[k],
     sea = d.marine?.[k],
     sun = air?.sun[day] || [],
@@ -309,8 +309,10 @@ export function calculate(d, k, id, p, day, areas, home) {
     today = now.slice(0, 10);
   const rain24 = rainfall(air, today, +now.slice(11, 13));
   const george = site.district === "George" && site.roster,
-    from = george ? (day < "2026-12-14" ? 9 : 7) : 10,
-    until = george ? (day < "2026-12-14" ? 17 : 19) : 18;
+    patrol=site.patrol_window,
+    scheduled=george||patrol,
+    from = george ? (day < "2026-12-14" ? 9 : 7) : (patrol?.[2]??10),
+    until = george ? (day < "2026-12-14" ? 17 : 19) : (patrol?.[3]??18);
   let reason = "";
   const family = p.requirements?.family_limits;
   if (!air || !sea || !finite(rise) || !finite(set))
@@ -331,11 +333,11 @@ export function calculate(d, k, id, p, day, areas, home) {
     (family?.park && !a.park) ||
     (p.requirements?.wc && !site.wc.length) ||
     (p.requirements?.chair && !a.chair) ||
-    (p.requirements?.family && (!site.wc.length || !(george || (a.guard && !a.patrol)))) ||
+    (p.requirements?.family && (!site.wc.length || !(scheduled || (a.guard && !a.patrol)))) ||
     (p.facility === "wc" && !site.wc.length) ||
     (p.facility === "chair" && !a.chair) ||
     (p.facility === "park" && !a.park) ||
-    (p.facility === "guard" && ((!george && !a.guard) || a.patrol))
+    (p.facility === "guard" && ((!scheduled && !a.guard) || a.patrol))
   )
     reason = "Facility unconfirmed";
   else if (family?.sample && (regional || sampled?.flag !== "Green")) reason = "No qualifying City result";
@@ -345,11 +347,11 @@ export function calculate(d, k, id, p, day, areas, home) {
     reason = "Pool sampling site";
   else if (
     (id === "swim" || family?.roster) &&
-    ((!george && !a.guard) ||
+    ((!scheduled && !a.guard) ||
       a.patrol ||
       /unconfirmed/i.test(a.guard) ||
-      day < "2026-12-01" ||
-      day > (george ? "2027-01-31" : "2027-02-28"))
+      day < (patrol?.[0]??"2026-12-01") ||
+      day > (patrol?.[1]??(george ? "2027-01-31" : "2027-02-28")))
   )
     reason = family?.roster ? "No confirmed roster" : "No matching summer roster";
   let windows = [],

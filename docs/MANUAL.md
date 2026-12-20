@@ -2,11 +2,11 @@
 
 [Installation](#installation) · [Dashboard](#dashboard) · [Automations](#automations) · [Sources](SOURCES.md)
 
-**Beach Watch ZA v1.2.1** · [Download the offline demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.2.1/Beach-Watch-ZA-1.2.1.html) or [watch the 20-second video](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.2.1/Beach-Watch-ZA-Scenes.mp4).
+**Beach Watch ZA v1.3.0 preview** · [Download the previous 1.2.1 demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.2.1/Beach-Watch-ZA-1.2.1.html) or [watch the 20-second video](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.2.1/Beach-Watch-ZA-Scenes.mp4).
 
 Open the HTML file in a browser. It starts on **Today** at Big Bay with fictional readings. Select **Waves**, **Sunrise**, **Sunset** or **Storm** above the card to change the sample conditions. Switch on **Wall display** to see the large layout. **Dark HA theme** simulates a change to the host palette when the card follows Home Assistant. These demo controls appear only in the HTML file.
 
-[Read the five-minute planning tour](REVIEW-1.1.md). For the full directory, choose **Explore**, pick a beach and tap **Whole coast → All sites**. Select a numbered group to zoom in or tap a beach in the list below the map.
+[Read the five-minute planning tour](REVIEW-1.1.md). For the full directory in 1.3.0, choose **Explore → South Africa · National map**. Select a numbered group to zoom in or tap a beach in the list below the map.
 
 The demo uses central Cape Town as its reference for distances. It runs offline and does not connect to Home Assistant. External links open their own websites.
 
@@ -19,7 +19,7 @@ Use [HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=skstussy
 For a manual installation, download the numbered ZIP from [Releases](https://github.com/skstussy/ha-beach-watch-cape-town/releases). Extract into the Home Assistant configuration directory so the manifest is at `custom_components/ha_beach_watch_cape_town/manifest.json`. Restart Core. The optional HTML preview is a separate offline demo.
 
 1. Choose **Settings → Devices & services → Add integration** and search for **Beach Watch ZA**.
-2. Filter the list by region or continue without a filter. Choose one to eight favourites. The defaults cover Tableview, Big Bay, Camps Bay Central, Muizenberg Surfers Corner, Fish Hoek Beach and Strand Lifesaving Club. Search by beach or region. Combine the Northern Cape, West Coast, Cape Town, Overberg, Garden Route, Eastern Cape, KwaZulu-Natal and KZN · Far North in any order. For example, type **Sodwana** to add Sodwana Bay. Save the settings and refresh the card. Existing installations keep their selections.
+2. Filter the list by region or continue without a filter. Choose one to 16 favourites. The defaults cover Tableview, Big Bay, Camps Bay Central, Muizenberg Surfers Corner, Fish Hoek Beach and Strand Lifesaving Club. Search by beach or region. Combine the Northern Cape, West Coast, Cape Town, Overberg, Garden Route, Eastern Cape, KwaZulu-Natal and KZN · Far North in any order. For example, type **Sodwana** to add Sodwana Bay. Save the settings and refresh the card. Previously saved non-beach locations are inactive. Reselect a beach if your old favourites contained only retired locations.
 3. Confirm the refresh intervals. Home Assistant shares one configuration across your cards. Revisit **Configure** to change favourites or intervals. Beach Watch removes devices and their sensors for deselected beaches on a configuration reload or restart. This includes old entries left behind by earlier releases. Check automations that refer to a removed beach. Re-select the beach to track it again.
 4. Wait for the four sources to load. A source can be unavailable while the other views continue working.
 
@@ -31,9 +31,9 @@ For a manual installation, download the numbered ZIP from [Releases](https://git
 
 **Favourite beaches** appear in a scrollable strip on Today when you have at least two. Swipe the main scene to switch beaches, or scroll the strip and tap a thumbnail. You can also focus a thumbnail, use Left, Right, Home or End, then press Enter. Each thumbnail shows modelled sea temperature and wind.
 
-**Beach background** in Dashboard settings applies to the current beach. Automatic chooses dedicated artwork for Big Bay, Camps Bay Central, Fish Hoek Beach, Muizenberg Surfers Corner, Wilderness Main Beach, Langebaan Main Beach, Grotto Beach and Hobie Beach. The other locations use one of eight regional scenes. The illustrations suggest local scenery. For camera coverage, open **Live**.
+**Beach background** in Dashboard settings applies to the current beach. Automatic selects one of 76 dedicated beach scenes or eight regional illustrations. They suggest local scenery. For camera coverage, open **Live**.
 
-Choose any of the 16 illustrations or select **Use a photo** to add a JPEG, PNG or WebP up to 12 MB. A wide landscape photo works best. The browser compresses the photo and keeps it locally for that account and beach. The photo does not sync to other devices. Available space depends on your browser. Selecting another background replaces the saved photo. Choose **Automatic** to clear the override.
+Choose any of the 84 illustrations or select **Use a photo** to add a JPEG, PNG or WebP up to 12 MB. A wide landscape photo works best. The browser compresses the photo and keeps it locally for that account and beach. The photo does not sync to other devices. Available space depends on your browser. Selecting another background replaces the saved photo. Choose **Automatic** to clear the override.
 
 **Weather scenes** use forecast conditions and local sunrise and sunset times. Clear and partly cloudy skies within 45 minutes of either event show the corresponding light. Storms show moving rain and occasional lightning. The wave animation responds to modelled swell height, swell period and wind speed. It is decorative and cannot predict surf at the shoreline. Guide entries use daylight artwork even without forecasts. Enable **Reduce motion** on the card or your device to stop the animations.
 
@@ -181,6 +181,10 @@ A good forecast match cannot confirm water quality, lifeguard presence or swimmi
 
 ### Explore
 
+Choose **South Africa · National map** to browse all four coastal provinces. Tap a numbered group, search by name or choose a province. Use **All features** to select a filter. **Beach artwork** shows the gallery. Tap any picture for a guide. The map button beneath the zoom controls clears the filters.
+
+Choose **★ Favourite** to add a beach to shared forecasts as an administrator. For a missing beach choose **+ Add beach**, tap near the coast to snap to the shoreline or enter coordinates, then give the beach a name. You can also use **Configure** and enter one beach per line, for example `My beach, -33.82731, 18.47976`. A custom pin must be within 2 km of the simplified mainland coast. Confirm that the pin is on a real beach with appropriate access. Everyone using the integration can see the saved name and location. Open-Meteo receives the coordinates. Custom pins have regional art and no automatic municipal or facility matches.
+
 **Beach** opens at the selected coastal reference point. Pick another beach above the map to move there without changing layers. Drag to pan, use **+** or **−** to zoom and tap the location button to return to the selected beach. **Whole coast** shows the entire directory region. Tap a numbered group to zoom closer and choose from the locations below the map.
 
 **Google Maps · Satellite** opens a close-up centred on the selected position. **Open pin** opens a coordinate marker. Both links work for beaches and toilets. Use the toilet list to focus the map on a named facility, or use **Pin** to go directly to its coordinates. Distances are straight-line estimates. Sampling points can be offshore. Never use a sample pin as an entrance or a driving destination.
@@ -197,7 +201,7 @@ Toilet locations there come from OpenStreetMap and may have restricted access. I
 
 **Beach patrol** shows published 2026/27 area hours and exceptions, including patrol-only areas. Tap the roster for updates. Tap **Shark Spotters** to expand the flag guide, area schedule and official update links. The app cannot see the current flag, spotter, net or lifeguard status. Follow signs, sirens and staff on site. A green sample badge is a water test, unrelated to flags.
 
-**Plan your visit** distinguishes full Blue Flag awards from pilot sites. Use the dog-zone chart to check boundaries, dates and leash requirements. Parking opens a nearby search. Where a beach wheelchair is listed, ask lifeguards about availability and assistance. Missing coverage means the guide could not confirm a detail.
+**Plan your visit** distinguishes full Blue Flag awards from pilot sites. Distances are straight lines to mapped facilities. Unverified entries indicate gaps in the records. A lifeguard station is a mapped structure and a local link may only cover the municipality. Check duty flags at the beach. [Browse coverage by beach](COVERAGE.md). Use the dog-zone chart to check boundaries, dates and leash requirements. Parking opens a nearby search. Where a beach wheelchair is listed, ask lifeguards about availability and assistance. Missing coverage means the guide could not confirm a detail.
 
 
 The selector groups the rest of the directory by region. Selecting one opens its guide, or centres it in Explore. Add the site through **Configure** to see forecasts and sensors for it. Opening Today or Forecast from a guide-only site returns to the first favourite.

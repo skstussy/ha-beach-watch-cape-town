@@ -200,7 +200,7 @@ async def test_install(hass, hass_ws_client, hass_admin_user):
             form = await entries.options.async_init(entry.entry_id)
             assert form["type"] == FlowResultType.FORM
             result = await entries.options.async_configure(
-                form["flow_id"], dict(config, beaches=beaches)
+                form["flow_id"], dict(config, beaches=beaches, coordinates="")
             )
             assert result["type"] == FlowResultType.CREATE_ENTRY
             await hass.async_block_till_done(wait_background_tasks=True)
@@ -219,6 +219,17 @@ async def test_install(hass, hass_ws_client, hass_admin_user):
         await hass.async_block_till_done(wait_background_tasks=True)
         assert active() == original - {beach.id}
         assert sensors(garden) == removed
+        assert not await request(20, "favourite", pin="Inland, -26.2, 28.1")
+        assert not await request(21, "favourite", site="gr-wilderness")
+        assert await request(22, "favourite", site="za-hobie")
+        await hass.async_block_till_done(wait_background_tasks=True)
+        assert "za-hobie" in entry.runtime_data.selected
+        assert await request(23, "favourite", pin="My beach, -33.82731, 18.47976")
+        await hass.async_block_till_done(wait_background_tasks=True)
+        assert entry.runtime_data.selected[-1].startswith("za-gps-")
+        assert len(entry.runtime_data.selected) == 3
+        await choose(["tableview"])
+        assert entry.runtime_data.selected == ["tableview"]
         assert await entries.async_unload(entry.entry_id)
 
 

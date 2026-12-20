@@ -11,22 +11,38 @@
   <strong>☕ Tip Me</strong> · <a href="https://ko-fi.com/skstussy43571">Ko-fi</a> · <a href="https://www.paypal.com/donate/?hosted_button_id=G2PU9CH6A53HU">PayPal</a>
 </p>
 
-**Beach Watch ZA v1.2.1** brings forecasts for 160 selected South African coastal locations to one Home Assistant card. Compare up to eight favourite beaches, check tide estimates and find daylight hours that suit your activity. **No YAML, API keys or paid plans** for personal, non-commercial use.
+**Beach Watch ZA v1.3.0 preview** brings 221 South African beaches to one Home Assistant card. Compare up to 16 favourite beaches, check tide estimates and find daylight hours that suit your activity. **No YAML, API keys or paid plans** for personal, non-commercial use.
 
-[Open in HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=skstussy&repository=ha-beach-watch-cape-town&category=integration) · [Download the offline demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.2.1/Beach-Watch-ZA-1.2.1.html) · [20-second video](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.2.1/Beach-Watch-ZA-Scenes.mp4) · [User manual](docs/MANUAL.md) · [Sources and limitations](docs/SOURCES.md)
+[Open in HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=skstussy&repository=ha-beach-watch-cape-town&category=integration) · [Download the 1.2.1 demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.2.1/Beach-Watch-ZA-1.2.1.html) · [20-second video](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.2.1/Beach-Watch-ZA-Scenes.mp4) · [User manual](docs/MANUAL.md) · [Sources and limitations](docs/SOURCES.md)
 
 ![Big Bay at sunset in Wall panel mode with tide, swell, wind and UV readings over the scene and a strip of favourite beaches](docs/wall-120.png)
 
-## Coverage
+## What's new in the 1.3.0 preview
 
-The directory includes selected beaches, tidal pools and monitoring points in all four coastal provinces. It does not cover every beach. Choose up to eight favourites for weather and marine forecasts. Only Cape Town sites use the City water sample and coastal notice feeds.
+Open **Explore → South Africa · National map**. Search for a beach, choose a province or tap a numbered group to zoom in. Filter for toilets, parking, showers, beach wheelchairs, seasonal lifeguards or Blue Flag awards. Pilot sites have their own filter. Select **Beach artwork** for a gallery and tap an illustration to open its guide.
 
-| Province | Sites | Areas covered |
-|---|---:|---|
-| Northern Cape | 4 | Namakwa |
-| Western Cape | 108 | West Coast, Cape Town, Overberg and Garden Route |
-| Eastern Cape | 18 | Tsitsikamma to the Wild Coast |
-| KwaZulu-Natal | 30 | South Coast to Kosi Bay Mouth |
+![Interactive South African beach map with forecast favourites and a selected beach](docs/map-130.png)
+
+[Phone layout](docs/map-phone-130.png) · [Check facilities and artwork for each beach](docs/COVERAGE.md)
+
+**Plan your visit** shows nearby facilities, published patrol information and 2026/27 Blue Flag records. Unverified means we don't have a reliable match. A mapped station cannot confirm who is on duty. Always check flags and local conditions.
+
+![Beach guide at Willard Beach in Ballito](docs/guide-130.png)
+
+![Eight examples of the illustrated South African beaches](docs/artwork-130.png)
+
+### Coverage
+
+The directory contains 221 named beach entries. Tidal pools appear as nearby information where available. Administrators can save a missing beach by GPS and share up to 16 forecast favourites. Only City-linked Cape Town beaches have automated municipal water and notice feeds.
+
+| Province | Beaches |
+|---|---:|
+| Northern Cape | 5 |
+| Western Cape | 115 |
+| Eastern Cape | 40 |
+| KwaZulu-Natal | 61 |
+
+76 beaches have dedicated illustrations, including all 33 full awards and 11 pilots matched in the directory. The remaining 145 share eight regional scenes. The directory and facility records are incomplete. [Sources and limitations](docs/SOURCES.md) explain how the matches were made.
 
 ## What changed in 1.2
 
@@ -44,7 +60,7 @@ The directory includes selected beaches, tidal pools and monitoring points in al
 
 <p align="center"><img width="49%" src="docs/storm-120.png" alt="Rain and lightning over Big Bay in the storm demo"> <img width="49%" src="docs/night-120.png" alt="Hobie Beach and Shark Rock Pier under a crescent moon"></p>
 
-**Choose a background for each beach.** Eight landmark illustrations and eight regional scenes cover the entire directory, including Guide entries without a forecast. Under **Dashboard settings → Beach background**, choose an illustration or add your own photo. Your choice stays in this browser. Select **Automatic** to restore the default. [See supported photo formats and storage details](docs/MANUAL.md#dashboard).
+**Choose a background for each beach.** 76 beach illustrations and eight regional scenes cover the entire directory, including Guide entries without a forecast. Under **Dashboard settings → Beach background**, choose an illustration or add your own photo. Your choice stays in this browser. Select **Automatic** to restore the default. [See supported photo formats and storage details](docs/MANUAL.md#dashboard).
 
 The screenshots use fictional readings. [Try the interactive demo](#try-the-interactive-demo) to switch between waves, sunrise, sunset and a storm.
 
@@ -92,12 +108,12 @@ Plan a weekend across your favourites, then use the bell to book a daily briefin
 
 ## What you get
 
-- **Today** compares up to eight favourites. Switch beaches with the arrows, follow 12-hour trends for tide height, swell, wind and UV, or tap the tide countdown to see the next turn. The countdown ticks every minute and the scene changes at sunrise and sunset using the forecast already on your device. View modelled sea and air temperatures, swell height, period and direction, wind, gusts, UV, rain probability, sunrise and sunset.
+- **Today** compares up to 16 favourites. Switch beaches with the arrows, follow 12-hour trends for tide height, swell, wind and UV, or tap the tide countdown to see the next turn. The countdown ticks every minute and the scene changes at sunrise and sunset using the forecast already on your device. View modelled sea and air temperatures, swell height, period and direction, wind, gusts, UV, rain probability, sunrise and sunset.
 - **Activities** adds 13 profiles, from kitesurfing to shore photography. Compare hourly wind and gusts against the estimated shoreline, inspect currents and wind waves and save personal filters.
 - **Forecast** plots seven days of sea-level estimates. See approximate high and low turns plus an hourly wind and wave table in South African time.
 - **Planner** ranks continuous daylight windows for your favourites. Quick comparison keeps the original Cape Town hourly ranking. Pick a wind preference or warmer water and set your own limits in the visual editor.
 - **Explore** opens on the chosen beach with offline street detail, a whole-coast overview and selectable groups. Focus a nearby toilet or open a close-up in Google Maps. Switch favourites, City notices, Blue Flag sites, Shark Spotters areas, wheelchairs, toilets and all sites on or off separately.
-- **Guide** covers 72 Cape Town monitoring sites, 19 Garden Route beaches, 7 on the West Coast, 10 in the Overberg, 4 in the Northern Cape, 18 in the Eastern Cape and 30 in KwaZulu-Natal. City data applies to Cape Town only. View dated water samples, 365-day classification, coastal notices, map links and emergency contacts. The directory includes nearby public toilets for 64 City sites and separate OpenStreetMap facilities where mapped in the other regions.
+- **Guide** opens an illustrated beach guide with facility details, map links and emergency contacts. Cape Town City entries include dated water samples, annual classifications and advisory information where available.
 - **Live** shows an optional HA wind sensor and links to wind stations and 13 external camera links, organised by coast with help from [Secret Cape Town](https://secretcapetown.co.za/cape-town-webcams/).
 - **Phone alerts** lets you pick your Companion App phone, beaches and events. Includes a test button and a separate filter for shark-related City notices. Alerts start off.
 - **Automations** offers 17 sensors and 26 device triggers per Cape Town favourite. Favourites outside Cape Town have 15 sensors and 20 triggers, excluding City samples and notices.

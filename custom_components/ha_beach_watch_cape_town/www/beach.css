@@ -3632,3 +3632,138 @@ ha-card[data-layout=wall] .favouriteRail {order:2}
   ha-card[data-layout=wall] .favouriteRail {grid-area:favourites}
   ha-card[data-layout=wall] .outlook {grid-area:actions}
 }
+/* National beach explorer */
+.zaOpen,.zaTabs button,.zaActions button,.zaKey button,.zaTop button,.zaList button,.zaGPS button,.zaCopy button {
+  border:1px solid var(--edge);background:var(--plate);color:var(--text);font-size:13px;font-weight:650;padding:9px 13px
+}
+.zaOpen{width:100%;margin:0 0 12px;color:var(--teal)}
+.zaAtlas{display:grid;gap:12px;grid-template-columns:minmax(0,1fr);container-type:inline-size}
+.zaTop,.zaTabs,.zaKey,.zaActions,.zaReadings,.zaInspect,.zaGPS>div,.zaCopy {display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.zaTop strong,.zaInspect strong{font-size:20px;letter-spacing:-.45px;display:block}
+.zaTop .zaFind{margin-left:auto;position:relative;width:clamp(220px,35%,420px)}
+.zaAtlas input{background:var(--plate);border:1px solid var(--edge);border-radius:10px;color:var(--text);padding:10px;width:100%;font:inherit}
+.zaHits:not(:empty){position:absolute;top:100%;left:0;right:0;z-index:8;background:var(--plate);max-height:252px;overflow:auto;box-shadow:0 12px 25px #00142140;border:1px solid var(--edge);border-radius:10px;padding:5px}
+.zaHits button{width:100%;display:block;text-align:left}
+.zaTabs button{border-radius:24px}
+.zaAtlas button:hover,.zaOpen:hover{background:var(--mild);color:var(--teal)}
+.zaAtlas button[aria-pressed=true],.zaActions button:last-child,.zaGPS button,.zaCopy button{color:var(--plate);background:var(--teal);border-color:transparent}
+.zaTabs .zaBeachOnly{margin-left:auto}
+.zaCanvas{position:relative;isolation:isolate;overflow:hidden;border-radius:17px;background:#0b3048;color:#fff}
+.zaCanvas>svg{width:100%;display:block;touch-action:none;cursor:grab;user-select:none}
+.zaCanvas>svg:active{cursor:grabbing}
+.zaCanvas text{text-anchor:middle;font-family:system-ui,sans-serif;pointer-events:none}
+.zaCanvas g[role=button]{cursor:pointer;outline:none;font-weight:750;font-size:12px}
+.zaCanvas g[role=button]:is(:focus-visible,:hover) circle:first-of-type{stroke:white;stroke-width:2px}
+.zaLand,.zaOcean,.zaTown{fill:#fff;letter-spacing:1.2px;font-weight:640;paint-order:stroke;stroke:#06192977;stroke-width:3px;stroke-linejoin:round}
+.zaTown{letter-spacing:0}
+.zaOcean{fill:#a5d1dd;font-style:italic}
+.zaZoom{display:grid;position:absolute;right:9px;top:10px;gap:4px}
+.zaZoom button,.zaZoom button:hover{border:1px solid #b9dfed55;background:#042034de;color:white;width:35px;height:35px;font-size:21px}
+.zaZoom button:disabled{opacity:.52}
+.zaBar,.zaCredit{position:absolute;font-size:10px;bottom:7px;white-space:nowrap;line-height:1.5;text-shadow:0px 1px 2px #001827}
+.zaBar{left:11px;border-bottom:2px solid #fff}
+.zaCredit{right:8px;background:#071d2ec9;border-radius:5px;padding:1px 4px}
+.zaCredit a{color:white}
+.zaKey{gap:14px;margin-top:-7px;font-size:12px;color:var(--muted)}
+.zaKey span:before{content:"";display:inline-block;width:10px;height:10px;border:1px solid #416d84;border-radius:50%;margin-right:5px;background:#ffd58b}
+.zaKey span:nth-child(2):before{background:#59f4df}
+.zaKey span:nth-child(3):before{background:#092e48;border-color:#a2d7eb}
+.zaKey button{margin-left:auto;border:0;color:var(--teal)}
+.zaInspect,.zaGPS,.zaReport{border:1px solid var(--edge);border-radius:14px;background:var(--plate);padding:15px;gap:16px}
+.zaInspect{justify-content:space-between}
+.zaReadings{gap:20px;font-weight:700;font-size:16px}
+.zaReport{margin:6px 0}
+.zaList{display:flex;overflow:auto;gap:6px}
+.zaList button{white-space:nowrap;flex:none}
+.zaGPS>div{margin:10px 0 0}
+.zaGPS input,.zaCopy input{flex:1}
+.zaAtlas .zaGPS [role=status]{color:var(--text)}
+main:has(.zaAtlas)>.picker{display:none}
+@container (max-width:700px){
+ .zaTop .zaFind{order:3;width:100%}
+ .zaTop .expandMap{margin-left:auto}
+ .zaTop strong,.zaInspect strong{font-size:17px}
+ .zaTabs {gap:5px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ .zaTabs button,.zaKey button{margin:0!important;padding:7px 3px;font-size:11px;min-height:36px;line-height:1.1}
+ .zaKey{gap:6px;font-size:11px;justify-content:space-between}
+ .zaKey span:before{width:8px;height:8px;margin-right:3px}
+ .zaInspect{gap:10px;padding:12px}
+ .zaActions,.zaReadings{width:100%;justify-content:space-between}
+ .zaActions button{flex:1;padding:9px 4px;font-size:12px}
+ .zaAtlas input{font-size:16px}
+ .zaGPS{padding:9px}
+ .zaCredit{font-size:9px}
+}
+.zaAtlas [hidden],.zaFeedback:empty{display:none}
+.zaTop .expandMap{max-width:none;white-space:nowrap}
+.zaConfirm{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.zaConfirm button{background:var(--mild);color:var(--teal)}
+.zaAtlas .zaTabs button[aria-pressed=true]{border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal)}
+.zaAtlas .zaTabs button[aria-pressed=true],.zaActions button:last-child,.zaGPS button,.zaCopy button{background:var(--teal);color:var(--plate)}
+@container (max-width:700px){
+ .zaZoom{display:flex;top:5px;right:50%;transform:translateX(50%)}
+ .zaZoom button{height:32px}
+ .zaKey button{margin-left:auto}
+}
+
+/* Four panorama rows per locally served illustration sheet. */
+:is([data-art="kzn-north"],[data-art="kzn-umhlanga"],[data-art="kzn-ushaka"],[data-art="kzn-willard"]) .landscape {background-image:url("beaches-durban.webp")}
+:is([data-art="kzn-margate"],[data-art="kzn-ramsgate"],[data-art="za-sodwana"],[data-art="za-vidal"]) .landscape {background-image:url("beaches-kzn.webp")}
+:is([data-art="za-dolphin"],[data-art="za-kings"],[data-art="za-nahoon"],[data-art="za-coffee"]) .landscape {background-image:url("beaches-eastern.webp")}
+:is([data-art="gr-central"],[data-art="gr-robberg"],[data-art="gr-victoria"],[data-art="gr-santos"]) .landscape {background-image:url("beaches-garden.webp")}
+:is([data-art="clifton-fourth-beach"],[data-art="boulders-beach"],[data-art="llandudno"],[data-art="strand-lifesaving-club"]) .landscape {background-image:url("beaches-cape.webp")}
+:is([data-art="za-nolloth"],[data-art="za-mcdougall"],[data-art="za-paternoster"],[data-art="za-yzerfontein"]) .landscape {background-image:url("beaches-atlantic.webp")}
+:is([data-art="za-struis"],[data-art="za-bettys"],[data-art="za-onrus"],[data-art="za-pearly"]) .landscape {background-image:url("beaches-south.webp")}
+:is([data-art="kzn-uvongo"],[data-art="kzn-scottburgh"],[data-art="kzn-toti"],[data-art="za-lucia"]) .landscape {background-image:url("beaches-southcoast.webp")}
+:is([data-art="tableview"],[data-art="melkbosstrand"],[data-art="gordons-bay-bikini-beach"],[data-art="za-osm-w229797080"]) .landscape {background-image:url("beaches-peninsula.webp")}
+:is([data-art="gr-hartenbos"],[data-art="gr-diaz"],[data-art="gr-knysna"],[data-art="gr-lookout"]) .landscape {background-image:url("beaches-route.webp")}
+:is([data-art="za-francis"],[data-art="za-arthur"],[data-art="za-kent"],[data-art="za-stjohns"]) .landscape {background-image:url("beaches-sunshine.webp")}
+:is([data-art="kzn-umdloti"],[data-art="kzn-salt-rock"],[data-art="kzn-thompson"],[data-art="kzn-pennington"]) .landscape {background-image:url("beaches-dolphin.webp")}
+:is([data-art="silwerstroomstrand"],[data-art="strandfontein-beach"],[data-art="za-kleinmond"],[data-art="za-hondeklip"]) .landscape {background-image:url("beaches-westcape.webp")}
+:is([data-art="gr-witsand"],[data-art="gr-stilbaai"],[data-art="za-geo-999286"],[data-art="gr-herolds"]) .landscape {background-image:url("beaches-hessequa.webp")}
+:is([data-art="kzn-umtentweni"],[data-art="kzn-st-michaels"],[data-art="kzn-trafalgar"],[data-art="kzn-edward"]) .landscape {background-image:url("beaches-pondoland.webp")}
+:is([data-art="gr-valley"],[data-art="za-humewood"],[data-art="za-gonubie"],[data-art="za-osm-n589028388"]) .landscape {background-image:url("beaches-africa.webp")}
+:is([data-art="za-osm-n9073668920"],[data-art="za-geo-1020698"],[data-art="za-kleinzee"],[data-art="za-osm-w113727849"]) .landscape {background-image:url("beaches-coastal.webp")}
+:is([data-art="kzn-north"],[data-art="kzn-margate"],[data-art="za-dolphin"],[data-art="gr-central"],[data-art="clifton-fourth-beach"],[data-art="za-nolloth"],[data-art="za-struis"],[data-art="kzn-uvongo"],[data-art="tableview"],[data-art="gr-hartenbos"],[data-art="za-francis"],[data-art="kzn-umdloti"],[data-art="silwerstroomstrand"],[data-art="gr-witsand"],[data-art="kzn-umtentweni"],[data-art="gr-valley"],[data-art="za-osm-n9073668920"]) .landscape {background-position:0 0}
+:is([data-art="kzn-umhlanga"],[data-art="kzn-ramsgate"],[data-art="za-kings"],[data-art="gr-robberg"],[data-art="boulders-beach"],[data-art="za-mcdougall"],[data-art="za-bettys"],[data-art="kzn-scottburgh"],[data-art="melkbosstrand"],[data-art="gr-diaz"],[data-art="za-arthur"],[data-art="kzn-salt-rock"],[data-art="strandfontein-beach"],[data-art="gr-stilbaai"],[data-art="kzn-st-michaels"],[data-art="za-humewood"],[data-art="za-geo-1020698"]) .landscape {background-position:0 33.3333%}
+:is([data-art="kzn-ushaka"],[data-art="za-sodwana"],[data-art="za-nahoon"],[data-art="gr-victoria"],[data-art="llandudno"],[data-art="za-paternoster"],[data-art="za-onrus"],[data-art="kzn-toti"],[data-art="gordons-bay-bikini-beach"],[data-art="gr-knysna"],[data-art="za-kent"],[data-art="kzn-thompson"],[data-art="za-kleinmond"],[data-art="za-geo-999286"],[data-art="kzn-trafalgar"],[data-art="za-gonubie"],[data-art="za-kleinzee"]) .landscape {background-position:0 66.6667%}
+:is([data-art="kzn-willard"],[data-art="za-vidal"],[data-art="za-coffee"],[data-art="gr-santos"],[data-art="strand-lifesaving-club"],[data-art="za-yzerfontein"],[data-art="za-pearly"],[data-art="za-lucia"],[data-art="za-osm-w229797080"],[data-art="gr-lookout"],[data-art="za-stjohns"],[data-art="kzn-pennington"],[data-art="za-hondeklip"],[data-art="gr-herolds"],[data-art="kzn-edward"],[data-art="za-osm-n589028388"],[data-art="za-osm-w113727849"]) .landscape {background-position:0 100%}
+
+.zaVisit{margin:12px 0;padding:16px;border:1px solid var(--edge);border-radius:16px;background:var(--plate)}
+.zaVisit>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0;font-weight:600}
+.zaVisit>div>div{padding:11px;background:var(--mild);border-radius:10px;overflow-wrap:anywhere}
+.zaVisit>div small{margin-bottom:4px}
+.zaFilter{border-radius:10px;border:1px solid var(--edge);width:172px;font-size:13px;padding:10px}
+.zaAtlas .zaThumbnail{position:relative;overflow:hidden;width:150px;height:76px;background:#173f53;padding:0;border-radius:10px;flex:none}
+.zaThumbnail .landscape{width:228px;left:auto;right:0}
+.zaInspect .zaName{flex:1 1 155px}
+.zaInspect .zaName strong{font-size:17px;overflow-wrap:anywhere}
+.zaFacts{display:flex;flex-wrap:wrap;gap:6px}
+.zaFacts:empty{display:none}
+.zaFacts span{font-size:12px;font-weight:600;color:var(--teal);background:var(--mild);border-radius:6px;padding:5px 9px}
+.zaActions{gap:4px}
+.zaActions button{padding:9px 10px}
+@container (max-width:810px){
+ .zaTop .zaFind{width:auto;flex:1 1 42%;order:3}
+ .zaFilter{order:4;flex:1 1 34%;font-size:12px}
+ .zaTop>div:first-child{flex:1 1 55%}
+ .zaInspect .zaThumbnail{width:90px;height:65px}
+ .zaThumbnail .landscape{width:195px}
+ .zaReadings{gap:12px}
+}
+@container (max-width:570px){
+ .zaVisit>div{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;font-size:13px}
+ .zaVisit>div>div{padding:8px}
+ .zaVisit{padding:10px}
+ .zaTop .zaFind{flex:1 1 46%}
+ .zaFilter{flex:1 1 35%;width:100px;padding:11px 4px}
+ .zaHits:not(:empty){width:165%}
+ .zaInspect .zaName{flex:1 1 127px}
+ .zaInspect .zaName strong{font-size:16px}
+ .zaReadings{justify-content:space-around}
+ .zaActions button{padding:9px 4px}
+}
+
+.zaGallery{display:grid;grid-auto-rows:max-content;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:12px;max-height:360px;overflow:auto;overscroll-behavior:contain;padding:3px}
+.zaAtlas .zaGallery button{white-space:normal;display:block;text-align:center;padding:0 0 9px;overflow:hidden;border-radius:11px;min-height:96px}
+.zaGallery span{display:block;position:relative;aspect-ratio:3/1;width:100%;overflow:hidden;margin-bottom:9px}

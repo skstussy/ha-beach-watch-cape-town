@@ -1,0 +1,972 @@
+{
+  "za-osm-n10736651824": {
+    "name": "Eersterivierstrand",
+    "lon": 24.21536,
+    "lat": -34.07128,
+    "district": "Eastern Cape",
+    "region": "Eastern Cape",
+    "coast": "Eastern Cape",
+    "wc": [],
+    "source": "https://www.openstreetmap.org/node/10736651824"
+  },
+  "za-osm-n12513757917": {
+    "name": "Nine Mile Beach",
+    "lon": 32.71309,
+    "lat": -27.43149,
+    "district": "KZN · Far North",
+    "region": "KZN · Far North",
+    "coast": "KZN · Far North",
+    "wc": [],
+    "source": "https://www.openstreetmap.org/node/12513757917"
+  },
+  "za-osm-n12513757918": {
+    "name": "Lala Nek Beach",
+    "lon": 32.79389,
+    "lat": -27.22205,
+    "district": "KZN · Far North",
+    "region": "KZN · Far North",
+    "coast": "KZN · Far North",
+    "wc": [],
+    "source": "https://www.openstreetmap.org/node/12513757918"
+  },
+  "za-osm-n12987636646": {
+    "name": "Baggies Beach",
+    "lon": 30.87179,
+    "lat": -30.07967,
+    "district": "eThekwini",
+    "region": "KwaZulu-Natal",
+    "coast": "KwaZulu-Natal",
+    "wc": [],
+    "source": "https://www.openstreetmap.org/node/12987636646"
+  },
+  "za-osm-n12987636647": {
+    "name": "Doonside Beach",
+    "lon": 30.8737,
+    "lat": -30.07565,
+    "district": "eThekwini",
+    "region": "KwaZulu-Natal",
+    "coast": "KwaZulu-Natal",
+    "wc": [],
+    "source": "https://www.openstreetmap.org/node/12987636647"
+  },
+  "za-osm-n3497177661": {
+    "name": "Estuary Beach",
+    "lon": 32.42693,
+    "lat": -28.38103,
+    "district": "KZN · Far North",
+    "region": "KZN · Far North",
+    "coast": "KZN · Far North",
+    "wc": [],
+    "source": "https://www.openstreetmap.org/node/3497177661"
+  },
+  "za-osm-n3497177669": {
+    "name": "Ndlovu Beach",
+    "lon": 32.43104,
+    "lat": -28.37029,
+    "district": "KZN · Far North",
+    "region": "KZN · Far North",
+    "coast": "KZN · Far North",
+    "wc": [],
+    "source": "https://www.openstreetmap.org/node/3497177669"
+  },
+  "za-osm-n3497177675": {
+    "name": "Jabula Beach",
+    "lon": 32.43267,
+    "lat": -28.36644,
+    "district": "KZN · Far North",
+    "region": "KZN · Far North",
+    "coast": "KZN · Far North",
+    "wc": [],
+    "source": "https://www.openstreetmap.org/node/3497177675"
+  },
+  "za-osm-n3656906378": {
+    "name": "Mission Rocks Beach",
+    "lon": 32.48623,
+    "lat": -28.27823,
+    "district": "KZN · Far North",
+    "region": "KZN · Far North",
+    "coast": "KZN · Far North",
+    "wc": [],
+    "source": "https://www.openstreetmap.org/node/3656906378"
+  },
+  "za-osm-n4043765967": {
+    "name": "Shaka’s Rock Beach",
+    "lon": 31.23192,
+    "lat": -29.51426,
+    "district": "KwaZulu-Natal",
+    "region": "KwaZulu-Natal",
+    "coast": "KwaZulu-Natal",
+    "wc": [],
+    "source": "https://www.openstreetmap.org/node/4043765967"
+  },
+  "za-osm-n4043765972": {
+    "name": "Sheffield Beach",
+    "lon": 31.2504,
+    "lat": -29.49145,
+    "district": "KwaZulu-Natal",
+    "region": "KwaZulu-Natal",
+    "coast": "KwaZulu-Natal",
+    "wc": [],
+    "source": "https://www.openstreetmap.org/node/4043765972"
+  },
+  "za-osm-n5053661139": {
+    "name": "Mdumbi Beach",
+    "lon": 29.21583,
+    "lat": -31.93403,
+    "district": "Eastern Cape",
+    "region": "Eastern Cape",
+    "coast": "Eastern Cape",
+    "wc": [],
+    "source": "https://www.openstreetmap.org/node/5053661139"
+  },
+  "za-osm-n589028388": {
+    "name": "Leentjies Klip",
+    "lon": 22.56553,
+    "lat": -33.99654,
+    "district": "Garden Route",
+    "region": "Garden Route",
+    "coast": "Garden Route",
+    "wc": [],
+    "source": "https://www.openstreetmap.org/node/589028388"
+  },
+  "za-osm-n5941029911": {
+    "name": "East Beach · Port Alfred",
+    "lon": 26.90125,
+    "lat": -33.60123,
+    "district": "Eastern Cape",
+    "region": "Eastern Cape",
+    "coast": "Eastern Cape",
+    "wc": [],
+    "source": "https://www.openstreetmap.org/node/5941029911"
+  },
+  "za-osm-n9073668920": {
+    "name": "Lucien Beach",
+    "lon": 30.37944,
+    "lat": -30.85601,
+    "district": "KwaZulu-Natal",
+    "region": "KwaZulu-Natal",
+    "coast": "KwaZulu-Natal",
+    "wc": [],
+    "source": "https://www.openstreetmap.org/node/9073668920"
+  },
+  "za-osm-w1001328364": {
+    "name": "Yellow Sands Beach",
+    "lon": 28.07603,
+    "lat": -32.90604,
+    "district": "Eastern Cape",
+    "region": "Eastern Cape",
+    "coast": "Eastern Cape",
+    "wc": [],
+    "source": "https://www.openstreetmap.org/way/1001328364"
+  },
+  "za-osm-w105257233": {
+    "name": "Third Beach · Port St Johns",
+    "lon": 29.50716,
+    "lat": -31.65563,
+    "district": "Eastern Cape",
+    "region": "Eastern Cape",
+    "coast": "Eastern Cape",
+    "wc": [],
+    "source": "https://www.openstreetmap.org/way/105257233"
+  },
+  "za-osm-w105309908": {
+    "name": "Long Beach",
+    "lon": 29.56262,
+    "lat": -31.61896,
+    "district": "Eastern Cape",
+    "region": "Eastern Cape",
+    "coast": "Eastern Cape",
+    "wc": [],
+    "source": "https://www.openstreetmap.org/way/105309908"
+  },
+  "za-osm-w1060941267": {
+    "name": "Bead Beach",
+    "lon": 28.30619,
+    "lat": -32.72712,
+    "district": "Eastern Cape",
+    "region": "Eastern Cape",
+    "coast": "Eastern Cape",
+    "wc": [],
+    "source": "https://www.openstreetmap.org/way/1060941267"
+  },
+  "za-osm-w1060952297": {
+    "name": "Bosbokstrand",
+    "lon": 28.16466,
+    "lat": -32.79146,
+    "district": "Eastern Cape",
+    "region": "Eastern Cape",
+    "coast": "Eastern Cape",
+    "wc": [],
+    "source": "https://www.openstreetmap.org/way/1060952297"
+  },
+  "za-osm-w1067810038": {
+    "name": "Poortjies Beach (Lagoon)",
+    "lon": 23.38185,
+    "lat": -34.04554,
+    "district": "Garden Route",
+    "region": "Garden Route",
+    "coast": "Garden Route",
+    "wc": [],
+    "source": "https://www.openstreetmap.org/way/1067810038"
+  },
+  "za-osm-w113727849": {
+    "name": "Spoegriviermond Beach",
+    "lon": 17.35797,
+    "lat": -30.46999,
+    "district": "Northern Cape",
+    "region": "Northern Cape",
+    "coast": "Northern Cape",
+    "wc": [],
+    "source": "https://www.openstreetmap.org/way/113727849"
+  },
+  "za-osm-w1221855389": {
+    "name": "Shelley Bay Beach",
+    "lon": 26.66708,
+    "lat": -33.69517,
+    "district": "Eastern Cape",
+    "region": "Eastern Cape",
+    "coast": "Eastern Cape",
+    "wc": [],
+    "source": "https://www.openstreetmap.org/way/1221855389"
+  },
+  "za-osm-w1234253882": {
+    "name": "Sunset Beach",
+    "lon": 18.48887,
+    "lat": -33.85681,
+    "district": "Cape Town",
+    "region": "Cape Town",
+    "coast": "Cape Town",
+    "wc": [],
+    "source": "https://www.openstreetmap.org/way/1234253882"
+  },
+  "za-osm-w1235493707": {
+    "name": "Britannia Beach",
+    "lon": 17.93425,
+    "lat": -32.71949,
+    "district": "West Coast",
+    "region": "West Coast",
+    "coast": "West Coast",
+    "wc": [],
+    "source": "https://www.openstreetmap.org/way/1235493707"
+  },
+  "za-osm-w1322587550": {
+    "name": "Derdesteen Beach",
+    "lon": 18.44474,
+    "lat": -33.76788,
+    "district": "Cape Town",
+    "region": "Cape Town",
+    "coast": "Cape Town",
+    "wc": [],
+    "source": "https://www.openstreetmap.org/way/1322587550"
+  },
+  "za-osm-w1326466336": {
+    "name": "Banana Beach",
+    "lon": 30.51772,
+    "lat": -30.65944,
+    "district": "KwaZulu-Natal",
+    "region": "KwaZulu-Natal",
+    "coast": "KwaZulu-Natal",
+    "wc": [],
+    "source": "https://www.openstreetmap.org/way/1326466336"
+  },
+  "za-osm-w1460682985": {
+    "name": "VanRiebeekstrand Beach",
+    "lon": 18.43384,
+    "lat": -33.68516,
+    "district": "Cape Town",
+    "region": "Cape Town",
+    "coast": "Cape Town",
+    "wc": [],
+    "source": "https://www.openstreetmap.org/way/1460682985"
+  },
+  "za-osm-w1460684416": {
+    "name": "Haakgat Beach",
+    "lon": 18.44172,
+    "lat": -33.75111,
+    "district": "Cape Town",
+    "region": "Cape Town",
+    "coast": "Cape Town",
+    "wc": [],
+    "source": "https://www.openstreetmap.org/way/1460684416"
+  },
+  "za-osm-w1481417103": {
+    "name": "Maclear Beach",
+    "lon": 18.47232,
+    "lat": -34.35426,
+    "district": "Cape Town",
+    "region": "Cape Town",
+    "coast": "Cape Town",
+    "wc": [],
+    "source": "https://www.openstreetmap.org/way/1481417103"
+  },
+  "za-osm-w1501294044": {
+    "name": "Skuitbaai Beach",
+    "lon": 24.23466,
+    "lat": -34.07787,
+    "district": "Eastern Cape",
+    "region": "Eastern Cape",
+    "coast": "Eastern Cape",
+    "wc": [],
+    "source": "https://www.openstreetmap.org/way/1501294044"
+  },
+  "za-osm-w1530058722": {
+    "name": "Mossel River Beach",
+    "lon": 19.27274,
+    "lat": -34.40834,
+    "district": "Overberg",
+    "region": "Overberg",
+    "coast": "Overberg",
+    "wc": [],
+    "source": "https://www.openstreetmap.org/way/1530058722"
+  },
+  "za-osm-w1573333274": {
+    "name": "Eerstesteen Beach",
+    "lon": 18.4525,
+    "lat": -33.78615,
+    "district": "Cape Town",
+    "region": "Cape Town",
+    "coast": "Cape Town",
+    "wc": [],
+    "source": "https://www.openstreetmap.org/way/1573333274"
+  },
+  "za-osm-w1573333277": {
+    "name": "Holbaai Beach",
+    "lon": 18.44109,
+    "lat": -33.74656,
+    "district": "Cape Town",
+    "region": "Cape Town",
+    "coast": "Cape Town",
+    "wc": [],
+    "source": "https://www.openstreetmap.org/way/1573333277"
+  },
+  "za-osm-w175663469": {
+    "name": "Witsands",
+    "lon": 18.34815,
+    "lat": -34.17683,
+    "district": "Cape Town",
+    "region": "Cape Town",
+    "coast": "Cape Town",
+    "wc": [],
+    "source": "https://www.openstreetmap.org/way/175663469"
+  },
+  "za-osm-w175827090": {
+    "name": "Shelly Beach",
+    "lon": 18.42869,
+    "lat": -34.1722,
+    "district": "Cape Town",
+    "region": "Cape Town",
+    "coast": "Cape Town",
+    "wc": [],
+    "source": "https://www.openstreetmap.org/way/175827090"
+  },
+  "za-osm-w204939281": {
+    "name": "Mpame Beach",
+    "lon": 29.06404,
+    "lat": -32.09662,
+    "district": "Eastern Cape",
+    "region": "Eastern Cape",
+    "coast": "Eastern Cape",
+    "wc": [],
+    "source": "https://www.openstreetmap.org/way/204939281"
+  },
+  "za-osm-w207529568": {
+    "name": "Rennies Beach",
+    "lon": 30.19028,
+    "lat": -31.08632,
+    "district": "Eastern Cape",
+    "region": "Eastern Cape",
+    "coast": "Eastern Cape",
+    "wc": [],
+    "source": "https://www.openstreetmap.org/way/207529568"
+  },
+  "za-osm-w207529572": {
+    "name": "Ivy Beach",
+    "lon": 30.23817,
+    "lat": -31.03179,
+    "district": "KwaZulu-Natal",
+    "region": "KwaZulu-Natal",
+    "coast": "KwaZulu-Natal",
+    "wc": [],
+    "source": "https://www.openstreetmap.org/way/207529572"
+  },
+  "za-osm-w207530805": {
+    "name": "Kidds Beach",
+    "lon": 30.24613,
+    "lat": -31.02239,
+    "district": "KwaZulu-Natal",
+    "region": "KwaZulu-Natal",
+    "coast": "KwaZulu-Natal",
+    "wc": [],
+    "source": "https://www.openstreetmap.org/way/207530805"
+  },
+  "za-osm-w222397483": {
+    "name": "Pollock Beach",
+    "lon": 25.67338,
+    "lat": -33.98673,
+    "district": "Eastern Cape",
+    "region": "Eastern Cape",
+    "coast": "Eastern Cape",
+    "wc": [],
+    "source": "https://www.openstreetmap.org/way/222397483"
+  },
+  "za-osm-w229797080": {
+    "name": "Hout Bay Beach",
+    "lon": 18.35432,
+    "lat": -34.04593,
+    "district": "Cape Town",
+    "region": "Cape Town",
+    "coast": "Cape Town",
+    "wc": [],
+    "source": "https://www.openstreetmap.org/way/229797080"
+  },
+  "za-osm-w253509542": {
+    "name": "Dappat Se Gat Beach",
+    "lon": 18.84044,
+    "lat": -34.22621,
+    "district": "Cape Town",
+    "region": "Cape Town",
+    "coast": "Cape Town",
+    "wc": [],
+    "source": "https://www.openstreetmap.org/way/253509542"
+  },
+  "za-osm-w315291173": {
+    "name": "Gordon's Bay Main Beach",
+    "lon": 18.86718,
+    "lat": -34.15699,
+    "district": "Cape Town",
+    "region": "Cape Town",
+    "coast": "Cape Town",
+    "wc": [],
+    "source": "https://www.openstreetmap.org/way/315291173"
+  },
+  "za-osm-w390001827": {
+    "name": "Romansbaai Beach",
+    "lon": 19.32932,
+    "lat": -34.60722,
+    "district": "Overberg",
+    "region": "Overberg",
+    "coast": "Overberg",
+    "wc": [],
+    "source": "https://www.openstreetmap.org/way/390001827"
+  },
+  "za-osm-w56126047": {
+    "name": "Hamburg Beach",
+    "lon": 27.48466,
+    "lat": -33.2861,
+    "district": "Eastern Cape",
+    "region": "Eastern Cape",
+    "coast": "Eastern Cape",
+    "wc": [],
+    "source": "https://www.openstreetmap.org/way/56126047"
+  },
+  "za-osm-w677059936": {
+    "name": "Kabeljous Beach",
+    "lon": 24.93919,
+    "lat": -34.00383,
+    "district": "Eastern Cape",
+    "region": "Eastern Cape",
+    "coast": "Eastern Cape",
+    "wc": [],
+    "source": "https://www.openstreetmap.org/way/677059936"
+  },
+  "za-osm-w754916286": {
+    "name": "Dias Beach",
+    "lon": 18.48195,
+    "lat": -34.35466,
+    "district": "Cape Town",
+    "region": "Cape Town",
+    "coast": "Cape Town",
+    "wc": [],
+    "source": "https://www.openstreetmap.org/way/754916286"
+  },
+  "za-osm-w776542852": {
+    "name": "Middle Beach",
+    "lon": 18.3634,
+    "lat": -34.18509,
+    "district": "Cape Town",
+    "region": "Cape Town",
+    "coast": "Cape Town",
+    "wc": [],
+    "source": "https://www.openstreetmap.org/way/776542852"
+  },
+  "za-osm-w783009707": {
+    "name": "Skulpstrand",
+    "lon": 23.36684,
+    "lat": -34.10302,
+    "district": "Garden Route",
+    "region": "Garden Route",
+    "coast": "Garden Route",
+    "wc": [],
+    "source": "https://www.openstreetmap.org/way/783009707"
+  },
+  "za-osm-w88819991": {
+    "name": "Silversands",
+    "lon": 18.86626,
+    "lat": -34.37059,
+    "district": "Overberg",
+    "region": "Overberg",
+    "coast": "Overberg",
+    "wc": [],
+    "source": "https://www.openstreetmap.org/way/88819991"
+  },
+  "za-osm-w95121953": {
+    "name": "Klipgat se Plaat",
+    "lon": 19.37813,
+    "lat": -34.54548,
+    "district": "Overberg",
+    "region": "Overberg",
+    "coast": "Overberg",
+    "wc": [],
+    "source": "https://www.openstreetmap.org/way/95121953"
+  },
+  "za-geo-939350": {
+    "name": "Winterstrand",
+    "lon": 25.68278,
+    "lat": -33.99547,
+    "district": "Eastern Cape",
+    "region": "Eastern Cape",
+    "coast": "Eastern Cape",
+    "wc": [],
+    "source": "https://www.geonames.org/939350/"
+  },
+  "za-geo-940400": {
+    "name": "West Beach · Port Alfred",
+    "lon": 26.89764,
+    "lat": -33.6061,
+    "district": "Eastern Cape",
+    "region": "Eastern Cape",
+    "coast": "Eastern Cape",
+    "wc": [],
+    "source": "https://www.geonames.org/940400/"
+  },
+  "za-geo-947128": {
+    "name": "Two Mile Beach",
+    "lon": 32.11528,
+    "lat": -28.78765,
+    "district": "KZN · Far North",
+    "region": "KZN · Far North",
+    "coast": "KZN · Far North",
+    "wc": [],
+    "source": "https://www.geonames.org/947128/"
+  },
+  "za-geo-947673": {
+    "name": "Tugela Beach",
+    "lon": 31.50153,
+    "lat": -29.2238,
+    "district": "KZN · Far North",
+    "region": "KZN · Far North",
+    "coast": "KZN · Far North",
+    "wc": [],
+    "source": "https://www.geonames.org/947673/"
+  },
+  "za-geo-948466": {
+    "name": "Tongaat Beach",
+    "lon": 31.1812,
+    "lat": -29.57963,
+    "district": "eThekwini",
+    "region": "KwaZulu-Natal",
+    "coast": "KwaZulu-Natal",
+    "wc": [],
+    "source": "https://www.geonames.org/948466/"
+  },
+  "za-geo-950810": {
+    "name": "Swartvleistrand",
+    "lon": 22.77487,
+    "lat": -34.02744,
+    "district": "Garden Route",
+    "region": "Garden Route",
+    "coast": "Garden Route",
+    "wc": [],
+    "source": "https://www.geonames.org/950810/"
+  },
+  "za-geo-952134": {
+    "name": "Stilwaterstrand",
+    "lon": 26.5704,
+    "lat": -33.74069,
+    "district": "Eastern Cape",
+    "region": "Eastern Cape",
+    "coast": "Eastern Cape",
+    "wc": [],
+    "source": "https://www.geonames.org/952134/"
+  },
+  "za-geo-952733": {
+    "name": "Stanger Beach",
+    "lon": 31.35351,
+    "lat": -29.37083,
+    "district": "KwaZulu-Natal",
+    "region": "KwaZulu-Natal",
+    "coast": "KwaZulu-Natal",
+    "wc": [],
+    "source": "https://www.geonames.org/952733/"
+  },
+  "za-geo-954235": {
+    "name": "Soetwaterstrand",
+    "lon": 32.1095,
+    "lat": -28.79144,
+    "district": "KZN · Far North",
+    "region": "KZN · Far North",
+    "coast": "KZN · Far North",
+    "wc": [],
+    "source": "https://www.geonames.org/954235/"
+  },
+  "za-geo-956099": {
+    "name": "Shelly Beach · Stilbaai",
+    "lon": 21.42041,
+    "lat": -34.39187,
+    "district": "Garden Route",
+    "region": "Garden Route",
+    "coast": "Garden Route",
+    "wc": [],
+    "source": "https://www.geonames.org/956099/"
+  },
+  "za-geo-956100": {
+    "name": "Shelly Beach · East London",
+    "lon": 27.88224,
+    "lat": -33.04826,
+    "district": "Eastern Cape",
+    "region": "Eastern Cape",
+    "coast": "Eastern Cape",
+    "wc": [],
+    "source": "https://www.geonames.org/956100/"
+  },
+  "za-geo-958964": {
+    "name": "Rufane’s Beach",
+    "lon": 26.93938,
+    "lat": -33.58066,
+    "district": "Eastern Cape",
+    "region": "Eastern Cape",
+    "coast": "Eastern Cape",
+    "wc": [],
+    "source": "https://www.geonames.org/958964/"
+  },
+  "za-geo-962917": {
+    "name": "Reebokstrand",
+    "lon": 22.17302,
+    "lat": -34.07839,
+    "district": "Garden Route",
+    "region": "Garden Route",
+    "coast": "Garden Route",
+    "wc": [],
+    "source": "https://www.geonames.org/962917/"
+  },
+  "za-geo-966294": {
+    "name": "Pansy Beach",
+    "lon": 22.11127,
+    "lat": -34.16218,
+    "district": "Garden Route",
+    "region": "Garden Route",
+    "coast": "Garden Route",
+    "wc": [],
+    "source": "https://www.geonames.org/966294/"
+  },
+  "za-geo-966562": {
+    "name": "Palm Beach",
+    "lon": 30.28197,
+    "lat": -30.97675,
+    "district": "KwaZulu-Natal",
+    "region": "KwaZulu-Natal",
+    "coast": "KwaZulu-Natal",
+    "wc": [],
+    "source": "https://www.geonames.org/966562/"
+  },
+  "za-geo-971286": {
+    "name": "Newsel Beach",
+    "lon": 31.11781,
+    "lat": -29.67243,
+    "district": "eThekwini",
+    "region": "KwaZulu-Natal",
+    "coast": "KwaZulu-Natal",
+    "wc": [],
+    "source": "https://www.geonames.org/971286/"
+  },
+  "za-geo-972364": {
+    "name": "Mzamba Beach",
+    "lon": 30.17511,
+    "lat": -31.10615,
+    "district": "Eastern Cape",
+    "region": "Eastern Cape",
+    "coast": "Eastern Cape",
+    "wc": [],
+    "source": "https://www.geonames.org/972364/"
+  },
+  "za-geo-975691": {
+    "name": "Mission Beach",
+    "lon": 31.02005,
+    "lat": -29.92398,
+    "district": "eThekwini",
+    "region": "KwaZulu-Natal",
+    "coast": "KwaZulu-Natal",
+    "wc": [],
+    "source": "https://www.geonames.org/975691/"
+  },
+  "za-geo-977588": {
+    "name": "Mbonambi Beach",
+    "lon": 32.22603,
+    "lat": -28.68485,
+    "district": "KZN · Far North",
+    "region": "KZN · Far North",
+    "coast": "KZN · Far North",
+    "wc": [],
+    "source": "https://www.geonames.org/977588/"
+  },
+  "za-geo-979561": {
+    "name": "Manaba Beach",
+    "lon": 30.38393,
+    "lat": -30.85434,
+    "district": "KwaZulu-Natal",
+    "region": "KwaZulu-Natal",
+    "coast": "KwaZulu-Natal",
+    "wc": [],
+    "source": "https://www.geonames.org/979561/"
+  },
+  "za-geo-990588": {
+    "name": "Klein-Brakrivierstrand",
+    "lon": 22.15185,
+    "lat": -34.08922,
+    "district": "Garden Route",
+    "region": "Garden Route",
+    "coast": "Garden Route",
+    "wc": [],
+    "source": "https://www.geonames.org/990588/"
+  },
+  "za-geo-992248": {
+    "name": "Kanonstrand",
+    "lon": 21.90565,
+    "lat": -34.33369,
+    "district": "Garden Route",
+    "region": "Garden Route",
+    "coast": "Garden Route",
+    "wc": [],
+    "source": "https://www.geonames.org/992248/"
+  },
+  "za-geo-994491": {
+    "name": "Isipingo Beach",
+    "lon": 30.94444,
+    "lat": -30.00237,
+    "district": "eThekwini",
+    "region": "KwaZulu-Natal",
+    "coast": "KwaZulu-Natal",
+    "wc": [],
+    "source": "https://www.geonames.org/994491/"
+  },
+  "za-geo-996926": {
+    "name": "Hengelaarskroonstrand",
+    "lon": 24.21039,
+    "lat": -34.06992,
+    "district": "Eastern Cape",
+    "region": "Eastern Cape",
+    "coast": "Eastern Cape",
+    "wc": [],
+    "source": "https://www.geonames.org/996926/"
+  },
+  "za-geo-999286": {
+    "name": "Grootjongensfonteinstrand",
+    "lon": 21.33356,
+    "lat": -34.43398,
+    "district": "Garden Route",
+    "region": "Garden Route",
+    "coast": "Garden Route",
+    "wc": [],
+    "source": "https://www.geonames.org/999286/"
+  },
+  "za-geo-1001518": {
+    "name": "Glentana Beach",
+    "lon": 22.30188,
+    "lat": -34.05118,
+    "district": "Garden Route",
+    "region": "Garden Route",
+    "coast": "Garden Route",
+    "wc": [],
+    "source": "https://www.geonames.org/1001518/"
+  },
+  "za-geo-1004217": {
+    "name": "Five Mile Beach",
+    "lon": 32.13286,
+    "lat": -28.77229,
+    "district": "KZN · Far North",
+    "region": "KZN · Far North",
+    "coast": "KZN · Far North",
+    "wc": [],
+    "source": "https://www.geonames.org/1004217/"
+  },
+  "za-geo-1004244": {
+    "name": "First Beach · Port St Johns",
+    "lon": 29.54934,
+    "lat": -31.62893,
+    "district": "Eastern Cape",
+    "region": "Eastern Cape",
+    "coast": "Eastern Cape",
+    "wc": [],
+    "source": "https://www.geonames.org/1004244/"
+  },
+  "za-geo-1006995": {
+    "name": "Eastern Beach · East London",
+    "lon": 27.92657,
+    "lat": -33.00789,
+    "district": "Eastern Cape",
+    "region": "Eastern Cape",
+    "coast": "Eastern Cape",
+    "wc": [],
+    "source": "https://www.geonames.org/1006995/"
+  },
+  "za-geo-1012646": {
+    "name": "Country Club Beach",
+    "lon": 31.03714,
+    "lat": -29.82929,
+    "district": "eThekwini",
+    "region": "KwaZulu-Natal",
+    "coast": "KwaZulu-Natal",
+    "wc": [],
+    "source": "https://www.geonames.org/1012646/"
+  },
+  "za-geo-1015658": {
+    "name": "Brighton Beach",
+    "lon": 31.0127,
+    "lat": -29.93386,
+    "district": "eThekwini",
+    "region": "KwaZulu-Natal",
+    "coast": "KwaZulu-Natal",
+    "wc": [],
+    "source": "https://www.geonames.org/1015658/"
+  },
+  "za-geo-1016705": {
+    "name": "Bothastrand",
+    "lon": 22.26178,
+    "lat": -34.05387,
+    "district": "Garden Route",
+    "region": "Garden Route",
+    "coast": "Garden Route",
+    "wc": [],
+    "source": "https://www.geonames.org/1016705/"
+  },
+  "za-geo-1017816": {
+    "name": "Boknesstrand",
+    "lon": 26.58579,
+    "lat": -33.72832,
+    "district": "Eastern Cape",
+    "region": "Eastern Cape",
+    "coast": "Eastern Cape",
+    "wc": [],
+    "source": "https://www.geonames.org/1017816/"
+  },
+  "za-geo-1018617": {
+    "name": "Blombosstrand",
+    "lon": 21.2063,
+    "lat": -34.40635,
+    "district": "Garden Route",
+    "region": "Garden Route",
+    "coast": "Garden Route",
+    "wc": [],
+    "source": "https://www.geonames.org/1018617/"
+  },
+  "za-geo-1020698": {
+    "name": "Bazley Beach",
+    "lon": 30.66952,
+    "lat": -30.43316,
+    "district": "KwaZulu-Natal",
+    "region": "KwaZulu-Natal",
+    "coast": "KwaZulu-Natal",
+    "wc": [],
+    "source": "https://www.geonames.org/1020698/"
+  },
+  "za-geo-1020843": {
+    "name": "Battery Beach",
+    "lon": 31.03669,
+    "lat": -29.83878,
+    "district": "eThekwini",
+    "region": "KwaZulu-Natal",
+    "coast": "KwaZulu-Natal",
+    "wc": [],
+    "source": "https://www.geonames.org/1020843/"
+  },
+  "za-geo-1023677": {
+    "name": "Addington Beach",
+    "lon": 31.04374,
+    "lat": -29.86184,
+    "district": "eThekwini",
+    "region": "KwaZulu-Natal",
+    "coast": "KwaZulu-Natal",
+    "wc": [],
+    "source": "https://www.geonames.org/1023677/"
+  },
+  "za-geo-3359463": {
+    "name": "West Beach · Muizenberg",
+    "lon": 18.47491,
+    "lat": -34.10677,
+    "district": "Cape Town",
+    "region": "Cape Town",
+    "coast": "Cape Town",
+    "wc": [],
+    "source": "https://www.geonames.org/3359463/"
+  },
+  "za-geo-3360876": {
+    "name": "Sunrise Beach",
+    "lon": 18.48958,
+    "lat": -34.10196,
+    "district": "Cape Town",
+    "region": "Cape Town",
+    "coast": "Cape Town",
+    "wc": [],
+    "source": "https://www.geonames.org/3360876/"
+  },
+  "za-geo-3360943": {
+    "name": "Stoney Beach",
+    "lon": 18.46561,
+    "lat": -34.22221,
+    "district": "Cape Town",
+    "region": "Cape Town",
+    "coast": "Cape Town",
+    "wc": [],
+    "source": "https://www.geonames.org/3360943/"
+  },
+  "za-geo-3361607": {
+    "name": "Sixteen Mile Beach",
+    "lon": 18.0568,
+    "lat": -33.18964,
+    "district": "West Coast",
+    "region": "West Coast",
+    "coast": "West Coast",
+    "wc": [],
+    "source": "https://www.geonames.org/3361607/"
+  },
+  "za-geo-3362631": {
+    "name": "Queens Beach",
+    "lon": 18.37823,
+    "lat": -33.92165,
+    "district": "Cape Town",
+    "region": "Cape Town",
+    "coast": "Cape Town",
+    "wc": [],
+    "source": "https://www.geonames.org/3362631/"
+  },
+  "za-geo-3367007": {
+    "name": "Harmoniestrand",
+    "lon": 18.84629,
+    "lat": -34.13957,
+    "district": "Cape Town",
+    "region": "Cape Town",
+    "coast": "Cape Town",
+    "wc": [],
+    "source": "https://www.geonames.org/3367007/"
+  },
+  "za-geo-3368663": {
+    "name": "Die Plaat",
+    "lon": 19.37434,
+    "lat": -34.52524,
+    "district": "Overberg",
+    "region": "Overberg",
+    "coast": "Overberg",
+    "wc": [],
+    "source": "https://www.geonames.org/3368663/"
+  },
+  "za-geo-10235553": {
+    "name": "La Lucia Beach",
+    "lon": 31.07032,
+    "lat": -29.75569,
+    "district": "eThekwini",
+    "region": "KwaZulu-Natal",
+    "coast": "KwaZulu-Natal",
+    "wc": [],
+    "source": "https://www.geonames.org/10235553/"
+  }
+}

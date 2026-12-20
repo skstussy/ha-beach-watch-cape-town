@@ -4,6 +4,7 @@ from datetime import datetime, timedelta
 from math import isfinite
 from uuid import uuid4
 
+from .const import MAX_FAVOURITES
 from .outlook import SPORTS, bounded, hhmm, notices, quiet
 
 METRICS = {
@@ -108,7 +109,7 @@ def update_extra(book, req, d, now, route, valid_choice):
         if (
             not name
             or not isinstance(sites, list)
-            or not 1 <= len(sites) <= 8
+            or not 1 <= len(sites) <= MAX_FAVOURITES
             or any(not isinstance(k, str) or k not in d["selected"] for k in sites)
             or len(set(sites)) != len(sites)
             or any(g["name"].casefold() == name.casefold() and g["id"] != key for g in groups)

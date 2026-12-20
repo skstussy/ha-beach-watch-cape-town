@@ -1,6 +1,6 @@
 # Sources, limitations and privacy
 
-Source review and directory snapshot · 17 December 2026.
+Source review and directory snapshot · 20 December 2026.
 
 ## Refresh budget
 
@@ -19,9 +19,20 @@ The defaults schedule about 84 HTTP requests per day under continuous operation.
 
 Beach Watch adapts the forecasts by selecting grid hours, rounding, converting wind units, and deriving turning points from hourly sea_level_height_msl. It estimates the timing of each local extremum with a three-point quadratic fit or the midpoint of a short level plateau. It uses the central sample for height. No missing values are filled. Sea level includes ocean and atmospheric effects. This is not an official astronomical tide prediction, chart datum or surf observation. Use [South African Navy Hydrographic Office publications](https://www.sanho.co.za/products/nautical_publications.htm) for official tide tables.
 
+## National directory and visitor information
+
+[Coverage by beach](COVERAGE.md) reports the records matched to this directory. Similar names in different municipalities are separate locations. Missing data is unknown.
+
+- The national shoreline, beach records and nearby facilities use [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via the [Geofabrik South Africa extract](https://download.geofabrik.de/africa/south-africa.html) from 19 December 2026. The derived OSM data in `www/shoreline.json`, `coastal_sites.json` and `facilities.json` is distributed under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Additional names and positions come from [GeoNames](https://www.geonames.org/export/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The records include their source links. Distances are approximate and paths, hours and fees may differ.
+- To refresh, place the GeoNames ZA archive at `dist/ZA.zip`. Install osmium, Shapely and NumPy alongside the project dependencies. Run `python tools/shore_extract.py path-to.osm.pbf`, `python tools/coast_directory.py` and `python tools/beach_facilities.py path-to.osm.pbf` from the project root. Review matches, artwork and tests before shipping any changes.
+- The [2026/27 Blue Flag list](https://docs.google.com/document/d/1hJkTXKYFZsQb9pGfWf5AfGZKzmpRTWTB/edit) distinguishes full awards, pilots and delays in Overstrand and Nelson Mandela Bay. Only matches in the directory are shown. No facility or current staffing is inferred from an award.
+- Published service information comes from the City roster below, [George](https://www.george.gov.za/protection-services/disaster-management/lifeguards-on-public-beaches-and-public-swimming-pools/), [NSRI for Knysna and Sedgefield](https://www.nsri.org.za/2026/12/nsri-lifeguards-on-duty-at-knysna-and-sedgefield-beaches-as-the-holiday-season-begins/) and [Umdoni's seasonal announcement](https://iol.co.za/sunday-tribune/news/2026-10-30-ethekwini-and-umdoni-beaches-ready-for-festive-season-visitors/). Links to [KwaDukuza](https://www.citizen.co.za/north-coast-courier/news-headlines/local-municipal-news/2026/12/18/kwadukuza-appoints-60-additional-lifeguards-for-festive-season/) and [South Coast tourism](https://www.visitkznsouthcoast.co.za/st-michaels-on-sea-2/) provide local context only.
+- [eThekwini's December report](https://www.durban.gov.za/uploads/0000/12/2026/12/17/beachwaterqualityresults16dec2026.pdf) provides archived E. coli samples from 14–15 December 2026. The [Knysna lagoon reports](https://www.knysna.gov.za/live-here/environment/lagoon-update/) apply only to their individual sampling sites. These sources do not trigger current water alerts.
+- Custom beach pins are visible to users of this installation. Forecast requests send their coordinates to Open-Meteo. The map does not request device location.
+
 ## Regional guides
 
-The 160 coastal sites are selected reference points. Inclusion does not establish public access, permission to launch, patrolled swimming or current water quality. Only Cape Town uses the City data feeds. Other regions share the same weather and marine batches and display links to local information. No linked page below is polled.
+The 221 beach entries are selected reference points. Inclusion does not establish public access, permission to launch, patrolled swimming or current water quality. Only Cape Town uses the City data feeds. Other regions share the same weather and marine batches and display links to local information. No linked page below is polled.
 
 - **Northern Cape and West Coast** — [Port Nolloth Tourism](https://www.portnolloth.co.za/port-nolloth-tourism), [Hondeklip Bay](https://hondeklip.co.za/), [West Coast Way](https://www.westcoastway.co.za/langebaan/) and [Cape Sports Center](https://capesports.co.za/kitesurfing/) for Langebaan.
 - **Overberg** — [Overstrand Municipality](https://www.overstrand.gov.za/be-safe-be-responsible/), [Cape Agulhas](https://discovercapeagulhas.co.za/) and [CapeNature](https://www.capenature.co.za/reserves/de-hoop-nature-reserve).
@@ -89,4 +100,4 @@ To rebuild, install NumPy and Shapely in a development environment and run `pyth
 
 ## Coastal illustrations
 
-The built-in OpenAI image generation tool produced the eight regional illustrations in `coasts-west.webp` and `coasts-east.webp`, eight site illustrations in `landmarks-cape.webp` and `landmarks-coast.webp`, and four sky layers in `coastal-skies.webp`. They are packed in the integration’s `www` directory. The card draws moving waves, foam, spray, birds, stars, rain and lightning locally. None of these decorations are live images or measurements.
+The built-in OpenAI image generation tool produced the eight regional illustrations in `coasts-west.webp` and `coasts-east.webp`, eight site illustrations in `landmarks-cape.webp` and `landmarks-coast.webp`, 68 additional beach illustrations in `beaches-*.webp`, and four sky layers in `coastal-skies.webp`. They are packed in the integration’s `www` directory. The card draws moving waves, foam, spray, birds, stars, rain and lightning locally. None of these decorations are live images or measurements.
