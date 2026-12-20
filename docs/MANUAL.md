@@ -2,11 +2,13 @@
 
 [Installation](#installation) · [Dashboard](#dashboard) · [Automations](#automations) · [Sources](SOURCES.md)
 
-**Beach Watch ZA v1.6.0** · [Download the dashboard demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.6.0/Beach-Watch-ZA-1.6.0.html) · [Map demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.6.0/Beach-Watch-ZA-1.6.0-Map.html) · [Interactive activity tour](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.6.0/Beach-Watch-ZA-1.6.0-Preview.html) · [Watch all 13 activities · 80 seconds](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.6.0/Beach-Watch-ZA-1.6.0-Tour.mp4).
+**Beach Watch ZA v1.7.0** · [Watch the walkthrough](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.7.0/Beach-Watch-ZA-1.7.0-Walkthrough.mp4) · [Try the two new cards](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.7.0/Beach-Watch-ZA-1.7.0-Preview.html) · [Interactive activity tour](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.7.0/Beach-Watch-ZA-1.7.0-Activities.html) · [Dashboard demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.7.0/Beach-Watch-ZA-1.7.0.html) · [Map demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.7.0/Beach-Watch-ZA-1.7.0-Map.html)
 
-Open a downloaded HTML file in a browser. In the activity tour, choose **Where should I go?**, **Simulate storm at top pick** or **Family weekend** to try the planner. Choose **Play all 13** for the activity animations or **Day cycle** for sunrise through night. The tour includes 15 sample beaches. [Watch the planner in 23 seconds](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.6.0/Beach-Watch-ZA-1.6.0-Picks.mp4). The map demo starts on the national map. The dashboard demo starts on **Today** at Big Bay with fictional readings. Select **Waves**, **Sunrise**, **Sunset** or **Storm** above the card to change the sample conditions. Switch on **Wall display** to see the large layout. **Dark HA theme** simulates a change to the host palette when the card follows Home Assistant. These demo controls appear only in the HTML file.
+Download a demo and open the HTML file in a browser. In the card demo, choose **Living beach → Day cycle** to watch sunrise through night. Try **Concierge → Compare weekend** or choose **Activities** and switch beaches. In the activity tour, select **Play all 13** for every animation.
 
-[Read the five-minute planning tour](REVIEW-1.1.md). For the full directory in 1.6.0, choose **Explore → South Africa · National map**. Select a numbered group to zoom in or tap a beach in the list below the map.
+The map demo starts on the national map. The dashboard demo starts on **Today** at Big Bay with fictional readings. Select **Waves**, **Sunrise**, **Sunset** or **Storm** above the card to change the sample conditions. Switch on **Wall display** to see the large layout. **Dark HA theme** simulates the host palette when the card follows Home Assistant. These demo controls appear only in the HTML file.
+
+[Read the five-minute planning tour](REVIEW-1.1.md). For the full directory in 1.7.0, choose **Explore → South Africa · National map**. Select a numbered group to zoom in or tap a beach in the list below the map.
 
 The demo uses central Cape Town as its reference for distances. It runs offline and does not connect to Home Assistant. External links open their own websites.
 
@@ -18,7 +20,7 @@ Use [HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=skstussy
 
 HACS uses `ha_beach_watch_cape_town.zip`. This file opens directly inside the integration folder.
 
-For a manual installation, download [`ha-beach-watch-za-1.6.0.zip`](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.6.0/ha-beach-watch-za-1.6.0.zip). Extract into the Home Assistant configuration directory so the manifest is at `custom_components/ha_beach_watch_cape_town/manifest.json`. Restart Core. The optional HTML preview is a separate offline demo.
+For a manual installation, download [`ha-beach-watch-za-1.7.0.zip`](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.7.0/ha-beach-watch-za-1.7.0.zip). Extract into the Home Assistant configuration directory so the manifest is at `custom_components/ha_beach_watch_cape_town/manifest.json`. Restart Core. The optional HTML preview is a separate offline demo.
 
 1. Choose **Settings → Devices & services → Add integration** and search for **Beach Watch ZA**.
 2. Filter the list by region or continue without a filter. Choose one to 16 favourites. The defaults cover Tableview, Big Bay, Camps Bay Central, Muizenberg Surfers Corner, Fish Hoek Beach and Strand Lifesaving Club. Search by beach or region. Combine the Northern Cape, West Coast, Cape Town, Overberg, Garden Route, Eastern Cape, KwaZulu-Natal and KZN · Far North in any order. For example, type **Sodwana** to add Sodwana Bay. Save the settings and refresh the card. Previously saved non-beach locations are inactive. Reselect a beach if your old favourites contained only retired locations.
@@ -51,6 +53,8 @@ Choose **Edit dashboard → Add card → By card** and search for **Beach Watch 
 <p align="center"><img width="330" src="phone-120.png" alt="Wilderness Main Beach in Midnight on a phone"></p>
 
 Choose **Dashboard layout** in the visual card editor. Responsive stacks the panels. Tablet groups instruments in columns on wider cards. Wall panel enlarges the scene, clock and navigation targets. At widths of 820 pixels and above, it overlays the main readings on the scene. You can also select **Dashboard settings → Display → Wall panel** for this browser. **Reduce motion** stops the animated sea, rain and clouds. Your device’s reduced-motion preference also applies.
+
+You can also add **Beach Watch ZA · Beach Concierge** for today’s trip countdown and a backup plan, or **Beach Watch ZA · Living Beach** for a weather scene and clock. [See the six optional cards and YAML examples](ACTIVITIES.md#optional-dashboard-cards).
 
 ### Plan from Today
 
@@ -142,11 +146,15 @@ The sample badge shows the City's classification on the printed sample date. The
 
 ### Activities
 
-Pick a favourite, choose an activity and select a day. After sunset, the planner starts on tomorrow. The large reading is for the **hour printed above the beach name**. It opens on the first hour of the strongest matching window, or the current hour or noon if none match. Drag the hour slider, tap a wind bar or use either arrow to inspect another hour. The window summary below is for the full day and stays put while you explore.
+Choose any beach in **Activities** or open **Activities** from its guide, map or comparison. Each beach has 13 illustrated activities with tips and packing lists. These examples cannot confirm whether an activity is permitted or suitable at a beach.
+
+To see hourly scores and session times, choose a forecast favourite. An administrator can select **Add to forecast favourites → Add beach**. If all 16 slots are full, edit the list in **Settings → Devices & services → Beach Watch ZA → Configure**. Browsing and personal saves leave the list unchanged.
+
+Choose an activity and select a day. After sunset, the planner starts on tomorrow. The large reading is for the **hour printed above the beach name**. It opens on the first hour of the strongest matching window, or the current hour or noon if none match. Drag the hour slider, tap a wind bar or use either arrow to inspect another hour. The window summary below is for the full day and stays put while you explore.
 
 ![A kitesurfing forecast with the selected hour, countdown and suggested gear](activities-150.png)
 
-**Compare activities** ranks the same hour at the same beach and explains the result for each activity. **Full screen** expands the illustration. **What to pack** lists equipment suggestions for the selected hour. [Read about scoring, motion settings and four optional dashboard cards](ACTIVITIES.md).
+**Compare activities** ranks the same hour at the same beach and explains the result for each activity. **Full screen** expands the illustration. **What to pack** lists equipment suggestions for the selected hour. [Read about scoring, motion settings and six optional dashboard cards](ACTIVITIES.md).
 
 - **Kitesurfing and windsurfing** show sustained wind and gusts in knots regardless of the Today unit. The orange dot is the wind source. The arrow shows where it blows. The teal half faces out to sea and the sand line approximates the shore. Spread is the difference between gust and sustained wind. Confirm actual conditions on site. The filter excludes unverified angles, offshore components and direct onshore winds. Candidates include Big Bay, Tableview, Melkbosstrand, Wilderness Main Beach, Hartenbos, Langebaan, Umdloti North and Kings Beach in Gqeberha. Northern Cape sites show forecasts without a verified wind sport area. No pin represents a launch site.
 - **Surfing, swimming, stand-up paddling, kayaking and snorkelling** use separate limits. Check swell and locally generated wind waves separately. Visibility is atmospheric. The current estimate is for the offshore grid and cannot detect rip currents. Swimming uses dated lifeguard schedules where available. Always confirm the flags and actual staffing.
@@ -170,6 +178,8 @@ Scroll the hourly list vertically or sideways on small displays. The distance ab
 ### Planner
 
 Open **For you** or choose **Where should I go?** on Today. **Choose activities** saves your selection for this user in the current browser. Each suggestion covers the minimum duration for that activity. Enter travel minutes to see departure and estimated return times in SAST. Use **Plan trip** to review the suggested interval or **Show full day** to see other times. [How the shortlist works](ACTIVITIES.md#how-for-you-ranks-beaches)
+
+**For you → Set prep time** lets you add time to get ready before leaving. Choose **Use journal ratings** here to let past visits influence close matches. Both settings are optional. **Plan B** opens an alternative beach or session. **For you → Weekend** shows a plan and packing list for each remaining weekend day when a session qualifies. [How Beach Concierge works](ACTIVITIES.md#personal-beach-concierge)
 
 **Family weekend** checks Saturday and Sunday for toilets, parking and published guard hours. The preset uses air temperatures of 18–32 °C, sea temperatures of at least 15 °C and wind up to 12 kt. Stricter activity limits still apply. Check local notices, flags and staffing before entering the water.
 

@@ -11,39 +11,51 @@
   <strong>☕ Tip Me</strong> · <a href="https://ko-fi.com/skstussy43571">Ko-fi</a> · <a href="https://www.paypal.com/donate/?hosted_button_id=G2PU9CH6A53HU">PayPal</a>
 </p>
 
-**Beach Watch ZA v1.6.0** helps you choose a beach, an activity and a time to go. Explore 221 South African beaches in Home Assistant, compare forecasts for up to 16 favourites and plan around wind, swell, daylight and tides. Personal, non-commercial use requires no API keys or paid plans.
+**Beach Watch ZA v1.7.0** helps you choose a beach, an activity and a time to go. Explore 221 South African beaches in Home Assistant, compare forecasts for up to 16 favourites and plan around wind, swell, daylight and tides. Personal, non-commercial use requires no API keys or paid plans.
 
-[Open in HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=skstussy&repository=ha-beach-watch-cape-town&category=integration) · [Interactive demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.6.0/Beach-Watch-ZA-1.6.0-Preview.html) · [Watch the planner · 23 seconds](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.6.0/Beach-Watch-ZA-1.6.0-Picks.mp4) · [Watch all 13 activities · 80 seconds](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.6.0/Beach-Watch-ZA-1.6.0-Tour.mp4) · [User manual](docs/MANUAL.md)
+[Open in HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=skstussy&repository=ha-beach-watch-cape-town&category=integration) · [Watch the walkthrough · 68 seconds](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.7.0/Beach-Watch-ZA-1.7.0-Walkthrough.mp4) · [Try the interactive demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.7.0/Beach-Watch-ZA-1.7.0-Preview.html) · [User manual](docs/MANUAL.md)
 
-![A kitesurfer jumps above the waves as dolphins surface at Big Bay at sunset](docs/kite-160.png)
+![Living Beach card showing Big Bay at sunset with the South African time, air temperature and wind](docs/living-170.png)
 
-## New in 1.6.0
+## New in 1.7.0
 
-### Where should I go today?
+### Plan your day with Beach Concierge
 
-On **Today**, tap **Where should I go?** or open **Planner → For you**. Select **Choose activities** to compare one or more activities across your household’s forecast beaches. Switch on **My saved beaches** to narrow the search to your own list.
+Open **Planner → For you**, choose your activities and select **Set prep time**. Add the minutes you need to get ready if your travel estimate only covers the drive. The planner finds up to three beaches you can still reach. **Plan B** offers another beach or a separate time at the same beach when one fits.
 
-The planner suggests up to three beaches. Each pick shows the best time for your activity and what to expect on arrival. Set travel minutes for a beach to see when to leave and when you could be home. **Plan trip** carries that time slot into the activity forecast for review.
+In the example below, start getting ready at **15:19**, leave at **15:34** and kitesurf at Big Bay from **16:00 to 18:00**. With a 26-minute drive each way, you could be home by **18:26**. Choose **Review trip** to check that exact window.
 
-In this sample forecast, leave at **15:34** for two hours of kitesurfing at Big Bay and arrive home around **18:26**. Camps Bay ranks ahead of Fish Hoek despite a slightly lower fit score because the trip is 20 minutes shorter each way.
+<p align="center"><img width="48%" src="docs/concierge-170.png" alt="Beach Concierge counts down to a Big Bay trip and offers a second option at Camps Bay"> <img width="48%" src="docs/margate-170.png" alt="Surfing at Margate Main Beach with illustrated tips, a packing list and the option to add a forecast"></p>
 
-![Big Bay leads the shortlist with a 16:00–18:00 session, followed by Camps Bay and Fish Hoek](docs/picks-160.png)
+### Browse activities at all 221 beaches
 
-### When plans change
+Changing the beach in **Activities** keeps you on that tab. Open **Activities** from a beach guide, map or comparison to see all 13 animations, tips and packing lists. Try **Margate Main Beach → Surfing** in the demo.
 
-**Find an alternative.** If the top time stops matching or its fit drops by at least ten points, the planner explains the change. In the demo, thunderstorms rule out Big Bay and the next pick is Camps Bay at 17:00.
+Hourly scores and session times use your household’s **16 shared forecast slots**. Browsing leaves them unchanged. An administrator can choose **Add to forecast favourites → Add beach** or change a full list under **Beach Watch ZA → Configure**.
 
-**Plan a family weekend.** Look for a Saturday or Sunday outing with toilets, parking and published lifeguard hours. The planner checks air and sea temperature, wind and your activity limits. Confirm staffing and flags at the beach. A fit score measures your preferences and cannot establish swimming safety.
+### Compare Saturday and Sunday
 
-<p align="center"><img width="49%" src="docs/backup-160.png" alt="A thunderstorm at Big Bay moves Camps Bay to the top of the list"> <img width="49%" src="docs/family-160.png" alt="Family weekend suggests Clifton Fourth Beach on Saturday afternoon"></p>
+Choose **For you → Weekend** for an outing and packing list on each available day. **Family weekend** also checks toilets, parking, published lifeguard hours, temperature and wind. Check local staffing and flags on arrival.
 
-[How the shortlist works](docs/ACTIVITIES.md#how-for-you-ranks-beaches) · [Install or update with HACS](#install-the-public-release)
+![Sample weekend with Saturday kitesurfing at Big Bay and Sunday surfing at Camps Bay, including departure times and packing lists](docs/weekend-170.png)
+
+To personalise close matches, turn on **Use journal ratings** under the prep time controls. Ratings for the same activity at the same beach can shift the order by up to four ranking points. Your limits and displayed fit scores stay the same. This option starts off.
+
+### Add two new Home Assistant cards
+
+Search for **Beach Watch ZA** under **Add card**. **Beach Concierge** shows today’s pick, countdown and backup. **Living Beach** shows the time in South Africa, temperature and wind over an animated panorama. Keep a favourite in view or enable rotation every 30 seconds.
+
+<p align="center"><img width="49%" src="docs/storm-170.png" alt="Wind-driven rain and storm clouds at Big Bay"> <img width="49%" src="docs/night-170.png" alt="Moonlight over Big Bay with soft reflections on the water"></p>
+
+Clouds follow the wind, the moon changes phase and foam breaks along the shore. Reflections stay on the water. [Watch Big Bay through the day · 35 seconds](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.7.0/Beach-Watch-ZA-1.7.0-Living-Beach.mp4)
+
+[Card settings and YAML examples](docs/ACTIVITIES.md#optional-dashboard-cards) · [How the shortlist works](docs/ACTIVITIES.md#how-for-you-ranks-beaches) · [Install or update with HACS](#install-the-public-release)
 
 ## Activities and dashboard cards
 
 ### See your activity on the beach
 
-Choose **Activities**, pick a favourite beach and drag the hour slider. The light, weather, waves and activity change with the forecast. **Full screen** keeps the time, wind, activity readings and fit rating in view. All 221 beaches have their own 3240 × 1080 panorama. You can also use a personal photo.
+Choose **Activities**, pick a forecast favourite and drag the hour slider. The light, weather, waves and activity change with the forecast. **Full screen** keeps the time, wind, activity readings and fit rating in view. All 221 beaches have their own 3240 × 1080 panorama. You can also use a personal photo.
 
 <p align="center"><img src="docs/surf-160.png" width="49%" alt="Surfing at Muizenberg Surfers Corner at sunrise"> <img src="docs/whale-150.png" width="49%" alt="Illustrated whale off Grotto Beach in Hermanus"></p>
 
@@ -51,7 +63,7 @@ All **13 activities** have their own animations. Try kitesurfing, surfing, swimm
 
 Surfers carve along breaking waves, kiteboarders jump and land in a burst of spray, and runners leave reflections on wet sand. Watch for gliding seabirds, dolphins and seasonal whales as the light changes.
 
-The scenes are illustrations. They do not report live activity, wildlife sightings or safe conditions. Figures pause at night, during thunderstorms and when key forecast data is missing. Set **Dashboard settings → Animation quality** to High, Balanced, Lite or Off. Balanced is the default. The card respects reduced motion on your device.
+The scenes are illustrations. They do not report live activity, wildlife sightings or safe conditions. In forecast scenes, figures pause at night, during thunderstorms and when key forecast data is missing. Under **Dashboard settings → Animation quality**, choose Auto, High, Balanced, Lite or Off. Balanced is the default. Auto uses Lite on less powerful devices or when the browser reports data saving. The card respects reduced motion on your device.
 
 ### Compare activities for the same hour
 
@@ -227,14 +239,18 @@ Each regional overview fits the dashboard width. Filter the map to your favourit
 
 ## Try the interactive demo
 
-**[Interactive activity tour](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.6.0/Beach-Watch-ZA-1.6.0-Preview.html)** (60 MB) opens with Big Bay at sunset. Download the HTML file and open it in a browser. Select **Where should I go?**, then **Simulate storm at top pick** to watch the shortlist change. Try **Family weekend**, **Play all 13** or **Day cycle** to see the same beach from sunrise to night. **Open planner** shows the sample forecast and **Four cards** displays the optional dashboard cards. Prefer a video? [Watch all 13 activities · 80 seconds](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.6.0/Beach-Watch-ZA-1.6.0-Tour.mp4).
+Download an HTML file and open it in a browser. The demos use fictional forecasts, visits and phone registrations. External links open their own websites.
 
-[Download the full dashboard demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.6.0/Beach-Watch-ZA-1.6.0.html) and open the file in a browser. The full dashboard and map demos include the artwork and are about 196 MB each. Forecasts, history and phone registrations are fictional. External links open their own websites.
+- **[Beach Concierge and Living Beach](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.7.0/Beach-Watch-ZA-1.7.0-Preview.html)** (196 MB) includes the artwork for all 221 beaches. Try **Storm at top pick**, **Compare weekend** and **Activities**. The scenery and planner clocks run independently.
+- **[Animated activity tour](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.7.0/Beach-Watch-ZA-1.7.0-Activities.html)** (60 MB) includes 15 sample forecast beaches. Choose **Play all 13** to see every activity or **Day cycle** to watch sunrise through night.
+- **[Full dashboard](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.7.0/Beach-Watch-ZA-1.7.0.html)** (196 MB) opens on Today. **[National map](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.7.0/Beach-Watch-ZA-1.7.0-Map.html)** (195 MB) opens on the coast.
+
+In the full dashboard demo, try the following controls.
 
 1. Try **Best beach today**, **Map filters**, **Family beaches**, **Compare beaches** or **Facility sources** above the card.
 2. Select **Waves**, **Sunrise**, **Sunset** or **Storm** above the card. Try **Mist**, **Night**, **Overcast night** and **Rain** on another favourite.
 3. Toggle **Wall display** or **Dark HA theme**. The theme toggle simulates Home Assistant when the card’s theme is set to **Home Assistant**.
-4. Choose **Explore → South Africa · National map** or [download the map demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.6.0/Beach-Watch-ZA-1.6.0-Map.html) to start on the coast. [Take the five-minute planning tour](docs/REVIEW-1.1.md).
+4. Choose **Explore → South Africa · National map** or [download the map demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.7.0/Beach-Watch-ZA-1.7.0-Map.html) to start on the coast. [Take the five-minute planning tour](docs/REVIEW-1.1.md).
 
 Outside Cape Town, check local sources for water quality, flags and restrictions. The guide links to the eThekwini water results for Durban beaches.
 
@@ -251,9 +267,9 @@ Already using Beach Watch ZA? Update in HACS, restart Home Assistant Core and re
 3. Choose **Settings → Devices & services → Add integration → Beach Watch ZA**. Confirm your favourites and refresh intervals.
 4. Edit a dashboard and choose **Add card → By card → Beach Watch ZA**. Save. The card registers automatically.
 
-Requires Home Assistant 2026.4 or newer. HACS downloads [`ha_beach_watch_cape_town.zip`](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.6.0/ha_beach_watch_cape_town.zip) as a single package (84.46 MiB download, 89.13 MiB extracted).
+Requires Home Assistant 2026.4 or newer. HACS downloads [`ha_beach_watch_cape_town.zip`](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.7.0/ha_beach_watch_cape_town.zip) as a single package (84.47 MiB download, 89.15 MiB extracted).
 
-For manual installation, download the [v1.6.0 manual ZIP](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.6.0/ha-beach-watch-za-1.6.0.zip) and follow the [installation instructions](docs/MANUAL.md#installation).
+For manual installation, download the [v1.7.0 manual ZIP](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.7.0/ha-beach-watch-za-1.7.0.zip) and follow the [installation instructions](docs/MANUAL.md#installation).
 
 ## Before you head out
 

@@ -1,4 +1,4 @@
-# Beach Watch ZA 1.7.0 preview
+# Beach Watch ZA 1.7.0 · Activities and dashboard cards
 
 Open **Activities** and choose any beach and activity. You can also open Activities from the beach guide or map. All 221 directory beaches include the 13 illustrated activities, tips and packing lists. These are general examples. Check access and local rules before you go.
 
@@ -6,7 +6,7 @@ Browsing keeps your shared forecast favourites unchanged. For hourly scores and 
 
 For a forecast favourite, drag the hour slider. The illustration follows the hourly SAST forecast. **Full screen** keeps the selected beach, hour, wind and activity readings visible. Close it to continue planning at the last hour you viewed.
 
-The canvas shows an illustration over your beach panorama or local photo. Weather and sea conditions influence its motion. Activity figures disappear at night, in thunderstorms or when key weather inputs are missing. The drawings never indicate a real participant, whale sighting, swimming clearance or permitted launch zone. Always check local signs, closures and conditions.
+The canvas shows an illustration over your beach panorama or local photo. Weather and sea conditions influence its motion. In forecast scenes, activity figures disappear at night, in thunderstorms or when key weather inputs are missing. The drawings never indicate a real participant, whale sighting, swimming clearance or permitted launch zone. Always check local signs, closures and conditions.
 
 ## How For you ranks beaches
 
