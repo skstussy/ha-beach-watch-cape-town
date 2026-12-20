@@ -2,11 +2,11 @@
 
 [Installation](#installation) · [Dashboard](#dashboard) · [Automations](#automations) · [Sources](SOURCES.md)
 
-**Beach Watch ZA v1.5.1** · [Download the dashboard demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.5.0/Beach-Watch-ZA-1.5.0.html) · [Map demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.5.0/Beach-Watch-ZA-1.5.0-Map.html) · [Interactive activity tour](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.5.0/Beach-Watch-ZA-1.5.0-Preview.html) · [Watch all 13 activities · 61 seconds](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.5.0/Beach-Watch-ZA-13-Activities.mp4).
+**Beach Watch ZA v1.6.0** · [Download the dashboard demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.6.0/Beach-Watch-ZA-1.6.0.html) · [Map demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.6.0/Beach-Watch-ZA-1.6.0-Map.html) · [Interactive activity tour](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.6.0/Beach-Watch-ZA-1.6.0-Preview.html) · [Watch all 13 activities · 80 seconds](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.6.0/Beach-Watch-ZA-1.6.0-Tour.mp4).
 
-The 1.5.0 demos show the same features as 1.5.1. Open a downloaded HTML file in a browser. The activity tour has a **Play all 13** button and a choice of 13 sample beaches. The map demo starts on the national map. The dashboard demo starts on **Today** at Big Bay with fictional readings. Select **Waves**, **Sunrise**, **Sunset** or **Storm** above the card to change the sample conditions. Switch on **Wall display** to see the large layout. **Dark HA theme** simulates a change to the host palette when the card follows Home Assistant. These demo controls appear only in the HTML file.
+Open a downloaded HTML file in a browser. In the activity tour, choose **Where should I go?**, **Simulate storm at top pick** or **Family weekend** to try the planner. Choose **Play all 13** for the activity animations or **Day cycle** for sunrise through night. The tour includes 15 sample beaches. [Watch the planner in 23 seconds](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.6.0/Beach-Watch-ZA-1.6.0-Picks.mp4). The map demo starts on the national map. The dashboard demo starts on **Today** at Big Bay with fictional readings. Select **Waves**, **Sunrise**, **Sunset** or **Storm** above the card to change the sample conditions. Switch on **Wall display** to see the large layout. **Dark HA theme** simulates a change to the host palette when the card follows Home Assistant. These demo controls appear only in the HTML file.
 
-[Read the five-minute planning tour](REVIEW-1.1.md). For the full directory in 1.5.0, choose **Explore → South Africa · National map**. Select a numbered group to zoom in or tap a beach in the list below the map.
+[Read the five-minute planning tour](REVIEW-1.1.md). For the full directory in 1.6.0, choose **Explore → South Africa · National map**. Select a numbered group to zoom in or tap a beach in the list below the map.
 
 The demo uses central Cape Town as its reference for distances. It runs offline and does not connect to Home Assistant. External links open their own websites.
 
@@ -18,7 +18,7 @@ Use [HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=skstussy
 
 HACS uses `ha_beach_watch_cape_town.zip`. This file opens directly inside the integration folder.
 
-For a manual installation, download [`ha-beach-watch-za-1.5.1.zip`](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.5.1/ha-beach-watch-za-1.5.1.zip). Extract into the Home Assistant configuration directory so the manifest is at `custom_components/ha_beach_watch_cape_town/manifest.json`. Restart Core. The optional HTML preview is a separate offline demo.
+For a manual installation, download [`ha-beach-watch-za-1.6.0.zip`](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.6.0/ha-beach-watch-za-1.6.0.zip). Extract into the Home Assistant configuration directory so the manifest is at `custom_components/ha_beach_watch_cape_town/manifest.json`. Restart Core. The optional HTML preview is a separate offline demo.
 
 1. Choose **Settings → Devices & services → Add integration** and search for **Beach Watch ZA**.
 2. Filter the list by region or continue without a filter. Choose one to 16 favourites. The defaults cover Tableview, Big Bay, Camps Bay Central, Muizenberg Surfers Corner, Fish Hoek Beach and Strand Lifesaving Club. Search by beach or region. Combine the Northern Cape, West Coast, Cape Town, Overberg, Garden Route, Eastern Cape, KwaZulu-Natal and KZN · Far North in any order. For example, type **Sodwana** to add Sodwana Bay. Save the settings and refresh the card. Previously saved non-beach locations are inactive. Reselect a beach if your old favourites contained only retired locations.
@@ -168,6 +168,10 @@ Select any of the seven days. The gold indicator marks today's forecast hour. Ou
 Scroll the hourly list vertically or sideways on small displays. The distance above the table is from the beach reference point to the returned marine grid point. Two nearby beaches can share data. Tidal pools do not have separate temperature forecasts.
 
 ### Planner
+
+Open **For you** or choose **Where should I go?** on Today. **Choose activities** saves your selection for this user in the current browser. Each suggestion covers the minimum duration for that activity. Enter travel minutes to see departure and estimated return times in SAST. Use **Plan trip** to review the suggested interval or **Show full day** to see other times. [How the shortlist works](ACTIVITIES.md#how-for-you-ranks-beaches)
+
+**Family weekend** checks Saturday and Sunday for toilets, parking and published guard hours. The preset uses air temperatures of 18–32 °C, sea temperatures of at least 15 °C and wind up to 12 kt. Stricter activity limits still apply. Check local notices, flags and staffing before entering the water.
 
 Choose **Best beach today**, select your activity and switch between **Today** and **Tomorrow**. Open **Travel time** to save a travel allowance in minutes for a beach. The planner excludes time before you can arrive. If the first matching window starts at 18:00 and your trip takes 25 minutes, the suggested departure is 17:35 SAST. There is no live traffic estimate.
 

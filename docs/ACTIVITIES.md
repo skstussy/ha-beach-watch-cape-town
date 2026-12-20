@@ -1,8 +1,17 @@
-# Beach Watch ZA 1.5.0
+# Beach Watch ZA 1.6.0
 
 Open **Activities**, choose a beach and activity, then drag the hour slider. The illustration follows the hourly SAST forecast. **Full screen** keeps the selected beach, hour, wind and activity readings visible. Close it to continue planning at the last hour you viewed.
 
 The canvas shows an illustration over your beach panorama or local photo. Weather and sea conditions influence its motion. Activity figures disappear at night, in thunderstorms or when key weather inputs are missing. The drawings never indicate a real participant, whale sighting, swimming clearance or permitted launch zone. Always check local signs, closures and conditions.
+
+## How For you ranks beaches
+
+1. Open **Planner → For you** and pick one or more activities. The planner checks shared forecast beaches. **My saved beaches** limits results to your personal saves that also have a forecast.
+2. For each activity, the planner finds continuous daylight intervals that meet your limits after travel. It compares intervals of your minimum duration using the average fit of the hourly forecasts they touch. Only scores of 50 or more qualify.
+3. Each beach gets one entry. The planner subtracts one ranking point per five minutes of one-way travel, up to 30 points. With no travel time set, it uses one point per five kilometres from home when available. The displayed fit percentage stays unchanged.
+4. The top three beaches appear with your suggested times in SAST. Leave and return estimates use the same travel time each way. **Plan trip** checks the chosen interval against the current forecast before booking.
+
+**Family weekend** applies the family outing profile and checks published guard hours, toilets, parking, temperature and wind. On Sunday it checks the rest of that day. If no window qualifies, expand the reasons to see which limits ruled out each beach.
 
 ## Planning
 
