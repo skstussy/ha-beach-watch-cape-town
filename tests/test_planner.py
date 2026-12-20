@@ -110,6 +110,12 @@ def test_prep_and_departure():
     assert not monitor_trip(trip, d, ready - timedelta(minutes=1), HOME)
     event = monitor_trip(trip, d, ready, HOME)
     assert event[0][2] == "prepare" and "10:30" in event[0][3]
+    assert "11:00 start" in event[0][3] and "wind " in event[0][3] and "swell " in event[0][3]
+    blocked = deepcopy(d)
+    blocked["alerts"].append(dict(title="Notice", sites=[SITE]))
+    distant = {k: {"travel": 180} for k in d["selected"]}
+    changes = monitor_trip(deepcopy(trip), blocked, ready, HOME, distant)
+    assert not any(signal == "trip_alternative" for _, signal, _, _ in changes)
     assert not monitor_trip(trip, d, ready, HOME)
     assert monitor_trip(trip, d, ready + timedelta(minutes=15), HOME)[0][2] == "leave"
 

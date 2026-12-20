@@ -10,6 +10,8 @@ class BeachAction extends customElements.get("bwza-surf") {
     const {sin,cos,PI,max,min,abs,sqrt,hypot}=Math;
     const breeze=min(1,+wind/28), sea=min(1,+swell/3), warm=/sunrise|sunset/.test(light);
     const t=(time?time-this.epoch:0)*(.88+.28*breeze)+1.25;
+    // Continuous changes of pace and balance avoid identical passes.
+    const pulse=sin(t*.72+.35*sin(.24*t)),swellPhase=t*2.65+.46*sin(.64*t);
     const navy="#0a2033",blue="#174462",coral="#ff5426",gold="#ffbc39",teal="#12cec1",
       white=warm?"#fff2ce":"#efffff",skin=warm?"#a54926":"#ba633c",shade="#04243e60";
     g.clearRect(0,0,900,300);
@@ -108,12 +110,14 @@ class BeachAction extends customElements.get("bwza-surf") {
       line(coral,2,-36,0,10,0,38,-3);
       line(gold,2,31,-4,43,-5);
     });
-    const bob=sin(t*2.65)*(1+sea*5)+sin(t*4.8)*1.5;
+    const bob=sin(swellPhase)*(1+sea*5)+sin(t*4.8)*1.5;
     // A tracking view keeps each rider in frame while the swell passes.
     const ride=(fn)=>{
       const paddle=sport==="kayak"||sport==="sup";
-      const a=t*(paddle?.28:.47)-1.44,k=cos(a);
-      at(300+116*sin(a),222+13*k+bob,0,.94+.1*k,fn);
+      const a=t*(paddle?.28:.47)-1.44+.21*pulse,k=cos(a);
+      const drive=sport==="kayak"?sin(7.4*t)*2:sport==="sup"?sin(2.45*t)*4:6*sin(2.2*t);
+      const bank=sin(swellPhase+1.4)*(paddle?.025:.052);
+      at(300+116*sin(a)+drive,222+13*k+bob,bank,.94+.1*k,fn);
     };
     // A short ballistic arc. The trailing animal follows a different line.
     const dolphin=(phase,x,y,size)=>{
@@ -190,10 +194,11 @@ class BeachAction extends customElements.get("bwza-surf") {
       ride(()=>{
         const air=(t+.32)%5.8,phase=min(1,air/2.12);
         const tuck=sport==="kite"?4*phase*(1-phase):0;
-        const jump=tuck*(45+24*breeze);
+        const trick=Math.floor((t+.32)/5.8)%3;
+        const jump=tuck*((trick===1?25:43)+20*breeze);
         const landing=sport==="kite"?max(0,1-abs(air-2.17)*2.5):0;
-        const carve=sin(t*2.2),lift=(1+carve)*.5;
-        const tilt=sport==="kite"?.045*carve-.24*tuck+.16*tuck*cos(PI*phase):.12*cos(t*2.2);
+        const carve=sin(t*2.2+.7*pulse),lift=(1+carve)*.5;
+        const tilt=sport==="kite"?.045*carve-.24*tuck+.16*tuck*cos(PI*phase)+(trick===2?.28*tuck**3:0):.13*cos(t*2.2+.7*pulse);
         if(sport==="surf")breaker(lift,carve);
         if(jump<6){
           wake(0,0,55);
@@ -207,12 +212,12 @@ class BeachAction extends customElements.get("bwza-surf") {
           board(sport==="kite"?.83:1.15);
           const feet=[[-16,-5],[16,-6]];
           if(sport==="surf"){
-            const flex=6*lift;
+            const flex=6*lift+3*pulse+max(0,-bob)*.38;
             person([-8,-34+flex],.32+.18*carve,feet,[[-23,-43+carve*9],[25,-55-carve*11]],teal);
             line(navy,1,-16,-9,-28,-11,-45,0,-49,6);
             foam(-38,0,54,10+lift*22,62);
           }else if(sport==="sail"){
-            const rake=-.13+.11*sin(t*1.75);
+            const rake=-.13+.11*sin(t*1.75)+.11*pulse-.07*lift;
             at(18,-4,rake,1,()=>{
               path(grad(-137,0,coral,gold,"#fffdea88","#19b7bbcc"),"M0 0 Q18 -71 5 -134 Q-37 -119 -53 -58 L-48 -38Z",navy,2);
               path(coral,"M4 -133 Q-25 -118 -37 -96L7 -105Z M-50 -38 L0 0 4 -28Z");
@@ -221,11 +226,12 @@ class BeachAction extends customElements.get("bwza-surf") {
               line(navy,3,-52,-47,8,-54);
               line(white,1.4,-43,-83,7,-90);
             });
-            person([-21,-31],-.44,feet,[[-13,-53],[-6,-56]],coral);
+            const hold=x=>[18+x*cos(rake)+51*sin(rake),-4+x*sin(rake)-51*cos(rake)];
+            person([-21+6*pulse,-31+3*lift],-.44+.14*pulse,feet,[hold(-34),hold(-18)],coral);
           }else{
             const hip=-34+13*tuck+6*landing;
             const barX=-3+5*tuck,barY=hip-21-5*tuck;
-            const grab=tuck**6;
+            const grab=trick===1?0:tuck**6;
             const hand=[barX-4-13*grab,barY-5+(-7-barY+5)*grab];
             person([-9,hip],-.42+.49*tuck,feet,[hand,[barX+4,barY+5]],coral);
             for(const i of [-1,1]){
@@ -234,7 +240,7 @@ class BeachAction extends customElements.get("bwza-surf") {
             line(navy,2,-4,hip-4,barX,barY);
             line(navy,3,barX-6,barY-8,barX+6,barY+8);
             line(coral,3,barX-6,barY-8,barX-3,barY-4);
-            const sweep=sin(t*1.3);
+            const sweep=sin(t*1.3+.38*pulse);
             const x=83+sweep*38-91*tuck,y=-163+jump*.74+13*sweep*sweep;
             const angle=.23+.27*sweep-.3*tuck;
             for(const i of [-1,1]){
@@ -256,14 +262,22 @@ class BeachAction extends customElements.get("bwza-surf") {
     }
     if(sport==="kayak"||sport==="sup"){
       ride(()=>{
-        const kayak=sport==="kayak",a=t*(kayak?3.7:2.45),dx=sin(a);
+        const kayak=sport==="kayak",a=t*(kayak?3.7:2.45)+.46*pulse,dx=sin(a);
+        const stroke=(a/(2*PI)+1)%1;
+        if(!this.lite){
+          const out=kayak?stroke*2%1:stroke;
+          for(let i=0;i<24;i++){
+            const theta=i*PI/12;
+            dot("#d5ffff88",-10-out*45+out*26*cos(theta),2+out*4*sin(theta),2*(1-out)+.2,.6);
+          }
+        }
         wake(0,0,76);
         at(0,0,bob*.013,1,()=>{
           if(kayak){
             path(grad(-16,4,gold,coral,"#920e19"),"M-75 -12Q-5 -19 75 -15Q58 7 -53 3Z",navy,1.6);
             dot(navy,1,-14,26,4);
             line(white,1.4,-61,-7,43,-8,67,-12);
-            const angle=cos(a)*.96;
+            const angle=cos(a)*(.86+.1*pulse);
             const grip=i=>[11+dx*5+i*13*cos(angle),-33+i*13*sin(angle)];
             person([0,-15],.15+dx*.18,[[33,-14],[30,-14]],[grip(-1),grip(1)],gold);
             at(11+dx*5,-33,angle,1,()=>{
@@ -276,10 +290,10 @@ class BeachAction extends customElements.get("bwza-surf") {
             if(abs(cos(a))>.65)foam(11+Math.sign(cos(a))*33,0,20,7,20);
           }else{
             board(1.48);
-            const angle=.46*dx;
+            const angle=.46*dx+.08*pulse;
             const grip=i=>[17+i*sin(angle),-62+i*cos(angle)];
             person([0,-38],.18+.12*cos(a),[[-10,-5],[7,-6]],
-              cos(a)>0?[grip(22),grip(0)]:[grip(0),grip(22)],teal,blue,true);
+              sin(a/3)>0?[grip(22),grip(0)]:[grip(0),grip(22)],teal,blue,true);
             at(17,-62,-angle,1,()=>{
               line(navy,3,0,0,0,60);line(white,1,1,4,1,53);
               path(coral,"M0 52Q7 55 5 70Q0 72 -5 70Q-6 55 0 52",navy,1);
@@ -290,8 +304,10 @@ class BeachAction extends customElements.get("bwza-surf") {
       });
     }
     if(sport==="swim"||sport==="snorkel"){
-      const dive=sport==="snorkel",a=t*(dive?3:5);
-      at(227+102*sin(t*.39),233+bob,0,1.17,()=>{
+      const dive=sport==="snorkel",a=t*(dive?3:5)+.73*pulse;
+      const breath=dive?0:max(0,cos(a/3))**8;
+      const dip=dive?max(0,sin(.94*t))**3:0;
+      at(227+102*sin(t*.39),233+bob+8*dip,.045*cos(a)+.16*dip-.06*breath,1.17,()=>{
         wake(0,0,55);
         if(dive){
           dot("#01718d77",-9,14,77,15);
@@ -309,18 +325,19 @@ class BeachAction extends customElements.get("bwza-surf") {
         dot(navy,1,1,24,7);
         line(teal,2,-7,-4,9,-5);
         if(!dive)for(const i of [0,PI]){
-          const x=13-26*cos(a+i),y=1-15*sin(a+i);
+          const x=13-26*cos(a+i),y=1-16*sin(a+i);
+          if(y>0&&cos(a+i)<-.8)foam(x,y,26,13,14);
           limb([13,0],[x,y],15,cos(a+i)>0?1:-1,6,skin);
           dot(skin,x,y,4,2);
         }
-        dot(skin,26,-3,8,7);
-        dot(dive?navy:coral,24,-6,8,5,-.4);
+        dot(skin,26,-3-2*breath,8,7);
+        dot(dive?navy:coral,24,-6-2*breath,8,5,-.4-.27*breath);
         line(navy,3,26,-3,33,-5);line(white,1,30,-4,33,-5);
         if(dive){
           line(navy,3,31,0,24,-19,20,-21);line(coral,4,24,-19,20,-21);
           for(let i=0;i<10;i++){
             const u=(i*.61+t*.9)%1;
-            dot("#ffffffbb",34+4*sin(i+u*5),10-17*u,1+i%3*.4);
+            dot("#ffffffbb",34+4*sin(i+u*5),10-(17+9*dip)*u,1+i%3*.4+dip*.6);
           }
         }
         dot("#048eaa88",0,7,60,6);line("#e2fffbce",1.5,-34,3,12,2,42,1);
@@ -329,12 +346,13 @@ class BeachAction extends customElements.get("bwza-surf") {
       });
     }
     if(sport==="whale"){
-      const cycle=t%7.6,z=min(1,cycle/3.3),lift=sin(PI*z);
+      const cycle=t%7.6,z=min(1,cycle/3.3),lift=4*z*(1-z);
+      const breach=Math.floor(t/7.6)%2===0;
       at(288+86*z,210+bob*.36,0,1,()=>{
         wake(0,0,74);
         g.save();g.beginPath();g.rect(-150,-155,300,156);g.clip();
         if(cycle<3.3){
-          at(0,44-119*lift,-.95+z*2.4,1,()=>{
+          at(0,44-(breach?119:38)*lift,breach?-.95+z*2.4:.21*(2*z-1),1,()=>{
             path(grad(-28,28,"#4b758e","#0b2338","#081521","#8ea4ac"),
               "M-94 11 Q-41 -9 -31 -20 Q12 -38 48 -20 Q80 -9 73 6 Q63 25 19 27 Q-18 29 -63 11L-95 17Z",navy,1.5);
             path("#bed2ce","M-16 20 Q40 25 73 4Q60 35 -16 20");
@@ -351,7 +369,8 @@ class BeachAction extends customElements.get("bwza-surf") {
         }
         g.restore();
         for(const i of [1,-1]){
-          const crash=max(0,1-abs(cycle-3.12)*1.6);
+          const crash=max(0,1-abs(cycle-3.12)*1.6)*(breach?1:.4);
+          if(!breach&&z>.2&&z<.7)foam(44,-19,52,50*sin(PI*(z-.2)/.5),16,i);
           foam(i*28,2,100,9+60*crash,60,i);
           if(cycle>3.6&&cycle<5.3)foam(40,0,55,55*sin((cycle-3.6)*PI/1.7),18,i);
         }
@@ -403,15 +422,15 @@ class BeachAction extends customElements.get("bwza-surf") {
     if(sport==="dog"||sport==="run"){
       const run=sport==="run",rate=run?9.7:5.6;
       // Advance one stride per cycle. Enter from the distant strand.
-      const a=t*rate, distance=run?144:65;
-      const x=454+((t-.92)*distance+82)%505,y=282-.083*(x-620);
+      const pace=t+.11*pulse, a=pace*rate, distance=run?144:65;
+      const x=454+((pace-.92)*distance+82)%505,y=282-.083*(x-620)+2*sin(.8*t);
       onSand(x,y,-.055,1.07+(x-454)*.00065,()=>{
         g.globalAlpha*=max(0,min(1,(x-454)/55));
         const bob=abs(cos(a))*(run?5:2);
         dot(shade,-14,1,38,4);
         for(let i=0;i<6;i++){
           const v=(a/PI)%1+i;
-          const heel=-v*(run?37:27),toe=2+sin(i*3)*2;
+          const heel=-v*distance*PI/rate/(1.07+(x-454)*.00065),toe=2+sin(i*3)*2;
           if(-heel<x-444){
             dot("#784a3977",heel,toe,3.5,1.4);
             dot("#784a3960",heel+5,toe-1,2.6,1.7);
@@ -436,8 +455,9 @@ class BeachAction extends customElements.get("bwza-surf") {
         const lead=run?hand(-1):[21,-49-bob];
         person([0,-33-bob],run?.23:.06,[foot(-1),foot(1)],[hand(1),lead],run?coral:teal,blue,true);
         if(!run){
-          const dog=66+10*sin(t*2),lift=abs(cos(a*1.55))*4;
-          line(navy,1.4,...lead,41,-29,dog+8,-19-lift);
+          const dog=63+10*sin(t*2)+6*pulse,lift=abs(cos(a*1.55))*4+9*max(0,sin(2.1*t))**9;
+          g.beginPath();g.moveTo(...lead);g.quadraticCurveTo(40,-21-7*pulse,dog+8,-19-lift);
+          g.strokeStyle=navy;g.lineWidth=1.4;g.stroke();
           at(dog,-lift,0,1,()=>{
             dot(shade,2,2+lift,24,2);
             for(const i of [-1,1])for(const j of [-1,1]){
@@ -457,16 +477,21 @@ class BeachAction extends customElements.get("bwza-surf") {
       const anchor=this.zone?.[4]*10||628;
       onSand(anchor,275-(anchor-628)*.09,0,-1.36,()=>{
         dot(shade,-8,0,39,4);
-        const fish=sport==="fish",s=sin(t*1.9),cast=max(0,s)**3;
-        person([0,-36],fish?.04+cast*.18:.26+.09*s,[[-9,-2],[11,-2]],
+        const fish=sport==="fish",s=sin(t*1.9+.6*pulse);
+        const loop=(t+.7)%6.8,cast=max(0,sin(min(1,loop/1.7)*PI))**3;
+        const flex=sin(6*loop)*cast*11;
+        const crouch=fish?0:6*max(0,pulse);
+        person([0,-36+crouch],fish?.04+cast*.18:.26+.09*s,[[-9,-2],[11,-2]],
           fish?[[18,-51],[22,-57]]:[[22,-65],[19,-54]],fish?gold:coral,blue,true);
         if(fish){
           const endX=42+cast*60,endY=-138+cast*54;
           line(navy,3,14,-45,22,-57);
-          g.beginPath();g.moveTo(22,-57);g.quadraticCurveTo(26+cast*56,-115,endX,endY);
+          g.beginPath();g.moveTo(22,-57);g.quadraticCurveTo(26+cast*56+flex,-115+flex,endX,endY);
           g.strokeStyle=navy;g.lineWidth=1.7;g.stroke();
           dot(navy,23,-48,4);dot(white,23,-48,2);
-          const x=170+24*sin(t*1.9-1),y=-42+bob;
+          const flight=min(1,loop/1.65);
+          const x=152+53*(1-cos(flight*PI))*.5-53*max(0,loop-1.65)/5.15,y=-42+bob-94*4*flight*(1-flight);
+          if(loop>1.5&&loop<1.92)foam(x,-42,16,7,8);
           g.beginPath();g.moveTo(endX,endY);g.quadraticCurveTo(156,-94+cast*30,x,y);
           g.strokeStyle="#fff9dc";g.lineWidth=1;g.stroke();
           dot(white,x,y,8,1.5);dot(coral,x,y-3,3,4);
@@ -477,6 +502,7 @@ class BeachAction extends customElements.get("bwza-surf") {
           line(navy,7,19,-70,24,-70);
           line(teal,2,32,-69,32,-61);
           if(s>.94)dot(white,37,-65,4+3*s,2.3);
+          if(pulse>.3)at(-12,-40,.16,1,()=>{dot(navy,0,0,6,4);dot("#8de0ed",0,0,4,2.5)});
           at(-4,-48,.13,1,()=>{dot(navy,-6,-4,8,12);line(blue,3,-9,-7,-8,1)});
         }
       });
@@ -498,14 +524,15 @@ class BeachAction extends customElements.get("bwza-surf") {
           dot(gold,0,0,4);
         });
         at(-45,-1,0,.76,()=>person([0,-8],-.38,[[27,-2],[31,-3]],[[14,-17],[12,-25+3*sin(t*3)]],coral,skin,true));
-        at(8,0,0,-.54,()=>person([0,-18],.2,[[-12,-3],[12,-3]],[[17,-27+7*sin(t*4)],[20,-24]],gold,skin));
+        at(8,0,0,-.54,()=>person([0,-18],.2,[[-12,-3],[12,-3]],[[17,-27+7*sin(t*4)],[20,-24+8*pulse]],gold,skin));
         at(49,5,0,1,()=>{
           dot(shade,0,0,32,4);
           path(grad(-27,2,"#ffe1a2","#bb6a30"),"M-24 0L-21 -18H-10V-26H10V-18H20L24 0Z","#a36734");
           dot("#81421e",0,-4,5,7);line(navy,1,0,-26,0,-44);
           line(coral,6,1,-41,13,-40+2*sin(t*4));
         });
-        at(94+13*sin(t*2),-7-19*abs(sin(t*3)),t*2,1,()=>{
+        const arc=(t*1.08)%1;
+        at(92+16*sin(t*2)+7*pulse,-8-(16+7*pulse)*4*arc*(1-arc),t*2,1,()=>{
           dot(white,0,0,13);path(coral,"M0 -13Q-14 0 0 13Q14 0 0 -13");dot(gold,0,0,3);
         });
       });

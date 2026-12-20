@@ -4192,3 +4192,111 @@ dialog.beachBrowser{width:min(1000px,96vw);height:min(870px,94dvh);max-height:94
 @keyframes sunHaze{from{opacity:.87}to{opacity:1;translate:0 -3%}}
 @keyframes stormPulse{0%,13%,24%,57%,69%,100%{opacity:0}15%{opacity:.83}18%{opacity:.25}60%{opacity:.43}}
 @keyframes lightning{0%,13.5%,20%,57%,67%,100%{opacity:0}15%{opacity:.97}17%{opacity:.2}60%{opacity:.38}}
+
+/* Discovery and cinematic playback, including the compact HA cards. */
+ha-card[data-theme] dialog.finderModal{width:min(970px,96vw);max-height:94dvh;color:var(--text);background:var(--plate);border:1px solid var(--edge);padding:clamp(12px,2vw,24px);container-type:inline-size}
+.finderModal>.line{font-size:22px;margin-bottom:18px}
+.finderControls{display:grid;gap:12px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.finderControls label{display:grid;gap:5px;font-size:12px;color:var(--muted)}
+.finderControls :is(select,input){box-sizing:border-box;min-width:0;width:100%;font:inherit;font-size:14px;padding:11px;color:var(--text);background:var(--mild);border:1px solid var(--edge);border-radius:10px}
+.finderControls option{background:var(--plate)}
+.finderNeeds,.finderCount,.finderSubmit,.reelControls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.finderCount{justify-content:space-between}
+.finderNeeds{margin:16px 0}
+.finderNeeds label{position:relative;cursor:pointer}
+.finderNeeds span{font-size:13px;display:block;border-radius:22px;border:1px solid var(--edge);padding:7px 12px}
+.finderNeeds input{position:absolute;opacity:0}
+.finderNeeds input:focus-visible+span{outline:2px solid var(--teal)}
+.finderNeeds input:checked+span,.finderSubmit button.btn,.finderCard>.btn,.dayCard>.btn,.reelControls .playDay{background:#71e4d3;color:#052738;border-color:transparent}
+.finderSubmit button.btn{padding:12px 20px;display:flex;align-items:center;gap:10px}
+.finderSubmit small{flex:1 1 180px}
+.finderResults:not(:empty){margin-top:18px;border-top:1px solid var(--edge);padding-top:16px}
+.finderResults details{margin-top:10px}
+.finderGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}
+button.finderPick,.replacement button{background:var(--mild);border:1px solid var(--edge);text-align:left;overflow:hidden;display:flex;flex-direction:column;border-radius:16px;color:var(--text);padding:0}
+.finderPick>.findArt{width:100%}
+.finderPick:hover,.replacement button:hover{border-color:var(--teal)}
+.finderPick>div+div{padding:13px;display:grid;gap:5px;overflow-wrap:anywhere;font-size:15px}
+.finderPick strong{color:var(--teal);font-size:14px}
+.finderPick small,.finderPanel small,.dayCard small,.finderCard small{color:var(--muted);font-size:13px;line-height:1.35}
+.finderCard,.dayCard,.replacement{padding:15px;display:grid;gap:10px;background:var(--plate);color:var(--text)}
+.replacement{margin:10px 0;padding:10px 0}
+.replacement button{padding:10px 14px;gap:4px}
+.finderCard>.finderPick{display:grid;grid-template-columns:36% 1fr;align-items:center;gap:0}
+.finderCard .findArt{height:100%;aspect-ratio:auto}
+.finderCard .finderPick b{font-size:15px}
+.finderCard .finderPick>div+div{gap:1px;padding:10px}
+.finderCard>.btn,.dayCard>.btn{display:flex;align-items:center;justify-content:center;font-weight:700;border-radius:14px}
+.dayCard progress{width:100%;accent-color:var(--teal)}
+.dayCard .findArt{border-radius:14px}
+.dayCard h3{font-size:22px;margin:0;color:var(--text)}
+@container(max-width:680px){
+ .finderControls{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .finderNeeds{gap:5px}.finderNeeds span{font-size:12px;padding:6px 10px}
+ .finderGrid{grid-template-columns:1fr}
+}
+.reelControls{justify-content:center;margin:8px auto 15px}
+.reelControls button.btn{padding:8px 13px;border-radius:22px;font-size:13px}
+.reelControls button:disabled{opacity:.6}
+.cinemaCard{background:#031725;color:#fcffff;position:relative;overflow:hidden;container-type:inline-size}
+.reelStage,.reelStage .actionStage{position:relative;width:100%}
+.reelStage .actionStage{min-height:175px}
+.reelCaption{position:absolute;inset:0;pointer-events:none;display:flex;align-items:flex-start;flex-direction:column;justify-content:center;padding:4%;background:linear-gradient(90deg,#021724ad,transparent 69%);text-shadow:0 2px 7px #021521}
+.reelCaption b{font-size:clamp(16px,3cqw,40px);color:white;line-height:1.15}
+.reelCaption small{font-size:clamp(11px,1.55cqw,24px);color:#f5ffff}
+.reelCaption time{font-size:clamp(34px,7.3cqw,125px);font-weight:300;letter-spacing:-.055em;line-height:1.15}
+.reelDock{background:#082237;padding:8px 12px;transition:opacity .35s}
+.reelDock input{display:block;width:100%;accent-color:#74eddb;margin:0}
+.reelDock .reelControls{margin:6px auto 0;gap:5px}
+.reelDock .btn:not(.playDay),.cinema .reelControls .btn:not(.playDay){color:white;background:#143956;border-color:#39657a}
+@container(min-width:810px){
+ .reelDock{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,#021426ec);padding:18px 4% 10px}
+ .hideDock .reelDock:not(:focus-within){opacity:0}
+ .reelCaption{padding-bottom:8%}
+}
+ha-card[data-theme] dialog.theatre[open]{width:100vw;max-width:none;height:100dvh;max-height:none;border:0;background:#031725;color:white;display:flex;flex-direction:column;justify-content:center;margin:0;border-radius:0;padding:0}
+.theatre>.line{padding:10px 16px;position:absolute;inset:0 0 auto;z-index:3}
+ha-card[data-theme] .theatre>.line :is(b,button){color:white;background:#02182190;border-radius:14px;padding:7px}
+.cinemaCard:is(:fullscreen,.wideFallback){position:fixed;inset:0;z-index:500;display:grid;align-content:center}
+.cinemaCard:is(:fullscreen,.wideFallback) .reelDock{position:absolute;bottom:0;left:0;right:0}
+.cinemaCard:is(:fullscreen,.wideFallback) .actionStage{height:100dvh}
+.cinemaCard:is(:fullscreen,.wideFallback).hideDock .reelDock:not(:focus-within){opacity:0}
+@media(prefers-reduced-motion:reduce){.reelDock{transition:none}}
+
+.visitTag{display:table;font-size:11px;font-weight:700;padding:2px 8px;color:var(--teal);background:var(--plate);border-radius:12px;margin:3px 0 7px}
+.visitTag[data-unknown=true]{color:var(--muted)}
+.routeLinks{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.routeLinks .btn{font-size:13px;white-space:normal}
+.routeLinks small{flex-basis:100%}
+.finderGrid .finderPick{justify-content:flex-start}
+.finderGrid .finderPick>div+div{flex:1;align-content:start}
+.finderGrid .finderPick strong:last-child{margin-top:auto}
+
+
+.dayBreak,.rainShelf{pointer-events:none;position:absolute;inset:0}
+.dayBreak{opacity:var(--amber);background:radial-gradient(ellipse 70% 48% at 76% 35%,#ffe299aa,#ff944f77,transparent)}
+.rainShelf{inset:0 -15% 50%;background:radial-gradient(ellipse at 29% 0%,#051328c2,transparent 52%),radial-gradient(ellipse at 66% 4%,#132b4588,transparent 67%)}
+.moonTrack{transform:translateX(var(--moon-dx))}
+@keyframes gentleLift{from{transform:translate(-1.6cqw,3cqh);opacity:.68}to{transform:translate(.4cqw,-.8cqh);opacity:1}}
+@keyframes gauze{to{transform:translateX(-9%);opacity:.63}}
+@keyframes flickerStars{from{opacity:.28}to{opacity:.94}}
+@media(prefers-reduced-motion:no-preference){
+ ha-card:not(.still,[data-motion=Lite]) .rainShelf{animation:gauze 9s ease-in-out alternate infinite;animation-direction:var(--flow)}
+ ha-card:not(.still,[data-motion=Lite]) .panorama[data-sky] .sunDisc{animation:gentleLift 18s ease-out both,sunHaze 10s ease-in-out infinite alternate}
+ ha-card:not(.still,[data-motion=Lite]) .panorama[data-sky=sunset] .sunDisc{animation-direction:reverse,alternate}
+ ha-card:not(.still,[data-motion=Lite]) .stars circle:nth-child(4n){animation:flickerStars 3.1s ease infinite alternate}
+ ha-card:not(.still,[data-motion=Lite]) .stars circle:nth-child(5n){animation:flickerStars 4.3s -2s ease infinite alternate-reverse}
+}
+
+ha-card[data-theme] section.cinemaCard{margin:0;padding:0;border:0;background:#031725}
+.theatre .reelStage .actionStage{height:min(100dvh,57vw)}
+.reelCaption,.reelCaption :is(b,time,small){color:white!important}
+.reelDock .btn:not(.playDay){color:white!important;background:#143956!important}
+.cinemaCard.hideDock .reelDock:has(:focus-visible){opacity:1}
+@container(min-width:810px){.cinemaCard.hideDock .reelDock:not(:has(:focus-visible)){opacity:0}}
+.cinemaCard:is(:fullscreen,.wideFallback).hideDock .reelDock:not(:has(:focus-visible)){opacity:0}
+
+@keyframes swayFronds{0%,100%{transform:rotate(0)}36%{transform:rotate(var(--bend))}78%{transform:rotate(calc(var(--bend)*.22))}}
+@media(prefers-reduced-motion:no-preference){
+ ha-card:not(.still,[data-motion=Lite]) .fronds{animation:swayFronds 3.8s ease-in-out infinite}
+}

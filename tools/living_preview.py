@@ -91,16 +91,30 @@ body>header nav button{padding:9px 12px}
  #sceneControls select{max-width:45vw}
  #intro{padding:0}
 }
+#showcase{display:grid;grid-template-columns:1.25fr 1fr;gap:18px;align-items:start}
+#showcase>:first-child,#showcase>.rail,#showcase:has(.expanded)>*{grid-column:1/-1}
+#showcase:has(.expanded)>:not(.expanded){display:none}
+#showcase .label{margin:5px 0 12px}
+#showcase>.rail{margin:0}
+header nav{margin-left:0}
+#weatherChips>.label{margin:0 9px 0 0}
+@media(max-width:720px){#showcase{grid-template-columns:1fr}header{gap:7px}nav button{padding:7px 10px}}
 </style>
 <header>
 <svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#112d40"/>
 <path d="M4 19a16 16 0 0 1 32 0Q27 11 19 18T4 19" fill="#ffbd79"/>
 <path d="M3 21Q9 28 19 21T37 21M7 28Q12 34 22 28T35 27" stroke="#74e7d5" stroke-width="3"/></svg>
 <b>Beach Watch ZA</b>
-<nav><button data-mode="overview">Overview</button><button data-mode="living">Living beach</button>
+<nav><button data-mode="new">New cards</button><button data-mode="finder">Beach Finder</button><button data-mode="overview">Overview</button><button data-mode="living">Living beach</button>
 <button data-mode="browser">Beach browser</button><button data-mode="timeline">Timeline</button><button data-mode="card">Cards</button><button data-mode="planner">Concierge</button><button data-mode="activities">Activities</button></nav>
-<small>1.8.0 &nbsp;·&nbsp; Offline preview &nbsp;·&nbsp; Sample data</small>
+<small>1.9.0 &nbsp;·&nbsp; Offline preview &nbsp;·&nbsp; Sample data</small>
 </header>
+<section id="showcase" hidden>
+<div><p class="label">Beach Cinema</p><beach-watch-za-cinema id="movie"></beach-watch-za-cinema></div>
+<div class="rail" id="weatherChips"><span class="label">Jump to</span></div>
+<div><p class="label">Beach Finder</p><beach-watch-za-finder id="quickFind"></beach-watch-za-finder></div>
+<div><p class="label">Beach Day</p><beach-watch-za-day id="dayTrip"></beach-watch-za-day></div>
+</section>
 <section id="stage" data-view="overview">
 <div class="rail" id="sceneControls"><select id="place" aria-label="Living beach"></select>
 <div id="skyOptions"></div><button id="cycle">▶ Day cycle</button><button id="full">Full screen</button></div>
@@ -177,14 +191,20 @@ function update(){
  }
 }
 function switchMode(mode,period="today"){
- stop();const planner=mode==="planner",activities=["activities","browser","timeline"].includes(mode);
- el("stage").hidden=planner||activities;el("stage").dataset.view=mode;
+ stop();card.clearCinema();el("movie").stopDay();
+ const planner=mode==="planner",activities=["activities","browser","timeline","finder"].includes(mode);
+ el("showcase").hidden=mode!=="new";
+ if(mode==="new"){
+   for(const id of ["movie","quickFind","dayTrip"]){const c=el(id);c.expanded=false;c.dialog=null;c.draw()}
+ }
+ el("stage").hidden=planner||activities||mode==="new";el("stage").dataset.view=mode;
  card.style.display=planner||activities?"block":"none";el("plannerRail").hidden=!planner;
  document.querySelectorAll("nav [data-mode]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===mode));
  if(activities){
    card.dialog=null;card.forYou=false;card.expanded=true;card.tab="activities";card.browse.sport="";
    if(mode==="browser")Object.assign(card.browse,{side:false,group:"all",province:"",term:""});
    card.choose(mode==="activities"?"tableview":"big-bay");
+   if(mode==="finder"){card.click("openFinder");card.click("findNow")}
    if(mode==="browser")card.click("dialog:browser");
    if(mode==="timeline"){card.activeSport="kite";card.chosenHour=16;card.draw()}
  }else if(planner){
@@ -234,10 +254,36 @@ compact.setConfig({activity:"kite",preparation:15});compact.hass=card.h;
 el("outlook").setConfig({activity:"kite",preparation:15});el("outlook").hass=card.h;
 el("miniLiving").setConfig({start:"kzn-umhlanga"});el("miniLiving").hass={...card.h,callWS:async()=>ocean};
 for(const c of [el("outlook"),el("miniLiving")])new MutationObserver(()=>c.classList.toggle("expanded",c.expanded)).observe(c.el,{childList:true});
+const movie=el("movie"),sample=structuredClone(mock),dayDemo=structuredClone(mock);
+for(const k of sample.selected){
+ const day=sample.now.slice(0,10);
+ for(let h=0;h<24;h++){
+   const stamp=day+"T"+String(h).padStart(2,"0")+":00",r=sample.air[k].hours[stamp];
+   const code=h===15?95:h===14||h===16?63:h===13?3:0;
+   Object.assign(r,{weather_code:code,cloud_cover:code>=3?98:12});
+   if(code>=51){r.wind_speed_10m=code===95?57:38;sample.marine[k].hours[stamp].swell_wave_height=code===95?3.8:2.1}
+ }
+}
+movie.setConfig({start:"big-bay"});movie.hass={...card.h,callWS:async()=>sample};
+el("quickFind").setConfig({activity:"kite"});el("quickFind").hass={...card.h,callWS:async()=>structuredClone(mock)};
+el("dayTrip").setConfig({activity:"kite"});el("dayTrip").hass={...card.h,callWS:async()=>dayDemo};
+for(const c of [el("quickFind"),el("dayTrip")])new MutationObserver(()=>c.parentNode.classList.toggle("expanded",c.expanded)).observe(c.el,{childList:true});
+for(const [label,h] of [["Sunrise",6],["Daylight",11],["Rain",14],["Storm",15],["Sunset",19],["Night",22]]){
+ const b=document.createElement("button");b.textContent=label;
+ b.onclick=()=>{movie.stopDay();movie.setFilmHour(h)};
+ el("weatherChips").append(b);
+}
 function begin(){
- if(!living.data||!compact.data||!card.data||!el("outlook").data||!el("miniLiving").data)return requestAnimationFrame(begin);
+ if(!movie.data||!el("quickFind").data||!el("dayTrip").data||!living.data||!compact.data||!card.data||!el("outlook").data||!el("miniLiving").data)return requestAnimationFrame(begin);
  for(const c of [card,compact,living])Object.assign(c.look,{interests:["kite","surf","swim"],theme:"Midnight",prepare:15,useJournal:false});
- scene("Sunset");switchMode("overview");
+ const trip=el("dayTrip"),k="big-bay",day=mock.now.slice(0,10);
+ const plan=trip.ruleFor(k,"kite"),pack=["Water","Sunscreen","Kite","Harness","Towel"].map((name,i)=>({name,text:name,done:i<3}));
+ dayDemo.book.trips=[{...plan,site:k,id:"preview",start:960,end:1080,day,prep:15,alerts:[],score:76,initial:87,pack}];
+ for(const c of [movie,trip,el("quickFind")])Object.assign(c.look,{theme:"Midnight",prepare:15});
+ dayDemo.trends={...dayDemo.trends,[k]:{level:1,trail:[]}};
+ for(const stamp of ["16:00","17:00"])dayDemo.air[k].hours[day+"T"+stamp].wind_gusts_10m=67;
+ dayDemo.book.trips[0].score=-1;
+ movie.reelHour=6;scene("Sunset");switchMode("new");
 }
 begin();
 """
@@ -274,7 +320,7 @@ def preview():
 
 
 if __name__ == "__main__":
-    dest = ROOT / "dist" / "Beach-Watch-ZA-1.8.0-Preview.html"
+    dest = ROOT / "dist" / "Beach-Watch-ZA-1.9.0-Preview.html"
     dest.parent.mkdir(exist_ok=True)
     dest.write_text(preview(), encoding="utf8")
     print(dest, dest.stat().st_size)

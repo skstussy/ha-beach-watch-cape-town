@@ -451,7 +451,26 @@ def update_book(book, request, d, now, home, route=None):
     book["trips"] = [*trips, t]
 
 
-def monitor_trip(t, d, now, home):
+def session_brief(t, d, score):
+    """Summarise the latest model hour at the booked start for opt-in reminders."""
+    if score is None:
+        return "Forecast unavailable. Check before leaving."
+    if score < 0:
+        return "No longer matches. Review the trip and local notices."
+    k = t["site"]
+    stamp = t["day"] + "T" + hhmm(t["start"] // 60 * 60)
+    air = d["air"][k]["hours"].get(stamp, {})
+    sea = d["marine"][k]["hours"].get(stamp, {})
+    wind, swell = air.get("wind_speed_10m"), sea.get("swell_wave_height")
+    parts = [f"{hhmm(t['start'])} start · {score}% fit"]
+    if wind is not None:
+        parts.append(f"wind {wind / 1.852:.0f} kt")
+    if swell is not None:
+        parts.append(f"swell {swell:.1f} m")
+    return " · ".join(parts)
+
+
+def monitor_trip(t, d, now, home, choices=None):
     """Return deduplicated transitions. Quiet hours consume alerts without delayed replay."""
     k = t["site"]
     mem = t["memory"]
@@ -471,25 +490,29 @@ def monitor_trip(t, d, now, home):
     if k not in d["selected"]:
         t["score"] = None
         return result
+    score = trip_fit(d, t, home, k)
+    brief = session_brief(t, d, score)
     prep = t.get("prep", 0)
     ready = leave - timedelta(minutes=prep)
     if "prepare" in t["alerts"] and ready <= now < ready + timedelta(minutes=1):
-        emit("prepare", f"Get ready now · {prep} min until departure at {leave:%H:%M} SAST.")
+        emit(
+            "prepare",
+            f"Preparation reminder · {prep} min until departure at {leave:%H:%M} SAST. {brief}",
+        )
     lead = t.get("lead", 30)
     if (
         leave - timedelta(minutes=lead) <= now < leave - timedelta(minutes=lead - 1)
         and "remind" in t["alerts"]
     ):
-        emit("remind", f"{lead} min to departure · Leave at {leave:%H:%M} SAST.")
+        emit("remind", f"{lead} min to departure · {leave:%H:%M} SAST. {brief}")
     if leave <= now < start + timedelta(minutes=1):
-        emit("leave", f"Departure {leave:%H:%M} SAST. Review the latest conditions.", "trip_due")
+        emit("leave", f"Departure {leave:%H:%M} SAST. {brief}", "trip_due")
     if city_site(k) and d.get("alerts") is not None:
         titles = notices(d, k)
         new = set(titles) - set(mem["notices"])
         if new:
             emit("notice", "New City notice · " + " / ".join(sorted(new))[:220], once=False)
         mem["notices"] = titles
-    score = trip_fit(d, t, home, k)
     t["score"] = score
     record_score(t, now)
     t.pop("alternative", None)
@@ -501,16 +524,9 @@ def monitor_trip(t, d, now, home):
             and now.minute == 0
             and (now + timedelta(days=offset)).date() == start.date()
         ):
-            fit = (
-                "Forecast unavailable"
-                if score is None
-                else "Review conditions"
-                if score < 0
-                else f"Fit {score}/100"
-            )
             emit(
                 event,
-                f"{fit} · Leave {leave:%d %b %H:%M} SAST · {sum(not x['done'] for x in t.get('pack', []))} to pack.",
+                f"{brief} · Leave {leave:%d %b %H:%M} SAST · {sum(not x['done'] for x in t.get('pack', []))} to pack.",
             )
     if score is not None:
         assess(t, d, now, emit)
@@ -527,20 +543,27 @@ def monitor_trip(t, d, now, home):
     elif score <= t["initial"] - 10:
         emit("drop", f"Forecast fit fell from {t['initial']} to {score}/100.", "trip_drop")
     if (t["share"] or "alternative" in t["alerts"]) and now < start:
-        options = [
-            (s, site)
-            for site in d["selected"]
-            if site != k
-            and (s := trip_fit(d, t, home, site)) is not None
-            and s >= 0
-            and s >= score + 5
-        ]
+        options = []
+        for site in d["selected"]:
+            if site == k:
+                continue
+            travel = (choices or {}).get(site, {}).get("travel", 0)
+            if now + timedelta(minutes=travel + prep) > start:
+                continue
+            value = trip_fit(d, t, home, site)
+            if value is not None and value >= max(50, score + 5):
+                options.append((bool(travel), value - min(30, travel / 5), value, site, travel))
         if options:
-            value, site = max(options)
+            _, _, value, site, travel = max(options)
+            timing = (
+                f"Leave by {start - timedelta(minutes=travel):%H:%M} SAST."
+                if travel
+                else "Check travel time."
+            )
             t["alternative"] = d["sites"][site]["name"]
             emit(
                 "alternative",
-                f"{d['sites'][site]['name']} fits the same interval at {value}/100. Check travel and local conditions.",
+                f"{d['sites'][site]['name']} fits the same interval at {value}/100. {timing} Check local conditions.",
                 "trip_alternative",
             )
     return result

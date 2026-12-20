@@ -323,7 +323,7 @@ async def watch_trips(hass, runtime, now):
             for k, kind in evaluate_rules(book, d, now, home):
                 async_dispatcher_send(hass, DOMAIN + "_event", k, kind, {})
             for t in book["trips"]:
-                for k, signal, event, body in monitor_trip(t, d, now, home):
+                for k, signal, event, body in monitor_trip(t, d, now, home, book.get("choices")):
                     if signal:
                         async_dispatcher_send(hass, DOMAIN + "_event", k, signal, {})
                     if (

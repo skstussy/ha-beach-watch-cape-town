@@ -366,15 +366,7 @@ export function studio(Base,{esc,fmt,date,clock,icon,sports,compass,ext,cams,coa
         ${this.alternatives(t)}`;
     }
     alternatives(t){
-      const results=[];
-      for (const k of this.data.selected){
-        if(k===t.site)continue;
-        const slot=this.slotPlan(t,k,t.day).windows.find(w=>w.start<=t.start&&w.end>=t.end);
-        if(!slot)continue;
-        const score=Math.round(mean(slot.rows.filter(r=>r.start<t.end&&r.end>t.start).map(r=>r.score)));
-        if(t.score==null||score>t.score)results.push({k,score});
-      }
-      return results.length?`<small>Same hours · Check travel before switching</small>${results.sort((a,b)=>b.score-a.score).map(r=>btn("editTrip:"+t.id+":"+r.k,esc(this.data.sites[r.k].name)+" · "+r.score+"/100")).join("")}`:"";
+      return this.replacementList(t);
     }
     slotPlan(t,k,day){
       return this.fixedPlan(t,k,day);
@@ -383,10 +375,11 @@ export function studio(Base,{esc,fmt,date,clock,icon,sports,compass,ext,cams,coa
       const {t}=this.editing;
       const k=form.elements.site.value,day=form.elements.day.value;
       const windows=this.slotPlan(t,k,day).windows;
-      const match=windows.find(w=>w.start<=t.start&&w.end>=t.end);
+      const slot=this.editing.proposed&&k===this.editing.site&&day===t.day?this.editing.proposed:t;
+      const match=windows.find(w=>w.start<=slot.start&&w.end>=slot.end);
       form.querySelector(".slotList").innerHTML=windows.map(w=>btn("fillSlot:"+w.start+":"+w.end,timeLabel(w.start)+"–"+timeLabel(w.end)+" · "+w.score)).join("")||"<small>No matching window</small>";
-      form.elements.start.value=timeLabel(match?t.start:windows[0]?.start??t.start);
-      form.elements.end.value=timeLabel(match?t.end:windows[0]?.end??t.end);
+      form.elements.start.value=timeLabel(match?slot.start:windows[0]?.start??t.start);
+      form.elements.end.value=timeLabel(match?slot.end:windows[0]?.end??t.end);
       form.elements.travel.value=k===t.site?t.travel:this.travelFor(k);
     }
     reschedule(){

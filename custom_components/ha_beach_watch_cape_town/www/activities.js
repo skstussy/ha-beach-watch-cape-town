@@ -1750,13 +1750,14 @@ ${finite(dir) ? `<g class="needle" style="--angle:${dir}deg"><path d="M90 139 75
         `
 <div class="scenePanel">${this.scenePanel(plan,r)}</div>
 ${this.hourRail(hour)}
+${this.reelControls()}
 ${this.dayTimeline(plan,hour)}
 <div class="fitExplanation">${this.explainFit(plan,r)}</div>
 <small class="actionDisclaimer">Illustration only · No live activity, wildlife sightings or safety assurance</small>
 ${this.activityInsights(plan,r)}
 <small class="actionDisclaimer">${r.shore.label} · Gust ${kt(r.gust)} · Spread ${kt(diff)}</small>
 <div class="key"><i></i>Wind from ${compass(r.wind_direction_10m)} · ${fmt(r.wind_direction_10m, "°", 0)}<span></span>Sea side ${compass(site.facing)} · est.</div>
-${this.selectedWindow?.suggested?`<div class="studioBar"><b>Suggested time</b><button class="btn" data-a="compare:you">Back to picks</button><button class="btn" data-a="allDay">Show full day</button></div>`:this.selectedFamily?`<div class="studioBar"><b>Family filters applied</b><button class="btn" data-a="dialog:family">Family outing</button><button class="btn" data-a="allDay">Show full day</button></div>`:""}
+${this.selectedWindow?.suggested?`<div class="studioBar"><b>Suggested time</b><button class="btn" data-a="${this.selectedWindow.finder?"openFinder":"compare:you"}">Back to picks</button><button class="btn" data-a="allDay">Show full day</button></div>`:this.selectedFamily?`<div class="studioBar"><b>Family filters applied</b><button class="btn" data-a="dialog:family">Family outing</button><button class="btn" data-a="allDay">Show full day</button></div>`:""}
 ${this.warning(plan, r)}${this.kit(r)}
 <div class="sessionStats">
 ${card("Swell", fmt(r.swell_wave_height, " m"), compass(r.swell_wave_direction) + " · " + fmt(r.swell_wave_period, " s"))}
@@ -1845,7 +1846,7 @@ ${id === "fish" ? this.fishing(plan) : ""}${this.advice()}`
       const trip=travel?`${this.prepMinutes?"Start getting ready at "+pack+" and leave":"Leave"} at ${leave} to be home around ${home}.`:
         "Add your one-way travel time for a departure countdown.";
       const personal=journal?` You rated this activity here ${journal.average.toFixed(1)}/5 over ${journal.count} ${journal.count===1?"visit":"visits"}.`:"";
-      return `Try ${sports[sport].toLowerCase()} at ${esc(plan.site.name)} ${offset?"on "+date(day):"today"} from ${displayMinute(w.start)} to ${displayMinute(w.end)}. ${this.forecastSentence(p)} ${trip}${personal}`;
+      return `Try ${sports[sport].toLowerCase()} at ${esc(plan.site.name)} ${offset?"on "+date(day):"today"} from ${displayMinute(w.start)} to ${displayMinute(w.end)}. ${this.forecastSentence(p)} ${trip}${personal} Forecast trend · ${this.modelSignal(p.k)}.`;
     }
     planLink(p){
       return `goPlan:${p.k}:${p.sport}:${p.offset}:${p.w.rows[0].h}:slot${p.slot}`;
@@ -1877,7 +1878,7 @@ ${id === "fish" ? this.fishing(plan) : ""}${this.advice()}`
         const day=shift(this.now.slice(0,10),offset);
         return `<div><b>${weekday(day)===6?"Saturday":"Sunday"} · ${date(day)}</b>
           ${pick?`<h3>${esc(pick.plan.site.name)}</h3><small>${sports[pick.sport]} · ${pick.w.score}% fit</small>
-          ${this.briefSchedule(pick)}<small>Pack ${esc(this.packFor(pick.sport,pick.w.rows).join(", "))}</small>
+          ${this.briefSchedule(pick)}<small>Forecast trend · ${this.modelSignal(pick.k)}</small><small>Pack ${esc(this.packFor(pick.sport,pick.w.rows).join(", "))}</small>
           <button class="btn" data-a="${this.planLink(pick)}">Review outing ${icon("arrow",15)}</button>`:"<p>No matching time. Check your limits and the available forecasts.</p>"}</div>`;
       }).join("")}</div>`;
     }
@@ -2059,6 +2060,7 @@ ${id === "fish" ? this.fishing(plan) : ""}${this.advice()}`
         <div class="tripBar"><button data-a="outingMode:today" aria-pressed="${!family&&!this.weekendPair}">Today</button>
           <button data-a="outingMode:weekend" aria-pressed="${!!this.weekendPair}">Weekend</button>
           <button data-a="outingMode:family" aria-pressed="${!!family}">Family weekend</button>
+          <button data-a="openFinder">Beach Finder →</button>
           <button data-a="onlySaved" aria-pressed="${!!this.onlySaved}">My saved beaches</button>
         </div>
         <h2>${family?"This weekend with the family":this.weekendPair?"Your weekend by the sea":"Where should I go today?"}</h2>

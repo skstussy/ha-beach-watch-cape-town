@@ -11,7 +11,7 @@ Source review and directory snapshot · 20 December 2026.
 | [Open-Meteo marine](https://open-meteo.com/en/docs/marine-weather-api) | 180 min | 180–720 min |
 | [City sample results](https://beachalerts.capetown.gov.za/api/beaches) | 360 min | 360–1,440 min |
 
-**On-demand forecasts in 1.8.0** use the same providers. Only choosing **Load forecast** requests the coordinates of an additional directory beach. Home Assistant makes up to two requests per lookup, reuses cached data and respects provider cooldowns. Lookups are limited to six per user and eighteen per installation per minute. They leave scheduled polling and shared forecast favourites unchanged. The browser remembers recent selections separately for each Home Assistant user.
+**On-demand forecasts** use the same providers. **Load forecast** requests one additional beach. **Find beaches** in Beach Finder checks up to five new beaches per search. Home Assistant sends the beach coordinates to Open-Meteo. The search text and home location stay local. Home Assistant makes up to two requests per lookup, reuses cached data and respects provider cooldowns. Lookups are limited to six per user and eighteen per installation per minute. They leave scheduled polling and shared forecast favourites unchanged. The browser remembers recent selections separately for each Home Assistant user.
 
 The defaults schedule about 84 HTTP requests per day under continuous operation. Provider billing or quota units can count each location and variable separately. One batch covers all forecast favourites. Additional cards share data. Restarting Core clears in-memory caches. HTTP 429 and 503 responses pause requests on the affected host for at least 15 minutes or longer if Retry-After requests it. A normal interval can further delay recovery.
 
@@ -109,8 +109,14 @@ The card loads a local file on first opening the map. No street tiles, external 
 
 To rebuild, install NumPy and Shapely in a development environment and run `python tools/coast_map.py path/to/south-africa-latest.osm.pbf`. Run the same command with `tools/garden_map.py` for the Garden Route. Repeat the latter with `--kzn` and `--national` separately. Run `python tools/bearings.py` to derive the bearings. Install Pillow for `python tools/garden_relief.py` and repeat with the same two flags for the bundled terrain. The included reader expects a trusted Geofabrik PBF with zlib blocks and dense nodes. No build dependencies are required in Home Assistant.
 
+### Arrival directions
+
+The 1.9.0 preview links to mapped parking where OpenStreetMap supplies coordinates. [Cape Town Tourism’s coastal map](https://www.capetown.travel/wp-content/uploads/2022/08/Cape-Town-Coastal-Map.pdf#page=2) provides approach roads for Boulders, Seaforth, Clovelly and Long Beach in Kommetjie. [Cape Town Tourism’s Boulders guide](https://www.capetown.travel/listing/boulders-beach/) distinguishes the visitor centre from the beach. These links open Google Maps with the selected destination. Check signage, availability, fees and access on arrival. Beach monitoring pins are unsuitable as driving destinations.
+
 ## Coastal illustrations
 
 The built-in OpenAI image generation tool produced the eight regional illustrations in `coasts-west.webp` and `coasts-east.webp`, eight site illustrations in `landmarks-cape.webp` and `landmarks-coast.webp`, 213 additional beach illustrations in `beaches-*.webp`, and four sky layers in `coastal-skies.webp`. They are packed in the integration’s `www` directory. The card draws moving waves, foam, spray, birds, stars, rain and lightning locally. None of these decorations are live images or measurements.
 
 The 221 dedicated beach scenes and eight regional scenes in `www/hd/` are super-resolution exports. [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) enlarged the source illustrations using the x4plus model. FFmpeg prepared the panoramic crops and encoded the result as individual 3240 × 1080 WebP panoramas. The viewer can fill a Full HD display by cropping the sides, or show the entire 3:1 illustration. Map thumbnails keep the smaller illustrations. Every built-in beach has a dedicated image. Custom pins use regional illustrations by default.
+
+The surf canvas uses a separate 64 × 20 binary mask for each panorama. The masks estimate open water from colour and neighbouring cells within the artwork bounds. Rocks, sand and reflections can be misclassified. To regenerate them after changing the built-in panoramas, install NumPy and Pillow in a development environment and run `python tools/water_masks.py`. The app uses the generated masks without these dependencies. Personal photos use generic positioning.

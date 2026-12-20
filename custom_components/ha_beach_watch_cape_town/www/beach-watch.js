@@ -1,11 +1,12 @@
-import { buildSessions, sports } from "./activities.js?v=1.8.0";
-import "./surf.js?v=1.8.0";
-import "./motion.js?v=1.8.0";
-import { lightAt, panorama, skyAt, coastArt, beachScenes, landscape, hdImage } from "./panorama.js?v=1.8.0";
-import {studio,afCopy} from "./studio.js?v=1.8.0";
-import {coastal} from "./coastal.js?v=1.8.0";
-import {buildNational, municipalReport} from "./national-map.js?v=1.8.0";
-import {explorer} from "./explore.js?v=1.8.0";
+import { buildSessions, sports } from "./activities.js?v=1.9.0";
+import "./surf.js?v=1.9.0";
+import "./motion.js?v=1.9.0";
+import { lightAt, panorama, skyAt, coastArt, beachScenes, landscape, hdImage } from "./panorama.js?v=1.9.0";
+import {studio,afCopy} from "./studio.js?v=1.9.0";
+import {coastal} from "./coastal.js?v=1.9.0";
+import {buildNational, municipalReport} from "./national-map.js?v=1.9.0";
+import {experience} from "./experience.js?v=1.9.0";
+import {explorer} from "./explore.js?v=1.9.0";
 const root = "/ha_beach_watch_cape_town/",
   city = "https://beachalerts.capetown.gov.za",
   secret = "https://secretcapetown.co.za/cape-town-webcams/",
@@ -1049,6 +1050,7 @@ ${rows.map(({ k, pick: r, reason }, i) => `<button data-a="${r ? "forecast" : "d
   shortcuts() {
     return `<div class="dayTools">
       <button data-a="heat">${icon("best",17)} Seven days</button>
+      <button data-a="openFinder">${icon("coast",17)} Beach Finder</button>
       <button data-a="journeys">${icon("clock",17)} My trips</button>
       <button data-a="dialog:choice">${icon("tune",17)} Beach preferences</button>
       <button data-a="language" title="English / Afrikaans">${this.book.language==="af"?"English":"Afrikaans"}</button>
@@ -1703,7 +1705,7 @@ ${rows.map(({ k, pick: r, reason }, i) => `<button data-a="${r ? "forecast" : "d
     const key = mapKey(this.s);
     if (!maps[key] && !this.streetError && !this.loadingShore) {
       this.loadingShore = true;
-      pendingMaps[key] ??= fetch(root + key + ".json?v=1.8.0")
+      pendingMaps[key] ??= fetch(root + key + ".json?v=1.9.0")
         .then((r) => {
           if (!r.ok) throw Error("Map unavailable");
           return r.json();
@@ -1763,7 +1765,7 @@ ${rows.map(({ k, pick: r, reason }, i) => `<button data-a="${r ? "forecast" : "d
     };
   }
 }
-class Beach extends coastal(studio(buildNational(explorer(Planner,{esc,icon,fmt,sports,landscape,local,compass,areas,ext,satellite,map}),{esc,fmt,icon,ext,root,project,clamp,reliefBounds,areas,landscape,beachScenes}),{esc,fmt,date,clock,icon,sports,compass,ext,cams,coastArt,beachScenes,landscape}),{esc,fmt,icon,sports,compass,date,clock,areas}) {
+class Beach extends coastal(studio(buildNational(explorer(experience(Planner,{sports,fmt,esc,landscape,date,areas,icon}),{esc,icon,fmt,sports,landscape,local,compass,areas,ext,satellite,map}),{esc,fmt,icon,ext,root,project,clamp,reliefBounds,areas,landscape,beachScenes}),{esc,fmt,date,clock,icon,sports,compass,ext,cams,coastArt,beachScenes,landscape}),{esc,fmt,icon,sports,compass,date,clock,areas}) {
   static getConfigElement() {
     return document.createElement("beach-watch-cape-town-editor");
   }
@@ -1773,7 +1775,7 @@ class Beach extends coastal(studio(buildNational(explorer(Planner,{esc,icon,fmt,
   constructor() {
     super();
     this.attachShadow({ mode: "open" });
-    this.shadowRoot.innerHTML = `<link rel="stylesheet" href="${root}beach.css?v=1.8.0"><ha-card></ha-card>`;
+    this.shadowRoot.innerHTML = `<link rel="stylesheet" href="${root}beach.css?v=1.9.0"><ha-card></ha-card>`;
     this.el = this.shadowRoot.querySelector("ha-card");
     this.bindStudio();
     this.bindCoastal();
@@ -1813,6 +1815,7 @@ class Beach extends coastal(studio(buildNational(explorer(Planner,{esc,icon,fmt,
     this.el.addEventListener("pointermove", explore);
     this.el.addEventListener("input", (e) => {
       if(e.target.matches(".activityHour")){
+        if(e.isTrusted){this.pausedAt=null;this.stopDay()}
         this.chosenHour=+e.target.value;
         e.target.setAttribute("aria-valuetext",String(this.chosenHour).padStart(2,"0")+":00 SAST");
         const cinema=this.el.querySelector(".cinemaBody");
@@ -2041,6 +2044,7 @@ class Beach extends coastal(studio(buildNational(explorer(Planner,{esc,icon,fmt,
     if (this.key) this.fetchData();
   }
   disconnectedCallback() {
+    this.clearCinema();
     clearTimeout(this.rotateTimer);
     this.stopPlay();
     window.removeEventListener("bwza-preferences",this.updateConcierge);
@@ -2072,6 +2076,7 @@ class Beach extends coastal(studio(buildNational(explorer(Planner,{esc,icon,fmt,
       if (this.key === key && user === this.user) {
         if (revision!==this.bookRevision && this.data?.book) d.book=this.data.book;
         this.data = d;
+        this.restoreForecasts();
         this.error = null;
         this.followLink();
       }
@@ -2085,7 +2090,7 @@ class Beach extends coastal(studio(buildNational(explorer(Planner,{esc,icon,fmt,
         this.fetchData();
       }
       if (
-        !["browser","bell", "prefs", "choice", "trip","move","wizard","custom","diary","groups","rules","family","art"].includes(this.dialog) ||
+        !["theatre","finder","browser","bell", "prefs", "choice", "trip","move","wizard","custom","diary","groups","rules","family","art"].includes(this.dialog) ||
         !this.data ||
         !this.el.querySelector("dialog")
       )
@@ -2118,6 +2123,8 @@ class Beach extends coastal(studio(buildNational(explorer(Planner,{esc,icon,fmt,
   }
   click(a) {
     if (!a) return;
+    if(this.data&&this.experienceClick(a))return;
+    this.pausedAt=null;
     if(a.startsWith("za:")) return this.nationalAction(a.slice(3));
     if(this.data&&this.coastClick(a))return;
     let [cmd, v] = a.split(":");
@@ -2426,7 +2433,8 @@ class Beach extends coastal(studio(buildNational(explorer(Planner,{esc,icon,fmt,
     }
     const live=this.el.querySelector(".liveReadings");
     if(live)live.innerHTML=this.liveReadings();
-    if(this.el.querySelector(".smallActivity")){
+    if(this.el.querySelector(".cinemaCard")&&!this.runningDay&&this.reelHour==null)this.setFilmHour(null);
+    if(!this.dialog&&this.el.querySelector(".smallActivity")){
       const living=this.el.querySelector(".livingCard time");
       if(living&&living.textContent.slice(0,2)===clock(now).slice(0,2)){
         const scene=this.el.querySelector(".livingCard .panorama");
@@ -2654,6 +2662,18 @@ ${times
     else if(a.guard)guards=ext(duty,a.patrol?"Patrol only":this.zaRoster(s,this.slug)?"10:00–18:00 · "+esc(a.guard):esc(a.guard));
     else if(s.patrol_link)guards=ext(s.patrol_link,esc(s.patrol_note||"Check local service"));
     const access=[a.chair?ext(chairs,"Beach wheelchair listed"):esc(a.access||""),listed("access",""),fac.toilets?.chair?"Accessible toilet mapped":""].filter(Boolean);
+    // Use published approaches or a mapped car park. A marine sample pin
+    // can be offshore and must never be substituted for an entrance.
+    const approach={
+      "boulders-beach":"Bellevue Road, Simon’s Town",
+      "long-beach-kommetjie":"Benning Drive, Kommetjie",
+      "seaforth-beach":"Seaforth Road, Simon’s Town",
+      "clovelly-beach":"Clovelly Beach parking, Main Road, Clovelly",
+    }[this.slug];
+    const car=fac.parking,links=[];
+    const directions=target=>"https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(target);
+    if(approach)links.push(ext(directions(approach+", Cape Town, South Africa"),"Approach · "+esc(approach),"btn"));
+    if(Number.isFinite(car?.lat)&&Number.isFinite(car?.lon))links.push(ext(directions(car.lat+","+car.lon),"Mapped parking · "+car.metres+" m from beach pin","btn"));
     const rows=[
       ["Toilets",s.wc.length?ext(map(s.wc[0][2],s.wc[0][3]),`Nearest · ${s.wc[0][0]} m${fac.toilets?.fee?" · Fee":""}`):listed("toilets")],
       ["Lifeguards",guards+'<small>'+this.rosterStatus(s,this.slug)+'</small>'],
@@ -2662,14 +2682,27 @@ ${times
       ["Showers",nearby("shower","Shower")],
       ["Accessibility",access.join(" · ")||"Unverified"],
     ];
+    rows.push(["Dog access",esc(a.dog||"Check local signs")],["Tidal pool",s.pool?esc(s.pool[1])+" · "+s.pool[0]+" m":"No nearby listing"]);
+    const labels=[
+      s.wc.length||info.toilets?"Listed":"Unknown",
+      a.patrol?"Patrol only":s.roster||a.guard?"Roster info":s.service?"Service listed":"Unknown",
+      s.award?"Seasonal":"Unknown",
+      car||info.parking||a.park?"Listed":"Unknown",
+      fac.shower||info.shower?"Listed":"Unknown",
+      access.length?"Access notes":"Unknown",
+      !a.dog?"Unknown":/prohibited|no dogs/i.test(a.dog)?"Restrictions":"Rules listed",
+      s.pool?"Nearby":"Unknown"
+    ];
     if(info.baby)rows.push(["Baby changing",listed("baby")]);
     if(info.change)rows.push(["Changing facilities",listed("change")]);
     if(fac.lifeguard)rows.push(["Lifeguard station",nearby("lifeguard","Mapped only")]);
     const sources=Object.entries(info).map(([k,entry])=>`<div>${ext(entry.url,({baby:"Baby changing",access:"Access",toilets:"Toilets",shower:"Showers",parking:"Parking",change:"Changing rooms",caution:"Local note"})[k]||esc(k))} · ${checked(entry)}</div>`);
     if(s.wc.length||Object.keys(fac).length)sources.push("OpenStreetMap pins · Check date unavailable");
+    if(approach)sources.push(ext("https://www.capetown.travel/wp-content/uploads/2022/08/Cape-Town-Coastal-Map.pdf#page=2","Cape Town Tourism · Coastal map")+" · Approach reviewed 21 Dec 2026");
     if(s.award)sources.push("Blue Flag · Award season 2026/27");
     if(this.zaRoster(s,this.slug))sources.push("Lifeguard service · See published dates above");
-    return `<div class="zaVisit"><b>Plan your visit</b><section class="tripBar">${this.saveBeachButton(this.slug)}<output class="bookStatus"></output></section><div>${rows.map(([title,value])=>`<div><small>${title}</small>${value}</div>`).join("")}</div>
+    return `<div class="zaVisit"><b>Plan your visit</b><section class="tripBar">${this.saveBeachButton(this.slug)}<output class="bookStatus"></output></section><div>${rows.map(([title,value],i)=>`<div><small>${title}</small><span class="visitTag" data-unknown="${labels[i]==="Unknown"}">${labels[i]||"Listed"}</span>${value}</div>`).join("")}</div>
+      ${links.length?`<section class="routeLinks">${links.join("")}<small>Opens Google Maps. Check public access, parking signs and fees on arrival.</small></section>`:""}
       <small>${listed("caution","")} ${esc(s.award_note||"")} Distances are straight-line estimates. Check facilities, duty hours and flags on site. Unknown means no verified listing.</small>
       ${sources.length?`<details class="visitSources"><summary>Sources and review dates</summary>${sources.join("")}<small>Review dates refer to published information. Opening hours and availability can change.</small></details>`:""}</div>`;
   }
@@ -2776,6 +2809,7 @@ ${ext(secret, "Full guide · Secret Cape Town", "row")}`
     );
   }
   draw() {
+    this.clearCinema();
     this.confirmTrip = null;
     this.stopClock();
     if (!this.c || !this.h) return;
@@ -2832,7 +2866,9 @@ ${ext(secret, "Full guide · Secret Cape Town", "row")}`
     const compact = (this.c.compact || this.c.widget) && !this.expanded;
     if(this.c.variant && !this.expanded){
       const previous=this.el.querySelector(".livingCard .panorama");
-      this.el.innerHTML=this.c.variant==="outlook"?this.outlookCard():this.c.variant==="concierge"?this.conciergeCard():this.c.variant==="living"?this.livingCard():this.smallActivityCard(this.c.variant);
+      this.el.innerHTML=this.c.variant==="finder"?this.finderCard():this.c.variant==="day"?this.beachDay():
+        this.c.variant==="cinema"?this.cinemaCard():this.c.variant==="outlook"?this.outlookCard():this.c.variant==="concierge"?this.conciergeCard():this.c.variant==="living"?this.livingCard():this.smallActivityCard(this.c.variant);
+      if(this.c.variant==="cinema")this.bindCinema();
       if(previous)this.fadeScene(this.el.querySelector(".livingCard .actionStage"),previous,2200);
       this.localise();
       this.scheduleClock();
@@ -2868,7 +2904,7 @@ ${ext(secret, "Full guide · Secret Cape Town", "row")}`
       ),
       total = applicable.length,
       ok = applicable.filter((k) => this.sourceAvailable(k)).length;
-    const titles={browser:"Browse beaches",...this.coastTitles,cinema:sports[this.activity],move:"Reschedule trip",wizard:"Quick setup",custom:"Dashboard settings",art:"Coastal illustrations",timeline:"24-hour timeline",mute:"Alert controls",trip:"Plan a trip",choice:"Beach preferences",prefs:"Activity preferences",bell:"Phone alerts",sos:"Sea rescue",graph:"Forecast charts"};
+    const titles={finder:"Beach Finder",theatre:"Beach Cinema",browser:"Browse beaches",...this.coastTitles,cinema:sports[this.activity],move:"Reschedule trip",wizard:"Quick setup",custom:"Dashboard settings",art:"Coastal illustrations",timeline:"24-hour timeline",mute:"Alert controls",trip:"Plan a trip",choice:"Beach preferences",prefs:"Activity preferences",bell:"Phone alerts",sos:"Sea rescue",graph:"Forecast charts"};
     const title=titles[this.dialog]||"Data sources";
     this.el.innerHTML = `<header><img alt="" src="${root}icon.png"><div><strong>${esc(this.c.title || "Beach Watch ZA")}</strong><small>${esc(this.tab==="atlas" && this.nationalView ? "SOUTH AFRICA" : this.s.region?.toUpperCase() || "CAPE TOWN")}</small></div><button class="feeds ${ok === total ? "" : "warn"}" data-a="dialog:feeds" aria-label="Data sources"><i></i>${ok}/${total}</button><button class="bell ${d.phone ? "on" : ""}" aria-label="Phone alerts" data-a="dialog:bell">${icon("bell")}</button><button class="help" data-a="dialog:sos">${icon("sos", 17)} SOS</button></header>
 ${
@@ -2933,7 +2969,7 @@ ${
 }
 ${!compact && (this.c.compact || this.c.widget || this.c.variant) ? '<button data-a="compact">Collapse</button>' : ""}</main>
 <footer>${this.s.region ? ext(this.s.source, esc(this.s.region) + " · Area guide") : ext(city, "City of Cape Town")} · ${ext(meteo, "Open-Meteo")} · ${ext("https://doi.org/10.48670/moi-00016", "Copernicus Marine")}<br>ECMWF · NOAA · DWD · Forecasts in SAST</footer>
-${this.dialog ? `<dialog class="${this.dialog==="browser"?"beachBrowser":this.dialog==="cinema"?"cinema":this.dialog==="art"?"artDialog":this.coastTitles[this.dialog]?"coastModal "+this.dialog:this.dialog==="timeline"?"plotDialog":this.dialog==="graph"?"graphView":""}" aria-label="${title}"><div class="line"><b>${title}</b><button data-a="close" aria-label="Close">${icon("close")}</button></div>${this.dialog==="browser"?this.browserPanel():this.dialog==="cinema"?`<div class="cinemaBody">${this.cinemaBody()}</div>${this.hourRail(this.chosenHour??this.sceneHour)}`:this.dialog==="art"?`<div class="artBody">${this.artBody()}</div>`:this.coastTitles[this.dialog]?this.coastDialog():this.dialog==="wizard"?this.wizardView():this.dialog==="mute"?this.pausePanel():this.dialog==="move"?this.reschedule():this.dialog==="custom"?this.customView():this.dialog==="timeline"?this.dayPlot(true):this.dialog==="trip"?this.tripForm():this.dialog==="choice"?this.beachForm():this.dialog==="graph"?this.rolling()+this.comparison():this.dialog === "prefs" ? this.preferences() : this.dialog === "bell" ? this.bell() : this.dialog === "sos" ? this.sos() : this.status()}</dialog>` : ""}`;
+${this.dialog ? `<dialog class="${this.dialog==="finder"?"finderModal":this.dialog==="theatre"?"theatre":this.dialog==="browser"?"beachBrowser":this.dialog==="cinema"?"cinema":this.dialog==="art"?"artDialog":this.coastTitles[this.dialog]?"coastModal "+this.dialog:this.dialog==="timeline"?"plotDialog":this.dialog==="graph"?"graphView":""}" aria-label="${title}"><div class="line"><b>${title}</b><button data-a="close" aria-label="Close">${icon("close")}</button></div>${this.dialog==="finder"?`<form class="finderPanel">${this.finderForm()}</form>`:this.dialog==="theatre"?this.cinemaCard():this.dialog==="browser"?this.browserPanel():this.dialog==="cinema"?`<div class="cinemaBody">${this.cinemaBody()}</div>${this.hourRail(this.chosenHour??this.sceneHour)}${this.reelControls()}`:this.dialog==="art"?`<div class="artBody">${this.artBody()}</div>`:this.coastTitles[this.dialog]?this.coastDialog():this.dialog==="wizard"?this.wizardView():this.dialog==="mute"?this.pausePanel():this.dialog==="move"?this.reschedule():this.dialog==="custom"?this.customView():this.dialog==="timeline"?this.dayPlot(true):this.dialog==="trip"?this.tripForm():this.dialog==="choice"?this.beachForm():this.dialog==="graph"?this.rolling()+this.comparison():this.dialog === "prefs" ? this.preferences() : this.dialog === "bell" ? this.bell() : this.dialog === "sos" ? this.sos() : this.status()}</dialog>` : ""}`;
     if (this.fullMap && this.tab === "atlas" && !this.dialog) {
       const overlay = document.createElement("dialog");
       overlay.className = "maxMap";
@@ -2959,6 +2995,17 @@ ${this.dialog ? `<dialog class="${this.dialog==="browser"?"beachBrowser":this.di
     this.alignFavourites();
     this.localise();
     if(this.dialog==="browser")this.bindBrowser();
+    if(this.dialog==="theatre")this.bindCinema();
+    if(this.dialog==="finder"){
+      const form=this.el.querySelector(".finderPanel");
+      form.onsubmit=e=>{e.preventDefault();this.findNow()};
+      form.oninput=()=>form.querySelector(".finderResults").replaceChildren();
+      if(this.findResults?.length&&this.findQuery&&this.findQuery.day>=this.now.slice(0,10)){
+        const available=this.findResults.filter(p=>this.data.selected.includes(p.k)||this.isTemporary(p.k));
+        this.findResults=available;
+        form.querySelector(".finderResults").innerHTML=`<small>Previous matches · Run a new search to update.</small><div class="finderGrid">${this.finderTiles(available)}</div>`;
+      }
+    }
     if(this.tab==="activities")this.centreTimeline(this.sceneHour);
     this.el.querySelector("dialog")?.showModal();
     if (this.tab === "tides" && !this.day) {
@@ -2980,6 +3027,9 @@ if (!customElements.get("beach-watch-cape-town")) {
 }
 
 for(const [variant,name,description] of [
+  ["finder","Beach Finder","Three matching sessions and an on-demand search across the coast."],
+  ["day","Beach Day","Next trip, packing progress and forecast changes."],
+  ["cinema","Beach Cinema","Animated panoramas with full-day playback and optional rotation."],
   ["outlook","Beach Outlook","Next suitable outing across the next seven days."],
   ["concierge","Beach Concierge","Personalised trip times, departure countdown and a backup plan."],
   ["living","Living Beach","A panoramic coastal clock with changing skies and forecast conditions."],

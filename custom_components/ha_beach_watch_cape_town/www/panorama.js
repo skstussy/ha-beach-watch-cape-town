@@ -306,6 +306,13 @@ const townLights=Array.from({length:58},(_,i)=>{
   return `<circle cx="${x}" cy="${y}" r="${.31+i%3*.18}" opacity="${.36+i%6*.095}"/>`;
 }).join("");
 const litCoasts=new Set(["big-bay","tableview","camps-bay-central","kzn-umhlanga","kzn-north","muizenberg-surfers-corner","za-hobie"]);
+// Anchor individual fronds at the illustrated tree crowns. Do not draw
+// foreground foliage on a personal photo or on unrelated coastlines.
+const palms = [[739,124,1],[715,128,.86],[686,132,.76],[661,138,.61]].map(([x,y,size],i)=>
+  `<g transform="translate(${x} ${y}) scale(${size})"><g class="fronds" style="animation-delay:-${i*.57}s">
+   <path fill="#625619" d="M0 0Q-11 -12 -23 0Q-9 -9 0 2M0 0Q5 -15 21 -11Q9 -12 0 2M0 1Q11 -3 18 12Q12 0 0 2"/>
+   <path fill="#b59a38" d="M0 0Q-6 -16 -15 -16Q-4 -13 0 1M0 1Q-7 -4 -18 9Q-8 -1 0 2M0 0Q4 -6 19 1Q4 -4 0 2"/>
+   </g></g>`).join("");
 export function panorama(art, now, sun, reading = {}) {
   const light = now ? lightAt(now, sun) : "illustration";
   const { weather_code:code, wind_speed_10m:wind } = reading;
@@ -328,29 +335,34 @@ export function panorama(art, now, sun, reading = {}) {
   const event=golden?sun[sky==="sunrise"?0:1]:null;
   const altitude=event?(Date.parse(now.slice(0,16)+"Z")-Date.parse(event.slice(0,16)+"Z"))/60000*(sky==="sunrise"?1:-1):0;
   const top=Math.max(9,Math.min(35,29-altitude*.43));
+  const hour=now?+now.slice(11,13)+Number(now.slice(14,16))/60:12;
+  const twilight=now&&sun?.[0]&&sun?.[1]?Math.max(0,1-Math.min(...sun.slice(0,2).map(v=>Math.abs(Date.parse(now.slice(0,16)+"Z")-Date.parse(v.slice(0,16)+"Z"))))/6000000):0;
   const haze=sky==="storm"?1:golden?.36:light==="night"?.18:cover*.86;
   return `<div class="panorama" aria-hidden="true" data-art="${art.key}" ${art.photo?"data-photo":""} data-light="${light}"
-      data-sky="${sky}" style="--elevation:${top}%;--haze:${haze};--flight:${wind > 25 ? 13 : 21}s;--drift:${(42/(1+speed/14)).toFixed(1)}s;--flow:${east>=0?"normal":"reverse"};--slant:${lean*6}px;--fall:${(1.3-speed*.009).toFixed(2)}s">
+      data-sky="${sky}" style="--amber:${twilight*.5};--moon-dx:${(hour>12?hour-24:hour)*14}px;--elevation:${top}%;--haze:${haze};--flight:${wind > 25 ? 13 : 21}s;--drift:${(42/(1+speed/14)).toFixed(1)}s;--flow:${east>=0?"normal":"reverse"};--slant:${lean*6}px;--fall:${(1.3-speed*.009).toFixed(2)}s">
     <div class="coastFrame">
       ${landscape(art,true)}
       ${golden || wet || sky==="cloudy" ? '<div class="weatherSky"></div>' : ""}
       ${now&&!fog&&light!=="unknown"?`<div class="highCirrus"></div><div class="cloudBank"></div>`:""}
       ${sky==="storm"?'<div class="stormGlow"></div>':""}
       ${now&&(fog||cloudy||golden||code===1||code===2)?`<div class="${fog?"seaMist":"cloudVeil"}"></div>`:""}
+      ${twilight>0&&!cloudy?'<div class="dayBreak"></div>':""}
       ${golden ? '<div class="sunDisc"></div>' : ""}
+      ${sky==="storm"?'<div class="rainShelf"></div>':""}
       <svg viewBox="0 0 810 270" xmlns="http://www.w3.org/2000/svg">
         ${sky === "storm" ? `<g class="sheetBolt" stroke="#e6eaff" fill="none" stroke-linejoin="round">
           <path stroke-width="1.8" d="M645 10l-8 19 4 5-16 13 5 11-22 14 9-1-5 13 6 5-24 32"/>
           <path stroke-width=".8" d="M630 58l-16 4-8 11-10 1-15 16m31-6 13 1 10 13 16 9"/>
         </g>` : ""}
         ${stars ? `<g class="stars" fill="#fff">${starField}</g>
-          ${moonDisc(now)}${litCoasts.has(art.key)&&!art.photo?`<g class="townLights" fill="#ffd594">${townLights}</g>`:""}` : ""}
+          <g class="moonTrack">${moonDisc(now)}</g>${litCoasts.has(art.key)&&!art.photo?`<g class="townLights" fill="#ffd594">${townLights}</g>`:""}` : ""}
         ${birds ? `<g class="gulls" fill="#092c46">
           ${[[0,0,1],[31,-10,.7],[-23,-5,.55]].map(([x,y,size],i)=>`<g transform="translate(${x} ${y}) scale(${size})">
             <ellipse cx="11" cy="4" rx="3" ry="1.4"/>
             <path class="wing" style="animation-delay:-${i*.91}s" d="M-3 -4 Q5 -5 11 3 Q17 -7 28 -7 Q19 -4 12 5 L10 5 Q4 -3 -3 -4"/>
           </g>`).join("")}
         </g>` : ""}
+        ${art.key==="camps-bay-central"&&!art.photo&&light==="day"&&speed>6?`<g style="--bend:${-east*Math.min(15,speed/4)}deg" opacity=".72">${palms}</g>`:""}
         ${wet ? rainCurtain(code,lean) : ""}
       </svg>
       ${surf}
