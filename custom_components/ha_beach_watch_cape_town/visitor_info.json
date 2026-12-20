@@ -1,0 +1,946 @@
+{
+  "sources": {
+    "rnm": "https://www.etenders.gov.za/home/Download/?blobName=4e981024-1709-437b-9ad3-fa76a8743ec4.pdf&downloadedFileName=8+2+RNM0557++Provision+of+Cleaning+Service+for+Beaches+including+Beach+Facilities+on+all+weekends+and+Public+Holidays+for+a+three+%283%29+Year+period.pdf#page=25",
+    "dolphin": "https://www.citizen.co.za/north-coast-courier/news-headlines/local-news/2018/12/23/beach-dolphin-coast-holiday/",
+    "salt": "https://iloveballito.com/salt-rock-guide",
+    "ethekwini": "https://durban.gov.za/press-statement/all-23-ethekwini-beaches-open-for-swimming-as-festive-season-gets-underway",
+    "ray": "https://rnm.gov.za/index.php/about-rnm/attractions/beaches-menu",
+    "mossel": "https://umhambi.blogspot.com/2026/11/mossel-bay-beaches-lifeguard-services.html?m=0",
+    "plettrate": "https://fliphtml5.com/srzfl/note/",
+    "ct": "https://insideguide.co.za/cape-town/best-beaches/",
+    "diaz": "https://local-info.co.za/listing/diaz-beach-3/",
+    "george": "https://visitgeorge.co.za/the-best-beaches-around-george/",
+    "clifton": "https://capetown101.co.za/listing/clifton-beach/",
+    "fourth": "https://www.sandsguide.com/beaches/clifton-beaches",
+    "grotto": "https://hermanusinfo.co.za/blog/grotto-beach-guide",
+    "onrus": "https://www.overstrand.gov.za/upgrading-of-ablution-facilities-at-onrus-beach/",
+    "voel": "https://www.hermanus.co.za/nature/beaches/voelklip-beach/?layout=default&print=1&tmpl=component",
+    "lange": "https://loveweskus.co.za/visit-langebaan/beaches-in-langebaan/",
+    "buffalo": "https://www.buffalocity.gov.za/CM/uploads/documents/20251305051747135605BCMM_ANNUAL_REPORT_2023_2024_.pdf#page=229",
+    "brenton": "https://brentononsea.co.za/what-to-do/",
+    "plett": "https://sites.google.com/plettaccom.co.za/activitiesguide/activities-guide/beaches",
+    "durban": "https://www.honeymoonguide.com.au/africa/durban-beach.html",
+    "promenade": "https://www.rollinginspiration.co.za/exploring-the-durban-promenade/",
+    "pe": "https://www.honeymoonguide.com.au/africa/port-elizabeth-beaches.html",
+    "sco1": "https://www.umdoni.gov.za/public/files/documents/2025/01/IDP%20uMdoni%20LM%20Final%202024.2025.pdf#page=201",
+    "stf": "https://9ty9.co.za/listing/activities/cape-st-francis-seal-point/",
+    "jon": "https://www.jongenssig.co.za/",
+    "baz": "https://macnicol.co.za/attraction/beaches/",
+    "mcd": "https://www.etenders.gov.za/home/Download?blobName=5f648122-12d2-4d4e-82ac-add9e0623911.pdf&downloadedFileName=CLEANING+SERVICES+NOVEMBER+2026+RFQ+COMPLETE.pdf#page=10",
+    "ptwc": "https://www.knysna.gov.za/wp-content/uploads/2026/09/RFQ-128202627-PEAK-SEASON-CLEANING-OF-PUBLIC-TOILETS-AND-PICNIC-PLACES-FROM-1-DEC-2026-TO-31-JAN-2027.pdf#page=16",
+    "kel1": "https://www.ndlambe.gov.za/wp-content/uploads/2024/05/EC-105_Section-_52_d-Quarter-3-2024.pdf#page=51",
+    "ped": "https://southcoastexplore.co.za/travel-port-edward-south-africa/",
+    "noord": "https://www.holidify.com/places/cape-town/noordhoek-beach-sightseeing-1264102.html",
+    "keur": "https://www.pvl.co.za/plett-beaches",
+    "elands": "https://www.waterwind.it/new/en/windsurfing/spots/spots-reviews/265-world-other-countries/1969-elands-bay%2C-south-africa-spot-review.html",
+    "orient": "https://park5k.com/parkrun/orientbeach",
+    "koppie": "https://www.ingrids-welt.de/reise/sa/ovhoopb.htm",
+    "morgan": "https://dedeaweb.azurewebsites.net/wp-content/uploads/2022/04/DEDEAT-ED1-Amathole-District-CMP-for-public-comments-Condensed-version.pdf#page=51",
+    "spoeg2": "https://www.sanparks.org/wp-content/uploads/2021/03/universal-access-guide.pdf#page=19",
+    "brit": "https://www.colourdots.co.za/listings/britannia-bay-beach/",
+    "sixteen": "https://sandee.com/south-africa/western-cape/swartland/16-mile-beach",
+    "swart": "https://www.sa-venues.com/things-to-do/gardenroute/gerickes-point/",
+    "coffee2": "https://www.dws.gov.za/ewulaasprod/ClientTechDocs/4768686057938613070/4781726745237219839_Design%20Report%20MBB%2012%20Sept%202022.pdf#page=17",
+    "cpt-silwerstroomstrand-beach": "https://www.capetown.gov.za/see-all-city-facilities/our-recreational-facilities/beaches/silwerstroomstrand-beach/",
+    "cpt-melkbosstrand-beach": "https://www.capetown.gov.za/see-all-city-facilities/our-recreational-facilities/beaches/melkbosstrand-beach/",
+    "cpt-big-bay-beach": "https://www.capetown.gov.za/see-all-city-facilities/our-recreational-facilities/beaches/big-bay-beach/",
+    "cpt-small-bay-beach": "https://www.capetown.gov.za/see-all-city-facilities/our-recreational-facilities/beaches/small-bay-beach/",
+    "cpt-table-view-beach": "https://www.capetown.gov.za/see-all-city-facilities/our-recreational-facilities/beaches/table-view-beach/",
+    "cpt-three-anchor-bay-beach": "https://www.capetown.gov.za/see-all-city-facilities/our-recreational-facilities/beaches/three-anchor-bay-beach/",
+    "cpt-rocklands-beach": "https://www.capetown.gov.za/see-all-city-facilities/our-recreational-facilities/beaches/rocklands-beach/",
+    "cpt-clifton-2nd-beach": "https://www.capetown.gov.za/see-all-city-facilities/our-recreational-facilities/beaches/clifton-2nd-beach/",
+    "cpt-clifton-4th-beach": "https://www.capetown.gov.za/see-all-city-facilities/our-recreational-facilities/beaches/clifton-4th-beach/",
+    "cpt-maiden-s-cove-beach": "https://www.capetown.gov.za/see-all-city-facilities/our-recreational-facilities/beaches/maiden-s-cove-beach/",
+    "cpt-glen-beach": "https://www.capetown.gov.za/see-all-city-facilities/our-recreational-facilities/beaches/glen-beach/",
+    "cpt-camps-bay-beach": "https://www.capetown.gov.za/see-all-city-facilities/our-recreational-facilities/beaches/camps-bay-beach/",
+    "cpt-beta-beach": "https://www.capetown.gov.za/see-all-city-facilities/our-recreational-facilities/beaches/beta-beach/",
+    "cpt-bakoven-beach": "https://www.capetown.gov.za/see-all-city-facilities/our-recreational-facilities/beaches/bakoven-beach/",
+    "cpt-cosy-bay": "https://www.capetown.gov.za/see-all-city-facilities/our-recreational-facilities/beaches/cosy-bay/",
+    "cpt-llandudno-beach": "https://www.capetown.gov.za/see-all-city-facilities/our-recreational-facilities/beaches/llandudno-beach/",
+    "cpt-long-beach-kommetjie": "https://www.capetown.gov.za/see-all-city-facilities/our-recreational-facilities/beaches/long-beach-kommetjie/",
+    "cpt-fisherman-s-beach": "https://www.capetown.gov.za/see-all-city-facilities/our-recreational-facilities/beaches/fisherman-s-beach/",
+    "cpt-windmill-beach": "https://www.capetown.gov.za/see-all-city-facilities/our-recreational-facilities/beaches/windmill-beach/",
+    "cpt-seaforth-beach": "https://www.capetown.gov.za/see-all-city-facilities/our-recreational-facilities/beaches/seaforth-beach/",
+    "cpt-long-beach-simons-town": "https://www.capetown.gov.za/see-all-city-facilities/our-recreational-facilities/beaches/long-beach-simons-town/",
+    "cpt-glencairn-beach": "https://www.capetown.gov.za/see-all-city-facilities/our-recreational-facilities/beaches/glencairn-beach/",
+    "cpt-fish-hoek-beach": "https://www.capetown.gov.za/see-all-city-facilities/our-recreational-facilities/beaches/fish-hoek-beach/",
+    "cpt-clovelly-beach": "https://www.capetown.gov.za/see-all-city-facilities/our-recreational-facilities/beaches/clovelly-beach/",
+    "cpt-kalk-bay-beach": "https://www.capetown.gov.za/see-all-city-facilities/our-recreational-facilities/beaches/kalk-bay-beach/",
+    "cpt-danger-beach": "https://www.capetown.gov.za/see-all-city-facilities/our-recreational-facilities/beaches/danger-beach/",
+    "cpt-surfer-s-corner-beach": "https://www.capetown.gov.za/see-all-city-facilities/our-recreational-facilities/beaches/surfer-s-corner-beach/",
+    "cpt-strandfontein-beach": "https://www.capetown.gov.za/see-all-city-facilities/our-recreational-facilities/beaches/strandfontein-beach/",
+    "cpt-mnandi-beach": "https://www.capetown.gov.za/see-all-city-facilities/our-recreational-facilities/beaches/mnandi-beach/",
+    "cpt-monwabisi-beach": "https://www.capetown.gov.za/see-all-city-facilities/our-recreational-facilities/beaches/monwabisi-beach/",
+    "cpt-macassar-beach": "https://www.capetown.gov.za/see-all-city-facilities/our-recreational-facilities/beaches/macassar-beach/",
+    "cpt-strand-beach": "https://www.capetown.gov.za/see-all-city-facilities/our-recreational-facilities/beaches/strand-beach/",
+    "cpt-bikini-beach": "https://www.capetown.gov.za/see-all-city-facilities/our-recreational-facilities/beaches/bikini-beach/",
+    "cpt-kogel-bay-beach": "https://www.capetown.gov.za/see-all-city-facilities/our-recreational-facilities/beaches/kogel-bay-beach/",
+    "cpt-sunset-beach-milnerton": "https://www.capetown.gov.za/see-all-city-facilities/our-recreational-facilities/beaches/sunset-beach-milnerton/",
+    "cpt-witsands-beach": "https://www.capetown.gov.za/see-all-city-facilities/our-recreational-facilities/beaches/witsands-beach/",
+    "cpt-hout-bay-beach": "https://www.capetown.gov.za/see-all-city-facilities/our-recreational-facilities/beaches/hout-bay-beach/",
+    "cpt-dappat-se-gat-beach": "https://www.capetown.gov.za/see-all-city-facilities/our-recreational-facilities/beaches/dappat-se-gat-beach/",
+    "cpt-gordon-s-bay-beach": "https://www.capetown.gov.za/see-all-city-facilities/our-recreational-facilities/beaches/gordon-s-bay-beach/",
+    "cpt-sunrise-beach": "https://www.capetown.gov.za/see-all-city-facilities/our-recreational-facilities/beaches/sunrise-beach/",
+    "cpt-queen-s-beach": "https://www.capetown.gov.za/see-all-city-facilities/our-recreational-facilities/beaches/queen-s-beach/",
+    "cpt-harmony-park-beach": "https://www.capetown.gov.za/see-all-city-facilities/our-recreational-facilities/beaches/harmony-park-beach/"
+  },
+  "listings": [
+    {
+      "source": "ethekwini",
+      "beaches": [
+        "kzn-umhlanga",
+        "kzn-bronze",
+        "za-geo-1012646",
+        "za-geo-1020843",
+        "kzn-north",
+        "kzn-south",
+        "za-geo-1023677",
+        "kzn-ushaka",
+        "za-geo-1015658",
+        "kzn-ansteys",
+        "za-osm-n12987636647",
+        "kzn-toti"
+      ],
+      "service": "06:00–18:30 daily · Dec 2026 festive schedule"
+    },
+    {
+      "source": "ray",
+      "beaches": [
+        "kzn-trafalgar",
+        "kzn-ramsgate",
+        "kzn-margate",
+        "za-osm-n9073668920",
+        "za-geo-979561",
+        "kzn-uvongo",
+        "kzn-st-michaels",
+        "kzn-edward"
+      ],
+      "service": "Daily service listed · Check duty flags"
+    },
+    {
+      "source": "ray",
+      "beaches": [
+        "kzn-umtentweni",
+        "za-osm-w1326466336",
+        "kzn-glenmore",
+        "za-osm-w207530805"
+      ],
+      "service": "Weekends and public holidays only · Check duty flags"
+    },
+    {
+      "source": "mossel",
+      "beaches": [
+        "gr-hartenbos",
+        "gr-diaz",
+        "gr-santos",
+        "za-geo-1001518",
+        "za-geo-990588"
+      ],
+      "service": "1 Dec 2026 – 10 Jan 2027 · 09:00–18:00",
+      "window": [
+        "2026-12-01",
+        "2027-01-10",
+        9,
+        18
+      ]
+    },
+    {
+      "source": "plettrate",
+      "beaches": [
+        "gr-lookout",
+        "gr-central"
+      ],
+      "service": "Summer 2026/27 from 1 Nov · 07:00–19:00"
+    },
+    {
+      "source": "plettrate",
+      "beaches": [
+        "gr-robberg"
+      ],
+      "service": "Robberg 1, 2 and 5 only · Summer 2026/27 from 1 Nov · 07:00–19:00"
+    },
+    {
+      "source": "plettrate",
+      "beaches": [
+        "gr-valley"
+      ],
+      "service": "1 Dec 2026 – 30 Jan 2027 · 09:00–18:00",
+      "window": [
+        "2026-12-01",
+        "2027-01-30",
+        9,
+        18
+      ]
+    },
+    {
+      "source": "rnm",
+      "beaches": [
+        "kzn-ramsgate",
+        "kzn-margate"
+      ],
+      "toilets": "Main beach",
+      "access": "Accessible toilet listed",
+      "baby": "Changing table listed"
+    },
+    {
+      "source": "rnm",
+      "beaches": [
+        "za-osm-n9073668920",
+        "kzn-uvongo",
+        "kzn-st-michaels"
+      ],
+      "toilets": "Beach facilities",
+      "shower": "Beach facilities"
+    },
+    {
+      "source": "rnm",
+      "beaches": [
+        "za-geo-979561"
+      ],
+      "toilets": "At the tidal pool",
+      "access": "Accessible toilet at pool"
+    },
+    {
+      "source": "rnm",
+      "beaches": [
+        "kzn-umtentweni",
+        "za-osm-w1326466336"
+      ],
+      "toilets": "Beach facilities",
+      "parking": "Beach car park"
+    },
+    {
+      "source": "rnm",
+      "beaches": [
+        "kzn-edward"
+      ],
+      "parking": "Silver Beach car park"
+    },
+    {
+      "source": "dolphin",
+      "beaches": [
+        "kzn-zinkwazi",
+        "kzn-thompson",
+        "za-osm-n4043765967"
+      ],
+      "toilets": "Beach facilities",
+      "parking": "Beach car park"
+    },
+    {
+      "source": "dolphin",
+      "beaches": [
+        "kzn-umdloti"
+      ],
+      "parking": "Umdloti beachfront"
+    },
+    {
+      "source": "salt",
+      "beaches": [
+        "kzn-salt-rock"
+      ],
+      "toilets": "Beach facilities",
+      "shower": "Main beach",
+      "parking": "Beach car park"
+    },
+    {
+      "source": "durban",
+      "beaches": [
+        "kzn-willard",
+        "kzn-north"
+      ],
+      "toilets": "Beach facilities",
+      "shower": "Beach facilities",
+      "change": "Changing rooms"
+    },
+    {
+      "source": "durban",
+      "beaches": [
+        "kzn-margate"
+      ],
+      "shower": "Beach facilities",
+      "change": "Changing rooms"
+    },
+    {
+      "source": "promenade",
+      "beaches": [
+        "kzn-ushaka"
+      ],
+      "toilets": "Promenade towards North Pier",
+      "shower": "Promenade towards North Pier",
+      "access": "Ramps and accessible ablutions on the promenade"
+    },
+    {
+      "source": "pe",
+      "beaches": [
+        "za-kings",
+        "za-hobie",
+        "za-humewood"
+      ],
+      "toilets": "Beach facilities",
+      "shower": "Beach facilities"
+    },
+    {
+      "source": "buffalo",
+      "beaches": [
+        "za-gonubie"
+      ],
+      "toilets": "Tidal pool area",
+      "access": "Accessible toilets by pool"
+    },
+    {
+      "source": "buffalo",
+      "beaches": [
+        "za-nahoon"
+      ],
+      "toilets": "Boardwalk facilities"
+    },
+    {
+      "source": "diaz",
+      "beaches": [
+        "gr-diaz"
+      ],
+      "toilets": "Beach facilities",
+      "shower": "Beach facilities",
+      "access": "Some wheelchair access"
+    },
+    {
+      "source": "george",
+      "beaches": [
+        "gr-victoria"
+      ],
+      "toilets": "Beach facilities",
+      "shower": "Beach facilities",
+      "access": "Wheelchair access and accessible parking",
+      "parking": "Accessible bays listed"
+    },
+    {
+      "source": "george",
+      "beaches": [
+        "gr-herolds",
+        "gr-wilderness"
+      ],
+      "toilets": "Beach facilities",
+      "parking": "Beach car park"
+    },
+    {
+      "source": "george",
+      "beaches": [
+        "za-osm-n589028388"
+      ],
+      "toilets": "Beach facilities",
+      "parking": "Limited parking",
+      "shower": "Cold water"
+    },
+    {
+      "source": "george",
+      "beaches": [
+        "gr-kleinkrantz"
+      ],
+      "caution": "Local guide reports no beach ablutions."
+    },
+    {
+      "source": "brenton",
+      "beaches": [
+        "gr-brenton"
+      ],
+      "toilets": "Beach facilities",
+      "shower": "Facilities and path to beach"
+    },
+    {
+      "source": "plett",
+      "beaches": [
+        "gr-lookout"
+      ],
+      "toilets": "Beach facilities",
+      "access": "Wheelchair access listed",
+      "parking": "Limited parking"
+    },
+    {
+      "source": "plett",
+      "beaches": [
+        "gr-central"
+      ],
+      "toilets": "Beach facilities"
+    },
+    {
+      "source": "ct",
+      "beaches": [
+        "boulders-beach",
+        "llandudno",
+        "long-beach-kommetjie",
+        "muizenberg-surfers-corner",
+        "glencairn-beach",
+        "glen-beach",
+        "za-geo-3362631",
+        "camps-bay-central"
+      ],
+      "toilets": "Beach facilities",
+      "parking": "Beach area"
+    },
+    {
+      "source": "ct",
+      "beaches": [
+        "seaforth-beach"
+      ],
+      "toilets": "At the car park",
+      "parking": "Seaforth parking lot"
+    },
+    {
+      "source": "ct",
+      "beaches": [
+        "fish-hoek-beach"
+      ],
+      "toilets": "Beach facilities",
+      "shower": "Beach facilities",
+      "change": "Changing rooms",
+      "parking": "Beach car park"
+    },
+    {
+      "source": "ct",
+      "beaches": [
+        "beta-beach"
+      ],
+      "toilets": "Beach facilities"
+    },
+    {
+      "source": "clifton",
+      "beaches": [
+        "clifton-second-beach"
+      ],
+      "toilets": "Between 1st and 2nd",
+      "shower": "Between 1st and 2nd"
+    },
+    {
+      "source": "fourth",
+      "beaches": [
+        "clifton-fourth-beach"
+      ],
+      "toilets": "Beach facilities",
+      "shower": "Outdoor showers"
+    },
+    {
+      "source": "grotto",
+      "beaches": [
+        "za-grotto"
+      ],
+      "toilets": "Beach facilities",
+      "shower": "Freshwater showers",
+      "access": "Boardwalk over dunes"
+    },
+    {
+      "source": "onrus",
+      "beaches": [
+        "za-onrus"
+      ],
+      "toilets": "Beach facilities"
+    },
+    {
+      "source": "voel",
+      "beaches": [
+        "za-voelklip"
+      ],
+      "toilets": "Beach facilities"
+    },
+    {
+      "source": "lange",
+      "beaches": [
+        "za-langebaan"
+      ],
+      "toilets": "Bree Street",
+      "parking": "Bree and Dwars Streets"
+    },
+    {
+      "source": "sco1",
+      "beaches": [
+        "kzn-scottburgh"
+      ],
+      "toilets": "Main beach block"
+    },
+    {
+      "source": "stf",
+      "beaches": [
+        "za-francis"
+      ],
+      "toilets": "Seal Point area"
+    },
+    {
+      "source": "jon",
+      "beaches": [
+        "za-geo-999286"
+      ],
+      "toilets": "Tidal pool area",
+      "parking": "Tidal pool area"
+    },
+    {
+      "source": "baz",
+      "beaches": [
+        "za-geo-1020698"
+      ],
+      "toilets": "Near the entrance",
+      "service": "Holiday service reported · Check duty days locally"
+    },
+    {
+      "source": "mcd",
+      "beaches": [
+        "za-mcdougall"
+      ],
+      "toilets": "Kamp Street",
+      "parking": "Kamp Street"
+    },
+    {
+      "source": "ptwc",
+      "beaches": [
+        "gr-buffalo"
+      ],
+      "toilets": "Main beach"
+    },
+    {
+      "source": "kel1",
+      "beaches": [
+        "za-arthur"
+      ],
+      "toilets": "Municipal ablution block"
+    },
+    {
+      "source": "ped",
+      "beaches": [
+        "kzn-edward"
+      ],
+      "toilets": "Silver Beach",
+      "change": "Changing facilities"
+    },
+    {
+      "source": "noord",
+      "beaches": [
+        "noordhoek-beach-hoek"
+      ],
+      "toilets": "Noordhoek Beach area",
+      "parking": "Beach parking"
+    },
+    {
+      "source": "keur",
+      "beaches": [
+        "gr-keurbooms"
+      ],
+      "toilets": "Beach facilities",
+      "parking": "Beach area"
+    },
+    {
+      "source": "elands",
+      "beaches": [
+        "za-elands"
+      ],
+      "parking": "Strand Street · Check local signs"
+    },
+    {
+      "source": "orient",
+      "beaches": [
+        "za-orient"
+      ],
+      "toilets": "Orient Beach complex",
+      "parking": "Complex · Check entry fees"
+    },
+    {
+      "source": "koppie",
+      "beaches": [
+        "za-koppie"
+      ],
+      "toilets": "At the car park",
+      "parking": "Beach car park"
+    },
+    {
+      "source": "morgan",
+      "beaches": [
+        "za-morgan"
+      ],
+      "caution": "The coastal plan lists no formal car park at Morgan Bay. Check the access road."
+    },
+    {
+      "source": "spoeg2",
+      "beaches": [
+        "za-osm-w113727849"
+      ],
+      "caution": "SANParks lists 4×4 access only for the coastal section."
+    },
+    {
+      "source": "brit",
+      "beaches": [
+        "za-osm-w1235493707"
+      ],
+      "parking": "Beach area",
+      "caution": "The local guide reports no beach ablutions."
+    },
+    {
+      "source": "sixteen",
+      "beaches": [
+        "za-geo-3361607"
+      ],
+      "parking": "Near the entrance · Check fees"
+    },
+    {
+      "source": "swart",
+      "beaches": [
+        "za-geo-950810"
+      ],
+      "toilets": "At the car park",
+      "shower": "Outdoor shower",
+      "parking": "Beach car park"
+    },
+    {
+      "source": "coffee2",
+      "beaches": [
+        "za-coffee"
+      ],
+      "caution": "A redevelopment plan proposed moving beach facilities. Confirm current access locally."
+    },
+    {
+      "source": "cpt-silwerstroomstrand-beach",
+      "beaches": [
+        "silwerstroomstrand"
+      ],
+      "toilets": "City listing",
+      "parking": "City listing",
+      "access": "City lists disability access"
+    },
+    {
+      "source": "cpt-melkbosstrand-beach",
+      "beaches": [
+        "melkbosstrand"
+      ],
+      "parking": "City listing",
+      "access": "City lists disability access"
+    },
+    {
+      "source": "cpt-big-bay-beach",
+      "beaches": [
+        "big-bay"
+      ],
+      "toilets": "City listing",
+      "parking": "City listing",
+      "access": "City lists disability access"
+    },
+    {
+      "source": "cpt-small-bay-beach",
+      "beaches": [
+        "small-bay"
+      ],
+      "toilets": "City listing",
+      "parking": "City listing",
+      "access": "City lists disability access"
+    },
+    {
+      "source": "cpt-table-view-beach",
+      "beaches": [
+        "tableview"
+      ],
+      "toilets": "City listing",
+      "parking": "City listing",
+      "access": "City lists disability access"
+    },
+    {
+      "source": "cpt-three-anchor-bay-beach",
+      "beaches": [
+        "three-anchor-bay-beach"
+      ],
+      "toilets": "City listing",
+      "parking": "City listing",
+      "access": "City lists disability access"
+    },
+    {
+      "source": "cpt-rocklands-beach",
+      "beaches": [
+        "rocklands-beach"
+      ],
+      "toilets": "City listing",
+      "parking": "City listing"
+    },
+    {
+      "source": "cpt-clifton-2nd-beach",
+      "beaches": [
+        "clifton-second-beach"
+      ],
+      "toilets": "City listing",
+      "parking": "City listing"
+    },
+    {
+      "source": "cpt-clifton-4th-beach",
+      "beaches": [
+        "clifton-fourth-beach"
+      ],
+      "toilets": "City listing",
+      "parking": "City listing"
+    },
+    {
+      "source": "cpt-maiden-s-cove-beach",
+      "beaches": [
+        "maidens-cove-north-sandy-cove"
+      ],
+      "toilets": "City listing",
+      "parking": "City listing",
+      "access": "City lists disability access"
+    },
+    {
+      "source": "cpt-glen-beach",
+      "beaches": [
+        "glen-beach"
+      ],
+      "toilets": "City listing",
+      "parking": "City listing"
+    },
+    {
+      "source": "cpt-camps-bay-beach",
+      "beaches": [
+        "camps-bay-central"
+      ],
+      "toilets": "City listing",
+      "parking": "City listing",
+      "access": "City lists disability access"
+    },
+    {
+      "source": "cpt-beta-beach",
+      "beaches": [
+        "beta-beach"
+      ],
+      "toilets": "City listing",
+      "parking": "City listing"
+    },
+    {
+      "source": "cpt-bakoven-beach",
+      "beaches": [
+        "bakoven-beach"
+      ],
+      "toilets": "City listing",
+      "parking": "City listing"
+    },
+    {
+      "source": "cpt-cosy-bay",
+      "beaches": [
+        "cosy-bay"
+      ],
+      "toilets": "City listing",
+      "parking": "City listing"
+    },
+    {
+      "source": "cpt-llandudno-beach",
+      "beaches": [
+        "llandudno"
+      ],
+      "parking": "City listing"
+    },
+    {
+      "source": "cpt-long-beach-kommetjie",
+      "beaches": [
+        "long-beach-kommetjie"
+      ],
+      "toilets": "City listing",
+      "parking": "City listing"
+    },
+    {
+      "source": "cpt-fisherman-s-beach",
+      "beaches": [
+        "fishermans-beach"
+      ],
+      "toilets": "City listing"
+    },
+    {
+      "source": "cpt-windmill-beach",
+      "beaches": [
+        "windmill-beach"
+      ],
+      "toilets": "City listing",
+      "parking": "City listing"
+    },
+    {
+      "source": "cpt-seaforth-beach",
+      "beaches": [
+        "seaforth-beach"
+      ],
+      "toilets": "City listing",
+      "parking": "City listing"
+    },
+    {
+      "source": "cpt-long-beach-simons-town",
+      "beaches": [
+        "simons-town-long-beach"
+      ],
+      "toilets": "City listing",
+      "parking": "City listing"
+    },
+    {
+      "source": "cpt-glencairn-beach",
+      "beaches": [
+        "glencairn-beach"
+      ],
+      "toilets": "City listing",
+      "parking": "City listing"
+    },
+    {
+      "source": "cpt-fish-hoek-beach",
+      "beaches": [
+        "fish-hoek-beach"
+      ],
+      "toilets": "City listing",
+      "parking": "City listing"
+    },
+    {
+      "source": "cpt-clovelly-beach",
+      "beaches": [
+        "clovelly-beach"
+      ],
+      "toilets": "City listing",
+      "parking": "City listing"
+    },
+    {
+      "source": "cpt-kalk-bay-beach",
+      "beaches": [
+        "kalk-bay-harbour-beach"
+      ],
+      "toilets": "City listing",
+      "parking": "City listing",
+      "access": "City lists disability access"
+    },
+    {
+      "source": "cpt-danger-beach",
+      "beaches": [
+        "dangers-beach"
+      ],
+      "toilets": "City listing",
+      "parking": "City listing"
+    },
+    {
+      "source": "cpt-surfer-s-corner-beach",
+      "beaches": [
+        "muizenberg-surfers-corner"
+      ],
+      "toilets": "City listing",
+      "parking": "City listing",
+      "access": "City lists disability access"
+    },
+    {
+      "source": "cpt-strandfontein-beach",
+      "beaches": [
+        "strandfontein-beach"
+      ],
+      "toilets": "City listing",
+      "parking": "City listing"
+    },
+    {
+      "source": "cpt-mnandi-beach",
+      "beaches": [
+        "mnandi-beach"
+      ],
+      "toilets": "City listing",
+      "parking": "City listing",
+      "access": "City lists disability access"
+    },
+    {
+      "source": "cpt-monwabisi-beach",
+      "beaches": [
+        "monwabisi-beach"
+      ],
+      "toilets": "City listing",
+      "parking": "City listing"
+    },
+    {
+      "source": "cpt-macassar-beach",
+      "beaches": [
+        "macassar-beach"
+      ],
+      "toilets": "City listing",
+      "parking": "City listing"
+    },
+    {
+      "source": "cpt-strand-beach",
+      "beaches": [
+        "strand-lifesaving-club"
+      ],
+      "toilets": "City listing",
+      "parking": "City listing"
+    },
+    {
+      "source": "cpt-bikini-beach",
+      "beaches": [
+        "gordons-bay-bikini-beach"
+      ],
+      "toilets": "City listing",
+      "parking": "City listing",
+      "access": "City lists disability access"
+    },
+    {
+      "source": "cpt-kogel-bay-beach",
+      "beaches": [
+        "kogel-bay-beach"
+      ],
+      "toilets": "City listing",
+      "parking": "City listing",
+      "access": "City lists disability access"
+    },
+    {
+      "source": "cpt-sunset-beach-milnerton",
+      "beaches": [
+        "za-osm-w1234253882"
+      ],
+      "toilets": "City listing",
+      "parking": "City listing",
+      "access": "City lists disability access"
+    },
+    {
+      "source": "cpt-witsands-beach",
+      "beaches": [
+        "za-osm-w175663469"
+      ],
+      "parking": "City listing"
+    },
+    {
+      "source": "cpt-hout-bay-beach",
+      "beaches": [
+        "za-osm-w229797080"
+      ],
+      "toilets": "City listing",
+      "parking": "City listing"
+    },
+    {
+      "source": "cpt-dappat-se-gat-beach",
+      "beaches": [
+        "za-osm-w253509542"
+      ],
+      "toilets": "City listing",
+      "parking": "City listing"
+    },
+    {
+      "source": "cpt-gordon-s-bay-beach",
+      "beaches": [
+        "za-osm-w315291173"
+      ],
+      "toilets": "City listing",
+      "parking": "City listing",
+      "access": "City lists disability access"
+    },
+    {
+      "source": "cpt-sunrise-beach",
+      "beaches": [
+        "za-geo-3360876"
+      ],
+      "toilets": "City listing",
+      "parking": "City listing",
+      "access": "City lists disability access"
+    },
+    {
+      "source": "cpt-queen-s-beach",
+      "beaches": [
+        "za-geo-3362631"
+      ],
+      "toilets": "City listing",
+      "parking": "City listing"
+    },
+    {
+      "source": "cpt-harmony-park-beach",
+      "beaches": [
+        "za-geo-3367007"
+      ],
+      "toilets": "City listing",
+      "parking": "City listing",
+      "access": "City lists disability access"
+    }
+  ]
+}

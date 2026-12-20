@@ -30,6 +30,15 @@ Beach Watch adapts the forecasts by selecting grid hours, rounding, converting w
 - [eThekwini's December report](https://www.durban.gov.za/uploads/0000/12/2026/12/17/beachwaterqualityresults16dec2026.pdf) provides archived E. coli samples from 14–15 December 2026. The [Knysna lagoon reports](https://www.knysna.gov.za/live-here/environment/lagoon-update/) apply only to their individual sampling sites. These sources do not trigger current water alerts.
 - Custom beach pins are visible to users of this installation. Forecast requests send their coordinates to Open-Meteo. The map does not request device location.
 
+### Published facility records
+
+[Visitor information](../custom_components/ha_beach_watch_cape_town/visitor_info.json) lists the exact sources and beach identifiers for each additional record. Records were reviewed on 20 December 2026. These are snapshots of listings, municipal inventories and local visitor guides. A listing can concern a nearby facility such as a tidal pool, car park or promenade. It does not confirm opening hours, condition or step-free access to the water. No coordinates are assigned to text-only listings.
+
+The [City beach directory](https://www.capetown.gov.za/see-all-city-facilities/our-recreational-facilities/beaches/), [George visitor guide](https://visitgeorge.co.za/the-best-beaches-around-george/) and local facilities documents are linked from guide details. Only an exact date range with hours can supply an additional activity-planning window. General municipal hours and seasonal service appear for reference. Check for current closures and speak to staff on site.
+
+- [eThekwini festive schedule](https://durban.gov.za/press-statement/all-23-ethekwini-beaches-open-for-swimming-as-festive-season-gets-underway) and [Ray Nkonyeni service days](https://rnm.gov.za/index.php/about-rnm/attractions/beaches-menu)
+- [Mossel Bay municipal schedule as reported in November](https://umhambi.blogspot.com/2026/11/mossel-bay-beaches-lifeguard-services.html?m=0) and [Plettenberg Bay summer schedule](https://fliphtml5.com/srzfl/note/)
+
 ## Regional guides
 
 The 221 beach entries are selected reference points. Inclusion does not establish public access, permission to launch, patrolled swimming or current water quality. Only Cape Town uses the City data feeds. Other regions share the same weather and marine batches and display links to local information. No linked page below is polled.
@@ -100,4 +109,6 @@ To rebuild, install NumPy and Shapely in a development environment and run `pyth
 
 ## Coastal illustrations
 
-The built-in OpenAI image generation tool produced the eight regional illustrations in `coasts-west.webp` and `coasts-east.webp`, eight site illustrations in `landmarks-cape.webp` and `landmarks-coast.webp`, 68 additional beach illustrations in `beaches-*.webp`, and four sky layers in `coastal-skies.webp`. They are packed in the integration’s `www` directory. The card draws moving waves, foam, spray, birds, stars, rain and lightning locally. None of these decorations are live images or measurements.
+The built-in OpenAI image generation tool produced the eight regional illustrations in `coasts-west.webp` and `coasts-east.webp`, eight site illustrations in `landmarks-cape.webp` and `landmarks-coast.webp`, 140 additional beach illustrations in `beaches-*.webp`, and four sky layers in `coastal-skies.webp`. They are packed in the integration’s `www` directory. The card draws moving waves, foam, spray, birds, stars, rain and lightning locally. None of these decorations are live images or measurements.
+
+The 148 dedicated beach scenes and eight regional scenes in `www/hd/` are super-resolution exports. [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) enlarged the original 1086 × 362 panels using the x4plus model. FFmpeg trimmed the panel edges and encoded the result as individual 3240 × 1080 WebP panoramas. The viewer can fill a Full HD display by cropping the sides, or show the entire 3:1 illustration. Map thumbnails keep the smaller illustrations. The selection includes all directory entries named Main Beach and all matched Blue Flag sites and published lifeguard services, plus other frequently visited beaches and regional examples. This selection is editorial.

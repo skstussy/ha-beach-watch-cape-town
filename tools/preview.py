@@ -163,6 +163,7 @@ def render(data=None):
         "const embeddedLine = null;",
         "const embeddedLine = " + (WEB / "shoreline.json").read_text() + ";",
     )
+    js = js.replace('const hdRoot = "/ha_beach_watch_cape_town/hd/";', 'const hdRoot = "";')
     garden = json.loads((WEB / "garden.json").read_text("utf8"))["features"]
     js = js.replace(
         "const embeddedGarden = null;",
@@ -191,6 +192,8 @@ def render(data=None):
 
     css = css.replace("coast.svg", uri("coast.svg", "svg+xml"))
     css = css.replace("session.svg", uri("session.svg", "svg+xml"))
+    # Decode each sheet once, keeping large data URLs out of the card's redraw path.
+    sheets = {}
     for coast in (
         "coasts-east.webp",
         "coasts-west.webp",
@@ -199,7 +202,20 @@ def render(data=None):
         "coastal-skies.webp",
         *(asset.name for asset in sorted(WEB.glob("beaches-*.webp"))),
     ):
-        css = css.replace(coast, uri(coast, "webp"))
+        sheets[coast] = base64.b64encode((WEB / coast).read_bytes()).decode()
+        css = css.replace(coast, "${demoSheets['" + coast + "']}")
+    js = (
+        "const demoSheets = "
+        + json.dumps(sheets)
+        + """
+for(const [name,raw] of Object.entries(demoSheets)){
+  const data=atob(raw), bytes=new Uint8Array(data.length);
+  for(let i=0;i<bytes.length;i++)bytes[i]=data.charCodeAt(i);
+  demoSheets[name]=URL.createObjectURL(new Blob([bytes],{type:"image/webp"}));
+}
+"""
+        + js
+    )
     js = (
         js.replace("${root}cape.webp", uri("cape.webp", "webp"))
         .replace("${root}national-relief.webp", uri("national-relief.webp", "webp"))
@@ -232,6 +248,19 @@ const mock="""
 const card=document.querySelector("beach-watch-cape-town");
 card.setConfig({tab:"activities",start:"big-bay",activity:"kite"});card.hass={config:{latitude:-33.92,longitude:18.42},states:{demo:{attributes:{beach_watch_cape_town:true,favourites:Object.fromEntries(mock.selected.map(k=>[k,mock.sites[k].name]))}}},callWS:async()=>mock};
 </script></html>"""
+    )
+
+
+def with_hd(html):
+    """Embed the WebPs once for the self-contained downloadable previews."""
+    assets = "".join(
+        f'<script type="application/octet-stream" id="hd-{p.stem}">data:image/webp;base64,'
+        + base64.b64encode(p.read_bytes()).decode()
+        + "</script>"
+        for p in sorted((WEB / "hd").glob("*.webp"))
+    )
+    return html.replace('const hdRoot = "";', 'const hdRoot = "#";').replace(
+        "<beach-watch-cape-town>", assets + "<beach-watch-cape-town>", 1
     )
 
 
@@ -404,10 +433,10 @@ if __name__ == "__main__":
     dest = ROOT / "dist"
     dest.mkdir(exist_ok=True)
     (ROOT / "docs").mkdir(exist_ok=True)
-    (dest / "Beach-Watch-ZA-1.3.0-Map.html").write_text(map_preview(), encoding="utf8")
+    (dest / "Beach-Watch-ZA-1.3.0-Map.html").write_text(with_hd(map_preview()), encoding="utf8")
     f = dest / "Beach-Watch-ZA-1.3.0.html"
     f.write_text(
-        review_preview(),
+        with_hd(review_preview()),
         encoding="utf8",
     )
     with sync_playwright() as pw:

@@ -281,7 +281,8 @@ def windows(data, k, sport, p, day, home, after=0, *, family_limits=None):
         ):
             return []
     george = site.get("district") == "George" and site.get("roster")
-    guard = george or k in GUARDS
+    patrol = site.get("patrol_window")
+    guard = bool(george or patrol or k in GUARDS)
     if family_limits:
         sample = (data.get("quality") or {}).get(k, {})
         if (family_limits["park"] and k not in PARKING) or (
@@ -305,11 +306,13 @@ def windows(data, k, sport, p, day, home, after=0, *, family_limits=None):
         return []
     if sport in WET - {"swim"} and "tidal-pool" in k:
         return []
-    if roster and (
-        not guard or not "2026-12-01" <= key <= ("2027-01-31" if george else "2027-02-28")
-    ):
+    if patrol:
+        first, last, start, end = patrol
+    else:
+        first, last = "2026-12-01", "2027-01-31" if george else "2027-02-28"
+        start, end = ((9, 17) if key < "2026-12-14" else (7, 19)) if george else (10, 18)
+    if roster and (not guard or not first <= key <= last):
         return []
-    start, end = ((9, 17) if key < "2026-12-14" else (7, 19)) if george else (10, 18)
     runs = []
     for h in range(24):
         a, b = max(h * 60, sun[0], p["start"] * 60, after), min(h * 60 + 60, sun[1], p["end"] * 60)

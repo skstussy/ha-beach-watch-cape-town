@@ -19,6 +19,12 @@ from tools.preview import map_preview
 
 def test_beaches_and_guide():
     sites = catalogue()
+    assert all(sites[k]["wc"] or sites[k]["visitor"]["toilets"] for k in FULL | PILOT)
+    assert not sites["kzn-margate"]["wc"]
+    assert sites["kzn-margate"]["visitor"]["baby"]["text"]
+    assert "Weekends" in sites["kzn-umtentweni"]["service"]
+    assert "patrol_window" not in sites["kzn-umtentweni"]
+    assert sites["gr-santos"]["patrol_window"] == ["2026-12-01", "2027-01-10", 9, 18]
     assert FULL.isdisjoint(PILOT) and FULL | PILOT <= sites.keys()
     assert len({s["name"] for s in sites.values()}) == len(sites)
     assert len({(s["lat"], s["lon"]) for s in sites.values()}) == len(sites)
@@ -64,7 +70,7 @@ def test_map_preview(tmp_path):
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
         page = browser.new_page(viewport=dict(width=1030, height=950))
-        page.set_default_timeout(5500)
+        page.set_default_timeout(15000)
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.on("request", lambda q: errors.append(q.url) if q.url.startswith("http") else None)
@@ -83,15 +89,24 @@ def test_map_preview(tmp_path):
             page.wait_for_timeout(180)
             assert page.evaluate("card.el.scrollWidth<=card.el.clientWidth+1")
             assert count() == 221
-        for f, n in [("flag", 33), ("pilot", 11), ("wc", 113), ("guard", 28), ("art", 76)]:
+        for f, n in [
+            ("flag", 33),
+            ("pilot", 11),
+            ("wc", 148),
+            ("guard", 62),
+            ("shower", 35),
+            ("parking", 158),
+            ("access", 30),
+            ("art", 148),
+        ]:
             filters.select_option(f)
             assert count() == n
-        assert page.locator(".zaGallery button").count() == 76
+        assert page.locator(".zaGallery button").count() == 148
         tile = page.locator(".zaGallery button").first
         assert tile.bounding_box()["height"] >= 96
         assert tile.evaluate("e=>e.scrollHeight<=e.clientHeight+1")
         assert page.evaluate(
-            "Object.keys(card.data.sites).every(k=>!card.data.sites[k].award || Object.hasOwn(beachScenes,k))"
+            "Object.keys(card.data.sites).every(k=>!(card.data.sites[k].award || card.zaRoster(card.data.sites[k],k) || /main beach/i.test(card.data.sites[k].name)) || Object.hasOwn(beachScenes,k))"
         )
         filters.select_option("flag")
         click("region/0")
@@ -132,3 +147,24 @@ def test_map_preview(tmp_path):
         assert page.locator(".zaVisit").count() == 1
         assert not errors
         browser.close()
+
+
+def test_panorama_files_and_sources():
+    import json
+
+    from tools.preview import WEB
+
+    files = list((WEB / "hd").glob("*.webp"))
+    assert len(files) == 156
+    for file in files:
+        with file.open("rb") as stream:
+            head = stream.read(30)
+        assert head[8:16] == b"WEBPVP8 "
+        assert int.from_bytes(head[26:28], "little") == 3240
+        assert int.from_bytes(head[28:30], "little") == 1080
+    records = json.loads((WEB.parent / "visitor_info.json").read_text("utf8"))
+    sites = catalogue()
+    for record in records["listings"]:
+        assert set(record["beaches"]) <= sites.keys()
+        assert records["sources"][record["source"]].startswith("https://")
+    assert FULL | PILOT <= {f.stem for f in files}

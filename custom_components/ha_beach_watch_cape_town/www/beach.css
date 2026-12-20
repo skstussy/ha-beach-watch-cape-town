@@ -3767,3 +3767,47 @@ main:has(.zaAtlas)>.picker{display:none}
 .zaGallery{display:grid;grid-auto-rows:max-content;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:12px;max-height:360px;overflow:auto;overscroll-behavior:contain;padding:3px}
 .zaAtlas .zaGallery button{white-space:normal;display:block;text-align:center;padding:0 0 9px;overflow:hidden;border-radius:11px;min-height:96px}
 .zaGallery span{display:block;position:relative;aspect-ratio:3/1;width:100%;overflow:hidden;margin-bottom:9px}
+
+/* Additional four-panel map thumbnails. */
+:is([data-art="noordhoek-beach-hoek"],[data-art="long-beach-kommetjie"],[data-art="scarborough-beach"],[data-art="kogel-bay-beach"]) .landscape {background-image:url("beaches-peninsulawest.webp")}
+:is([data-art="gr-myoli"],[data-art="gr-buffalo"],[data-art="gr-brenton"],[data-art="gr-keurbooms"]) .landscape {background-image:url("beaches-knysna.webp")}
+:is([data-art="za-pringle"],[data-art="za-voelklip"],[data-art="za-arniston"],[data-art="za-koppie"]) .landscape {background-image:url("beaches-hermanus.webp")}
+:is([data-art="za-sardinia"],[data-art="za-orient"],[data-art="za-cintsa"],[data-art="za-morgan"]) .landscape {background-image:url("beaches-eastlondon.webp")}
+:is([data-art="kzn-bronze"],[data-art="kzn-suncoast"],[data-art="kzn-new"],[data-art="kzn-south"]) .landscape {background-image:url("beaches-goldenmile.webp")}
+:is([data-art="kzn-zinkwazi"],[data-art="za-alkantstrand"],[data-art="za-osm-n4043765967"],[data-art="za-osm-n4043765972"]) .landscape {background-image:url("beaches-northernshore.webp")}
+:is([data-art="za-strandfontein-west"],[data-art="za-elands"],[data-art="za-osm-w1235493707"],[data-art="za-geo-3361607"]) .landscape {background-image:url("beaches-strandveld.webp")}
+:is([data-art="kzn-ansteys"],[data-art="kzn-warner"],[data-art="kzn-glenmore"],[data-art="za-osm-n12987636647"]) .landscape {background-image:url("beaches-bluff.webp")}
+:is([data-art="clifton-second-beach"],[data-art="maidens-cove-north-sandy-cove"],[data-art="glen-beach"],[data-art="bakoven-beach"]) .landscape {background-image:url("beaches-cove.webp")}
+:is([data-art="glencairn-beach"],[data-art="simons-town-long-beach"],[data-art="seaforth-beach"],[data-art="kalk-bay-harbour-beach"]) .landscape {background-image:url("beaches-falsebay.webp")}
+:is([data-art="small-bay"],[data-art="lagoon-beach"],[data-art="mouille-point-beach"],[data-art="za-osm-w1234253882"]) .landscape {background-image:url("beaches-milnerton.webp")}
+:is([data-art="mnandi-beach"],[data-art="monwabisi-beach"],[data-art="za-osm-w315291173"],[data-art="za-geo-3360876"]) .landscape {background-image:url("beaches-strand.webp")}
+:is([data-art="gr-dana"],[data-art="gr-kleinkrantz"],[data-art="za-geo-950810"],[data-art="za-geo-1001518"]) .landscape {background-image:url("beaches-mosselbay.webp")}
+:is([data-art="za-osm-n5053661139"],[data-art="za-osm-n5941029911"],[data-art="za-osm-w222397483"],[data-art="za-geo-1006995"]) .landscape {background-image:url("beaches-wildcoast.webp")}
+:is([data-art="za-geo-1023677"],[data-art="za-geo-1020843"],[data-art="za-geo-1015658"],[data-art="za-geo-1012646"]) .landscape {background-image:url("beaches-durbanbay.webp")}
+:is([data-art="za-osm-n3497177675"],[data-art="za-osm-n3656906378"],[data-art="za-osm-n12987636646"],[data-art="za-geo-979561"]) .landscape {background-image:url("beaches-dune.webp")}
+:is([data-art="noordhoek-beach-hoek"],[data-art="gr-myoli"],[data-art="za-pringle"],[data-art="za-sardinia"],[data-art="kzn-bronze"],[data-art="kzn-zinkwazi"],[data-art="za-strandfontein-west"],[data-art="kzn-ansteys"],[data-art="clifton-second-beach"],[data-art="glencairn-beach"],[data-art="small-bay"],[data-art="mnandi-beach"],[data-art="gr-dana"],[data-art="za-osm-n5053661139"],[data-art="za-geo-1023677"],[data-art="za-osm-n3497177675"]) .landscape {background-position:0 0%}
+:is([data-art="long-beach-kommetjie"],[data-art="gr-buffalo"],[data-art="za-voelklip"],[data-art="za-orient"],[data-art="kzn-suncoast"],[data-art="za-alkantstrand"],[data-art="za-elands"],[data-art="kzn-warner"],[data-art="maidens-cove-north-sandy-cove"],[data-art="simons-town-long-beach"],[data-art="lagoon-beach"],[data-art="monwabisi-beach"],[data-art="gr-kleinkrantz"],[data-art="za-osm-n5941029911"],[data-art="za-geo-1020843"],[data-art="za-osm-n3656906378"]) .landscape {background-position:0 33.333333%}
+:is([data-art="scarborough-beach"],[data-art="gr-brenton"],[data-art="za-arniston"],[data-art="za-cintsa"],[data-art="kzn-new"],[data-art="za-osm-n4043765967"],[data-art="za-osm-w1235493707"],[data-art="kzn-glenmore"],[data-art="glen-beach"],[data-art="seaforth-beach"],[data-art="mouille-point-beach"],[data-art="za-osm-w315291173"],[data-art="za-geo-950810"],[data-art="za-osm-w222397483"],[data-art="za-geo-1015658"],[data-art="za-osm-n12987636646"]) .landscape {background-position:0 66.666667%}
+:is([data-art="kogel-bay-beach"],[data-art="gr-keurbooms"],[data-art="za-koppie"],[data-art="za-morgan"],[data-art="kzn-south"],[data-art="za-osm-n4043765972"],[data-art="za-geo-3361607"],[data-art="za-osm-n12987636647"],[data-art="bakoven-beach"],[data-art="kalk-bay-harbour-beach"],[data-art="za-osm-w1234253882"],[data-art="za-geo-3360876"],[data-art="za-geo-1001518"],[data-art="za-geo-1006995"],[data-art="za-geo-1012646"],[data-art="za-geo-979561"]) .landscape {background-position:0 100%}
+
+.artButtons,.artBar{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+.guideBanner .artButtons{justify-content:flex-start;z-index:1}
+dialog.artDialog{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;border:0;border-radius:0;padding:12px;background:#061925;color:#fff;box-sizing:border-box}
+.artDialog[open],.artBody{display:flex;flex-direction:column;gap:10px}
+.artBody{flex:1;min-height:0}
+.artStage{flex:1;min-height:0;overflow:hidden;border-radius:12px}
+.artStage img{width:100%;height:100%;display:block;object-fit:cover;object-position:72% center}
+.artStage.wide img{object-fit:contain}
+.artBar{flex-wrap:nowrap;gap:18px;text-align:center;font-size:17px}
+.artBar small{display:block;font-size:12px;color:#bcdded}
+.artDialog button,.artDialog .btn{border:1px solid #486175;color:#fff;background:#0f3046;border-radius:24px;padding:9px 16px;min-height:42px}
+.artBar button{font-size:22px}
+.artBar>div{flex:0 1 420px}
+.artDialog button:hover{background:#156483}
+
+:is([data-art="clovelly-beach"],[data-art="dangers-beach"],[data-art="macassar-beach"],[data-art="gordons-bay-east-beach"]) .landscape {background-image:url("beaches-capeeast.webp")}
+:is([data-art="za-osm-w1326466336"],[data-art="za-osm-w207530805"],[data-art="za-geo-990588"],[data-art="za-osm-n3497177661"]) .landscape {background-image:url("beaches-indian.webp")}
+:is([data-art="clovelly-beach"],[data-art="za-osm-w1326466336"]) .landscape {background-position:0 0%}
+:is([data-art="dangers-beach"],[data-art="za-osm-w207530805"]) .landscape {background-position:0 33.333333%}
+:is([data-art="macassar-beach"],[data-art="za-geo-990588"]) .landscape {background-position:0 66.666667%}
+:is([data-art="gordons-bay-east-beach"],[data-art="za-osm-n3497177661"]) .landscape {background-position:0 100%}

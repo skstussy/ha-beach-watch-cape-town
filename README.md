@@ -19,7 +19,7 @@
 
 ## What's new in the 1.3.0 preview
 
-Open **Explore → South Africa · National map**. Search for a beach, choose a province or tap a numbered group to zoom in. Filter for toilets, parking, showers, beach wheelchairs, seasonal lifeguards or Blue Flag awards. Pilot sites have their own filter. Select **Beach artwork** for a gallery and tap an illustration to open its guide.
+Open **Explore → South Africa · National map**. Search for a beach, choose a province or tap a numbered group to zoom in. Filter for toilets, parking, showers, accessibility information, beach wheelchairs, lifeguard service or Blue Flag awards. Pilot sites have their own filter. Select **Beach artwork** for a gallery and tap an illustration to open its guide.
 
 ![Interactive South African beach map with forecast favourites and a selected beach](docs/map-130.png)
 
@@ -27,7 +27,7 @@ Open **Explore → South Africa · National map**. Search for a beach, choose a 
 
 **Plan your visit** shows nearby facilities, published patrol information and 2026/27 Blue Flag records. Unverified means we don't have a reliable match. A mapped station cannot confirm who is on duty. Always check flags and local conditions.
 
-![Beach guide at Willard Beach in Ballito](docs/guide-130.png)
+![Beach guide at Margate Main Beach](docs/guide-130.png)
 
 ![Eight examples of the illustrated South African beaches](docs/artwork-130.png)
 
@@ -42,7 +42,9 @@ The directory contains 221 named beach entries. Tidal pools appear as nearby inf
 | Eastern Cape | 40 |
 | KwaZulu-Natal | 61 |
 
-76 beaches have dedicated illustrations, including all 33 full awards and 11 pilots matched in the directory. The remaining 145 share eight regional scenes. The directory and facility records are incomplete. [Sources and limitations](docs/SOURCES.md) explain how the matches were made.
+148 beaches have dedicated illustrations, including every entry with a published lifeguard service, all 33 matched full Blue Flag awards and all 11 matched pilots. The remaining 73 share eight regional scenes. In **Guide**, choose **View artwork** to see a 3240 × 1080 panorama without overlays, switch between crops or browse with the arrow keys.
+
+148 beaches have a mapped toilet or a published toilet listing. 158 have parking information, 62 have a published lifeguard service or roster, 35 have shower information and 30 have accessibility information. These counts overlap. The directory and facility records are incomplete. [Sources and limitations](docs/SOURCES.md) explain how the matches were made.
 
 ## What changed in 1.2
 
@@ -60,7 +62,7 @@ The directory contains 221 named beach entries. Tidal pools appear as nearby inf
 
 <p align="center"><img width="49%" src="docs/storm-120.png" alt="Rain and lightning over Big Bay in the storm demo"> <img width="49%" src="docs/night-120.png" alt="Hobie Beach and Shark Rock Pier under a crescent moon"></p>
 
-**Choose a background for each beach.** 76 beach illustrations and eight regional scenes cover the entire directory, including Guide entries without a forecast. Under **Dashboard settings → Beach background**, choose an illustration or add your own photo. Your choice stays in this browser. Select **Automatic** to restore the default. [See supported photo formats and storage details](docs/MANUAL.md#dashboard).
+**Choose a background for each beach.** 148 beach illustrations and eight regional scenes cover the entire directory, including Guide entries without a forecast. Under **Dashboard settings → Beach background**, choose an illustration or add your own photo. Your choice stays in this browser. Select **Automatic** to restore the default. [See supported photo formats and storage details](docs/MANUAL.md#dashboard).
 
 The screenshots use fictional readings. [Try the interactive demo](#try-the-interactive-demo) to switch between waves, sunrise, sunset and a storm.
 

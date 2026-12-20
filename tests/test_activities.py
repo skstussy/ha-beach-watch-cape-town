@@ -31,7 +31,7 @@ def test_activity_planner():
                 )
             asset = url.path.split("/")[-1]
             fetched.append(asset)
-            return route.fulfill(path=WEB / asset)
+            return route.fulfill(path=WEB / "hd" / asset if "/hd/" in url.path else WEB / asset)
 
         p.route("**/*", respond)
         p.goto("https://home.test/")

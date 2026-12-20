@@ -1,5 +1,8 @@
 """Dated guide information. Never use a mapped facility to infer staffing."""
 
+import json
+from pathlib import Path
+
 BLUE_FLAG = "https://docs.google.com/document/d/1hJkTXKYFZsQb9pGfWf5AfGZKzmpRTWTB/edit"
 FULL = set(
     """gordons-bay-bikini-beach camps-bay-central clifton-fourth-beach fish-hoek-beach
@@ -19,6 +22,28 @@ NSRI = "https://www.nsri.org.za/2026/12/nsri-lifeguards-on-duty-at-knysna-and-se
 UMDONI = "https://iol.co.za/sunday-tribune/news/2026-10-30-ethekwini-and-umdoni-beaches-ready-for-festive-season-visitors/"
 DURBAN = "https://beachwater.durban.gov.za/"
 KNYSNA = {"gr-buffalo": (1, 9), "gr-brenton": (1, 9), "gr-myoli": (2, 10), "za-geo-950810": (5, 10)}
+
+
+def visitor_information(sites):
+    """Keep listed amenities separate from exact pins and operating windows."""
+    data = json.loads(Path(__file__).with_name("visitor_info.json").read_text("utf8"))
+    for listing in data["listings"]:
+        url = data["sources"][listing["source"]]
+        for key in listing["beaches"]:
+            if key not in sites:
+                continue
+            site = sites[key]
+            for feature, text in listing.items():
+                if feature in ("source", "beaches", "window"):
+                    continue
+                if feature == "service":
+                    # Reported days or hours alone cannot qualify a swimming slot.
+                    if "window" in listing:
+                        site.update(patrol_window=listing["window"], roster=text, roster_url=url)
+                    else:
+                        site.update(service=text, patrol_link=url)
+                else:
+                    site.setdefault("visitor", {})[feature] = {"text": text, "url": url}
 
 
 def enrich(sites, facilities):
@@ -55,10 +80,6 @@ def enrich(sites, facilities):
                 "https://www.citizen.co.za/north-coast-courier/news-headlines/local-municipal-news/2026/12/18/kwadukuza-appoints-60-additional-lifeguards-for-festive-season/"
             )
             site["patrol_note"] = "KwaDukuza summer patrols · Check this beach locally"
-        elif key == "kzn-st-michaels":
-            site["patrol_link"] = "https://www.visitkznsouthcoast.co.za/st-michaels-on-sea-2/"
-            site["patrol_note"] = "Service listed · Check hours locally"
-        elif key == "kzn-uvongo":
-            site["patrol_link"] = "https://www.visitkznsouthcoast.co.za/unique-uvongo/"
         elif key in ("za-hobie", "za-kings", "za-humewood"):
             site["patrol_link"] = "https://www.nmbt.co.za/coastal__beaches_port_elizabeth.html"
+    visitor_information(sites)

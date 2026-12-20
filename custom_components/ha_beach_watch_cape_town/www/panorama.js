@@ -77,6 +77,78 @@ export const beachScenes = {
   "za-langebaan": "Langebaan Lagoon",
   "za-grotto": "Grotto Beach · Hermanus",
   "za-hobie": "Hobie Beach · Shark Rock Pier",
+  "noordhoek-beach-hoek": "Noordhoek Beach (Hoek)",
+  "long-beach-kommetjie": "Long Beach Kommetjie",
+  "scarborough-beach": "Scarborough Beach",
+  "kogel-bay-beach": "Kogel Bay Beach",
+  "gr-myoli": "Myoli · Sedgefield",
+  "gr-buffalo": "Buffalo Bay",
+  "gr-brenton": "Brenton-on-Sea",
+  "gr-keurbooms": "Keurboomstrand",
+  "za-pringle": "Pringle Bay",
+  "za-voelklip": "Voëlklip Beach",
+  "za-arniston": "Arniston",
+  "za-koppie": "Koppie Alleen Beach · De Hoop",
+  "za-sardinia": "Sardinia Bay",
+  "za-orient": "Orient Beach · East London",
+  "za-cintsa": "Chintsa East",
+  "za-morgan": "Morgan Bay",
+  "kzn-bronze": "Bronze Beach · Umhlanga",
+  "kzn-suncoast": "Suncoast Beach · Durban",
+  "kzn-new": "New Beach · Durban",
+  "kzn-south": "South Beach · Durban",
+  "kzn-zinkwazi": "Zinkwazi Beach",
+  "za-alkantstrand": "Alkantstrand Beach · Richards Bay",
+  "za-osm-n4043765967": "Shaka’s Rock Beach",
+  "za-osm-n4043765972": "Sheffield Beach",
+  "za-strandfontein-west": "Strandfontein · West Coast",
+  "za-elands": "Elands Bay",
+  "za-osm-w1235493707": "Britannia Beach",
+  "za-geo-3361607": "Sixteen Mile Beach",
+  "kzn-ansteys": "Ansteys Beach · Bluff",
+  "kzn-warner": "Warner Beach",
+  "kzn-glenmore": "Glenmore Beach",
+  "za-osm-n12987636647": "Doonside Beach",
+  "clifton-second-beach": "Clifton Second Beach",
+  "maidens-cove-north-sandy-cove": "Maidens Cove North Sandy Cove",
+  "glen-beach": "Glen Beach",
+  "bakoven-beach": "Bakoven Beach",
+  "glencairn-beach": "Glencairn Beach",
+  "simons-town-long-beach": "Simons Town Long Beach",
+  "seaforth-beach": "Seaforth Beach",
+  "kalk-bay-harbour-beach": "Kalk Bay Harbour Beach",
+  "small-bay": "Small Bay",
+  "lagoon-beach": "Lagoon Beach",
+  "mouille-point-beach": "Mouille Point Beach",
+  "za-osm-w1234253882": "Sunset Beach",
+  "mnandi-beach": "Mnandi Beach",
+  "monwabisi-beach": "Monwabisi Beach",
+  "za-osm-w315291173": "Gordon's Bay Main Beach",
+  "za-geo-3360876": "Sunrise Beach",
+  "gr-dana": "Dana Bay",
+  "gr-kleinkrantz": "Kleinkrantz",
+  "za-geo-950810": "Swartvleistrand",
+  "za-geo-1001518": "Glentana Beach",
+  "za-osm-n5053661139": "Mdumbi Beach",
+  "za-osm-n5941029911": "East Beach · Port Alfred",
+  "za-osm-w222397483": "Pollock Beach",
+  "za-geo-1006995": "Eastern Beach · East London",
+  "za-geo-1023677": "Addington Beach",
+  "za-geo-1020843": "Battery Beach",
+  "za-geo-1015658": "Brighton Beach",
+  "za-geo-1012646": "Country Club Beach",
+  "za-osm-n3497177675": "Jabula Beach",
+  "za-osm-n3656906378": "Mission Rocks Beach",
+  "za-osm-n12987636646": "Baggies Beach",
+  "za-geo-979561": "Manaba Beach",
+  "clovelly-beach": "Clovelly Beach",
+  "dangers-beach": "Dangers Beach",
+  "macassar-beach": "Macassar Beach",
+  "gordons-bay-east-beach": "Gordons Bay East Beach",
+  "za-osm-w1326466336": "Banana Beach",
+  "za-osm-w207530805": "Kidds Beach",
+  "za-geo-990588": "Klein-Brakrivierstrand",
+  "za-osm-n3497177661": "Estuary Beach",
   atlantic:"Atlantic", "false-bay":"False Bay", west:"West Coast", overberg:"Overberg",
   garden:"Garden Route", eastern:"Eastern Cape", durban:"Durban", subtropical:"Subtropical coast",
 };
@@ -128,8 +200,17 @@ export function skyAt(now, sun, code) {
   return "fair";
 }
 
-export function landscape(art) {
-  return `<div class="landscape">${art.photo ? `<img alt="" src="${art.photo}">` : ""}</div>`;
+// Guides and the active forecast load a single panorama. Lists keep the light sheets.
+const hdRoot = "/ha_beach_watch_cape_town/hd/";
+export function hdImage(key) {
+  if (!Object.hasOwn(beachScenes, key)) return "";
+  if (hdRoot === "#") return document.getElementById("hd-" + key)?.textContent || "";
+  return hdRoot ? hdRoot + key + ".webp" : "";
+}
+
+export function landscape(art, large=false) {
+  const src=art.photo || (large && hdImage(art.key));
+  return `<div class="landscape">${src ? `<img alt="" decoding="async" src="${src}">` : ""}</div>`;
 }
 
 export function panorama(art, now, sun, reading = {}) {
@@ -150,7 +231,7 @@ export function panorama(art, now, sun, reading = {}) {
   return `<div class="panorama" aria-hidden="true" data-art="${art.key}" data-light="${light}"
       data-sky="${sky}" style="--flight:${wind > 25 ? 13 : 21}s">
     <div class="coastFrame">
-      ${landscape(art)}
+      ${landscape(art,true)}
       ${golden || wet || sky==="cloudy" ? '<div class="weatherSky"></div>' : ""}
       ${golden ? '<div class="sunDisc"></div><div class="sunPath"></div>' : ""}
       <svg viewBox="0 0 810 270" xmlns="http://www.w3.org/2000/svg">
