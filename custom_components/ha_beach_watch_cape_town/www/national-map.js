@@ -48,7 +48,8 @@ export function buildNational(Base,{esc,fmt,icon,ext,root,project,clamp,reliefBo
     this.zaCompare=[];
     this.zaProvince=this.zaMembers=this.zaTarget=this.zaPin=null;
     this.zaScale=1;
-    this.shortlist=this.lastPick=this.sessionSelection=null;
+    this.shortlist=this.lastPick=this.sessionSelection=this.briefSlots=null;
+    this.weekendPair=this.customiseBrief=false;
     this.forYou=this.onlySaved=this.weekendFamily=this.showInterests=false;
     this.todayRank=this.rankMine=this.rankFiltered=false;
     this.rankOffset=0;
@@ -156,9 +157,9 @@ export function buildNational(Base,{esc,fmt,icon,ext,root,project,clamp,reliefBo
       return `<article>
         <button class="tripImage" data-a="details:${k}" data-art="${art.key}">${landscape(art)}<span>${esc(s.name)}</span></button>
         <small>${km==null?"Home distance unknown":fmt(km," km from home",1)}</small>
-        <div class="tripForecast">${forecast?`${r?this.wind(r.wind_speed_10m)+" · "+fmt(r.swell_wave_height," m swell"):""}<br>${this.tripTiming(trip)}`:"Guide only · No forecast"}</div>
+        <div class="tripForecast">${forecast?`${r?this.wind(r.wind_speed_10m)+" · "+fmt(r.swell_wave_height," m swell"):""}<br>${this.tripTiming(trip)}`:"Guide & activities · No forecast"}</div>
         ${facts.map(([label,value])=>`<div class="tripFact"><small>${label}</small><b>${value}</b></div>`).join("")}
-        <div class="tripBar">${this.saveBeachButton(k)}<button data-a="za:remove/${k}">Remove</button></div>
+        <div class="tripBar"><button data-a="activityAt:${k}">Activities</button>${this.saveBeachButton(k)}<button data-a="za:remove/${k}">Remove</button></div>
       </article>`;
     }).join("");
     return `<section class="tripCompare"><div class="line"><b>Compare beaches</b><button data-a="za:compare">Close</button></div>
@@ -177,6 +178,9 @@ export function buildNational(Base,{esc,fmt,icon,ext,root,project,clamp,reliefBo
     this.zaPicking=false;
     this.zaConfirm=false;
     this.zaMembers=null;
+  }
+  confirmFavourite(){
+    return `<div class="zaConfirm">Add ${esc(this.s.name)} to shared forecast favourites?<button data-a="za:save">Add beach</button><button data-a="za:cancel">Cancel</button></div>`;
   }
   async addFavourite(pin){
     const status=this.el.querySelector(".zaFeedback");
@@ -389,11 +393,11 @@ export function buildNational(Base,{esc,fmt,icon,ext,root,project,clamp,reliefBo
       <div class="zaName"><small>${provinces[province(s)]} · ${siteTypes[s.kind]}</small>
       <strong>${esc(s.name)}</strong><small>${Math.abs(s.lat)}° S · ${s.lon}° E</small></div>
       ${active&&r?`<div class="zaReadings"><div>${fmt(r.sea_surface_temperature,"°C")}<small>Sea</small></div><div>${this.wind(r.wind_speed_10m)}<small>Wind</small></div><div>${fmt(r.swell_wave_height," m")}<small>Swell</small></div></div>`:""}
-      <div class="zaActions"><button data-a="za:local">Local map</button><button data-a="details:${this.slug}">Guide</button>${active?'<button data-a="tab:activities">Activities</button>':canAdd?'<button data-a="za:confirm">★ Favourite</button>':""}</div></div>
+      <div class="zaActions"><button data-a="za:local">Local map</button><button data-a="details:${this.slug}">Guide</button><button data-a="tab:activities">Activities</button>${!active&&canAdd?'<button data-a="za:confirm">★ Favourite</button>':""}</div></div>
       <div class="tripBar">${this.saveBeachButton(this.slug)}
       ${this.zaCompare.includes(this.slug)?`<button data-a="za:remove/${this.slug}">Remove from comparison</button>`:this.zaCompare.length<3?`<button data-a="za:add/${this.slug}">+ Compare</button>`:""}
       <small>Personal saves are private. Forecasts are shared.</small></div><output class="bookStatus" role="status"></output>
-      ${this.zaConfirm&&!active?`<div class="zaConfirm">Add ${esc(s.name)} to shared forecast favourites?<button data-a="za:save">Add beach</button><button data-a="za:cancel">Cancel</button></div>`:""}
+      ${this.zaConfirm&&!active?this.confirmFavourite():""}
       ${active||canAdd?"":"<small>An administrator can add this beach to forecast favourites.</small>"}
       <div class="zaFacts">${[s.award==="Full award"?"Blue Flag 2026/27":s.award?"Blue Flag pilot":"",s.wc.length?"Toilets · "+s.wc[0][0]+" m":s.visitor?.toilets?"Toilets listed":"",this.zaRoster(s,this.slug)?"Lifeguard info":"",s.nearby?.parking||s.visitor?.parking||areas[this.slug]?.park?"Parking":"",s.nearby?.shower||s.visitor?.shower?"Showers":"",areas[this.slug]?.chair?"Beach wheelchair":s.visitor?.access?"Access info":""].filter(Boolean).map(t=>`<span>${t}</span>`).join("")}</div>
       ${this.zaGallery?`<div class="zaGallery" aria-label="Beach illustrations">${sites.sort(([k,a],[l,b])=>(this.zaFamily?(+this.zaFeature(b,l,"access")- +this.zaFeature(a,k,"access")):0)||a.name.localeCompare(b.name)).map(([k,site])=>`<button data-a="details:${k}"><span data-art="${k}">${landscape({key:k})}</span>${esc(site.name)}</button>`).join("")}</div>`:""}
@@ -405,7 +409,7 @@ export function buildNational(Base,{esc,fmt,icon,ext,root,project,clamp,reliefBo
     const svg=this.el.querySelector(".zaCanvas>svg");
     if(!svg)return;
     if(!nationalLine && !this.zaError){
-      lineRequest??=fetch(root+"shoreline.json?v=1.6.0").then(r=>{
+      lineRequest??=fetch(root+"shoreline.json?v=1.7.0").then(r=>{
         if(!r.ok)throw Error();
         return r.json();
       });

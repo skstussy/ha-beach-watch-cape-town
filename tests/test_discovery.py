@@ -38,7 +38,9 @@ def test_discovery(tmp_path):
         assert p.locator(".tripResult").count() < len(original)
         tour("compare")
         assert p.locator(".tripCards article").count() == 3
-        assert "Guide only" in p.locator(".tripCards article").last.inner_text()
+        assert (
+            "Guide & activities · No forecast" in p.locator(".tripCards article").last.inner_text()
+        )
         click("za:saveMine/boulders-beach")
         click("za:remove/boulders-beach")
         p.locator(".tripAdd").select_option("za-hobie")

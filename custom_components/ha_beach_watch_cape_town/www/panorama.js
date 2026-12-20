@@ -264,10 +264,6 @@ function rainCurtain(code,lean){
     <path stroke-width=".75" d="${layer(42*strength,1)}"/>
     <path stroke-width="1.2" d="${layer(17*strength,2)}"/></g>`;
 }
-const reflections = Array.from({ length: 42 }, (_, i) =>
-  `M${260 + i * 71 % 245} ${159 + i * 53 % 32}h${2 + i % 7}`
-).join("");
-
 // The same SAST clock drives Today, widget, wall display and activity hour.
 export function skyAt(now, sun, code) {
   if (code >= 95) return "storm";
@@ -293,6 +289,23 @@ export function landscape(art, large=false) {
   return `<div class="landscape">${src ? `<img alt="" decoding="async" src="${src}">` : ""}</div>`;
 }
 
+// Approximate phase using the same reference new moon as the tide panel.
+function moonDisc(now){
+  const elapsed=Date.parse(now.slice(0,16)+"+02:00")-Date.UTC(2000,0,6,18,14);
+  const phase=((elapsed/86400000/29.530588853)%1+1)%1;
+  const bend=15*Math.cos(phase*Math.PI*2);
+  const edge=phase<.5?0:1;
+  return `<g class="lunarDisc" transform="translate(596 37)">
+    <circle r="15" fill="#1b3055" opacity=".74"/>
+    <path fill="#fff8dc" d="M0 -15 A15 15 0 0 ${edge} 0 15 A${Math.abs(bend).toFixed(3)} 15 0 0 ${bend>0?1-edge:edge} 0 -15Z"/>
+  </g>`;
+}
+const townLights=Array.from({length:58},(_,i)=>{
+  const group=i%6;
+  const x=355+group*56+((i*83)%39),y=160-2*Math.sin(x*.04)-i%4;
+  return `<circle cx="${x}" cy="${y}" r="${.31+i%3*.18}" opacity="${.36+i%6*.095}"/>`;
+}).join("");
+const litCoasts=new Set(["big-bay","tableview","camps-bay-central","kzn-umhlanga","kzn-north","muizenberg-surfers-corner","za-hobie"]);
 export function panorama(art, now, sun, reading = {}) {
   const light = now ? lightAt(now, sun) : "illustration";
   const { weather_code:code, wind_speed_10m:wind } = reading;
@@ -311,27 +324,33 @@ export function panorama(art, now, sun, reading = {}) {
   const cloudy = code >= 3 || light === "unknown";
   const stars = light === "night" && code != null && sky === "fair";
   const birds = light !== "night" && !wet && !fog && !golden;
+  const cover=Math.min(1,number(reading.cloud_cover,cloudy?80:18)/100);
+  const event=golden?sun[sky==="sunrise"?0:1]:null;
+  const altitude=event?(Date.parse(now.slice(0,16)+"Z")-Date.parse(event.slice(0,16)+"Z"))/60000*(sky==="sunrise"?1:-1):0;
+  const top=Math.max(9,Math.min(35,29-altitude*.43));
+  const haze=sky==="storm"?1:golden?.36:light==="night"?.18:cover*.86;
   return `<div class="panorama" aria-hidden="true" data-art="${art.key}" data-light="${light}"
-      data-sky="${sky}" style="--flight:${wind > 25 ? 13 : 21}s;--drift:${(42/(1+speed/14)).toFixed(1)}s;--flow:${east>=0?"normal":"reverse"};--slant:${lean*6}px;--fall:${(1.3-speed*.009).toFixed(2)}s">
+      data-sky="${sky}" style="--elevation:${top}%;--haze:${haze};--flight:${wind > 25 ? 13 : 21}s;--drift:${(42/(1+speed/14)).toFixed(1)}s;--flow:${east>=0?"normal":"reverse"};--slant:${lean*6}px;--fall:${(1.3-speed*.009).toFixed(2)}s">
     <div class="coastFrame">
       ${landscape(art,true)}
       ${golden || wet || sky==="cloudy" ? '<div class="weatherSky"></div>' : ""}
+      ${now&&!fog&&light!=="unknown"?`<div class="highCirrus"></div><div class="cloudBank"></div>`:""}
+      ${sky==="storm"?'<div class="stormGlow"></div>':""}
       ${now&&(fog||cloudy||golden||code===1||code===2)?`<div class="${fog?"seaMist":"cloudVeil"}"></div>`:""}
-      ${golden ? '<div class="sunDisc"></div><div class="sunPath"></div>' : ""}
+      ${golden ? '<div class="sunDisc"></div>' : ""}
       <svg viewBox="0 0 810 270" xmlns="http://www.w3.org/2000/svg">
         ${sky === "storm" ? `<g class="sheetBolt" stroke="#e6eaff" fill="none" stroke-linejoin="round">
           <path stroke-width="1.8" d="M645 10l-8 19 4 5-16 13 5 11-22 14 9-1-5 13 6 5-24 32"/>
           <path stroke-width=".8" d="M630 58l-16 4-8 11-10 1-15 16m31-6 13 1 10 13 16 9"/>
         </g>` : ""}
         ${stars ? `<g class="stars" fill="#fff">${starField}</g>
-          <path fill="#fff6db" d="M581 16a15 15 0 1 0 15 22 17 17 0 0 1-15-22Z"/>` : ""}
+          ${moonDisc(now)}${litCoasts.has(art.key)&&!art.photo?`<g class="townLights" fill="#ffd594">${townLights}</g>`:""}` : ""}
         ${birds ? `<g class="gulls" fill="#092c46">
           ${[[0,0,1],[31,-10,.7],[-23,-5,.55]].map(([x,y,size],i)=>`<g transform="translate(${x} ${y}) scale(${size})">
             <ellipse cx="11" cy="4" rx="3" ry="1.4"/>
             <path class="wing" style="animation-delay:-${i*.91}s" d="M-3 -4 Q5 -5 11 3 Q17 -7 28 -7 Q19 -4 12 5 L10 5 Q4 -3 -3 -4"/>
           </g>`).join("")}
         </g>` : ""}
-        ${cloudy ? "" : `<path class="glint" d="${reflections}" stroke="#eaffff" stroke-width="1.2" stroke-linecap="round"/>`}
         ${wet ? rainCurtain(code,lean) : ""}
       </svg>
     </div>

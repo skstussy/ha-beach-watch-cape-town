@@ -151,7 +151,7 @@ class BeachAction extends customElements.get("bwza-surf") {
           g.restore();dot("#fff9",0,0,65*sin(PI*u),1.6);
         });
       }
-      const delay=season?8:["kite","sup"].includes(sport)?0:4+sport.length;
+      const delay=season?8:["kite","sup","living"].includes(sport)?0:4+sport.length;
       for(let i=0;i<2;i++)dolphin((t+delay+i*.74)%14,319+i*42,202-i*6,.69-i*.14);
     }
     // The board tracks the curling face. The lip spills over just behind the tail.
@@ -161,11 +161,11 @@ class BeachAction extends customElements.get("bwza-surf") {
         const lip=grad(-55,35,"#eaffff","#51e0daed","#038fa6e8","#04496aaa","#0aa6a800");
         path(lip,"M-249 29 Q-193 22 -113 -25 Q-55 -66 -12 -47 Q6 -40 1 -26 Q-4 -40 -32 -31 Q-57 -20 -27 -5 Q-15 6 127 23 L133 43 L-235 40Z");
         path("#04446188","M-116 -17 Q-76 -50 -21 -38 Q-69 -22 -28 -3 Q-92 -14 -137 5Z");
-        for(let j=0;j<19;j++){
-          const f=(j/19+t*.41)%1;
+        for(let j=0;j<16;j++){
+          const f=(j*.618+t*(.32+.015*(j%5)))%1;
           g.beginPath();g.moveTo(-100+67*f,-20-21*f);
           g.quadraticCurveTo(-150+89*f,-6+10*f,-123+164*f,18+7*f);
-          g.strokeStyle="rgba(177,252,248,"+(.26*sin(f*PI))+")";g.lineWidth=.7+j%3*.38;g.stroke();
+          g.strokeStyle="rgba(177,252,248,"+(.14*sin(f*PI))+")";g.lineWidth=.58+j%3*.35;g.stroke();
         }
         path(null,"M-178 10Q-133 -10 -94 -34Q-34 -66 -6 -43 Q4 -37 2 -26",white,3);
         path(null,"M-100 -23 Q-56 -52 -16 -40","#ddffffcc",2);
@@ -359,6 +359,17 @@ class BeachAction extends customElements.get("bwza-surf") {
       [warm?"#ae8177":"#85acb1",warm?"#d99764":"#f0cc92",warm?"#aa5c42":"#d79e68"].forEach((c,i)=>sand.addColorStop(i*.5,c));
       g.fillStyle=sand;g.fill();
       g.strokeStyle="#fff2cebb";g.lineWidth=2;g.stroke();
+      // A wet border retreats behind the leading foam. Fine sand blows inland.
+      for(let i=0;i<104;i+=this.lite?3:1){
+        const x=390+i*101%510;
+        const y=edge(x)+5+4*sin(x*.02+t*1.4);
+        dot("#fff7d45e",x,y,4+sin(x)*2,.65,-.12);
+        if(!this.lite&&breeze>.18){
+          const u=(i*.379+t*(.21+breeze*.44))%1;
+          const px=410+(i*37%380)+u*86;
+          dot("#fff5d16e",px,edge(px)+17+i%23-12*sin(u*PI)*breeze,1+3*breeze,.42,-.09);
+        }
+      }
       for(let i=0;i<196;i++){
         const x=303+i*137%600,y=edge(x);
         dot("#edffffa8",x,y+2*sin(t*3+i),1+i%5,.6+i%3*.45);
@@ -387,7 +398,11 @@ class BeachAction extends customElements.get("bwza-surf") {
         dot(shade,-14,1,38,4);
         for(let i=0;i<6;i++){
           const v=(a/PI)%1+i;
-          if(v*20<x-444)dot("#784a3977",-v*(run?37:27),2+sin(i*3)*2,4,1.2);
+          const heel=-v*(run?37:27),toe=2+sin(i*3)*2;
+          if(-heel<x-444){
+            dot("#784a3977",heel,toe,3.5,1.4);
+            dot("#784a3960",heel+5,toe-1,2.6,1.7);
+          }
         }
         const foot=i=>{
           const p=((a+(i<0?PI:0))/(2*PI))%1;

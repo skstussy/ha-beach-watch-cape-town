@@ -1,10 +1,10 @@
-import { buildSessions, sports } from "./activities.js?v=1.6.0";
-import "./surf.js?v=1.6.0";
-import "./motion.js?v=1.6.0";
-import { lightAt, panorama, skyAt, coastArt, beachScenes, landscape, hdImage } from "./panorama.js?v=1.6.0";
-import {studio,afCopy} from "./studio.js?v=1.6.0";
-import {coastal} from "./coastal.js?v=1.6.0";
-import {buildNational, municipalReport} from "./national-map.js?v=1.6.0";
+import { buildSessions, sports } from "./activities.js?v=1.7.0";
+import "./surf.js?v=1.7.0";
+import "./motion.js?v=1.7.0";
+import { lightAt, panorama, skyAt, coastArt, beachScenes, landscape, hdImage } from "./panorama.js?v=1.7.0";
+import {studio,afCopy} from "./studio.js?v=1.7.0";
+import {coastal} from "./coastal.js?v=1.7.0";
+import {buildNational, municipalReport} from "./national-map.js?v=1.7.0";
 const root = "/ha_beach_watch_cape_town/",
   city = "https://beachalerts.capetown.gov.za",
   secret = "https://secretcapetown.co.za/cape-town-webcams/",
@@ -1687,7 +1687,7 @@ ${rows.map(({ k, pick: r, reason }, i) => `<button data-a="${r ? "forecast" : "d
     ${(gr || this.zoom >= -2) && !features ? `<small>${this.streetError ? "Street detail unavailable" : "Loading local street detail…"}</small>` : ""}
     ${split ? '</div><div class="mapPanel">' + rail : ""}
     <div class="mapInfo"><div class="caption"><div class="tag">${target.k ? (gr ? "Beach reference point" : "Beach sampling point") : "Public toilet"}</div><b>${esc(target.name)}</b><small>${esc(meta)}</small></div>
-    <div class="maplinks">${ext(satellite(target), "Google Maps · Satellite", "btn satellite")}${ext(map(target.lat, target.lon), "Open pin", "btn")}${target.k ? `<button class="btn" data-a="details:${target.k}">Guide ${icon("arrow", 13)}</button>` : ""}</div></div>
+    <div class="maplinks">${ext(satellite(target), "Google Maps · Satellite", "btn satellite")}${ext(map(target.lat, target.lon), "Open pin", "btn")}${target.k ? `<button class="btn" data-a="details:${target.k}">Guide ${icon("arrow", 13)}</button><button class="btn" data-a="activityAt:${target.k}">Activities</button>` : ""}</div></div>
     ${this.mapTools(target.k)}
     ${(target.alerts || []).map((n) => ext(city + "/alerts-dashboard/", icon("alert") + esc(n.title), "strip warn")).join("")}
     ${members.length > 1 ? `<h4>Zoomed group · Choose a location</h4>${members.map((p) => `<button class="row" data-a="locate:${p.id}">${esc(p.name)}${icon("guide")}</button>`).join("")}` : ""}
@@ -1702,7 +1702,7 @@ ${rows.map(({ k, pick: r, reason }, i) => `<button data-a="${r ? "forecast" : "d
     const key = mapKey(this.s);
     if (!maps[key] && !this.streetError && !this.loadingShore) {
       this.loadingShore = true;
-      pendingMaps[key] ??= fetch(root + key + ".json?v=1.6.0")
+      pendingMaps[key] ??= fetch(root + key + ".json?v=1.7.0")
         .then((r) => {
           if (!r.ok) throw Error("Map unavailable");
           return r.json();
@@ -1772,7 +1772,7 @@ class Beach extends coastal(studio(buildNational(Planner,{esc,fmt,icon,ext,root,
   constructor() {
     super();
     this.attachShadow({ mode: "open" });
-    this.shadowRoot.innerHTML = `<link rel="stylesheet" href="${root}beach.css?v=1.6.0"><ha-card></ha-card>`;
+    this.shadowRoot.innerHTML = `<link rel="stylesheet" href="${root}beach.css?v=1.7.0"><ha-card></ha-card>`;
     this.el = this.shadowRoot.querySelector("ha-card");
     this.bindStudio();
     this.bindCoastal();
@@ -1993,7 +1993,21 @@ class Beach extends coastal(studio(buildNational(Planner,{esc,fmt,icon,ext,root,
   resizeMap = () => {
     if (this.fullMap && !this.dialog) this.draw();
   };
+  updateConcierge = () => {
+    if(!this.look||!this.data||this.data.demo)return;
+    // Read only the signed-in user's keys. No visits or ratings travel in events.
+    let view;
+    try {view=JSON.parse(localStorage.getItem(this.storageKey+":view"))||{}} catch {return}
+    let changed=false;
+    for(const key of ["prepare","useJournal","interests"]){
+      if(JSON.stringify(view[key])===JSON.stringify(this.look[key]))continue;
+      this.look[key]=view[key];changed=true;
+    }
+    if(changed&&!this.dialog&&this.el.querySelector(".briefCard,.forYou,.pickCard"))this.draw();
+  };
   connectedCallback() {
+    window.addEventListener("bwza-preferences",this.updateConcierge);
+    window.addEventListener("storage",this.updateConcierge);
     window.addEventListener("resize", this.resizeMap);
     window.addEventListener("location-changed", this.followLink);
     window.addEventListener("popstate", this.followLink);
@@ -2006,6 +2020,11 @@ class Beach extends coastal(studio(buildNational(Planner,{esc,fmt,icon,ext,root,
       }
     });
     this.resize.observe(this.el);
+    this.visibilityObserver??=new IntersectionObserver(([entry])=>{
+      this.visibleCard=entry.isIntersecting;
+      this.el.classList.toggle("scenePaused",!entry.isIntersecting);
+    });
+    this.visibilityObserver.observe(this);
     document.addEventListener("visibilitychange", this.tickClock);
     window.addEventListener("pageshow", this.tickClock);
     this.tickClock();
@@ -2014,12 +2033,15 @@ class Beach extends coastal(studio(buildNational(Planner,{esc,fmt,icon,ext,root,
   disconnectedCallback() {
     clearTimeout(this.rotateTimer);
     this.stopPlay();
+    window.removeEventListener("bwza-preferences",this.updateConcierge);
+    window.removeEventListener("storage",this.updateConcierge);
     window.removeEventListener("resize", this.resizeMap);
     window.removeEventListener("location-changed", this.followLink);
     window.removeEventListener("popstate", this.followLink);
     clearTimeout(this.loadingTimer);
     this.loadingTimer = null;
     this.resize?.disconnect();
+    this.visibilityObserver?.disconnect();
     document.removeEventListener("visibilitychange", this.tickClock);
     window.removeEventListener("pageshow", this.tickClock);
     this.stopClock();
@@ -2065,13 +2087,18 @@ class Beach extends coastal(studio(buildNational(Planner,{esc,fmt,icon,ext,root,
     this.tripStart = null;
     this.sessionSelection=null;
     this.streetError = false;
+    if(this.slug!==s){
+      this.outing=null;
+      this.zaNote="";
+      this.zaConfirm=false;
+    }
     this.slug = s;
     if(this.nationalView && this.tab==="atlas") this.focusNational(s);
     this.chosenHour = null;
     this.day = 0;
     if (this.tab === "atlas") {
       this.centreBeach();
-    } else if (!this.data.selected.includes(s)) this.tab = "guide";
+    } else if (this.tab !== "activities" && !this.data.selected.includes(s)) this.tab = "guide";
     this.expanded = true;
     this.stopPlay();
     const preferred=this.book.choices?.[s]?.sport;
@@ -2083,7 +2110,7 @@ class Beach extends coastal(studio(buildNational(Planner,{esc,fmt,icon,ext,root,
     if(a.startsWith("za:")) return this.nationalAction(a.slice(3));
     if(this.data&&this.coastClick(a))return;
     let [cmd, v] = a.split(":");
-    if(["preferences","interest","onlySaved","outingMode"].includes(cmd))return this.suggestionControl(cmd,v);
+    if(["preferences","interest","onlySaved","outingMode","customiseBrief","prepare","useJournal"].includes(cmd))return this.suggestionControl(cmd,v);
     if(["tab","site","sessionDay","pickSession","weekPick","goPlan","visit","reviewPlan","journeys","compare","heat","saveChoice","clearChoice","useProfile","removeProfile"].includes(cmd))
       this.sessionSelection=null;
     const fromMap = this.tab === "atlas";
@@ -2127,6 +2154,7 @@ class Beach extends coastal(studio(buildNational(Planner,{esc,fmt,icon,ext,root,
     }
     if(["heat","journeys","compare","reviewPlan"].includes(cmd)){
       this.forYou=cmd==="compare" && v==="you";
+      if(this.forYou)this.expanded=true;
       this.todayRank=cmd==="compare" && v==="today";
       this.heatTab=cmd==="heat";
       this.tripTab=cmd==="journeys";
@@ -2174,6 +2202,11 @@ class Beach extends coastal(studio(buildNational(Planner,{esc,fmt,icon,ext,root,
       this.sessionSelection=null;
       this.tripStart = cmd==="atBeach"?null:this.readyAt(v);
       const [, , sport, offset, h, source] = a.split(":");
+      if(source?.startsWith("slot")){
+        const slot=this.briefSlots?.[Number(source.slice(4))];
+        if(!slot||slot.k!==v||slot.sport!==sport||slot.offset!==+offset)return this.draw();
+        this.sessionSelection=slot;
+      }
       if(source==="suggested")this.sessionSelection=this.shortlist?.find(p=>p.k===v&&p.sport===sport);
       if(source==="familyPick")this.sessionSelection=this.familyPicks.get(v);
       this.slug = v;
@@ -2216,8 +2249,16 @@ class Beach extends coastal(studio(buildNational(Planner,{esc,fmt,icon,ext,root,
     }
     if (["zoom", "pin", "layer", "locate"].includes(cmd))
       this.mapAction(cmd, v);
+    if(cmd==="activityAt" && Object.hasOwn(this.data.sites,v)){
+      this.tab="activities";
+      this.outing=null;
+      this.zaConfirm=false;
+      return this.choose(v);
+    }
     if (cmd === "site") return this.choose(v);
     if (cmd === "tab") {
+      this.zaConfirm=false;
+      if (v === "activities" && this.tab !== v) this.outing=this.chosenHour=null;
       if (v === "atlas" && this.tab !== "atlas") {
         this.centreBeach();
         this.zoom=this.look.zoom??0;
@@ -2228,7 +2269,7 @@ class Beach extends coastal(studio(buildNational(Planner,{esc,fmt,icon,ext,root,
       this.expanded = true;
       this.day = 0;
       if (
-        ["coast", "tides", "activities", "best"].includes(v) &&
+        ["coast", "tides", "best"].includes(v) &&
         !this.data.selected.includes(this.slug)
       )
         this.slug = this.data.selected[0];
@@ -2267,7 +2308,10 @@ class Beach extends coastal(studio(buildNational(Planner,{esc,fmt,icon,ext,root,
       this.dialog = null;
       this.el.querySelector("dialog")?.close();
     }
-    if (cmd === "compact") this.expanded = false;
+    if (cmd === "compact"){
+      this.expanded = false;
+      if(!this.data.selected.includes(this.slug))this.slug=this.data.selected[0];
+    }
     this.draw();
     // Only explicit navigation should move the dashboard. Leave
     // the reader in place on data updates, minute ticks and filter changes.
@@ -2361,7 +2405,18 @@ class Beach extends coastal(studio(buildNational(Planner,{esc,fmt,icon,ext,root,
     }
     const live=this.el.querySelector(".liveReadings");
     if(live)live.innerHTML=this.liveReadings();
-    if(this.el.querySelector(".smallActivity"))return this.draw();
+    if(this.el.querySelector(".smallActivity")){
+      const living=this.el.querySelector(".livingCard time");
+      if(living&&living.textContent.slice(0,2)===clock(now).slice(0,2)){
+        const scene=this.el.querySelector(".livingCard .panorama");
+        const sun=this.air?.sun?.[now.slice(0,10)];
+        if(scene.dataset.light===lightAt(now,sun)&&scene.dataset.sky===skyAt(now,sun,this.air?.hours?.[now.slice(0,13)+":00"]?.weather_code)){
+          living.textContent=clock(now);
+          return;
+        }
+      }
+      if(!this.el.matches(":focus-within"))return this.draw();
+    }
     const tools=this.el.querySelector(".activityTools");
     if(tools&&!this.dialog&&!tools.matches(":focus-within")){
       tools.outerHTML=this.activitySummary();
@@ -2563,7 +2618,7 @@ ${times
       ${panorama(art)}
       <div class="tag">${esc(this.s.coast)} · ${art.photo ? "My photo" : art.key===this.slug?"Beach illustration":"Regional art"}</div>
       <h2>${esc(this.s.name)}</h2>
-      <div class="artButtons"><button class="btn" data-a="tab:atlas">${this.s.region ? "Explore map" : "Map"} ${icon("atlas", 15)}</button>
+      <div class="artButtons"><button class="btn" data-a="tab:activities">${icon("activities", 16)} Activities</button><button class="btn" data-a="tab:atlas">${this.s.region ? "Explore map" : "Map"} ${icon("atlas", 15)}</button>
       ${!art.photo && hdImage(art.key)?'<button class="btn" data-a="dialog:art">View artwork</button>':""}</div>
     </div>`;
   }
@@ -2703,7 +2758,9 @@ ${ext(secret, "Full guide · Secret Cape Town", "row")}`
       ? (matchMedia("(prefers-color-scheme:light)").matches ? "light" : "midnight")
       : theme === "Light" ? "light" : theme === "Midnight" ? "midnight" : "ha";
     clearTimeout(this.rotateTimer);
-    this.el.dataset.motion=this.look?.motion||"Balanced";
+    const motion=this.look?.motion||"Balanced";
+    const conserve=navigator.connection?.saveData||navigator.hardwareConcurrency<=4||navigator.deviceMemory<=4;
+    this.el.dataset.motion=motion==="Auto"?(conserve?"Lite":"Balanced"):motion;
     this.el.classList.toggle("still", !!this.c.reduce_motion || !!this.look?.still || this.el.dataset.motion==="Off");
     let d = this.data;
     if (!d) {
@@ -2730,7 +2787,7 @@ ${ext(secret, "Full guide · Secret Cape Town", "row")}`
     if (
       !Object.hasOwn(d.sites, this.slug) ||
       (!d.selected.includes(this.slug) &&
-        !["guide", "cams", "atlas"].includes(this.tab))
+        !["guide", "cams", "atlas", "activities"].includes(this.tab))
     )
       this.slug = d.selected[0];
     this.activeSport ??= this.book.choices?.[this.slug]?.sport;
@@ -2748,16 +2805,22 @@ ${ext(secret, "Full guide · Secret Cape Town", "row")}`
     this.el.dataset.view=this.view;
     const compact = (this.c.compact || this.c.widget) && !this.expanded;
     if(this.c.variant && !this.expanded){
-      this.el.innerHTML=this.smallActivityCard(this.c.variant);
+      const previous=this.el.querySelector(".livingCard .panorama");
+      this.el.innerHTML=this.c.variant==="concierge"?this.conciergeCard():this.c.variant==="living"?this.livingCard():this.smallActivityCard(this.c.variant);
+      if(previous)this.fadeScene(this.el.querySelector(".livingCard .actionStage"),previous,2200);
       this.localise();
       this.scheduleClock();
-      if(this.c.variant==="screensaver" && d.selected.length>1 && !this.el.classList.contains("still")){
-        this.rotateTimer=setTimeout(()=>{
+      if((this.c.variant==="screensaver"||this.c.variant==="living"&&this.c.rotate===true) && d.selected.length>1 && !this.el.classList.contains("still")){
+        const rotate=()=>{
           if(!this.isConnected)return;
-          if(!document.hidden&&!this.el.matches(":focus-within")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)
-            this.slug=d.selected[(d.selected.indexOf(this.slug)+1)%d.selected.length];
+          if(document.hidden||this.visibleCard===false||this.el.matches(":focus-within")||matchMedia("(prefers-reduced-motion: reduce)").matches){
+            this.rotateTimer=setTimeout(rotate,30000);
+            return;
+          }
+          this.slug=d.selected[(d.selected.indexOf(this.slug)+1)%d.selected.length];
           this.draw();
-        },30000);
+        };
+        this.rotateTimer=setTimeout(rotate,30000);
       }
       return;
     }
@@ -2805,7 +2868,7 @@ ${
     ]
       .map(
         (region) =>
-          `<optgroup label="${region} · guide & map">${select(
+          `<optgroup label="${region} · guide & activities">${select(
             Object.keys(d.sites)
               .filter(
                 (k) =>
@@ -2887,6 +2950,8 @@ if (!customElements.get("beach-watch-cape-town")) {
 }
 
 for(const [variant,name,description] of [
+  ["concierge","Beach Concierge","Personalised trip times, departure countdown and a backup plan."],
+  ["living","Living Beach","A panoramic coastal clock with changing skies and forecast conditions."],
   ["activity","Animated Activity","A favourite activity with hourly beach conditions."],
   ["screensaver","Beach Screensaver","Rotate through favourite beaches every 30 seconds."],
   ["best-activity","Best Activity","The highest matching activity for this beach now."],

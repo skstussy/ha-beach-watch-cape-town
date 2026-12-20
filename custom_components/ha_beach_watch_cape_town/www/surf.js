@@ -28,6 +28,13 @@ class BeachWatchSurf extends HTMLElement {
     const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
     this.spray = Array.from({length:640}, () => [random(),random(),random(),random()]);
 
+    // Cache one feathered highlight instead of creating gradients per droplet.
+    this.spark=document.createElement("canvas");
+    this.spark.width=this.spark.height=24;
+    const brush=this.spark.getContext("2d");
+    const soft=brush.createRadialGradient(12,12,0,12,12,12);
+    soft.addColorStop(0,"#fffbea");soft.addColorStop(1,"#fffbea00");
+    brush.fillStyle=soft;brush.fillRect(0,0,24,24);
     this.outline=Array.from({length:451},()=>({}));
   }
   disconnectedCallback() {
@@ -67,17 +74,26 @@ class BeachWatchSurf extends HTMLElement {
     // Perspective spacing increases towards the shore. The swell period sets
     // the interval between crests, while wind creates short, irregular chop.
     const flow=Number(this.dataset.drift)||0;
-    // Broken specular reflections broaden towards the viewer.
-    if(warm || light==="night"){
-      const center=light==="sunrise"?662:666;
-      g.fillStyle=warm?"#ffe5a4":"#adcaff";
-      for(let j=0;j<180;j++){
+    // Light is anchored in the masked water layer. A soft pool flickers in
+    // place as wavelets pass, without moving a fixed pattern over the coast.
+    if((warm || light==="night")&&!this.lite){
+      const cx=warm?654:625;
+      const tint=warm?"255,193,119":"182,213,245";
+      const pool=g.createRadialGradient(cx,68,0,cx,68,81);
+      pool.addColorStop(0,`rgba(${tint},${warm?.16:.085})`);
+      pool.addColorStop(.55,`rgba(${tint},${warm?.07:.04})`);
+      pool.addColorStop(1,`rgba(${tint},0)`);
+      g.fillStyle=pool;g.fillRect(cx-82,0,164,150);
+      for(let j=0;j<110;j++){
         const [pos,v,size,phase]=this.spray[j];
-        const ripple=t*(1.5+breeze)+phase*18;
-        const x=center+(pos-.5)*(65+220*v)+sin(ripple)*6;
-        g.globalAlpha=(1-v)*(.18+.16*cos(ripple*2));
-        g.fillRect(x,3+v*127+sin(ripple*3),2+size*17,.5+v*1.5);
+        const ripple=t*(1.2+breeze+size)+phase*18;
+        const x=cx+(pos-.5)*(46+158*v);
+        const y=21+v*113+sin(ripple)*1.3;
+        const falloff=sin(v*PI)*(1-Math.abs(pos-.5)*2);
+        g.globalAlpha=falloff*(warm?.32:.16)*(.5+.5*cos(ripple))**2;
+        g.drawImage(this.spark,x-6,y-2,5+size*9,2+size*3);
       }
+      g.globalAlpha=1;
     }
     const advance = t * (1 + .25*breeze) / (Math.max(4, Math.min(20, +period)) * .51);
     const phase = advance % 1;
@@ -86,7 +102,7 @@ class BeachWatchSurf extends HTMLElement {
       if (depth <= 0 || depth > 1.2) continue;
       const seed = row - Math.floor(advance);
       const y = 12 + 142 * depth ** 1.55;
-      const height = (7 + 32*energy + 5*breeze) * depth;
+      const height = (7 + 32*energy + 5*breeze + (light==="storm"?10:0)) * depth;
       const breakAt = 422 + 94 * sin(seed*4.9) - 170 * (depth-.5);
       const a = seed * 7.28 + t*.72;
       const outline = this.outline;
@@ -100,25 +116,55 @@ class BeachWatchSurf extends HTMLElement {
         const point=outline[x/2];
         point.x=x;point.top=top;point.curl=curl;point.chop=chop;
       }
-      const opacity = Math.min(.92, depth*2, (1.2-depth)*4);
-      // Translucent face and luminous lip narrow to nothing at the shoulders.
-      g.lineJoin="round";
-      // Fade foam towards the shoulders.
-      const feather=g.createLinearGradient(breakAt-355,0,breakAt+355,0);
+      // Draw a continuous translucent face. Fade the shoulders into the
+      // photograph and let only small, irregular sections of the lip break.
+      const opacity = Math.min(.84, depth*1.5, (1.2-depth)*4)*(dim?.66:1);
+      const tint=dim?"49,87,116":warm?"172,144,113":"23,145,155";
+      const feather=g.createLinearGradient(breakAt-250,0,breakAt+250,0);
       feather.addColorStop(0,"transparent");feather.addColorStop(.5,foam);feather.addColorStop(1,"transparent");
-      for(let band=15;band>=0;band-=this.lite?2:1) {
-        const v=band/15;
-        g.globalAlpha=opacity*(1-v)*.36;
-        g.strokeStyle=band>6 ? (dim ? "#0b213c" : "#074260")
-          : band>2 ? (dim ? "#487389" : warm ? "#947474" : "#048b9c")
-          : (dim ? "#a4c7dc" : warm ? "#ffe4b5" : "#8cf9e6");
-        g.lineWidth=2+height/12;
+      const face=g.createLinearGradient(breakAt-280,0,breakAt+280,0);
+      face.addColorStop(0,"transparent");
+      face.addColorStop(.5,`rgba(${tint},.46)`);
+      face.addColorStop(1,"transparent");
+      g.fillStyle=face;
+      for(let layer=1;layer<=3;layer++){
+        g.globalAlpha=opacity*(.5-layer*.08);
         g.beginPath();
-        for (const {x,top,curl,chop} of outline) {
-          if(curl<.003)continue;
-          g.lineTo(x,top + v*(height*1.18+4)*curl + v*chop*2);
+        for(const pt of outline)g.lineTo(pt.x,pt.top);
+        for(let i=outline.length-1;i>=0;i--){
+          const pt=outline[i];
+          g.lineTo(pt.x,pt.top+(.43*height*layer+4)*pt.curl);
         }
-        g.stroke();
+        g.closePath();g.fill();
+      }
+      g.fillStyle=feather;
+      for(let i=0;i<outline.length;i+=this.lite?3:1){
+        const {x,top,curl,chop}=outline[i];
+        const lip=Math.max(0,curl*(.57+.4*sin(x*.057+a*1.6)+chop*.35));
+        if(lip<.12)continue;
+        const [jitter,r,offset]=this.spray[i];
+        g.globalAlpha=opacity*lip*(.35+.45*r);
+        g.beginPath();
+        g.ellipse(x+jitter,top+lip*(offset-.4)*2,1.4+lip*2.5,.5+lip*1.35,chop*.15,0,2*PI);
+        g.fill();
+      }
+      if(!this.lite){
+        // The tip folds forward and spills onto the face at peak steepness.
+        const crest=outline[Math.round(breakAt/2)];
+        const roll=Math.max(0,sin((depth-.23)*PI*1.6));
+        const curl=height*roll;
+        g.beginPath();g.moveTo(breakAt-58,crest.top+height*.25);
+        g.bezierCurveTo(breakAt-22,crest.top-3,breakAt+19,crest.top-3,breakAt+23,crest.top+curl*.56);
+        g.quadraticCurveTo(breakAt+6,crest.top+curl*.19,breakAt-58,crest.top+height*.25);
+        g.globalAlpha=opacity*roll*.28;g.fillStyle=foam;g.fill();
+        for(let i=0;i<76;i++){
+          const [dx,y,size,life]=this.spray[i],age=(life+t*.68)%1;
+          const x=breakAt+(dx-.5)*235;
+          const edge=outline[Math.round(x/2)];
+          const retreat=Math.sin(age*PI);
+          g.globalAlpha=opacity*(1-age)*.34;
+          g.drawImage(this.spark,x+age*flow*15,edge.top+(9+y*height)*retreat+age*7,3+size*6,2+size);
+        }
       }
       g.fillStyle=feather;
       // Dissipating lace behind the crest, broken into short foam streaks.
@@ -127,7 +173,7 @@ class BeachWatchSurf extends HTMLElement {
         const age=(this.spray[i][1]+advance*.8)%1;
         const wash=curl*(1-age)*(.6+.4*sin(chop*3+x*.04));
         g.globalAlpha=opacity*wash*.66;
-        g.fillRect(x+flow*age*12,top+age*(8+height*.92)+sin(x*.04+t)*1.8,3+age*7,1+wash);
+        g.drawImage(this.spark,x+flow*age*12,top+age*(8+height*.92)+sin(x*.04+t)*1.8,4+age*6,2+wash*2);
       }
       for(let i=0;i<this.spray.length;i+=this.lite?2:1){
         const [x0,offset,size,life]=this.spray[i];
@@ -141,7 +187,7 @@ class BeachWatchSurf extends HTMLElement {
         const drop=sin(PI*u)*height*froth*(.11+.32*breeze)*life;
         g.globalAlpha=opacity*froth*(1-u);
         g.fillRect(x-drift,top-drop+size*3,1+size*2,1.1);
-        g.fillRect(x+drift,top+u*u*height*life,1+size*6,.7+size);
+        g.drawImage(this.spark,x+drift,top+u*u*height*life,2+size*4,1.5+size);
       }
     }
     g.globalAlpha=1;

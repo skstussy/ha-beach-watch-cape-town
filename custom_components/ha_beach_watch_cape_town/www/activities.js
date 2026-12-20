@@ -768,37 +768,18 @@ export function buildSessions({
     }
 
 
-    readyAt(k=this.slug) {
+    readyAt(k=this.slug,prep=0) {
       return new Date(
         Date.parse(this.now + ":00Z") +
-          this.travelFor(k) * 60000,
+          (this.travelFor(k)+prep) * 60000,
       )
         .toISOString()
         .slice(0, 16);
     }
     picks() {
-      const d = this.data,
-        choices = Object.keys(sports).filter(
-          (id) => id === this.activity || this.personal?.[id],
-        );
-      const now = this.now;
-      const day = now.slice(0, 10),
-        pool = [];
-      for (const offset of [0, 1]) {
-        for (const k of d.selected) {
-          const ready=this.readyAt(k);
-          if(shift(day,offset)<ready.slice(0,10)) continue;
-          const saved=this.book.choices?.[k];
-          for (const sport of new Set([...choices, saved?.sport].filter(Boolean))) {
-            const plan=this.personalPlan(k,sport,shift(day,offset),ready);
-            if (plan.best) pool.push({ ...plan.best, sport, k, offset });
-          }
-        }
-        if (pool.length) break;
-      }
-      const top = pool.sort(
-        (a, b) => b.score - a.score || a.start - b.start,
-      )[0];
+      const d=this.data,now=this.now;
+      const plan=this.suggestions(0).picks[0]||this.suggestions(1).picks[0];
+      const top=plan?{...plan,...plan.w}:null;
       this.topPick=top;
       if (!top)
         return `<button class="pickCard emptyPick" data-a="reviewPlan">${icon("best", 24)}<span><b>No match through tomorrow</b><small>Check filters and exclusions in Planner</small></span>${icon("arrow", 16)}</button>`;
@@ -813,11 +794,11 @@ export function buildSessions({
           : "Window open now";
       const q = d.quality?.[k],
         sample = q ? `Sample ${date(q.date)}` : "Check local guidance";
-      return `<button class="pickCard" data-a="goPlan:${k}:${sport}:${offset}:${Math.floor(start / 60)}">
-   <span><span class="tag">Top match · ${offset ? "Tomorrow" : "Today"}</span>
+      return `<button class="pickCard" data-a="${this.planLink(top)}">
+   <span><span class="tag">Beach concierge · ${offset ? "Tomorrow" : "Today"}</span>
    <b>${esc(d.sites[k].name)} · ${sports[sport]}</b>
    <span class="pickHours">${displayMinute(start)}–${displayMinute(end)} <em>SAST</em></span>
-   <small>${depart}</small><small>${d.sites[k].region ? "Weather only" : sample} · Check conditions on site</small></span>
+   <small>${depart}${this.prepMinutes&&travel?" · Get ready at "+this.departure(top).pack:""}</small><small>${this.forecastSentence(top)}</small><small>${d.sites[k].region ? "Weather only" : sample} · Check conditions on site</small></span>
    <span class="fitRing" style="--fit:${score * 3.6}deg"><strong>${score}</strong><small>Fit / 100</small></span></button>`;
     }
     waterLog() {
@@ -1485,7 +1466,7 @@ ${select("days", "Days", { all: "Every day", weekend: "Weekends", weekday: "Week
 ${number("range", "Radius · km", 0, 1500)}${select("facility", "Required", { any: "Any", wc: "Nearby toilet", park: "Parking listed", chair: "Beach chair access", guard: "Lifeguard area" })}</div>
 <p>Radius is straight-line distance from HA home. Zero disables the radius or minimum period / temperature filter. Daylight only.</p><output role="alert"></output><div class="actions"><button type="button" data-a="resetPrefs">Reset</button><button type="button" class="btn" data-a="savePrefs">Save preferences</button></div></form>`;
     }
-    activityPick() {
+    activityPick(browse=false) {
       return `<div class="sportHead"><label>${icon("activities", 21)}<select aria-label="Choose activity" class="sport">${Object.entries(
         sports,
       )
@@ -1495,7 +1476,7 @@ ${number("range", "Radius · km", 0, 1500)}${select("facility", "Required", { an
         )
         .join(
           "",
-        )}</select></label><button class="btn" data-a="dialog:prefs">${icon("tune", 16)} Filters</button></div>${this.volatile ? "<small>Storage unavailable · Changes apply to this session.</small>" : ""}`;
+        )}</select></label>${browse?`<button class="btn" data-a="tab:guide">Guide</button>`:`<button class="btn" data-a="dialog:prefs">${icon("tune", 16)} Filters</button>`}</div>${this.volatile ? "<small>Storage unavailable · Changes apply to this session.</small>" : ""}`;
     }
     days(n, cmd = "sessionDay") {
       return `<div class="week">${Array.from({ length: 7 }, (_, i) => {
@@ -1667,6 +1648,26 @@ ${finite(dir) ? `<g class="needle" style="--angle:${dir}deg"><path d="M90 139 75
         ${this.compareSports(plan.day,r.h).map(m=>`<button class="row" data-a="sportHour:${m.id}"><span>${sports[m.id]}<small>${esc(m.reason)}</small></span><b>${m.label} ${m.score??""}</b></button>`).join("")}</details>
         <details class="packList"><summary>What to pack · ${sports[this.activity]}</summary><p>${esc(this.packFor(this.activity,[r]).join(" · "))}</p></details>`;
     }
+    livingCard(){
+      const now=this.now,day=now.slice(0,10),h=+now.slice(11,13);
+      const plan=this.personalPlan(this.slug,this.activity,day);
+      const r={...plan.hours[h],t:now};
+      const light=skyAt(now,plan.sun,r.weather_code);
+      const daylit=now>=plan.sun?.[0]&&now<plan.sun?.[1];
+      const wildlife=daylit&&finite(r.weather_code)&&r.weather_code<45&&finite(r.wind);
+      const weather=light==="storm"?"Thunderstorms":light==="fog"?"Mist":
+        r.weather_code>=51?"Rain":!finite(r.weather_code)?"Forecast unavailable":
+        light==="sunrise"?"Sunrise":light==="sunset"?"Sunset":!plan.sun?.[0]?"Coast":
+        !daylit?"Night":light==="cloudy"?"Overcast":"Daylight";
+      return `<div class="smallActivity livingCard">
+        ${this.activityScene(plan,r,wildlife?"living":null)}
+        <button data-a="tab:coast" aria-label="Open ${esc(this.s.name)}">
+          <span class="livingName">${esc(this.s.name)}</span>
+          <time>${clock(now)}</time>
+          <span class="livingWeather">${weather} · ${fmt(r.temperature_2m,"°C",0)} · ${fmt(r.wind," kt",0)}</span>
+          <span class="livingDate">${date(day)} · SAST</span>
+        </button></div>`;
+    }
     smallActivityCard(variant){
       const now=this.now,h=+now.slice(11,13),day=now.slice(0,10);
       const best=variant==="best-activity"?this.bestNow():null;
@@ -1696,7 +1697,32 @@ ${finite(dir) ? `<g class="needle" style="--angle:${dir}deg"><path d="M90 139 75
         "m"
       );
     }
+    browseActivities(){
+      const id=this.activity,art=this.artFor(this.slug),d=this.data;
+      const canAdd=d.demo||d.can_add;
+      this.tickerWindow=null;
+      return this.activityPick(true)+`<section class="activityBrowse">
+        <div class="sessionHero activityHero">
+          <div class="actionStage">${panorama(art)}
+            <bwza-action aria-hidden="true" data-sport="${id}" data-light="day" data-wind="12" data-swell="1" data-lite="${!!art.lite}"></bwza-action>
+          </div>
+          <div class="sessionTitle"><div><div class="tag">Illustration only</div>
+            <h2>${esc(this.s.name)} · ${sports[id]}</h2></div></div>
+        </div>
+        <small class="actionDisclaimer">Check local rules and conditions. This illustration does not show what is permitted or safe here.</small>
+        <p>${tips[id]}</p>
+        <div class="packList"><b>What to pack</b><p>${esc(this.packFor(id,[]).join(" · "))}</p></div>
+        <div class="forecastInvite">
+          <b>Hourly scores and session times</b>
+          ${!canAdd?"<p>An administrator can add this beach to forecast favourites.</p>":
+            d.selected.length>=16?"<p>All 16 forecast slots are in use. Change favourites in Beach Watch ZA → Configure.</p>":
+            this.zaConfirm?this.confirmFavourite():'<button class="btn" data-a="za:confirm">Add to forecast favourites</button>'}
+          <small class="zaFeedback" role="status">${esc(this.zaNote)}</small>
+        </div>
+      </section>`;
+    }
     activities() {
+      if(!this.data.selected.includes(this.slug))return this.browseActivities();
       const plan = this.activityPlan(),
         { best, day, site, windows, hours } = plan,
         id = this.activity;
@@ -1771,6 +1797,109 @@ ${id === "fish" ? this.fishing(plan) : ""}${this.advice()}`
     fromHome(k) {
       return dist(this.h.config,this.data.sites[k]);
     }
+    get prepMinutes(){
+      const n=this.look?.prepare??this.c?.preparation;
+      return Number.isInteger(n)&&n>=0&&n<=120?n:0;
+    }
+    journalMatch(k,sport){
+      if(!this.look?.useJournal)return null;
+      const ratings=this.myVisits.filter(v=>v.site===k&&v.sport===sport&&v.rating>=1&&v.rating<=5);
+      if(!ratings.length)return null;
+      const average=ratings.reduce((s,v)=>s+Number(v.rating),0)/ratings.length;
+      // A single visit has less influence. Never alter the forecast score.
+      return {count:ratings.length,average,boost:(average-3)*Math.min(2,ratings.length)};
+    }
+    itineraryTime(m){
+      const label=m<0?"Previous day ":m>=1440?"Next day ":"";
+      return label+displayMinute((m+1440)%1440);
+    }
+    departure(p){
+      const leave=p.w.start-p.travel,prep=leave-this.prepMinutes;
+      const minutes=p.offset*1440+leave-minute(this.now);
+      const remaining=n=>n<=0?"now":n<60?`in ${n} min`:`in ${Math.floor(n/60)} h${n%60?" "+n%60+" min":""}`;
+      const at=m=>this.itineraryTime(m);
+      return {leave:at(leave),pack:at(prep),home:at(p.w.end+p.travel),
+        countdown:!p.travel?"Set travel time":p.offset?`Leave ${date(leave<0?shift(p.day,-1):p.day)} at ${displayMinute((leave+1440)%1440)}`:
+          this.prepMinutes&&minutes>=this.prepMinutes?`Get ready ${remaining(minutes-this.prepMinutes)}`:`Leave ${remaining(minutes)}`};
+    }
+    forecastSentence({w,sport}){
+      const first=w.rows[0],last=w.rows.at(-1);
+      if(["swim","snorkel"].includes(sport)&&finite(first.sea_surface_temperature))
+        return `Expect ${fmt(first.sea_surface_temperature,"°C")} water and ${fmt(first.swell_wave_height," m")} swell on arrival.`;
+      if(sport==="surf")return `Expect ${fmt(first.swell_wave_height," m")} swell at ${fmt(first.swell_wave_period," s")} on arrival.`;
+      if(Math.abs(last.wind-first.wind)>=2)
+        return `Wind ${last.wind>first.wind?"builds":"eases"} from ${fmt(first.wind," kt",0)} to ${fmt(last.wind," kt",0)}.`;
+      const wind=w.rows.map(r=>Math.round(r.wind)),low=Math.min(...wind),high=Math.max(...wind);
+      const conditions=low===high?`around ${low} kt`:`between ${low} and ${high} kt`;
+      return `Expect wind ${conditions}.`;
+    }
+    briefText(p){
+      const {sport,w,plan,travel,offset,day,journal}=p;
+      const {leave,home,pack}=this.departure(p);
+      const trip=travel?`${this.prepMinutes?"Start getting ready at "+pack+" and leave":"Leave"} at ${leave} to be home around ${home}.`:
+        "Add your one-way travel time for a departure countdown.";
+      const personal=journal?` You rated this activity here ${journal.average.toFixed(1)}/5 over ${journal.count} ${journal.count===1?"visit":"visits"}.`:"";
+      return `Try ${sports[sport].toLowerCase()} at ${esc(plan.site.name)} ${offset?"on "+date(day):"today"} from ${displayMinute(w.start)} to ${displayMinute(w.end)}. ${this.forecastSentence(p)} ${trip}${personal}`;
+    }
+    planLink(p){
+      return `goPlan:${p.k}:${p.sport}:${p.offset}:${p.w.rows[0].h}:slot${p.slot}`;
+    }
+    briefSchedule(p){
+      const {leave,home,pack}=this.departure(p);
+      const entries=[
+        ...(p.travel&&this.prepMinutes?[["Get ready",pack]]:[]),
+        ...(p.travel?[["Leave",leave]]:[]),
+        ["At the beach",rangeText(p.w)],
+        ...(p.travel?[["Home by",home]]:[])];
+      return `<div class="briefTimes">${entries.map(([label,t])=>`<span>${label}<strong>${t}</strong></span>`).join("")}</div>`;
+    }
+    backupLine(b){
+      if(!b)return "";
+      return `<button class="backupLine" data-a="${this.planLink(b)}"><b>Plan B</b>
+        <span>${esc(b.plan.site.name)} · ${sports[b.sport]}<small>${rangeText(b.w)}${b.travel?" · Leave "+this.departure(b).leave:""} · ${b.w.score}% fit</small></span>${icon("arrow",17)}</button>`;
+    }
+    conciergeControls(){
+      const prep=this.prepMinutes;
+      return `<div class="tripBar conciergeControls"><button data-a="customiseBrief" aria-expanded="${!!this.customiseBrief}">${icon("tune",15)} ${prep?prep+" min prep":"Set prep time"}${this.look.useJournal?" · Journal on":""}</button>
+        ${this.customiseBrief?`<span>Extra time before leaving</span>${[0,15,30,45,60].map(n=>`<button data-a="prepare:${n}" aria-pressed="${prep===n}">${n} min</button>`).join("")}
+          <button data-a="useJournal" aria-pressed="${!!this.look.useJournal}">Use journal ratings</button>
+          <small>${this.look.useJournal?"Your private beach and activity ratings can move close matches by up to four ranking points.":"Ratings are off."} Forecast fit stays the same. Only add prep if your travel time excludes it.</small>`:""}
+      </div>`;
+    }
+    weekendSummary(days){
+      return `<div class="weekPair">${days.map(({offset,pick})=>{
+        const day=shift(this.now.slice(0,10),offset);
+        return `<div><b>${weekday(day)===6?"Saturday":"Sunday"} · ${date(day)}</b>
+          ${pick?`<h3>${esc(pick.plan.site.name)}</h3><small>${sports[pick.sport]} · ${pick.w.score}% fit</small>
+          ${this.briefSchedule(pick)}<small>Pack ${esc(this.packFor(pick.sport,pick.w.rows).join(", "))}</small>
+          <button class="btn" data-a="${this.planLink(pick)}">Review outing ${icon("arrow",15)}</button>`:"<p>No matching time. Check your limits and the available forecasts.</p>"}</div>`;
+      }).join("")}</div>`;
+    }
+    conciergeCard(){
+      const {picks,backup}=this.suggestions(0),p=picks[0];
+      const open=`<button class="briefOpen" data-a="compare:you">For you ${icon("arrow",16)}</button>`;
+      if(!p)return `<section class="smallActivity briefCard"><div class="briefBody"><div class="tag">Beach concierge</div>
+        <h3>No matching time today</h3><p>Review activities, travel time or the weekend forecast.</p>${open}</div></section>`;
+      return `<section class="smallActivity briefCard">
+        <div class="briefCover">${this.activityScene(p.plan,{...p.w.rows[0],t:p.day+"T"+displayMinute(p.w.start)},p.sport)}
+          <span>${p.w.score}% fit</span></div>
+        <div class="briefBody"><div class="briefTop"><div class="tag">Beach concierge</div>${open}</div>
+          <h3>${esc(p.plan.site.name)}</h3><div class="briefTop"><b>${sports[p.sport]}</b>
+          <strong>${this.departure(p).countdown}</strong></div>
+          ${this.briefSchedule(p)}
+          <small>${this.activityMetric(p.sport,p.w.rows[0])} · SAST</small>
+          ${this.pickNotice?`<p class="pickNotice">${esc(this.pickNotice)}</p>`:""}
+          <button class="briefAction" data-a="${this.planLink(p)}">Review trip ${icon("arrow",16)}</button>
+          <small>Preference fit only · Check local conditions</small>
+          ${this.backupLine(backup)}
+        </div></section>`;
+    }
+    conciergeSummary(lead,backup){
+      if(!lead)return "";
+      return `<section class="briefSummary"><div class="briefTop"><div class="tag">Beach concierge</div>
+        <strong>${this.departure(lead).countdown}</strong></div>
+        <p>${this.briefText(lead)}</p>${this.backupLine(backup)}</section>`;
+    }
     get interests(){
       const choices=Object.values(this.book.choices||{});
       const preferred=Object.keys(sports).filter(id=>Array.isArray(this.look?.interests)
@@ -1779,7 +1908,10 @@ ${id === "fish" ? this.fishing(plan) : ""}${this.advice()}`
       return preferred.length?preferred:[this.activity];
     }
     suggestionControl(cmd,v){
-      if(cmd==="outingMode")this.weekendFamily=v==="family";
+      if(cmd==="outingMode"){this.weekendFamily=v==="family";this.weekendPair=v==="weekend"}
+      if(cmd==="customiseBrief")this.customiseBrief=!this.customiseBrief;
+      if(cmd==="prepare")this.saveView({prepare:+v});
+      if(cmd==="useJournal")this.saveView({useJournal:!this.look.useJournal});
       if(cmd==="interest"){
         const next=new Set(this.interests);
         if(next.has(v)&&next.size===1)return;
@@ -1793,14 +1925,14 @@ ${id === "fish" ? this.fishing(plan) : ""}${this.advice()}`
     }
     // Keep the same hourly fit calculation that the booking form uses.
     // Check both edges of partial hours, including the first possible arrival.
-    bestSlice(plan,duration){
+    bestSlice(plan,duration,except=null){
       let best=null;
       const length=duration*60;
       for(const window of plan.windows){
         const starts=new Set([...window.rows.map(r=>r.start),window.end-length]);
         for(const start of starts){
           const end=start+length;
-          if(start<window.start||end>window.end)continue;
+          if(start<window.start||end>window.end||except&&(start<except.end&&end>except.start))continue;
           const rows=window.rows.filter(r=>r.start<end&&r.end>start);
           const score=Math.round(rows.reduce((s,r)=>s+r.score,0)/rows.length);
           if(!best||score>best.score||(score===best.score&&start<best.start))
@@ -1809,17 +1941,17 @@ ${id === "fish" ? this.fishing(plan) : ""}${this.advice()}`
       }
       return best;
     }
-    suggestions(){
-      const today=this.now.slice(0,10),family=this.weekendFamily;
+    suggestions(singleDay=null){
+      const today=this.now.slice(0,10),family=singleDay===null&&this.weekendFamily;
       const sunday=(7-weekday(today))%7;
-      const days=family?[sunday-1,sunday].filter(i=>i>=0):[0];
+      const days=singleDay!==null?[singleDay]:family||this.weekendPair?[sunday-1,sunday].filter(i=>i>=0):[0];
       const ids=family?["family"]:this.interests;
-      const pool=this.data.selected.filter(k=>!this.onlySaved||this.myBeaches.includes(k));
-      const matches=[],excluded=[],key=JSON.stringify([today,ids,family,pool]);
+      const pool=this.data.selected.filter(k=>singleDay!==null||!this.onlySaved||this.myBeaches.includes(k));
+      const matches=[],excluded=[],daily=new Map(),key=JSON.stringify([today,ids,family,days,pool,this.prepMinutes,this.look.useJournal]);
       const previous=this.lastPick?.key===key?this.lastPick:null;
       let change="";
       for(const k of pool){
-        const ready=this.readyAt(k),km=this.fromHome(k),travel=this.travelFor(k);
+        const ready=this.readyAt(k,this.prepMinutes),km=this.fromHome(k),travel=this.travelFor(k);
         const penalty=travel?Math.min(30,travel/5):Math.min(30,(km??0)/5);
         const reasons=new Set();
         let choice=null;
@@ -1844,9 +1976,13 @@ ${id === "fish" ? this.fishing(plan) : ""}${this.advice()}`
                 change="Fit fell by at least 10 points";
             }
             if(!w||w.score<50){reasons.add(plan.reason||"Fit below 50");continue}
-            const rank=w.score-penalty;
+            const journal=this.journalMatch(k,sport);
+            const rank=w.score-penalty+(journal?.boost||0);
+            const candidate={k,sport,day,offset,plan,w,rule,travel,km,rank,journal,suggested:true};
+            const current=daily.get(offset);
+            if(!current||rank>current.rank||(rank===current.rank&&w.start<current.w.start))daily.set(offset,candidate);
             if(!choice||rank>choice.rank||(rank===choice.rank&&offset*1440+w.start<choice.offset*1440+choice.w.start))
-              choice={k,sport,day,offset,plan,w,rule,travel,km,rank,suggested:true};
+              choice=candidate;
           }
         }
         if(choice)matches.push(choice);
@@ -1858,11 +1994,23 @@ ${id === "fish" ? this.fishing(plan) : ""}${this.advice()}`
       if(change)this.pickNotice=`${this.data.sites[previous.k].name} · ${rangeText(previous.w)} — ${change}. ${lead?"Try "+this.data.sites[lead.k].name+" at "+displayMinute(lead.w.start)+".":"No alternative matches right now."}`;
       this.lastPick=lead&&{key,k:lead.k,sport:lead.sport,day:lead.day,w:lead.w};
       this.shortlist=matches.slice(0,3);
-      return {picks:this.shortlist,excluded,pool};
+      if(singleDay!==null)this.todayCandidates={matches,excluded};
+      // Keep a second, non-overlapping session at the same beach when it
+      // ranks ahead of the next beach, or when only one beach qualifies.
+      let backup=matches.find(m=>m!==lead&&m.offset===lead.offset);
+      if(lead){
+        const w=this.bestSlice(lead.plan,lead.rule.profile.duration,lead.w);
+        if(w&&w.score>=50&&(!backup||lead.rank+w.score-lead.w.score>backup.rank))
+          backup={...lead,w,rank:lead.rank+w.score-lead.w.score};
+      }
+      const weekend=days.map(offset=>({offset,pick:daily.get(offset)}));
+      this.briefSlots=[...new Set([...matches,...daily.values(),backup].filter(Boolean))];
+      this.briefSlots.forEach((p,i)=>p.slot=i);
+      return {picks:this.shortlist,backup,weekend,excluded,pool};
     }
     suggestionTile(p,i){
       const {k,sport,day,offset,plan,w,travel,km}=p;
-      const when=m=>(m>=1440?"+1 day ":m<0?"Previous day ":"")+displayMinute((m+1440)%1440);
+      const when=m=>this.itineraryTime(m);
       const r=w.rows[0],scene={...r,t:day+"T"+displayMinute(w.start)};
       return `<article class="itinerary">
         <div class="tripArt">${this.activityScene(plan,scene,sport)}
@@ -1882,18 +2030,21 @@ ${id === "fish" ? this.fishing(plan) : ""}${this.advice()}`
         </div></article>`;
     }
     forYouPanel(){
-      const {picks,excluded,pool}=this.suggestions(),family=this.weekendFamily,ids=this.interests;
+      const {picks,excluded,pool,backup,weekend}=this.suggestions(),family=this.weekendFamily,ids=this.interests;
       return `<section class="forYou">
-        <div class="tripBar"><button data-a="outingMode:today" aria-pressed="${!family}">Today</button>
+        <div class="tripBar"><button data-a="outingMode:today" aria-pressed="${!family&&!this.weekendPair}">Today</button>
+          <button data-a="outingMode:weekend" aria-pressed="${!!this.weekendPair}">Weekend</button>
           <button data-a="outingMode:family" aria-pressed="${!!family}">Family weekend</button>
           <button data-a="onlySaved" aria-pressed="${!!this.onlySaved}">My saved beaches</button>
         </div>
-        <h2>${family?"This weekend with the family":"Where should I go today?"}</h2>
+        <h2>${family?"This weekend with the family":this.weekendPair?"Your weekend by the sea":"Where should I go today?"}</h2>
         ${family?`<p>Saturday and Sunday · Toilets, parking and published lifeguard hours required. Air 18–32 °C, sea ≥15 °C, wind ≤12 kt. Confirm staffing locally.</p>`:
           `<div class="tripBar"><button data-a="preferences" aria-expanded="${!!this.showInterests}">Choose activities ${this.showInterests?"−":"+"}</button>
           ${this.showInterests?Object.entries(sports).map(([id,title])=>`<button data-a="interest:${id}" aria-pressed="${ids.includes(id)}">${title}</button>`).join(""):`<small>${ids.map(id=>sports[id]).join(" · ")}</small>`}</div>`}
+        ${this.conciergeControls()}
         <p>${pool.length} forecast beaches · SAST · Ranked by fit and travel time, or distance when travel is unset.</p>
         ${this.pickNotice?`<p class="pickNotice" role="status">${esc(this.pickNotice)}</p>`:""}
+        ${family||this.weekendPair?this.weekendSummary(weekend):this.conciergeSummary(picks[0],backup)}
         ${picks.length?`<div class="itineraries">${picks.map((p,i)=>this.suggestionTile(p,i)).join("")}</div>`:
           `<p class="pickNotice">${pool.length?"No qualifying time with at least 50% fit. Try another day or activity.":"None of your saved beaches have a shared forecast. Turn off My saved beaches to see all forecasts."}</p>`}
         ${excluded.length?`<details><summary>Why ${excluded.length} didn’t match</summary>${excluded.map(([k,why])=>`<p><b>${esc(this.data.sites[k].name)}</b> · ${esc(why)}</p>`).join("")}</details>`:""}

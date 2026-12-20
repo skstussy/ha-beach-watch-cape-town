@@ -2426,11 +2426,9 @@ ha-card[data-layout="wall"] small {
 }
 @keyframes solarRise{from{transform:translateY(105%)}to{transform:translateY(-25%)}}
 .stars {opacity:.84}
-.glint {opacity:.56}
 @media (prefers-reduced-motion: no-preference) {
   ha-card:not(.still) .gulls {animation:soar var(--flight) ease-in-out infinite}
   ha-card:not(.still) .stars {animation:twinkle 4s ease-in-out infinite alternate}
-  ha-card:not(.still) .glint {animation:glint 3.4s ease-in-out infinite alternate}
   ha-card:not(.still) .shower path {animation:drizzle var(--fall) linear infinite}
   ha-card:not(.still) .shower path+path {animation-delay:-.4s;animation-duration:calc(var(--fall)*.73)}
 }
@@ -3205,7 +3203,6 @@ button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visi
 .hero .temp span {letter-spacing:normal}
 .hero h2 {letter-spacing:-.04em}
 .hero .tag {text-shadow:0 2px 5px #032438}
-@keyframes glint{from{opacity:.28;transform:translateX(-2%)}to{opacity:.9;transform:translateX(1%)}}
 .grid button {border-radius:17px;background:linear-gradient(150deg,color-mix(in srgb,var(--accent) 7%,var(--plate)),var(--plate));border:1px solid var(--edge)}
 .grid button:hover {border-color:var(--teal)}
 .grid b {font-size:clamp(21px,3.2cqw,28px);letter-spacing:-.04em}
@@ -3536,20 +3533,14 @@ ha-card .guideBanner .tag {color:#baf8ee}
   box-shadow:0 0 10px 3px #ffdd85,0 0 32px 18px #ffb638ac,0 0 84px 42px #ff8c394f;
 }
 [data-sky=sunset] .sunDisc {top:20%;left:75%;background:#fff4bd}
-.sunPath {
-  position:absolute;left:56%;width:37%;top:61%;bottom:0;
-  background:repeating-linear-gradient(175deg,#ffd17bab,transparent 2px,transparent 6px);
-  mask-image:radial-gradient(ellipse at 50% 0%,#000,transparent 63%);
-  mix-blend-mode:screen;
-}
 .sheetBolt {filter:drop-shadow(0 0 4px #cbcbff);opacity:.82}
 bwza-surf {
   display:block;position:absolute;left:0;bottom:var(--surf-bottom,4%);
-  height:var(--surf-height,34%);width:var(--surf-width,80%);
+  height:var(--surf-height,31%);width:var(--surf-width,80%);
   mask-image:radial-gradient(ellipse 64% 76% at 32% 46%,#000 14%,#000c 55%,transparent 90%);
 }
 /* Keep foam inside the open water in sheltered bays and curved beaches. */
-.panorama[data-art="big-bay"]{--surf-width:97%;--surf-height:38%;--surf-bottom:0%}
+.panorama[data-art="big-bay"]{--surf-width:97%;--surf-height:34%;--surf-bottom:0%}
 .panorama[data-art="za-geo-3359463"]{--surf-width:77%;--surf-height:23%;--surf-bottom:18%}
 .panorama[data-art="za-geo-3368663"]{--surf-width:81%;--surf-height:18%;--surf-bottom:23%}
 .panorama[data-art="za-osm-w207529572"]{--surf-width:63%;--surf-height:19%;--surf-bottom:20%}
@@ -3562,7 +3553,6 @@ bwza-surf canvas {display:block;width:100%;height:100%}
 .panorama[data-sky=storm] .shower {stroke-width:1.6}
 @media(prefers-reduced-motion:no-preference) {
   ha-card:not(.still) .sheetBolt {animation:lightning 6s -0.6s linear infinite}
-  ha-card:not(.still) .sunPath {animation:glint 3s ease-in-out alternate infinite}
   ha-card:not(.still) .weatherSky {animation:skyDrift var(--drift) ease-in-out alternate infinite}
 }
 @keyframes lightning {
@@ -3784,7 +3774,7 @@ main:has(.zaAtlas)>.picker{display:none}
  .zaInspect .zaName{flex:1 1 127px}
  .zaInspect .zaName strong{font-size:16px}
  .zaReadings{justify-content:space-around}
- .zaActions button{padding:9px 4px}
+ .zaActions button{padding:9px 4px;flex-basis:42%}
 }
 
 .zaGallery{display:grid;grid-auto-rows:max-content;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:12px;max-height:360px;overflow:auto;overscroll-behavior:contain;padding:3px}
@@ -3937,9 +3927,14 @@ dialog.artDialog{width:100vw;height:100dvh;max-width:none;max-height:none;margin
 }
 
 /* Activity illustrations stay clear of the instrument panel at every width. */
+.activityBrowse{margin-top:12px}
+.activityBrowse .sessionTitle h2{overflow-wrap:anywhere}
+.forecastInvite{display:grid;gap:10px;border-radius:14px;background:var(--mild);padding:16px}
+.forecastInvite p{margin:0}
+.forecastInvite .btn{justify-self:start}
 .sessionHero.activityHero{display:block;min-height:0;padding:0;background:#082339;color:#fff}
 .activityHero:before{display:none}
-.forYou{padding:4px 0;overflow-wrap:anywhere}
+.forYou{padding:4px 0;overflow-wrap:anywhere;border:none;background:transparent}
 .forYou h2{text-shadow:none;font-size:clamp(21px,3cqw,30px);margin:16px 0 6px;letter-spacing:-.6px}
 .forYou p,.forYou small,.forYou summary{font-size:13px;line-height:1.45;color:var(--muted)}
 .forYou summary{padding:12px 0;cursor:pointer;color:var(--teal)}
@@ -4015,3 +4010,73 @@ ha-card[data-theme] dialog.cinema[open]>.line>b{color:#f5ffff;font-size:inherit}
  .activityTools>*{padding:8px;font-size:12px}
 }
 @container(max-width:350px){.activityHero .dial{display:none}.activityTools{flex-direction:column}}
+
+/* Personal briefing and compact dashboard cards */
+.briefSummary,.weekPair>div{margin:14px 0;background:linear-gradient(115deg,color-mix(in srgb,var(--teal) 10%,var(--plate)),var(--plate));border:1px solid var(--edge);border-radius:16px;padding:16px}
+.briefTop,.briefOpen,.briefAction,.backupLine{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.briefTop{flex-wrap:wrap}
+.briefTop strong,.backupLine>b,.briefOpen{color:var(--teal)}
+.forYou .briefSummary p,.briefBody p{font-size:15px;line-height:1.55;color:var(--text);margin:9px 0}
+.briefCard{margin:0;padding:0;border:0;background:transparent}
+.briefBody{padding:clamp(14px,4cqw,24px);overflow-wrap:anywhere}
+.briefBody h3,.weekPair h3{font-size:clamp(21px,5.8cqw,30px);line-height:1.15;margin:8px 0;letter-spacing:-.5px}
+.briefCover{position:relative;overflow:hidden}
+.briefCover>span{position:absolute;right:12px;top:12px;background:#042339df;color:#fff;padding:5px 11px;border-radius:20px;font-size:13px;font-weight:650}
+.briefOpen,.backupLine{border:0;background:transparent;padding:0;font-weight:650}
+.briefOpen{min-height:32px}
+.briefAction{width:100%;background:var(--teal);color:var(--plate);border:0;border-radius:12px;padding:11px 14px;margin:14px 0 2px;font-weight:700}
+.backupLine{width:100%;margin:13px 0 0;padding:13px 0 0;border-top:1px solid var(--edge);font-size:14px;line-height:1.38;text-align:left}
+.backupLine>b{flex:none}
+.backupLine span{flex:1}
+.briefBody small,.backupLine small,.weekPair small{display:block;color:var(--muted);font-size:13px;line-height:1.45;margin-top:3px}
+.briefTimes{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between;background:var(--mild);padding:12px;border-radius:12px;margin:14px 0}
+.briefTimes span{display:grid;gap:2px;color:var(--muted);font-size:12px}
+.briefTimes strong{color:var(--text);font-size:clamp(14px,3cqw,17px)}
+.weekPair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:12px}
+.weekPair>div{margin:0}
+.weekPair .btn{margin-top:14px}
+.conciergeControls>small{flex-basis:100%}
+@container(max-width:390px){.briefTimes:has(span:nth-child(4)){display:grid;grid-template-columns:1fr 1fr}}
+/* Living Beach keeps the hands-free clock separate from forecast hour labels. */
+.livingCard{position:relative;isolation:isolate}
+.livingCard>button{position:absolute;inset:0;width:100%;height:100%;display:flex;align-items:flex-start;justify-content:center;flex-direction:column;gap:0;background:linear-gradient(90deg,#031928ad,transparent 58%);padding:0 4.5%;text-shadow:0 1px 6px #001b30a8;color:#fff;border:0}
+.livingCard time{font-weight:350;letter-spacing:-.07em;line-height:1.04;font-size:10cqw;margin:1cqw 0}
+.livingName{font-weight:650;font-size:2.6cqw;line-height:1.12;max-width:60%;overflow-wrap:anywhere}
+.livingWeather,.livingDate{font-size:max(10px,1.64cqw);font-weight:500}
+.livingDate{position:absolute;bottom:6%;right:3%;background:#04192c96;border-radius:99px;padding:.45em 1em;font-size:max(10px,1.2cqw)}
+@container(max-width:590px){
+ .livingCard .actionStage{aspect-ratio:2}
+ .livingCard bwza-action{width:150%;left:-25%}
+ .livingCard .livingName{font-size:4.3cqw;max-width:93%}
+ .livingCard time{font-size:13cqw}
+ .livingCard .livingWeather{font-size:3.5cqw}
+ .livingDate{top:6%;bottom:auto}
+}
+@container(max-width:375px){.livingDate{display:none}}
+/* Separate cloud layers move at different speeds with the forecast wind. */
+.highCirrus,.cloudBank,.stormGlow{position:absolute;inset:0 -33% 47%;pointer-events:none;opacity:var(--haze)}
+.highCirrus{background:radial-gradient(ellipse 24% 8% at 38% 11%,#fff9,transparent),radial-gradient(ellipse 16% 5% at 55% 8%,#fffb,transparent),radial-gradient(ellipse 19% 9% at 73% 21%,#fff8,transparent);transform:skewY(-2deg)}
+.cloudBank{background:radial-gradient(ellipse 18% 18% at 30% 34%,#fff9,transparent),radial-gradient(ellipse 10% 24% at 37% 27%,#fffa,transparent),radial-gradient(ellipse 15% 12% at 46% 37%,#fffb,transparent),radial-gradient(ellipse 19% 14% at 72% 31%,#fffa,transparent),radial-gradient(ellipse 14% 24% at 79% 25%,#fff9,transparent)}
+.highCirrus,.cloudBank,.cloudVeil{
+ mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='720' height='160'%3E%3Cfilter id='cloud'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.014 .034' numOctaves='4' seed='17'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 3 -1.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23cloud)'/%3E%3C/svg%3E");
+ mask-size:100% 100%;
+}
+[data-motion=Lite] :is(.highCirrus,.cloudBank){display:none}
+[data-sky=storm] :is(.highCirrus,.cloudBank){filter:brightness(.21)}
+.stormGlow{inset:0;opacity:0;background:radial-gradient(ellipse at 78% 20%,#ddeaff88,transparent 54%)}
+.panorama .sunDisc{top:var(--elevation)}
+.lunarDisc,.townLights{filter:drop-shadow(0 0 2px #ffe4a88a)}
+.lunarDisc{filter:drop-shadow(0 0 8px #fff3c672)}
+@media(prefers-reduced-motion:no-preference){
+ ha-card:not(.still,[data-motion=Lite]) .cloudBank{animation:cloudPass var(--drift) linear infinite alternate;animation-direction:var(--flow)}
+ ha-card:not(.still,[data-motion=Lite]) .highCirrus{animation:cloudPass calc(var(--drift)*1.9) ease-in-out infinite alternate-reverse}
+ ha-card:not(.still) .stormGlow{animation:stormPulse 6s -.6s ease-out infinite}
+ ha-card:not(.still) .townLights{animation:twinkle 3.8s ease-in-out infinite alternate}
+}
+@keyframes cloudPass{
+ 0%{translate:14% 0;opacity:0}
+ 20%,80%{opacity:var(--haze)}
+ 100%{translate:-14% 0;opacity:0}
+}
+@keyframes stormPulse{0%,10%,30%,100%{opacity:0}15%{opacity:.85}22%{opacity:.12}}
+ha-card.scenePaused *,ha-card.scenePaused *::before,ha-card.scenePaused *::after{animation-play-state:paused!important}

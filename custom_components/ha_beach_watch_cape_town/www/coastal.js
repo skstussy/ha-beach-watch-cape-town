@@ -222,7 +222,7 @@ export function coastal(Base,{esc,fmt,icon,sports,compass,date,clock,areas}) {
     }
     activityPlan(){
       const pick=this.selectedWindow;
-      const ready=pick?.suggested?this.readyAt(this.slug):this.tripStart;
+      const ready=pick?.suggested?this.readyAt(this.slug,this.prepMinutes):this.tripStart;
       const now=ready>this.now?ready:this.now;
       if(!pick)return this.plan(this.slug,this.sessionIndex,now);
       // Revalidate against the current snapshot and never substitute a

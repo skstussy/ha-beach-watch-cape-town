@@ -44,7 +44,11 @@ export function studio(Base,{esc,fmt,date,clock,icon,sports,compass,ext,cams,coa
     }
     saveView(patch){
       Object.assign(this.look,patch);
-      try {localStorage.setItem(this.storageKey+":view",JSON.stringify(this.look));} catch {}
+      try {
+        localStorage.setItem(this.storageKey+":view",JSON.stringify(this.look));
+        if(["prepare","useJournal","interests"].some(key=>key in patch))
+          window.dispatchEvent(new Event("bwza-preferences"));
+      } catch {}
     }
     artFor(slug) {
       let choice;
@@ -248,22 +252,19 @@ export function studio(Base,{esc,fmt,date,clock,icon,sports,compass,ext,cams,coa
     explain(){
       const top=this.topPick, d=this.data, sport=top?.sport||this.activity, offset=top?.offset??1;
       const day=stamp(this.now,24*offset).slice(0,10);
-      const rows=d.selected.map(k=>{
-        const p=this.personalPlan(k,sport,day,this.readyAt(k)),best=p.best;
-        const saved=this.book.choices?.[k], prior=this.book.scores?.[k]?.[day];
-        let txt=p.reason;
-        if(this.readyAt(k).slice(0,10)>day)return {k,txt:"Outside travel time",best:null};
-        if(best){
-          const winds=best.rows.map(r=>r.wind).filter(numeric);
-          txt=timeLabel(best.start)+"–"+timeLabel(best.end)+(winds.length?" · "+fmt(Math.min(...winds),"",0)+"–"+fmt(Math.max(...winds)," kt",0):"")+" · "+fmt(mean(best.rows.map(x=>x.swell_wave_height).filter(numeric))," m");
-        }
+      const {matches,excluded}=this.todayCandidates;
+      const rows=matches.map(p=>{
+        const {k,sport,w}=p;
+        const saved=this.book.choices?.[k],prior=this.book.scores?.[k]?.[day];
+        let txt=sports[sport]+" · "+timeLabel(w.start)+"–"+timeLabel(w.end)+" · "+this.forecastSentence(p);
         if(saved?.sport===sport && prior?.fit>=0 && prior?.prior>=0){
-          let delta=prior.fit-prior.prior;
+          const delta=prior.fit-prior.prior;
           txt+=" · Full day vs yesterday "+(delta>0?"+":"")+delta;
         }
-        return {k,txt,best};
-      }).sort((a,b)=>(b.best?.score??-1)-(a.best?.score??-1));
-      return details(top?"Why this pick?":"Why no match?",`<p>${sports[sport]} · ${date(day)} · Highest fit after travel and your filters. Wind in knots and mean swell for each window.</p>${rows.map(({k,txt,best})=>`<button class="row matchReason" data-a="${best?"goPlan:"+k+":"+sport+":"+offset+":"+Math.floor(best.start/60):"visit:"+k+":"+sport+":"+offset+":12"}"><span><b>${esc(d.sites[k].name)}</b><small>${esc(txt)}</small></span><b>${best?best.score+"/100":"—"}</b></button>`).join("")}<small>Day-on-day differences appear after two forecast days for a saved beach profile.</small>`);
+        return {k,txt,action:this.planLink(p),score:w.score+"/100"};
+      });
+      for(const [k,txt] of excluded)rows.push({k,txt,action:`visit:${k}:${sport}:${offset}:12`,score:"—"});
+      return details(top?"Why this pick?":"Why no match?",`<p>${date(day)} · Ranked by forecast fit, travel or distance${this.look.useJournal?" and private journal ratings":""}. Your score shows forecast fit only.</p>${rows.map(({k,txt,action,score})=>`<button class="row matchReason" data-a="${action}"><span><b>${esc(d.sites[k].name)}</b><small>${esc(txt)}</small></span><b>${score}</b></button>`).join("")}<small>Day-on-day differences appear after two forecast days for a saved beach profile.</small>`);
     }
     historyPanel(){
       const d=this.data,days=Math.min(this.historyDays||7,d.retention||30),today=this.now.slice(0,10);
@@ -318,7 +319,7 @@ export function studio(Base,{esc,fmt,date,clock,icon,sports,compass,ext,cams,coa
         <p>Essential keeps the daily summary. Explorer opens charts on demand. Pro expands charts and local history.</p>
         ${choose("theme","Theme",["Home Assistant","Midnight","Light","System"],"Home Assistant")}
         ${choose("screen","Display",["Automatic","Wall panel"],"Automatic")}
-        ${choose("motion","Animation quality",["High","Balanced","Lite","Off"],"Balanced")}
+        ${choose("motion","Animation quality",["Auto","High","Balanced","Lite","Off"],"Balanced")}
         ${choose("artQuality","Artwork quality",["Full HD","Lite"],"Full HD")}
         <small>Lite reuses the small illustrations and draws fewer wave frames. Open View artwork for full resolution.</small>
         <label class="check"><input type="checkbox" data-style="still" ${this.look.still?"checked":""}>Reduce motion</label>
@@ -513,6 +514,12 @@ export function studio(Base,{esc,fmt,date,clock,icon,sports,compass,ext,cams,coa
 
 // Interface copy only. Do not translate names or provider content.
 export const afCopy = {
+  "Beach concierge":"Strandgids",
+  "Set prep time":"Stel voorbereidingstyd",
+  "Use journal ratings":"Gebruik dagboekgraderings",
+  "Get ready":"Maak gereed",
+  "Review outing":"Hersien uitstappie",
+  "Review trip":"Hersien reis",
   "Where should I go?":"Waarheen moet ek gaan?",
   "Where should I go today?":"Waarheen moet ek vandag gaan?",
   "For you":"Vir jou",
@@ -554,6 +561,12 @@ export const afCopy = {
   "No matching activity":"Geen passende aktiwiteit nie",
   "No match in the seven-day forecast":"Geen passing in die sewedagvoorspelling nie",
   "Illustration only":"Slegs ter illustrasie",
+  "Check local rules and conditions. This illustration does not show what is permitted or safe here.":"Gaan plaaslike reëls en toestande na. Hierdie illustrasie wys nie wat hier toegelaat of veilig is nie.",
+  "Hourly scores and session times":"Uurlikse tellings en sessietye",
+  "An administrator can add this beach to forecast favourites.":"’n Administrateur kan hierdie strand by voorspellingsgunstelinge voeg.",
+  "All 16 forecast slots are in use. Change favourites in Beach Watch ZA → Configure.":"Al 16 voorspellingsplekke is in gebruik. Verander gunstelinge in Beach Watch ZA → Configure.",
+  "Add to forecast favourites":"Voeg by voorspellingsgunstelinge",
+  "Guide & activities · No forecast":"Gids en aktiwiteite · Geen voorspelling",
   "No live activity, wildlife sightings or safety assurance":"Geen regstreekse aktiwiteit, dierewaarnemings of veiligheidswaarborg nie",
   "Lite":"Liggewig",
   "Full HD":"Volle HD",
