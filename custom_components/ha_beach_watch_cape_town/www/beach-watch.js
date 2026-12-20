@@ -1,10 +1,10 @@
-import { buildSessions, sports } from "./activities.js?v=1.5.0";
-import "./surf.js?v=1.5.0";
-import "./motion.js?v=1.5.0";
-import { lightAt, panorama, skyAt, coastArt, beachScenes, landscape, hdImage } from "./panorama.js?v=1.5.0";
-import {studio,afCopy} from "./studio.js?v=1.5.0";
-import {coastal} from "./coastal.js?v=1.5.0";
-import {buildNational, municipalReport} from "./national-map.js?v=1.5.0";
+import { buildSessions, sports } from "./activities.js?v=1.5.1";
+import "./surf.js?v=1.5.1";
+import "./motion.js?v=1.5.1";
+import { lightAt, panorama, skyAt, coastArt, beachScenes, landscape, hdImage } from "./panorama.js?v=1.5.1";
+import {studio,afCopy} from "./studio.js?v=1.5.1";
+import {coastal} from "./coastal.js?v=1.5.1";
+import {buildNational, municipalReport} from "./national-map.js?v=1.5.1";
 const root = "/ha_beach_watch_cape_town/",
   city = "https://beachalerts.capetown.gov.za",
   secret = "https://secretcapetown.co.za/cape-town-webcams/",
@@ -1702,7 +1702,7 @@ ${rows.map(({ k, pick: r, reason }, i) => `<button data-a="${r ? "forecast" : "d
     const key = mapKey(this.s);
     if (!maps[key] && !this.streetError && !this.loadingShore) {
       this.loadingShore = true;
-      pendingMaps[key] ??= fetch(root + key + ".json?v=1.5.0")
+      pendingMaps[key] ??= fetch(root + key + ".json?v=1.5.1")
         .then((r) => {
           if (!r.ok) throw Error("Map unavailable");
           return r.json();
@@ -1772,7 +1772,7 @@ class Beach extends coastal(studio(buildNational(Planner,{esc,fmt,icon,ext,root,
   constructor() {
     super();
     this.attachShadow({ mode: "open" });
-    this.shadowRoot.innerHTML = `<link rel="stylesheet" href="${root}beach.css?v=1.5.0"><ha-card></ha-card>`;
+    this.shadowRoot.innerHTML = `<link rel="stylesheet" href="${root}beach.css?v=1.5.1"><ha-card></ha-card>`;
     this.el = this.shadowRoot.querySelector("ha-card");
     this.bindStudio();
     this.bindCoastal();

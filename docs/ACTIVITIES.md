@@ -38,4 +38,6 @@ Choose a configured favourite for `start`. Activity IDs are `kite`, `surf`, `swi
 
 Run `python -m tools.activity_preview` from the repository root for a self-contained tour using 13 representative HD images and fictional conditions. Scene weather overrides in the tour are illustrative. Open planner to use the sample hourly forecast.
 
-Run `python -m tools.package_release` with FFmpeg and its libwebp encoder available. The build produces `dist/ha_beach_watch_cape_town.zip` with the manifest at the archive root and recompressed HD WebPs at 3240 × 1080. Attach this exact filename to the corresponding draft release before publishing. The [HACS release configuration](https://www.hacs.xyz/docs/publish/start/) selects this single asset. Keep the manual installation archive with its enclosing `custom_components` directory separate.
+Run `python -m tools.package_release` with FFmpeg and its libwebp encoder available. The build keeps the 3240 × 1080 panoramas and compresses the smaller gallery sheets separately. It checks both the download and the total extracted size against the [Marketplace limit](https://github.com/home-assistant/core/blob/2026.12.3/homeassistant/components/marketplace/const.py#L32-L36) of 100 MiB.
+
+Attach both ZIPs from `dist` to the draft release. [HACS](https://www.hacs.xyz/docs/publish/start/) uses `ha_beach_watch_cape_town.zip` with the manifest at the root. The numbered manual ZIP has the same contents inside `custom_components/ha_beach_watch_cape_town/`.

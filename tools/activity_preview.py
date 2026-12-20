@@ -48,7 +48,7 @@ aside{display:none}
 @media(max-width:630px){#cards{grid-template-columns:1fr}#tour button,#tour select{padding:8px 11px;font-size:12px}#tour h1{font-size:15px}#tour h1 small{font-size:10px;letter-spacing:0}#tour nav{flex-wrap:nowrap;overflow:auto;padding-bottom:8px}#tour nav button{flex:none}#caption{padding:12px}#caption small{font-size:12px}#step{font-size:13px}#options{margin:10px 0}}
 </style>
 <section id="tour">
-<h1>Beach Watch ZA <small>1.5.0 &nbsp; / &nbsp; Activity preview</small></h1>
+<h1>Beach Watch ZA <small>1.5.1 &nbsp; / &nbsp; Activity preview</small></h1>
 <nav aria-label="Activities"></nav>
 <div id="options"><button id="prev" aria-label="Previous activity">←</button><button id="next" aria-label="Next activity">→</button>
 <select id="place" aria-label="Beach"></select>
@@ -144,7 +144,7 @@ def preview():
 
 
 if __name__ == "__main__":
-    dest = ROOT / "dist" / "Beach-Watch-ZA-1.5.0-Preview.html"
+    dest = ROOT / "dist" / "Beach-Watch-ZA-1.5.1-Preview.html"
     dest.parent.mkdir(exist_ok=True)
     dest.write_text(preview(), encoding="utf8")
     print(dest, dest.stat().st_size)

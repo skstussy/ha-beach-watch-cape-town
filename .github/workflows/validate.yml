@@ -17,6 +17,15 @@ jobs:
       - run: python -m playwright install --with-deps chromium --only-shell
       - run: ruff check . && ruff format --check .
       - run: python -m pytest -q tests --ignore=tests/test_homeassistant.py
+  packages:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: python -m tools.package_release
   home-assistant:
     runs-on: ubuntu-latest
     steps:

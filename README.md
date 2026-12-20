@@ -11,13 +11,17 @@
   <strong>☕ Tip Me</strong> · <a href="https://ko-fi.com/skstussy43571">Ko-fi</a> · <a href="https://www.paypal.com/donate/?hosted_button_id=G2PU9CH6A53HU">PayPal</a>
 </p>
 
-**Beach Watch ZA v1.5.0** helps you choose a beach, an activity and a time to go. Explore 221 South African beaches in Home Assistant, compare forecasts for up to 16 favourites and plan around wind, swell, daylight and tides. Personal, non-commercial use requires no API keys or paid plans.
+**Beach Watch ZA v1.5.1** helps you choose a beach, an activity and a time to go. Explore 221 South African beaches in Home Assistant, compare forecasts for up to 16 favourites and plan around wind, swell, daylight and tides. Personal, non-commercial use requires no API keys or paid plans.
 
 [Open in HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=skstussy&repository=ha-beach-watch-cape-town&category=integration) · [Interactive activity tour](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.5.0/Beach-Watch-ZA-1.5.0-Preview.html) · [Watch all 13 activities · 61 seconds](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.5.0/Beach-Watch-ZA-13-Activities.mp4) · [User manual](docs/MANUAL.md)
 
 ![A kitesurfer at Big Bay at sunset with Table Mountain in the background](docs/kite-150.png)
 
-## What's new in 1.5.0
+## Installation fix in 1.5.1
+
+If Marketplace reported that `ha_beach_watch_cape_town.zip` was not downloaded, choose **1.5.1** in HACS or Marketplace. This release reduces the size of the gallery thumbnails. The package expands to **89.1 MiB** and keeps all 221 beach panoramas and eight regional scenes identical to the 1.5.0 HACS artwork. Existing cards, favourites and settings carry over. [Installation instructions](#install-the-public-release)
+
+## Activities and dashboard cards in 1.5.0
 
 ### See your activity on the beach
 
@@ -227,9 +231,9 @@ Already using Beach Watch ZA? Update in HACS, restart Home Assistant Core and re
 3. Choose **Settings → Devices & services → Add integration → Beach Watch ZA**. Confirm your favourites and refresh intervals.
 4. Edit a dashboard and choose **Add card → By card → Beach Watch ZA**. Save. The card registers automatically.
 
-Requires Home Assistant 2026.4 or newer. HACS downloads [`ha_beach_watch_cape_town.zip`](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.5.0/ha_beach_watch_cape_town.zip) as a single package (about 103 MB). The packaged panoramas use extra WebP compression and retain their full dimensions.
+Requires Home Assistant 2026.4 or newer. HACS downloads [`ha_beach_watch_cape_town.zip`](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.5.1/ha_beach_watch_cape_town.zip) as a single package (84.5 MiB download, 89.1 MiB extracted).
 
-For manual installation, download the [v1.5.0 manual ZIP](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.5.0/ha-beach-watch-za-1.5.0.zip) and follow the [installation instructions](docs/MANUAL.md#installation).
+For manual installation, download the [v1.5.1 manual ZIP](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.5.1/ha-beach-watch-za-1.5.1.zip) and follow the [installation instructions](docs/MANUAL.md#installation).
 
 ## Before you head out
 
