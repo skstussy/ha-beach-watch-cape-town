@@ -25,7 +25,7 @@ function downloadCalendar(t,site,sport) {
   a.download="Beach-Watch-"+t.day+".ics";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
 }
 
-export function studio(Base,{esc,fmt,date,clock,icon,sports,compass,ext,cams}) {
+export function studio(Base,{esc,fmt,date,clock,icon,sports,compass,ext,cams,coastArt,beachScenes,landscape}) {
   return class Studio extends Base {
     get view(){return this.look?.view||"Explorer";}
     get hasAlerts(){
@@ -36,6 +36,7 @@ export function studio(Base,{esc,fmt,date,clock,icon,sports,compass,ext,cams}) {
     readView(){
       this.look={};this.indexHour=0;this.mapPair=[];this.editing=null;
       try {this.look=JSON.parse(localStorage.getItem(this.storageKey+":view"))||{};} catch {}
+      if(this.look.theme==="Ocean")this.look.theme="Midnight";
       this.layers=Array.isArray(this.look.layers)?new Set(this.look.layers):null;
       this.mapMode=this.look.mode;
       this.explicitWC=this.look.explicitWC;
@@ -45,7 +46,84 @@ export function studio(Base,{esc,fmt,date,clock,icon,sports,compass,ext,cams}) {
       Object.assign(this.look,patch);
       try {localStorage.setItem(this.storageKey+":view",JSON.stringify(this.look));} catch {}
     }
+    artFor(slug) {
+      let choice;
+      try { choice=localStorage.getItem(this.storageKey+":art:"+slug); } catch {}
+      const key=coastArt(this.data.sites[slug], Object.hasOwn(beachScenes,choice) ? choice : slug);
+      // Only our encoded raster images can be inserted into the local card.
+      const photo=/^data:image\/(?:webp|png);base64,[a-zA-Z0-9+/]+=*$/.test(choice) ? choice : null;
+      return {key,photo,choice:photo ? "photo" : Object.hasOwn(beachScenes,choice) ? choice : "auto"};
+    }
+    async changeArtwork(input) {
+      const key=this.storageKey+":art:"+this.slug;
+      const status=this.el.querySelector(".artStatus");
+      try {
+        let value=input.value;
+        if(input.type==="file"){
+          const file=input.files[0];
+          if(!file)return;
+          if(!["image/png","image/jpeg","image/webp"].includes(file.type) || file.size>12000000)
+            throw Error("Choose a JPEG, PNG or WebP up to 12 MB.");
+          status.textContent="Preparing image…";
+          const bitmap=await createImageBitmap(file);
+          const scale=Math.min(1,1680/bitmap.width,1000/bitmap.height);
+          const canvas=document.createElement("canvas");
+          canvas.width=Math.max(1,Math.round(bitmap.width*scale));
+          canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+          canvas.getContext("2d").drawImage(bitmap,0,0,canvas.width,canvas.height);
+          bitmap.close();
+          value=canvas.toDataURL("image/webp",.86);
+          if(!input.isConnected || key!==this.storageKey+":art:"+this.slug)return;
+        }
+        if(value==="auto") localStorage.removeItem(key);
+        else localStorage.setItem(key,value);
+        this.draw();
+        this.el.querySelector("[data-background]")?.focus();
+      } catch(error) {
+        if(input.type==="file") input.value="";
+        else input.value=this.artFor(this.slug).choice;
+        status.textContent=error.name==="QuotaExceededError"
+          ? "Browser storage full. Choose a bundled scene or remove another photo."
+          : error.name==="Error" ? error.message : "Could not save this background in your browser.";
+      }
+    }
+    artworkControls(){
+      const art=this.artFor(this.slug);
+      const choices={auto:"Automatic",...beachScenes};
+      if(art.photo)choices.photo="My photo";
+      return `<fieldset class="artSettings"><legend>Beach background</legend>
+        <label>${esc(this.s.name)}<select data-background>${selectOptions(choices,art.choice)}</select></label>
+        <div class="artPreview" data-art="${art.key}">${landscape(art)}</div>
+        <label>Use a photo<input type="file" data-photo accept="image/jpeg,image/png,image/webp"></label>
+        <small>Saved on this browser for this beach. Choose Automatic to remove the override.</small>
+        <output class="artStatus" role="status"></output></fieldset>`;
+    }
+    favouriteRail(){
+      const {selected,sites,snap}=this.data;
+      if(selected.length<2)return "";
+      return `<div class="favouriteRail" role="group" aria-label="Favourite beaches">
+        ${selected.map(key=>{
+          const art=this.artFor(key),reading=snap?.[key]||{};
+          return `<button type="button" data-a="favourite:${key}" data-art="${art.key}" aria-current="${key===this.slug}">
+            ${landscape(art)}<b>${esc(sites[key].name)}</b><span>${fmt(reading.sea_surface_temperature,"°")} · ${this.wind(reading.wind_speed_10m)}</span>
+          </button>`;
+        }).join("")}</div>`;
+    }
+    alignFavourites(){
+      const rail=this.el.querySelector(".favouriteRail");
+      const active=rail?.querySelector('[aria-current="true"]');
+      if(active)rail.scrollLeft=active.offsetLeft-(rail.clientWidth-active.offsetWidth)/2;
+    }
     bindStudio() {
+      this.el.addEventListener("keydown",e=>{
+        if(!e.target.closest(".favouriteRail"))return;
+        const buttons=[...this.el.querySelectorAll(".favouriteRail button")];
+        const i=buttons.indexOf(e.target);
+        const index={ArrowLeft:i-1,ArrowRight:i+1,Home:0,End:buttons.length-1}[e.key];
+        if(!Number.isInteger(index))return;
+        e.preventDefault();
+        buttons[(index+buttons.length)%buttons.length].focus();
+      });
       let x0=null;
       this.el.addEventListener("toggle",e=>{
         if(e.target.matches(".bwPanel:has(.histData)"))this.historyOpen=e.target.open;
@@ -64,6 +142,7 @@ export function studio(Base,{esc,fmt,date,clock,icon,sports,compass,ext,cams}) {
         if(e.target.matches(".hourCursor"))this.paintHour(+e.target.value);
       });
       this.el.addEventListener("change",e=>{
+        if(e.target.matches("[data-background],[data-photo]"))return this.changeArtwork(e.target);
         if(e.target.matches("[data-style]")){
           this.saveView({[e.target.dataset.style]:e.target.type==="checkbox"?e.target.checked:e.target.value});
           this.draw();
@@ -236,9 +315,10 @@ export function studio(Base,{esc,fmt,date,clock,icon,sports,compass,ext,cams}) {
       const choose=(k,label,opts,def)=>`<label>${label}<select data-style="${k}">${selectOptions(Object.fromEntries(opts.map(o=>[o,o])),this.look[k]||def)}</select></label>`;
       return `<div class="setupBody"><div class="studioBar">${views.map(x=>btn("modeView:"+x,x,this.view===x)).join("")}</div>
         <p>Essential keeps the daily summary. Explorer opens charts on demand. Pro expands charts and local history.</p>
-        ${choose("theme","Theme",["Ocean","Light","System"],"Ocean")}
+        ${choose("theme","Theme",["Home Assistant","Midnight","Light","System"],"Home Assistant")}
         ${choose("screen","Display",["Automatic","Wall panel"],"Automatic")}
         <label class="check"><input type="checkbox" data-style="still" ${this.look.still?"checked":""}>Reduce motion</label>
+        ${this.artworkControls()}
         <h4>Today sections</h4>
         ${order.map((k,i)=>`<div class="orderRow"><label class="check"><input type="checkbox" data-section="${k}" ${this.look.hidden?.includes(k)?"":"checked"}>${sections[k]}</label>
         <button aria-label="Move ${sections[k]} up" data-a="reorder:${k}:up" ${!i?"disabled":""}>↑</button><button aria-label="Move ${sections[k]} down" data-a="reorder:${k}:down" ${i===order.length-1?"disabled":""}>↓</button></div>`).join("")}
@@ -366,7 +446,13 @@ export function studio(Base,{esc,fmt,date,clock,icon,sports,compass,ext,cams}) {
     studioClick(cmd,v,key){
       const k=this.slug,t=this.trips.find(x=>x.id===v),name=this.book.active?.[k];
       switch(cmd){
-        case "setupStart":this.wizard={step:0,view:this.view};this.dialog="wizard";break;
+        case "favourite":{
+            const keyboard=this.shadowRoot.activeElement?.matches(".favouriteRail button:focus-visible");
+            this.choose(v);
+            if(keyboard)this.el.querySelector('.favouriteRail [aria-current="true"]')?.focus({preventScroll:true});
+            return true;
+          }
+          case "setupStart":this.wizard={step:0,view:this.view};this.dialog="wizard";break;
         case "stepWizard":this.wizard.step+=v==="next"?1:-1;break;
         case "finishSetup":{
           const w=this.wizard;
@@ -577,12 +663,18 @@ export const afCopy = {
   "Display": "Vertoning",
   "Theme": "Tema",
   "Light": "Lig",
-  "Ocean": "Oseaan",
+  "Midnight": "Middernag",
+  "Regional art": "Streekkuns",
   "System": "Stelsel",
   "Essential": "Basies",
   "Explorer": "Verkenner",
   "Automatic": "Outomaties",
   "Wall panel": "Muurpaneel",
+  "Beach background": "Strandagtergrond",
+  "Use a photo": "Gebruik ’n foto",
+  "My photo": "My foto",
+  "Favourite beaches": "Gunstelingstrande",
+  "Saved on this browser for this beach. Choose Automatic to remove the override.": "In hierdie blaaier vir dié strand gestoor. Kies Outomaties om dit te verwyder.",
   "Reduce motion": "Verminder beweging",
   "Today sections": "Vandag se afdelings",
   "Recommendations": "Aanbevelings",

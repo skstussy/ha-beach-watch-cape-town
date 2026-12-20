@@ -197,11 +197,6 @@ select {
   border: none;
 }
 .hero {
-  --shade: #113c58;
-  --ink: #0b293e;
-  --foam: #dbfff7;
-  --surf: #0b95a5;
-  --sand: #ffc687;
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -213,23 +208,78 @@ select {
   justify-content: center;
   min-height: clamp(218px, 30cqw, 288px);
 }
-.hero[data-light="night"] {
-  --shade: #102246;
-  --ink: #06162c;
-  --foam: #8acfdc;
-  --surf: #124465;
-  --sand: #495374;
-  background: #0a1e3a;
-}
+/* Align the sky and water effects with one cropped row of the artwork. */
 .panorama {
-  position: absolute;
-  right: 0;
-  top: 0;
-  height: 100%;
-  width: auto;
-  z-index: -2;
-  mask-image: linear-gradient(90deg, transparent, #000 49%);
+  position:absolute;
+  inset:0;
+  container-type:size;
+  overflow:hidden;
+  pointer-events:none;
+  z-index:-2;
+  background:#0b304a;
 }
+.coastFrame {
+  position:absolute;
+  width:max(101.5cqw,305cqh);
+  aspect-ratio:3;
+  right:-1%;
+  top:50%;
+  transform:translateY(-50%);
+}
+.coastFrame svg,.landscape {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+}
+.landscape {
+  background-image:url("coasts-west.webp");
+  background-size:100% 400%;
+  background-repeat:no-repeat;
+}
+:is([data-art=garden],[data-art=eastern],[data-art=durban],[data-art=subtropical]) .landscape {
+  background-image:url("coasts-east.webp");
+}
+:is([data-art=false-bay],[data-art=eastern]) .landscape {background-position:0 33.3333%}
+:is([data-art=west],[data-art=durban]) .landscape {background-position:0 66.6667%}
+:is([data-art=overberg],[data-art=subtropical]) .landscape {background-position:0 100%}
+:is([data-art=big-bay],[data-art=camps-bay-central],[data-art=fish-hoek-beach],[data-art=muizenberg-surfers-corner]) .landscape {
+  background-image:url("landmarks-cape.webp");
+}
+:is([data-art=gr-wilderness],[data-art=za-langebaan],[data-art=za-grotto],[data-art=za-hobie]) .landscape {
+  background-image:url("landmarks-coast.webp");
+}
+:is([data-art=camps-bay-central],[data-art=za-langebaan]) .landscape {background-position:0 33.3333%}
+:is([data-art=fish-hoek-beach],[data-art=za-grotto]) .landscape {background-position:0 66.6667%}
+:is([data-art=muizenberg-surfers-corner],[data-art=za-hobie]) .landscape {background-position:0 100%}
+.landscape img {width:100%;height:100%;object-fit:cover;object-position:65% center}
+.landscape:has(img) {background-image:none}
+.panorama[data-sky=cloudy] .landscape {filter:saturate(.45) brightness(.78)}
+.panorama[data-sky=fog] .landscape {filter:saturate(.4) contrast(.5) brightness(1.15)}
+.panorama[data-light=night] {background:linear-gradient(#041032,#41699a 55%,#09214a)}
+.panorama[data-light=night] .landscape {filter:grayscale(.85);mix-blend-mode:luminosity;opacity:.38}
+.panorama[data-light=night][data-sky=cloudy] .landscape {opacity:.22}
+.guideBanner,.mini {
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+}
+.guideBanner {
+  min-height:clamp(152px,28cqw,290px);
+  padding:clamp(16px,3cqw,30px);
+  border-radius:18px;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:center;
+  margin-bottom:12px;
+  background:#0b304a;
+  color:white;
+}
+.guideBanner h2 {max-width:72%;overflow-wrap:anywhere;margin:9px 0 15px}
+.guideBanner .tag {letter-spacing:1px}
+.guideBanner .btn {border-color:#ffffff50}
+.guideBanner:before,.mini:before,
 .hero:before {
   content: "";
   position: absolute;
@@ -238,8 +288,8 @@ select {
   background: linear-gradient(
     96deg,
     #062137f2,
-    #06223cce 26%,
-    #06253f33 62%,
+    #06223cc9 30%,
+    #06253f22 64%,
     transparent 83%
   );
   border-radius: inherit;
@@ -663,8 +713,8 @@ footer a {
     padding: 17px 14px;
     min-height: 208px;
   }
-  .hero:before {
-    background: linear-gradient(96deg, #031e35f5, #05233dcf 32%, #0520370a 79%);
+  .guideBanner:before,.mini:before,.hero:before {
+    background: linear-gradient(96deg, #031e35f5, #05233dcf 34%, #0520370a 85%);
   }
   .hero .tag {
     font-size: 10px;
@@ -1125,9 +1175,6 @@ output {
   justify-content: flex-end;
 }
 @container (max-width:430px) {
-  .panorama .boat {
-    transform: translate(672px, 184px);
-  }
   .hero .temp,
   .hero .tag {
     text-shadow: 0 1px 5px #072137;
@@ -1294,7 +1341,7 @@ output {
   justify-content: space-between;
   position: relative;
   isolation: isolate;
-  background: #10405a url("coast.svg") center/cover;
+  background: #10405a;
   border-radius: 17px;
   overflow: hidden;
 }
@@ -2365,31 +2412,23 @@ ha-card[data-layout="wall"] {
 ha-card[data-layout="wall"] small {
   font-size: 14px;
 }
+.gulls {transform:translate(592px,36px)}
+.stars {opacity:.84}
+.glint {opacity:.56}
 @media (prefers-reduced-motion: no-preference) {
-  ha-card:not(.still) .drift {
-    animation: tideDrift 10s ease-in-out alternate infinite;
-  }
-  ha-card:not(.still) .crest {
-    animation: breaker 5s ease-in-out alternate infinite;
-  }
-  ha-card:not(.still) .skyCloud {
-    animation: tideDrift 28s ease-in-out alternate infinite;
-  }
-  ha-card:not(.still) .shower {
-    animation: drizzle 1.6s linear infinite;
-  }
+  ha-card:not(.still) .gulls {animation:soar var(--flight) ease-in-out infinite}
+  ha-card:not(.still) .stars {animation:twinkle 4s ease-in-out infinite alternate}
+  ha-card:not(.still) .glint {animation:glint 3.4s ease-in-out infinite alternate}
+  ha-card:not(.still) .shower {animation:drizzle 1.6s linear infinite}
 }
-@keyframes tideDrift {
-  to {
-    transform: translateX(-14px);
-  }
+@keyframes soar {
+  0% {transform:translate(450px,41px);opacity:0}
+  20% {transform:translate(500px,30px) rotate(-4deg);opacity:.88}
+  53% {transform:translate(588px,37px) rotate(6deg)}
+  82% {transform:translate(668px,19px);opacity:.88}
+  100% {transform:translate(724px,24px);opacity:0}
 }
-@keyframes breaker {
-  to {
-    transform: translate(-5px, 5px);
-    opacity: 0.38;
-  }
-}
+@keyframes twinkle {from {opacity:.5} to {opacity:1}}
 @keyframes drizzle {
   from {
     opacity: 0;
@@ -2778,9 +2817,7 @@ dialog.maxMap {
 }
 .mini {
   margin: 12px;
-  background:
-    linear-gradient(100deg, #042338 4%, #062638db 43%, #07374b36),
-    url("coast.svg") center/cover;
+  background:#042338;
 }
 .mini button {
   display: block;
@@ -3155,7 +3192,6 @@ button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visi
 .hero .temp span {letter-spacing:normal}
 .hero h2 {letter-spacing:-.04em}
 .hero .tag {text-shadow:0 2px 5px #032438}
-.hero .glint {animation:glint 7s ease-in-out infinite alternate}
 @keyframes glint{from{opacity:.28;transform:translateX(-2%)}to{opacity:.9;transform:translateX(1%)}}
 .grid button {border-radius:17px;background:linear-gradient(150deg,color-mix(in srgb,var(--accent) 7%,var(--plate)),var(--plate));border:1px solid var(--edge)}
 .grid button:hover {border-color:var(--teal)}
@@ -3267,43 +3303,98 @@ ha-card[data-theme=light] {
  --plot:#eff7fb;--mild:#e6f5f4;--tint:#06534f;--sand:#a74b0a;
  background:#edf5f8;color-scheme:light;
 }
-[data-theme=light] :is(.hero,.sessionHero,.tripBanner,.mini,.pickCard,.sea,.boot,.rollPlot) {
+/* Resolve the dashboard's live theme inside the card shadow root. */
+ha-card[data-theme=ha] {
+  --text:var(--primary-text-color,#212121);
+  --muted:var(--secondary-text-color,#60666e);
+  --plate:var(--card-background-color,var(--primary-background-color,#fff));
+  --edge:var(--divider-color,#d6dce1);
+  --accent-ha:var(--primary-color,#039be5);
+  --teal:color-mix(in srgb,var(--accent-ha) 60%,var(--text));
+  --plot:var(--secondary-background-color,color-mix(in srgb,var(--text) 5%,var(--plate)));
+  --mild:color-mix(in srgb,var(--accent-ha) 12%,var(--plate));
+  --tint:var(--text);
+  --sand:color-mix(in srgb,var(--warning-color,#ff9800) 50%,var(--text));
+  background:var(--ha-card-background,var(--plate));
+  border:var(--ha-card-border-width,1px) solid var(--ha-card-border-color,var(--edge));
+  border-radius:var(--ha-card-border-radius,12px);
+  box-shadow:var(--ha-card-box-shadow,none);
+  font-family:var(--ha-font-family-body,Roboto,system-ui,sans-serif);
+  color-scheme:light;
+  accent-color:var(--accent-ha);
+}
+ha-card[data-theme=ha].haDark {
+  color-scheme:dark;
+  --text:var(--primary-text-color,#f2f2f2);
+  --muted:var(--secondary-text-color,#c0c6cc);
+  --plate:var(--card-background-color,var(--primary-background-color,#1c1c1c));
+  --edge:var(--divider-color,#414141);
+}
+:is([data-theme=light],[data-theme=ha]) :is(.hero,.sessionHero,.tripBanner,.mini,.pickCard,.sea,.boot) {
  --teal:#71eddd;--text:#f0fdff;--muted:#c9dce8;--edge:#426076;--plate:#123549;color:#f7fcff;
 }
-[data-theme=light] :is(header,nav,dialog,.picker,section,.instrument,.strip,.row,.phoneFoot,.modelLayers,.bookForm,.preferences,.days,.mapInfo,.switcher,.rank,.subtabs,.insights details,.timeBand,.mapPanel,.modelRail button,.table,.phoneForm,.windRun,.capsule,.satellite,.receiver,.facility,.bookFields input,.weekRow,.outlook,.maxMap main,.guide,.heatGrid button,.notice,.tideBoxes>div,.checkGrid>div,.journal,.gear,.tripList,.station) {background:var(--plate);color:var(--text)}
-[data-theme=light] :is(select,input,textarea,.btn,.dayTools button,.layers button,.switcher button,.compare:not(.row),.plannerNav button,.subtabs button,.timeRail,.clock,.noticeRow,.filter,.profile,.feed,.slot,.turns>div,.window,.instrument button,.compareChips button,.dayPlotPanel) {background:var(--plot);color:var(--text)}
+:is([data-theme=light],[data-theme=ha]) :is(header,nav,dialog,.picker,section,.instrument,.strip,.row,.phoneFoot,.modelLayers,.bookForm,.preferences,.days,.mapInfo,.switcher,.rank,.subtabs,.insights details,.timeBand,.mapPanel,.modelRail button,.table,.phoneForm,.windRun,.capsule,.satellite,.receiver,.facility,.bookFields input,.weekRow,.outlook,.maxMap main,.guide,.heatGrid button,.notice,.tideBoxes>div,.checkGrid>div,.journal,.gear,.tripList,.station,.sessionStats div,.week button,.windPlot .line button) {background:var(--plate);color:var(--text)}
+:is([data-theme=light],[data-theme=ha]) :is(select,input,textarea,.btn,.dayTools button,.layers button,.switcher button,.compare:not(.row),.plannerNav button,.subtabs button,.timeRail,.clock,.noticeRow,.filter,.profile,.feed,.slot,.turns>div,.window,.instrument button,.compareChips button,.dayPlotPanel) {background:var(--plot);color:var(--text)}
 [data-theme=light] :is(button:hover,button[aria-pressed=true],button.primary,.btn[aria-pressed=true],.btn:hover,.picker button:hover,.grid button:hover) {background:#d0efed;color:#064a50}
-[data-theme=light] :is(.tag,.outlook button,.settingsKey,header small) {color:var(--teal)}
-[data-theme=light] .warn {background:#fff0db;color:#813e0e}
-[data-theme=light] :is(.help,.help:hover){background:#fbd9db;color:#81283a}
+:is([data-theme=light],[data-theme=ha]) :is(.tag,.outlook button,.settingsKey,header small) {color:var(--teal)}
+:is([data-theme=light],[data-theme=ha]) .sessionStats small:first-child {color:var(--teal)}
+:is([data-theme=light],[data-theme=ha]) :is(.windBars strong,.rank strong,.lunar svg) {color:var(--sand)}
+:is([data-theme=light],[data-theme=ha]) .brief p {color:var(--muted)}
+:is([data-theme=light],[data-theme=ha]) :is(.phoneHead,.phoneHead b,.sportHead label,.sport option,.rank.first strong) {
+  color:var(--text);
+  background:var(--plot);
+  border-color:var(--edge);
+}
+:is([data-theme=light],[data-theme=ha]) .phoneHead b.enabled {color:var(--teal)}
+:is([data-theme=light],[data-theme=ha]) :is(.sessionStats div,.week button,.windPlot .line button,.instrument,.btn) {border-color:var(--edge)}
+:is([data-theme=light],[data-theme=ha]) .multi {background:#102c42;border-radius:10px}
+:is([data-theme=light],[data-theme=ha]) :is(th,td:first-child) {background:var(--plot);color:var(--text);box-shadow:1px 0 var(--edge)}
+:is([data-theme=light],[data-theme=ha]) .table tr.now :is(td,td:first-child) {background:var(--mild);color:var(--text)}
+:is([data-theme=light],[data-theme=ha]) :is(.strip.warn,.feeds.warn,.warn) {background:#fff0db;color:#813e0e}
+:is([data-theme=light],[data-theme=ha]) .strip.warn :is(small,svg) {color:inherit}
+:is([data-theme=light],[data-theme=ha]) :is(.help,.help:hover){background:#fbd9db;color:#81283a}
 [data-theme=light] :is(.feeds,.bell){background:#d4f5ef;color:#06534f}
-[data-theme=light] .tripBanner {background:#133747}
-[data-theme=light] .dayLanes {--text:#fff;color:#edf9ff;background:#102c42;--muted:#d5edff}
-[data-theme=light] .dayLanes small {color:#d5edff}
+:is([data-theme=light],[data-theme=ha]) .tripBanner {background:#133747}
+:is([data-theme=light],[data-theme=ha]) .dayLanes {--text:#fff;color:#edf9ff;background:#102c42;--muted:#d5edff}
+:is([data-theme=light],[data-theme=ha]) .dayLanes small {color:#d5edff}
 [data-theme=light] .grid button {--accent:#087974}
 [data-theme=light] .grid button:nth-child(2){--accent:#146eae}
 [data-theme=light] .grid button:nth-child(3){--accent:#7259bb}
 [data-theme=light] .grid button:last-child{--accent:#ac5e05}
 
 .plotDialog .dayPlotPanel>.line {display:none}
-[data-theme=light] :is(.grid small:first-child,.grid small,.windBars small,.fields label,.duelRow,.insights summary,.insight summary,.compareTime,.levelTime,.heatKey,.phoneHead,.phoneFoot output,.actions button,.rank small,.window small,.window b,.score,.capsule b,.line b,.mapStamp,.pickHours,.outlook,.safety a,footer a) {color:var(--text)}
-[data-theme=light] :is(.instrument,.windDesk,.fields,.duelRow,.duel,.insight,.alertChoices label,.brief,.phoneExtras,.profileBox,.rank,.window,.alertChoices,.sessionNav button,.checkGrid>div,.sessionTease,.rescue,.rescue a,.table .now,.timeBlock,.mapTime,.phoneForm details,.alertChoices label:has(input:checked),.mapPanel,.windRun button,.advanced details,.advanced details summary,.rainStats span,.maphead,.dayTools button,.dateBox,.preferences label,.actions button,.modelHead button:not([aria-pressed=true]),.gearRow,.duo section,.modelLayers button:not([aria-pressed=true])) {background:var(--plate);color:var(--text)}
-[data-theme=light] :is(.fields,.alertChoices,.insight,.duelRow,.window,.instrument,.rescue,.phoneForm,.bookForm,.preferences,.rank,.mapInfo,.sessionTease,.brief,.actions,.profileBox,.dayTools,.mapLegend,.modelHead) :is(b,small,span,label,summary,em) {color:var(--text)}
-[data-theme=light] :is(.pickCard,.pickCard:hover,.sessionHero,.tripBanner,.hero,.mini,.pickCard .tag) {color:#f5ffff}
-[data-theme=light] .pickCard:hover {background:#164657}
-[data-theme=light] .tripBanner .bwPanel {background:#18364d}
-[data-theme=light] .tripBanner .btn {color:#07314b;background:#e8f6fa}
-[data-theme=light] .tripBanner .btn[aria-pressed=true]{color:white;background:#145657}
-[data-theme=light] .pickCard .fitRing {color:#ffffff}
-[data-theme=light] .heatGrid button.fit,[data-theme=light] .heatGrid button:not(:disabled):hover{background:#cdf4e2;color:#00362f}
-[data-theme=light] .timeRail {accent-color:#0c907b}
+:is([data-theme=light],[data-theme=ha]) :is(.grid small:first-child,.grid small,.windBars small,.fields label,.duelRow,.insights summary,.insight summary,.compareTime,.levelTime,.heatKey,.phoneHead,.phoneFoot output,.actions button,.rank small,.window small,.window b,.score,.capsule b,.line b,.mapStamp,.pickHours,.outlook,.safety a,footer a) {color:var(--text)}
+:is([data-theme=light],[data-theme=ha]) :is(.instrument,.windDesk,.fields,.duelRow,.duel,.insight,.alertChoices label,.brief,.phoneExtras,.profileBox,.rank,.window,.alertChoices,.sessionNav button,.checkGrid>div,.sessionTease,.rescue,.rescue a,.table .now,.timeBlock,.mapTime,.phoneForm details,.alertChoices label:has(input:checked),.mapPanel,.windRun button,.advanced details,.advanced details summary,.rainStats span,.maphead,.dayTools button,.dateBox,.preferences label,.actions button,.modelHead button:not([aria-pressed=true]),.gearRow,.duo section,.modelLayers button:not([aria-pressed=true])) {background:var(--plate);color:var(--text)}
+:is([data-theme=light],[data-theme=ha]) :is(.fields,.alertChoices,.insight,.duelRow,.window,.instrument,.rescue,.phoneForm,.bookForm,.preferences,.rank,.mapInfo,.sessionTease,.brief,.actions,.profileBox,.dayTools,.mapLegend,.modelHead) :is(b,small,span,label,summary,em) {color:var(--text)}
+:is([data-theme=light],[data-theme=ha]) :is(.pickCard,.pickCard:hover,.sessionHero,.tripBanner,.hero,.mini,.pickCard .tag) {color:#f5ffff}
+:is([data-theme=light],[data-theme=ha]) .pickCard:hover {background:#164657}
+:is([data-theme=light],[data-theme=ha]) .tripBanner .bwPanel {background:#18364d}
+:is([data-theme=light],[data-theme=ha]) .tripBanner .btn {color:#07314b;background:#e8f6fa}
+:is([data-theme=light],[data-theme=ha]) .tripBanner .btn[aria-pressed=true]{color:white;background:#145657}
+:is([data-theme=light],[data-theme=ha]) .pickCard .fitRing {color:#ffffff}
+:is([data-theme=light],[data-theme=ha]) .heatGrid button.fit,:is([data-theme=light],[data-theme=ha]) .heatGrid button:not(:disabled):hover{background:#cdf4e2;color:#00362f}
+:is([data-theme=light],[data-theme=ha]) .timeRail {accent-color:#0c907b}
 .picker select {font-size:16px}
 
 .outlook .inlinePlot {margin-left:auto;margin-right:6px;border-radius:18px;background:var(--mild);color:var(--tint);padding:6px 10px}
 @container(max-width:420px){.outlook .inlinePlot{margin-right:0;padding:5px 7px}.outlook{gap:3px}.outlook button{font-size:11px}}
 @container(max-width:340px){.outlook{flex-wrap:wrap}.outlook .inlinePlot{margin-left:0}.outlook button:last-child{padding:3px}}
-[data-theme=light] .hero .line {color:#fff}
-[data-theme=light] .dayPlotPanel .hourRead small {color:var(--muted)}
+:is([data-theme=light],[data-theme=ha]) .hero .line {color:#fff}
+:is([data-theme=light],[data-theme=ha]) .dayPlotPanel .hourRead small {color:var(--muted)}
+
+[data-theme=ha] :is(.feeds,.bell,.btn,nav button[aria-pressed=true]) {border-color:var(--edge)}
+[data-theme=ha] :is(.feeds:not(.warn),.bell,button:hover,button[aria-pressed=true],button.primary,.btn[aria-pressed=true],.btn:hover,.picker button:hover,.grid button:hover,.row:hover,a.strip:hover):where(:not(.pickCard,.warn,.help,.mini button,.tripBanner .btn)) {
+  background:var(--mild);
+  color:var(--tint);
+}
+[data-theme=ha] :is(nav button[aria-pressed=true],.timeRail) {border-color:var(--teal);accent-color:var(--accent-ha)}
+[data-theme=ha] .grid button:nth-child(2) {--accent:color-mix(in srgb,#379be2 65%,var(--text))}
+[data-theme=ha] .grid button:nth-child(3) {--accent:color-mix(in srgb,#a080fa 65%,var(--text))}
+[data-theme=ha] .grid button:last-child {--accent:var(--sand)}
+[data-theme=ha] :is(.grid button, .tag, .outlook button, header small) {text-shadow:none}
+ha-card .guideBanner .tag {color:#baf8ee}
+.guideBanner h2,.hero h2 {text-shadow:0 1px 5px #031c33,0 0 15px #031c3399}
+:is([data-theme=light],[data-theme=ha]) .mini button:hover {background:#06213766;color:white}
 
 /* Coastal tools · inherit the user's palette and use container sizes. */
 .coastDock,.coastActions,.orderSite,.coastRow,.coastMetrics,.sessionDial,.deltaGrid {display:grid;align-items:center;gap:8px}
@@ -3397,3 +3488,147 @@ ha-card[data-theme=light] {
 .delta .readout {padding:12px}
 .delta .readout b {font-size:20px}
 .delta .readout:last-child {grid-column:1/-1}
+
+/* Sky, light and sea are independent of the underlying landmark. */
+.panorama .weatherSky {
+  position:absolute;
+  inset:0 0 40%;
+  background-image:url("coastal-skies.webp");
+  background-size:100% 400%;
+  background-position:0 100%;
+  mask-image:linear-gradient(#000 14%,#000e 34%,transparent 89%);
+}
+.panorama[data-sky=sunrise] .weatherSky {background-position:0 0}
+.panorama[data-sky=sunset] .weatherSky {background-position:0 33.3333%}
+.panorama[data-sky=storm] .weatherSky {background-position:0 66.6667%}
+.panorama[data-light=night][data-sky=cloudy] .weatherSky {opacity:.26}
+.panorama[data-sky=storm] .landscape {filter:saturate(.38) brightness(.55) contrast(1.08)}
+.panorama[data-sky=storm] {background:#0d1930}
+.panorama:is([data-sky=sunrise],[data-sky=sunset]) .landscape {
+  mix-blend-mode:normal;
+  opacity:1;
+  filter:sepia(.48) saturate(1.2) brightness(.87);
+}
+.panorama[data-sky=sunset] .landscape {filter:sepia(.72) saturate(1.7) brightness(.64)}
+.panorama:is([data-sky=sunrise],[data-sky=sunset]) .landscape:after {
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(#a977cf70,#ff9f6566 40%,#70234126 67%,#e69d6220);
+}
+.panorama[data-sky=sunset] .landscape:after {
+  background:linear-gradient(#6d2156aa,#ff712d82 40%,#55254040 65%,#e0864628);
+}
+.sunDisc {
+  position:absolute;left:78%;top:17%;width:3.6%;aspect-ratio:1;
+  border-radius:50%;background:#fffbd3;
+  box-shadow:0 0 10px 3px #ffdd85,0 0 32px 18px #ffb638ac,0 0 84px 42px #ff8c394f;
+}
+[data-sky=sunset] .sunDisc {top:20%;left:75%;background:#fff4bd}
+.sunPath {
+  position:absolute;left:56%;width:37%;top:61%;bottom:0;
+  background:repeating-linear-gradient(175deg,#ffd17bab,transparent 2px,transparent 6px);
+  mask-image:radial-gradient(ellipse at 50% 0%,#000,transparent 63%);
+  mix-blend-mode:screen;
+}
+.sheetBolt {filter:drop-shadow(0 0 4px #cbcbff);opacity:.82}
+bwza-surf {
+  display:block;position:absolute;inset:auto 0 0;height:38%;
+  mask-image:linear-gradient(90deg,#0009 20%,#000 53%,#000d 68%,transparent 85%);
+}
+bwza-surf canvas {display:block;width:100%;height:100%}
+.panorama[data-light=night] bwza-surf {opacity:.76}
+.panorama[data-sky=storm] .shower {stroke-width:1.6}
+@media(prefers-reduced-motion:no-preference) {
+  ha-card:not(.still) .sheetBolt {animation:lightning 6s -0.6s linear infinite}
+  ha-card:not(.still) .sunPath {animation:glint 3s ease-in-out alternate infinite}
+  ha-card:not(.still) .weatherSky {animation:skyDrift 18s ease-in-out alternate infinite}
+}
+@keyframes lightning {
+  0%,11%,47%,100% {opacity:.06}
+  15% {opacity:.98}
+  23% {opacity:.38}
+}
+@keyframes skyDrift {from {transform:scale(1.06) translateX(-2%)} to {transform:scale(1.06) translateX(2%)}}
+
+/* Horizontal, touch-scrollable favourites. Only the active scene runs the surf. */
+.favouriteRail {
+  position:relative;display:flex;gap:9px;margin:12px 0 0;padding:2px 0 5px;
+  overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--edge) transparent;
+  scroll-snap-type:x proximity;overscroll-behavior-inline:contain;
+}
+ha-card .favouriteRail button {
+  position:relative;isolation:isolate;overflow:hidden;scroll-snap-align:center;
+  flex:0 0 clamp(144px,24cqw,202px);height:76px;align-items:start;justify-content:end;gap:1px;
+  flex-direction:column;text-align:left;background:#102d44;color:#fff;border-radius:14px;
+  padding:9px 12px;border:2px solid transparent;touch-action:pan-x pan-y;
+}
+.favouriteRail button .landscape,.artPreview .landscape {
+  top:50%;left:50%;width:max(102%,230px);height:auto;aspect-ratio:3;
+  transform:translate(-50%,-50%);z-index:-2;
+}
+.favouriteRail button:before {
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(170deg,#05203c22,#03162a99 45%,#02101ef7);
+}
+.favouriteRail b {font-size:14px;line-height:1.5;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;width:100%}
+.favouriteRail span {font-size:12px;color:#f4fcff}
+ha-card .favouriteRail button[aria-current=true] {border-color:var(--teal);box-shadow:inset 0 0 0 1px #081e36}
+ha-card .favouriteRail button:hover {color:white;background:#102d44;border-color:var(--teal)}
+.favouriteRail button[aria-current=true]:after {
+  content:"";position:absolute;top:9px;right:9px;width:9px;height:9px;background:#79ffdc;
+  border-radius:50%;box-shadow:0 0 0 3px #082537ae;
+}
+.artSettings {border:1px solid var(--edge);border-radius:12px;margin:0;display:grid;gap:10px;padding:12px}
+.artSettings legend {font-weight:650;color:var(--teal);padding-inline:6px}
+.artSettings .artPreview {position:relative;isolation:isolate;aspect-ratio:3;overflow:hidden;border-radius:10px}
+.artSettings input {max-width:100%}
+.artStatus {color:var(--text)}
+.artStatus:empty {display:none}
+
+/* The wall display retains the normal navigation and all notices below. */
+ha-card[data-layout=wall] .coastGrid .hero {
+  min-height:clamp(285px,39cqw,64vh);padding:clamp(20px,4cqw,68px);
+  border-radius:24px;align-items:flex-start;
+}
+ha-card[data-layout=wall] .hero h2 {font-size:clamp(30px,5cqw,80px);margin-bottom:12px}
+ha-card[data-layout=wall] .hero .temp {font-size:clamp(60px,8cqw,118px)}
+ha-card[data-layout=wall] .hero .line {font-size:clamp(14px,1.7cqw,27px)}
+ha-card[data-layout=wall] .hero .tag {font-size:clamp(11px,1.25cqw,18px)}
+ha-card[data-layout=wall] .hero .sunline {font-size:clamp(11px,1.4cqw,21px)}
+ha-card[data-layout=wall] .coastGrid>div:first-child {display:flex;flex-direction:column}
+ha-card[data-layout=wall] .favouriteRail {order:2}
+@container(min-width:760px) {
+  ha-card[data-layout=wall] .hero .tag time {font-size:1.5em;letter-spacing:0}
+  ha-card[data-layout=wall] .coastGrid .grid {gap:12px;margin:14px 0 0}
+  ha-card[data-layout=wall] .coastGrid .grid b {font-size:clamp(25px,3.2cqw,54px)}
+  ha-card[data-layout=wall] .coastGrid .grid small {font-size:clamp(14px,1.35cqw,21px)}
+  ha-card[data-layout=wall] .outlook {order:3}
+  ha-card[data-layout=wall] .hero .temp span {font-size:clamp(18px,1.8cqw,30px)}
+}
+
+@container(min-width:820px) {
+  ha-card[data-layout=wall] .coastGrid>div:first-child {
+    display:grid;grid-template-columns:minmax(0,1fr);
+    grid-template-areas:"display" "favourites" "actions";
+  }
+  ha-card[data-layout=wall] .coastGrid .hero {
+    grid-area:display;min-height:clamp(390px,54vh,48cqw);
+    padding:clamp(20px,2.4cqw,44px) 4cqw clamp(120px,10cqw,170px);
+  }
+  ha-card[data-layout=wall] .hero h2 {font-size:clamp(34px,4.3cqw,72px)}
+  ha-card[data-layout=wall] .hero .temp {font-size:clamp(60px,7cqw,105px)}
+  ha-card[data-layout=wall] .hero .sunline {font-size:clamp(11px,1.2cqw,19px)}
+  ha-card[data-layout=wall] .coastGrid .grid {
+    grid-area:display;z-index:1;align-self:end;margin:0 2cqw 1.4cqw;gap:1cqw;
+  }
+  ha-card[data-layout=wall] .coastGrid .grid button {
+    display:grid;grid-template-columns:1fr;position:relative;padding:10px 16px;
+    background:linear-gradient(110deg,#03192ce6,#062238ab);border:1px solid #ffffff40;
+    color:white;border-radius:16px;--text:#fff;--accent:#86f5ef;
+  }
+  ha-card[data-layout=wall] .coastGrid .grid button:hover {background:#11384b}
+  ha-card[data-layout=wall] .coastGrid .grid b {font-size:clamp(22px,2.3cqw,40px);line-height:1.1}
+  ha-card[data-layout=wall] .coastGrid .grid small {font-size:clamp(12px,1.05cqw,18px);color:white}
+  ha-card[data-layout=wall] .coastGrid .trend {display:none}
+  ha-card[data-layout=wall] .favouriteRail {grid-area:favourites}
+  ha-card[data-layout=wall] .outlook {grid-area:actions}
+}

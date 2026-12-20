@@ -152,10 +152,11 @@ def render(data=None):
         "const {sports,buildSessions}=(()=>{"
         + activities
         + "\nreturn {sports,buildSessions}})();\n"
+        + (WEB / "surf.js").read_text("utf8")
         + (WEB / "panorama.js").read_text("utf8").replace("export ", "")
         + (WEB / "studio.js").read_text("utf8").replace("export ", "")
         + (WEB / "coastal.js").read_text("utf8").replace("export ", "")
-        + js.split(";", 4)[4]
+        + js.split(";", 5)[5]
     )
     garden = json.loads((WEB / "garden.json").read_text("utf8"))["features"]
     js = js.replace(
@@ -185,6 +186,14 @@ def render(data=None):
 
     css = css.replace("coast.svg", uri("coast.svg", "svg+xml"))
     css = css.replace("session.svg", uri("session.svg", "svg+xml"))
+    for coast in (
+        "coasts-east.webp",
+        "coasts-west.webp",
+        "landmarks-cape.webp",
+        "landmarks-coast.webp",
+        "coastal-skies.webp",
+    ):
+        css = css.replace(coast, uri(coast, "webp"))
     js = (
         js.replace("${root}cape.webp", uri("cape.webp", "webp"))
         .replace("${root}national-relief.webp", uri("national-relief.webp", "webp"))
@@ -192,7 +201,7 @@ def render(data=None):
         .replace("${root}garden-relief.webp", uri("garden-relief.webp", "webp"))
         .replace("${root}icon.png", uri("icon.png", "png"))
         .replace(
-            '<link rel="stylesheet" href="${root}beach.css?v=1.1.1">', "<style>" + css + "</style>"
+            '<link rel="stylesheet" href="${root}beach.css?v=1.2.0">', "<style>" + css + "</style>"
         )
     )
     if (WEB / "shore.json").exists():
@@ -268,16 +277,59 @@ def review_preview():
         ]
     }
     variants = []
-    for hour, minute, code in [(9, 30, 0), (21, 15, 0), (23, 37, 3)]:
+    for label, hour, minute, code in [
+        ("Day", 9, 30, 0),
+        ("Waves", 12, 30, 1),
+        ("Sunrise", 5, 37, 0),
+        ("Sunset", 19, 43, 1),
+        ("Storm", 15, 20, 95),
+        ("Rain", 14, 30, 61),
+        ("Night", 21, 15, 0),
+        ("Overcast night", 23, 37, 3),
+    ]:
         now = datetime.fromisoformat(sample["now"]).replace(hour=hour, minute=minute)
         values = {k: current(sample, k, now) for k in sample["selected"]}
         for reading in values.values():
             reading["weather_code"] = code
-        variants.append({"now": now.isoformat(), "snap": values})
-    controls = """
-<style>aside button{border:1px solid #395f75;background:#102a3e;border-radius:18px;color:white;padding:8px 14px;cursor:pointer}
-aside button[aria-pressed=true]{background:#74eadb;color:#062737}aside div{margin-top:8px}</style>
-<div><button aria-pressed="true">Day</button> <button aria-pressed="false">Night</button> <button aria-pressed="false">Overcast night</button> <button id="examplePhone" aria-pressed="false">Simulate phone</button></div>"""
+            if label in ("Storm", "Waves"):
+                storm = label == "Storm"
+                reading.update(
+                    swell_wave_height=4.8 if storm else 3.6,
+                    swell_wave_period=6 if storm else 8,
+                    wind_speed_10m=62 if storm else 32,
+                    wind_gusts_10m=81 if storm else 42,
+                    precipitation_probability=95 if storm else 0,
+                    uv_index=1 if storm else 8,
+                )
+            if label in ("Sunrise", "Sunset", "Night", "Overcast night"):
+                reading["uv_index"] = 0
+        variants.append({"label": label, "now": now.isoformat(), "snap": values})
+    buttons = "".join(
+        f'<button data-scene="{v["label"].lower()}" aria-pressed="{str(i == 0).lower()}">{v["label"]}</button>'
+        for i, v in enumerate(variants)
+    )
+    controls = (
+        """
+<style>
+aside{color:#b5cee0;font-size:12px}
+aside button{border:1px solid #395f75;background:#102a3e;border-radius:18px;color:white;padding:8px 13px;cursor:pointer}
+aside button:hover{border-color:#74eadb}
+aside button[aria-pressed=true]{background:#74eadb;color:#062737}
+aside div{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-top:9px}
+aside .exampleOptions button{background:transparent;border-color:#254358;color:#bae4ee}
+aside .exampleOptions button[aria-pressed=true]{color:#74eadb;border-color:#74eadb}
+body.previewWall {max-width:1680px}
+beach-watch-cape-town.darkSample {
+    --primary-text-color:#f4eef5;--secondary-text-color:#c4b9d2;--card-background-color:#191525;
+    --secondary-background-color:#282134;--primary-color:#aa77ff;--divider-color:#524c60
+}</style>
+<div role="group" aria-label="Sample conditions">"""
+        + buttons
+        + """</div>
+<div class="exampleOptions"><button id="sampleWall" aria-pressed="false">Wall display</button>
+<button id="sampleTheme" aria-pressed="false">Dark HA theme</button>
+<button id="examplePhone" aria-pressed="false">Simulate phone</button></div>"""
+    )
     script = (
         """<script>
 const variants="""
@@ -291,12 +343,33 @@ example.onclick=()=>{
     mock.events=[];
     card.draw();
 };
-const choices=document.querySelectorAll("aside button:not(#examplePhone)");
+const sampleTheme=document.getElementById("sampleTheme");
+sampleTheme.onclick=()=>{
+    const darkMode=card.classList.toggle("darkSample");
+    card.hass={...card.h,themes:{darkMode}};
+    sampleTheme.setAttribute("aria-pressed",String(darkMode));
+};
+const sampleWall=document.getElementById("sampleWall");
+function syncWall(){
+    const wall=card.el.dataset.layout==="wall";
+    sampleWall.setAttribute("aria-pressed",String(wall));
+    document.body.classList.toggle("previewWall",wall);
+}
+sampleWall.onclick=()=>{
+    card.saveView({screen:card.el.dataset.layout==="wall"?"Automatic":"Wall panel"});
+    card.click("tab:coast");
+};
+new MutationObserver(syncWall).observe(card.el,{attributes:true,attributeFilter:["data-layout"]});
+syncWall();
+const choices=document.querySelectorAll("aside button[data-scene]");
 choices.forEach((button,i)=>button.onclick=()=>{
     choices.forEach(b=>b.setAttribute("aria-pressed",String(b===button)));
-    Object.assign(mock,variants[i]);
+    const {now,snap}=variants[i];
+    Object.assign(mock,{now,snap});
     card.click("tab:coast");
 });
+const startScene=[...choices].find(b=>b.dataset.scene===location.hash.slice(1));
+if(startScene) startScene.click();
 </script>"""
     )
     return (
@@ -313,7 +386,7 @@ if __name__ == "__main__":
     dest = ROOT / "dist"
     dest.mkdir(exist_ok=True)
     (ROOT / "docs").mkdir(exist_ok=True)
-    f = dest / "Beach-Watch-ZA-1.1.1.html"
+    f = dest / "Beach-Watch-ZA-1.2.0.html"
     f.write_text(
         review_preview(),
         encoding="utf8",

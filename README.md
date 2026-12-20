@@ -11,19 +11,29 @@
   <strong>☕ Tip Me</strong> · <a href="https://ko-fi.com/skstussy43571">Ko-fi</a> · <a href="https://www.paypal.com/donate/?hosted_button_id=G2PU9CH6A53HU">PayPal</a>
 </p>
 
-**Beach Watch ZA v1.1.1** covers 160 selected coastal locations across South Africa’s four coastal provinces. Compare conditions, choose an activity and find a daylight window across your favourite beaches. Check tide estimates, read City notices, find a nearby toilet and open a webcam from one Home Assistant card. **No YAML, API keys or paid plans** for personal, non-commercial use.
+**Beach Watch ZA v1.2.0** brings forecasts for 160 South African coastal locations to one Home Assistant card. Compare up to eight favourite beaches, check tide estimates and find daylight hours that suit your activity. **No YAML, API keys or paid plans** for personal, non-commercial use.
 
-[User manual](docs/MANUAL.md) · [Sources and limitations](docs/SOURCES.md) · [Releases](https://github.com/skstussy/ha-beach-watch-cape-town/releases)
+[Open in HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=skstussy&repository=ha-beach-watch-cape-town&category=integration) · [Download the offline demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.2.0/Beach-Watch-ZA-1.2.0.html) · [20-second video](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.2.0/Beach-Watch-ZA-Scenes.mp4) · [User manual](docs/MANUAL.md) · [Sources and limitations](docs/SOURCES.md)
 
-## Explore version 1.1
+![Big Bay at sunset in Wall panel mode with tide, swell, wind and UV readings over the scene and a strip of favourite beaches](docs/wall-120.png)
 
-[Download the offline demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.1.1/Beach-Watch-ZA-1.1.1.html) and open the HTML file in your browser. Try the dashboard with fictional forecasts, history and phone registrations. [Take the five-minute tour](docs/REVIEW-1.1.md).
+## New in 1.2.0
 
-<p align="center"><img width="65%" src="docs/today-110.png" alt="Big Bay conditions, forecast trends and activity limits"><img width="29%" src="docs/daylight-100.png" alt="Light theme on a phone"></p>
+**The card follows your Home Assistant theme by default.** Open the sliders beside the beach picker and choose **Theme → Midnight** for the original dark blue palette. Saved Ocean selections carry over to Midnight. **Light** and **System** remain available.
 
-### New in 1.1
+**Swipe to compare beaches.** The new favourites strip shows sea temperature and wind for each beach. Tap a thumbnail or swipe across the main scene to switch locations. On a larger screen, choose **Display → Wall panel** to see the four main readings over the landscape.
 
-**1.1.1** keeps the family window and filters you chose when planning a trip. Session mode gives beach names more room. Forecast changes shows when to expect the next weather and marine updates after a restart.
+<p align="center"><img width="66%" src="docs/today-120.png" alt="Big Bay in the light Home Assistant theme with animated swell and a favourites strip"> <img width="29%" src="docs/phone-120.png" alt="Wilderness Main Beach at sunrise on a phone using Midnight"></p>
+
+**Watch the weather change.** Swell height, period and wind drive the moving waves, foam and spray. The sky changes near local sunrise and sunset. Storm forecasts bring rain and occasional lightning. **Reduce motion** in Dashboard settings or on your device stops the animation. The scenes illustrate forecast data and cannot show actual breaking waves or swimming conditions.
+
+<p align="center"><img width="49%" src="docs/storm-120.png" alt="Rain and lightning over Big Bay in the storm demo"> <img width="49%" src="docs/night-120.png" alt="Hobie Beach and Shark Rock Pier under a crescent moon"></p>
+
+**Choose a background for each beach.** Eight landmark illustrations and eight regional scenes cover the entire directory, including Guide entries without a forecast. Under **Dashboard settings → Beach background**, choose an illustration or add your own photo. Your choice stays in this browser. Select **Automatic** to restore the default. [See supported photo formats and storage details](docs/MANUAL.md#dashboard).
+
+The screenshots use fictional readings. [Try the interactive demo](#try-the-interactive-demo) to switch between waves, sunrise, sunset and a storm.
+
+## Plan a beach day
 
 On **Today**, open **Windows** to compare a top pick and a backup for now, this afternoon or tomorrow. **Session** puts wind, gusts, daylight and tide estimates on one screen. **Forecast changes** compares the same hours and preferences across forecast updates.
 
@@ -47,17 +57,17 @@ Save named activity profiles with equipment and filters. Edit, duplicate or resc
 
 ### Make the dashboard yours
 
-Use the sliders beside the beach picker for **Essential**, **Explorer** and **Pro**, a light or dark palette, section order, reduced motion and a wall display. Swipe across the landscape to change favourites. Quick setup lets you preview a beach and pick an activity. English and Afrikaans controls are included. Some guidance and messages remain in English.
+Use the sliders beside the beach picker to choose **Essential**, **Explorer** or **Pro** and reorder the sections on Today. Quick setup lets you preview a beach and pick an activity. English and Afrikaans controls are included. Some guidance and messages remain in English.
 
 ### Home Assistant
 
-Seven new household sensors and three new device triggers use existing data. Sharing and new alerts are opt-in. Five optional visual automation blueprints are also available. Diagnostics omit personal data. Existing choices, identifiers, alert registrations and polling settings carry over. The integration makes one scheduled request per source cycle, shared by all cards. Default intervals remain 60 minutes for weather, 180 for marine, 30 for notices and 360 for water tests.
+Seven household sensors and three device triggers use existing data. Sharing and new alerts are opt-in. Five optional visual automation blueprints are also available. Diagnostics omit personal data. Existing choices, identifiers, alert registrations and polling settings carry over. The integration makes one scheduled request per source cycle, shared by all cards. Default intervals remain 60 minutes for weather, 180 for marine, 30 for notices and 360 for water tests.
 
 ## Planning and forecasts
 
 Plan a weekend across your favourites, then use the bell to book a daily briefing or get a reminder before your preferred conditions arrive. Home Assistant checks saved preferences locally, even with the dashboard closed. The existing weather, marine, notice and water sample polling intervals stay unchanged.
 
-<p align="center"><img width="58%" src="docs/outlook.png" alt="Wall panel with Big Bay forecast, wind and swell compass and water sample age"> <img width="39%" src="docs/weekend.png" alt="Saturday and Sunday session rankings for kitesurfing"></p>
+<p align="center"><img width="420" src="docs/weekend.png" alt="Saturday and Sunday session rankings for kitesurfing"></p>
 
 **Today** adds a directional compass and interactive comparison charts. **Forecast** now follows the tide through midnight. See recent and upcoming turns, estimated range and lunar context. The fishing planner puts those turns alongside hourly wind and swell. The source panel distinguishes feed availability, model retrieval time and the age of the actual water sample.
 
@@ -91,7 +101,11 @@ Each regional overview fits the dashboard width. Filter the map to your favourit
 
 ## Try the interactive demo
 
-[Download the v1.1.1 demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.1.1/Beach-Watch-ZA-1.1.1.html) and open the HTML file in your browser. Try **Day**, **Night** and **Overcast night** above the card. The demo uses fictional forecasts with one favourite in each of eight regions. Choose **Explore → Whole coast → All sites** to see all the locations in your region. Switch beaches from the picker at the top.
+[Download Beach-Watch-ZA-1.2.0.html](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.2.0/Beach-Watch-ZA-1.2.0.html) and open the file in a browser. It runs offline with fictional forecasts, history and phone registrations.
+
+1. Select **Waves**, **Sunrise**, **Sunset** or **Storm** above the card. Try **Night**, **Overcast night** and **Rain** on another favourite.
+2. Toggle **Wall display** or **Dark HA theme**. The theme toggle simulates Home Assistant when the card’s theme is set to **Home Assistant**.
+3. Choose **Explore → Whole coast → All sites** to browse the directory. [Take the five-minute planning tour](docs/REVIEW-1.1.md).
 
 Outside Cape Town, check local sources for water quality, flags and restrictions. The guide links to the eThekwini water results for Durban beaches.
 
@@ -108,7 +122,7 @@ Already using Beach Watch ZA? Update in HACS, restart Home Assistant Core and re
 3. Choose **Settings → Devices & services → Add integration → Beach Watch ZA**. Confirm your favourites and refresh intervals.
 4. Edit a dashboard and choose **Add card → By card → Beach Watch ZA**. Save. The card registers automatically.
 
-Requires Home Assistant 2026.4 or newer. See the [manual](docs/MANUAL.md) for manual installation, the compact layout and visual automations.
+Requires Home Assistant 2026.4 or newer. For manual installation, download the [v1.2.0 ZIP](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.2.0/ha-beach-watch-za-1.2.0.zip) and follow the [installation instructions](docs/MANUAL.md#installation).
 
 ## Before you head out
 

@@ -458,6 +458,7 @@ const tips = {
 const rangeText = (w) => displayMinute(w.start) + "–" + displayMinute(w.end);
 const grade = (s) => (s >= 80 ? "strong" : s >= 60 ? "fair" : "low");
 export function buildSessions({
+  panorama,
   icon,
   esc,
   ext,
@@ -1586,6 +1587,8 @@ ${finite(dir) ? `<g class="needle" style="--angle:${dir}deg"><path d="M90 139 75
           (this.sessionIndex === 0 ? Number(this.now.slice(11, 13)) : 12),
         r = hours[hour];
       this.tickerWindow = best && { day, start: best.start, end: best.end };
+      const art = this.artFor(this.slug);
+      const sailing = kiters.includes(id) && art.choice === "auto";
       const kt = (v) => fmt(v, " kt", 0);
       const diff =
         finite(r.gust) && finite(r.wind) ? Math.max(0, r.gust - r.wind) : null;
@@ -1597,7 +1600,8 @@ ${finite(dir) ? `<g class="needle" style="--angle:${dir}deg"><path d="M90 139 75
         this.activityPick() +
         this.days(this.sessionIndex) +
         `
-<div class="sessionHero ${kiters.includes(id) ? "sailing" : ""}">
+<div class="sessionHero ${sailing ? "sailing" : ""}">
+${sailing ? "" : panorama(art, r.t, plan.sun, r)}
 <div class="sessionTitle"><div class="tag">${date(day)} · ${hr(r.h)} SAST</div><h2>${esc(site.name)}</h2><div class="knots">${fmt(r.wind, "", 0)}<span>kt · ${compass(r.wind_direction_10m)}</span></div>
 <strong>${r.shore.label}</strong><small>Gust ${kt(r.gust)} · Spread ${kt(diff)}</small></div>
 ${this.dial(r, site.facing)}</div>

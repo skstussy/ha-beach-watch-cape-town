@@ -1,10 +1,12 @@
 # Beach Watch ZA · User manual
 
-**In 1.1.1**　[Session mode, family planning, collections, notifications, the journal and shared sensors](REVIEW-1.1.md)
-
 [Installation](#installation) · [Dashboard](#dashboard) · [Automations](#automations) · [Sources](SOURCES.md)
 
-[Read the five-minute tour](REVIEW-1.1.md) or [download the v1.1.1 demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.1.1/Beach-Watch-ZA-1.1.1.html) and open the HTML file in a browser. It opens on **Today** at Big Bay with fictional values. Use **Day**, **Night** or **Overcast night** above the card to change the sample conditions. These controls appear only in the demo. The eight sample favourites include one per region. For the full directory choose **Explore**, pick a beach and tap **Whole coast** and **All sites**. Select a numbered group to zoom in or tap a beach in the list below the map.
+**Beach Watch ZA v1.2.0** · [Download the offline demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.2.0/Beach-Watch-ZA-1.2.0.html) or [watch the 20-second video](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.2.0/Beach-Watch-ZA-Scenes.mp4).
+
+Open the HTML file in a browser. It starts on **Today** at Big Bay with fictional readings. Select **Waves**, **Sunrise**, **Sunset** or **Storm** above the card to change the sample conditions. Switch on **Wall display** to see the large layout. **Dark HA theme** simulates a change to the host palette when the card follows Home Assistant. These demo controls appear only in the HTML file.
+
+[Read the five-minute planning tour](REVIEW-1.1.md). For the full directory, choose **Explore**, pick a beach and tap **Whole coast → All sites**. Select a numbered group to zoom in or tap a beach in the list below the map.
 
 The demo uses central Cape Town as its reference for distances. It runs offline and does not connect to Home Assistant. External links open their own websites.
 
@@ -25,6 +27,16 @@ For a manual installation, download the numbered ZIP from [Releases](https://git
 
 **Dashboard settings** is the sliders icon beside the beach selector. Choose **Quick setup** to pick an opening location from your forecast favourites. Use **Essential** for a daily summary, **Explorer** for collapsible instruments or **Pro** for expanded charts. Drag the timeline by touching the plot or change the hour using its range control. Keyboard users can use the arrow keys, Home and End.
 
+**Theme** defaults to **Home Assistant**. The card follows the active dashboard colours, including custom themes. Choose **Midnight** for the original dark blue look, **Light** for a fixed light palette or **System** to follow your device. Previously saved **Ocean** choices open as **Midnight**. The card remembers the choice for your account in this browser.
+
+**Favourite beaches** appear in a scrollable strip on Today when you have at least two. Swipe the main scene to switch beaches, or scroll the strip and tap a thumbnail. You can also focus a thumbnail, use Left, Right, Home or End, then press Enter. Each thumbnail shows modelled sea temperature and wind.
+
+**Beach background** in Dashboard settings applies to the current beach. Automatic chooses dedicated artwork for Big Bay, Camps Bay Central, Fish Hoek Beach, Muizenberg Surfers Corner, Wilderness Main Beach, Langebaan Main Beach, Grotto Beach and Hobie Beach. The other locations use one of eight regional scenes. The illustrations suggest local scenery. For camera coverage, open **Live**.
+
+Choose any of the 16 illustrations or select **Use a photo** to add a JPEG, PNG or WebP up to 12 MB. A wide landscape photo works best. The browser compresses the photo and keeps it locally for that account and beach. The photo does not sync to other devices. Available space depends on your browser. Selecting another background replaces the saved photo. Choose **Automatic** to clear the override.
+
+**Weather scenes** use forecast conditions and local sunrise and sunset times. Clear and partly cloudy skies within 45 minutes of either event show the corresponding light. Storms show moving rain and occasional lightning. The wave animation responds to modelled swell height, swell period and wind speed. It is decorative and cannot predict surf at the shoreline. Guide entries use daylight artwork even without forecasts. Enable **Reduce motion** on the card or your device to stop the animations.
+
 [Review all new controls, history and storage options](REVIEW-1.0.md)
 
 
@@ -32,9 +44,9 @@ For a dedicated sidebar page choose **Settings → Dashboards → Add dashboard*
 
 Choose **Edit dashboard → Add card → By card** and search for **Beach Watch ZA**. In a Sections view, a wide section and automatic card height work well. Use the card editor to choose an opening beach, a starting tab, a custom title or wind in knots. The compact view includes the key readings and advisories. Tap **Explore beaches** for the full card. Wind sensors keep km/h as their native unit.
 
-<p align="center"><img width="330" src="mobile.png" alt="Example phone layout"></p>
+<p align="center"><img width="330" src="phone-120.png" alt="Wilderness Main Beach in Midnight on a phone"></p>
 
-Choose **Dashboard layout** in the visual card editor. Responsive stacks the panels. Tablet and Wall panel place the compass alongside the scene on cards at least 820 pixels wide. Wall panel adds larger type and navigation targets. **Reduce motion** stops the animated sea, rain and clouds. Your device’s reduced-motion preference also applies.
+Choose **Dashboard layout** in the visual card editor. Responsive stacks the panels. Tablet groups instruments in columns on wider cards. Wall panel enlarges the scene, clock and navigation targets. At widths of 820 pixels and above, it overlays the main readings on the scene. You can also select **Dashboard settings → Display → Wall panel** for this browser. **Reduce motion** stops the animated sea, rain and clouds. Your device’s reduced-motion preference also applies.
 
 ### Plan from Today
 
