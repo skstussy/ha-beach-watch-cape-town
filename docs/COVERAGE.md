@@ -1,6 +1,6 @@
 # Beach guide coverage
 
-Beach Watch ZA 1.3.0 preview · 20 December 2026 · [Sources](SOURCES.md)
+Beach Watch ZA 1.3.0 · 20 December 2026 · [Sources](SOURCES.md)
 
 148 beaches have dedicated panoramas. The remaining 73 use eight regional illustrations. Each is available as a 3240 × 1080 super-resolution export. The selection includes all main beaches by name and all beaches with a lifeguard service or Blue Flag record in this directory.
 

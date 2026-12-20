@@ -2,9 +2,9 @@
 
 [Installation](#installation) · [Dashboard](#dashboard) · [Automations](#automations) · [Sources](SOURCES.md)
 
-**Beach Watch ZA v1.3.0 preview** · [Download the previous 1.2.1 demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.2.1/Beach-Watch-ZA-1.2.1.html) or [watch the 20-second video](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.2.1/Beach-Watch-ZA-Scenes.mp4).
+**Beach Watch ZA v1.3.0** · [Download the dashboard demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.3.0/Beach-Watch-ZA-1.3.0.html) · [Map demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.3.0/Beach-Watch-ZA-1.3.0-Map.html) · [20-second video](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.3.0/Beach-Watch-ZA-Scenes.mp4).
 
-Open the HTML file in a browser. It starts on **Today** at Big Bay with fictional readings. Select **Waves**, **Sunrise**, **Sunset** or **Storm** above the card to change the sample conditions. Switch on **Wall display** to see the large layout. **Dark HA theme** simulates a change to the host palette when the card follows Home Assistant. These demo controls appear only in the HTML file.
+Open either downloaded HTML file in a browser. The map demo starts on the national map. The dashboard demo starts on **Today** at Big Bay with fictional readings. Select **Waves**, **Sunrise**, **Sunset** or **Storm** above the card to change the sample conditions. Switch on **Wall display** to see the large layout. **Dark HA theme** simulates a change to the host palette when the card follows Home Assistant. These demo controls appear only in the HTML file.
 
 [Read the five-minute planning tour](REVIEW-1.1.md). For the full directory in 1.3.0, choose **Explore → South Africa · National map**. Select a numbered group to zoom in or tap a beach in the list below the map.
 

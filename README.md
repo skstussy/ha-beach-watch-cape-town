@@ -11,29 +11,55 @@
   <strong>☕ Tip Me</strong> · <a href="https://ko-fi.com/skstussy43571">Ko-fi</a> · <a href="https://www.paypal.com/donate/?hosted_button_id=G2PU9CH6A53HU">PayPal</a>
 </p>
 
-**Beach Watch ZA v1.3.0 preview** brings 221 South African beaches to one Home Assistant card. Compare up to 16 favourite beaches, check tide estimates and find daylight hours that suit your activity. **No YAML, API keys or paid plans** for personal, non-commercial use.
+**Beach Watch ZA v1.3.0** helps you choose a beach and a time to visit. Explore 221 South African beaches in Home Assistant, compare forecasts for up to 16 favourites and plan around wind, swell, daylight and tides. Personal, non-commercial use requires no API keys or paid plans.
 
-[Open in HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=skstussy&repository=ha-beach-watch-cape-town&category=integration) · [Download the 1.2.1 demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.2.1/Beach-Watch-ZA-1.2.1.html) · [20-second video](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.2.1/Beach-Watch-ZA-Scenes.mp4) · [User manual](docs/MANUAL.md) · [Sources and limitations](docs/SOURCES.md)
+[Open in HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=skstussy&repository=ha-beach-watch-cape-town&category=integration) · [Dashboard demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.3.0/Beach-Watch-ZA-1.3.0.html) · [Map demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.3.0/Beach-Watch-ZA-1.3.0-Map.html) · [20-second video](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.3.0/Beach-Watch-ZA-Scenes.mp4) · [User manual](docs/MANUAL.md)
 
-![Big Bay at sunset in Wall panel mode with tide, swell, wind and UV readings over the scene and a strip of favourite beaches](docs/wall-120.png)
+![Big Bay at sunset in Wall panel mode with sample tide, swell, wind and UV readings](docs/wall-130.png)
 
-## What's new in the 1.3.0 preview
+## What's new in 1.3.0
 
-Open **Explore → South Africa · National map**. Search for a beach, choose a province or tap a numbered group to zoom in. Filter for toilets, parking, showers, accessibility information, beach wheelchairs, lifeguard service or Blue Flag awards. Pilot sites have their own filter. Select **Beach artwork** for a gallery and tap an illustration to open its guide.
+### Find a beach on the national map
 
-![Interactive South African beach map with forecast favourites and a selected beach](docs/map-130.png)
+Choose **Explore → South Africa · National map**. Search by name, choose a province or tap a numbered group to zoom in. Filter by toilets, parking, showers, accessibility, beach wheelchairs, lifeguard service or Blue Flag status. Full awards and pilots have separate filters.
 
-[Phone layout](docs/map-phone-130.png) · [Check facilities and artwork for each beach](docs/COVERAGE.md)
+![Interactive national map with grouped beaches, forecast favourites and Big Bay selected](docs/map-130.png)
 
-**Plan your visit** shows nearby facilities, published patrol information and 2026/27 Blue Flag records. Unverified means we don't have a reliable match. A mapped station cannot confirm who is on duty. Always check flags and local conditions.
+[See the phone layout](docs/map-phone-130.png) · [Browse the beach directory](docs/COVERAGE.md)
 
-![Beach guide at Margate Main Beach](docs/guide-130.png)
+**Missing your favourite beach?** Administrators can add a beach by GPS from the map. Saved names and locations are shared with dashboard users. Open-Meteo receives the coordinates for forecasts. Custom beaches use regional artwork.
 
-![Eight examples of the illustrated South African beaches](docs/artwork-130.png)
+### Check facilities before you leave
 
-### Coverage
+Open **Guide → Plan your visit**. Tap a distance for a map pin or a written listing for its source. **Unverified** means the guide has no reliable match. A published schedule cannot confirm who is on duty. Check local flags, access and conditions when you arrive.
 
-The directory contains 221 named beach entries. Tidal pools appear as nearby information where available. Administrators can save a missing beach by GPS and share up to 16 forecast favourites. Only City-linked Cape Town beaches have automated municipal water and notice feeds.
+![Margate Main Beach guide showing toilets, patrol information, parking, accessibility and baby changing](docs/guide-130.png)
+
+| Information in the directory | Beaches |
+|---|---:|
+| Parking | 158 |
+| Toilets | 148, including 113 with map pins |
+| Lifeguard service or roster | 62 |
+| Blue Flag for 2026/27 | 33 full awards and 11 pilots |
+| Showers | 35 |
+| Accessibility | 30 |
+
+### Browse the coast in full screen
+
+Choose **Beach artwork** on the national map and tap an illustration. In the guide, select **View artwork** to browse with the arrows. **Whole panorama** shows the full width of each scene.
+
+![Full-screen artwork viewer showing Arniston, with navigation and a link to its beach guide](docs/viewer-130.png)
+
+148 beaches have individual illustrations, including every matched Blue Flag beach, pilot and beach with a published lifeguard service. The other 73 use eight regional scenes. The illustrations are super-resolution panoramas at 3240 × 1080 pixels. The card loads smaller thumbnails while you browse.
+
+<details>
+<summary>See eight more beach illustrations</summary>
+
+![Eight illustrations from the South African coast](docs/artwork-130.png)
+
+</details>
+
+### Coastal coverage
 
 | Province | Beaches |
 |---|---:|
@@ -42,15 +68,11 @@ The directory contains 221 named beach entries. Tidal pools appear as nearby inf
 | Eastern Cape | 40 |
 | KwaZulu-Natal | 61 |
 
-148 beaches have dedicated illustrations, including every entry with a published lifeguard service, all 33 matched full Blue Flag awards and all 11 matched pilots. The remaining 73 share eight regional scenes. In **Guide**, choose **View artwork** to see a 3240 × 1080 panorama without overlays, switch between crops or browse with the arrow keys.
+The directory lists beaches. Nearby tidal pools appear in their guides where recorded. Only City-linked Cape Town beaches have automated municipal water and notice feeds. Other guides can include dated samples and links to local reports. [See the data sources and limitations](docs/SOURCES.md).
 
-148 beaches have a mapped toilet or a published toilet listing. 158 have parking information, 62 have a published lifeguard service or roster, 35 have shower information and 30 have accessibility information. These counts overlap. The directory and facility records are incomplete. [Sources and limitations](docs/SOURCES.md) explain how the matches were made.
+**Upgrading from 1.2.x?** Update through HACS, restart Home Assistant Core and refresh your dashboard. Former standalone pools, duplicate monitoring points and other retired locations become inactive. Use **Settings → Devices & services → Beach Watch ZA → Configure** to choose replacement beaches and review any automations tied to removed locations.
 
-## What changed in 1.2
-
-**1.2.1** declares setup through Home Assistant’s integration UI and adds the Forecasts category to the manifest. Coverage and saved settings are unchanged.
-
-### Dashboard features introduced in 1.2.0
+## Dashboard and weather scenes
 
 **The card follows your Home Assistant theme by default.** Open the sliders beside the beach picker and choose **Theme → Midnight** for the original dark blue palette. Saved Ocean selections carry over to Midnight. **Light** and **System** remain available.
 
@@ -94,7 +116,7 @@ Use the sliders beside the beach picker to choose **Essential**, **Explorer** or
 
 ### Home Assistant
 
-Seven household sensors and three device triggers use existing data. Sharing and new alerts are opt-in. Five optional visual automation blueprints are also available. Diagnostics omit personal data. Existing choices, identifiers, alert registrations and polling settings carry over. The integration makes one scheduled request per source cycle, shared by all cards. Default intervals remain 60 minutes for weather, 180 for marine, 30 for notices and 360 for water tests.
+Seven household sensors and three device triggers use existing data. Sharing and new alerts are opt-in. Five optional visual automation blueprints are also available. Diagnostics omit personal data. Review alerts and automations for any retired favourites after updating. The integration makes one scheduled request per source cycle, shared by all cards. Default intervals remain 60 minutes for weather, 180 for marine, 30 for notices and 360 for water tests.
 
 ## Planning and forecasts
 
@@ -134,17 +156,17 @@ Each regional overview fits the dashboard width. Filter the map to your favourit
 
 ## Try the interactive demo
 
-[Download Beach-Watch-ZA-1.2.1.html](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.2.1/Beach-Watch-ZA-1.2.1.html) and open the file in a browser. It runs offline with fictional forecasts, history and phone registrations.
+[Download Beach-Watch-ZA-1.3.0.html](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.3.0/Beach-Watch-ZA-1.3.0.html) and open the file in a browser. Each demo is about 139 MB because it includes the artwork. Forecasts, history and phone registrations are fictional. External links open their own websites.
 
 1. Select **Waves**, **Sunrise**, **Sunset** or **Storm** above the card. Try **Night**, **Overcast night** and **Rain** on another favourite.
 2. Toggle **Wall display** or **Dark HA theme**. The theme toggle simulates Home Assistant when the card’s theme is set to **Home Assistant**.
-3. Choose **Explore → Whole coast → All sites** to browse the directory. [Take the five-minute planning tour](docs/REVIEW-1.1.md).
+3. Choose **Explore → South Africa · National map** or [download the map demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.3.0/Beach-Watch-ZA-1.3.0-Map.html) to start on the coast. [Take the five-minute planning tour](docs/REVIEW-1.1.md).
 
 Outside Cape Town, check local sources for water quality, flags and restrictions. The guide links to the eThekwini water results for Durban beaches.
 
 ## Upgrade from Beach Watch Cape Town
 
-Update the existing integration in HACS, restart Home Assistant and refresh the dashboard. Your card, favourite beaches, notification preferences, polling settings and automations keep their existing identifiers. The GitHub repository, integration folder and card type retain their original names for compatibility. To add regional forecasts, use **Settings → Devices & services → Beach Watch ZA → Configure**.
+Update the existing integration in HACS, restart Home Assistant and refresh the dashboard. Keep your existing integration and dashboard cards. Review your favourites after upgrading. The GitHub repository, integration folder and card type retain their original names for compatibility. To add regional forecasts, use **Settings → Devices & services → Beach Watch ZA → Configure**.
 
 ## Install the public release
 
@@ -155,7 +177,7 @@ Already using Beach Watch ZA? Update in HACS, restart Home Assistant Core and re
 3. Choose **Settings → Devices & services → Add integration → Beach Watch ZA**. Confirm your favourites and refresh intervals.
 4. Edit a dashboard and choose **Add card → By card → Beach Watch ZA**. Save. The card registers automatically.
 
-Requires Home Assistant 2026.4 or newer. For manual installation, download the [v1.2.1 ZIP](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.2.1/ha-beach-watch-za-1.2.1.zip) and follow the [installation instructions](docs/MANUAL.md#installation).
+Requires Home Assistant 2026.4 or newer. For manual installation, download the [v1.3.0 ZIP](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.3.0/ha-beach-watch-za-1.3.0.zip) and follow the [installation instructions](docs/MANUAL.md#installation).
 
 ## Before you head out
 
