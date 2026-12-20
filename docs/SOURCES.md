@@ -111,7 +111,7 @@ To rebuild, install NumPy and Shapely in a development environment and run `pyth
 
 ### Arrival directions
 
-The 1.9.0 preview links to mapped parking where OpenStreetMap supplies coordinates. [Cape Town Tourism’s coastal map](https://www.capetown.travel/wp-content/uploads/2022/08/Cape-Town-Coastal-Map.pdf#page=2) provides approach roads for Boulders, Seaforth, Clovelly and Long Beach in Kommetjie. [Cape Town Tourism’s Boulders guide](https://www.capetown.travel/listing/boulders-beach/) distinguishes the visitor centre from the beach. These links open Google Maps with the selected destination. Check signage, availability, fees and access on arrival. Beach monitoring pins are unsuitable as driving destinations.
+Beach Watch ZA links to mapped parking where OpenStreetMap supplies coordinates. [Cape Town Tourism’s coastal map](https://www.capetown.travel/wp-content/uploads/2022/08/Cape-Town-Coastal-Map.pdf#page=2) provides approach roads for Boulders, Seaforth, Clovelly and Long Beach in Kommetjie. [Cape Town Tourism’s Boulders guide](https://www.capetown.travel/listing/boulders-beach/) distinguishes the visitor centre from the beach. These links open Google Maps with the selected destination. Check signage, availability, fees and access on arrival. Beach monitoring pins are unsuitable as driving destinations.
 
 ## Coastal illustrations
 

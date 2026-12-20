@@ -1,4 +1,4 @@
-# Beach Watch ZA 1.9.0 preview · Activities and dashboard cards
+# Beach Watch ZA 1.9.0 · Activities and dashboard cards
 
 Open **Activities** and choose any beach and activity. You can also open Activities from the beach guide or map. All 221 directory beaches include the 13 illustrated activities, tips and packing lists. These are general examples. Check access and local rules before you go.
 
