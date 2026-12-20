@@ -12,10 +12,19 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.ha_beach_watch_cape_town import device_trigger
+from custom_components.ha_beach_watch_cape_town import CONFIG_SCHEMA, device_trigger
 from custom_components.ha_beach_watch_cape_town.const import DOMAIN, TRIGGERS
 from custom_components.ha_beach_watch_cape_town.model import SAST
 from custom_components.ha_beach_watch_cape_town.planner import SIGNALS
+
+
+async def test_config_entry_only_schema(hass, caplog):
+    """Only YAML entries for this integration should trigger an unsupported setup log."""
+    config = {"homeassistant": {"name": "Home"}}
+    assert CONFIG_SCHEMA(config) == config
+    assert DOMAIN not in caplog.text
+    CONFIG_SCHEMA({DOMAIN: {}})
+    assert f"The {DOMAIN} integration does not support YAML setup" in caplog.text
 
 
 @pytest.mark.usefixtures("enable_custom_integrations")

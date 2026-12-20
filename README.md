@@ -11,13 +11,28 @@
   <strong>☕ Tip Me</strong> · <a href="https://ko-fi.com/skstussy43571">Ko-fi</a> · <a href="https://www.paypal.com/donate/?hosted_button_id=G2PU9CH6A53HU">PayPal</a>
 </p>
 
-**Beach Watch ZA v1.2.0** brings forecasts for 160 South African coastal locations to one Home Assistant card. Compare up to eight favourite beaches, check tide estimates and find daylight hours that suit your activity. **No YAML, API keys or paid plans** for personal, non-commercial use.
+**Beach Watch ZA v1.2.1** brings forecasts for 160 selected South African coastal locations to one Home Assistant card. Compare up to eight favourite beaches, check tide estimates and find daylight hours that suit your activity. **No YAML, API keys or paid plans** for personal, non-commercial use.
 
-[Open in HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=skstussy&repository=ha-beach-watch-cape-town&category=integration) · [Download the offline demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.2.0/Beach-Watch-ZA-1.2.0.html) · [20-second video](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.2.0/Beach-Watch-ZA-Scenes.mp4) · [User manual](docs/MANUAL.md) · [Sources and limitations](docs/SOURCES.md)
+[Open in HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=skstussy&repository=ha-beach-watch-cape-town&category=integration) · [Download the offline demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.2.1/Beach-Watch-ZA-1.2.1.html) · [20-second video](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.2.1/Beach-Watch-ZA-Scenes.mp4) · [User manual](docs/MANUAL.md) · [Sources and limitations](docs/SOURCES.md)
 
 ![Big Bay at sunset in Wall panel mode with tide, swell, wind and UV readings over the scene and a strip of favourite beaches](docs/wall-120.png)
 
-## New in 1.2.0
+## Coverage
+
+The directory includes selected beaches, tidal pools and monitoring points in all four coastal provinces. It does not cover every beach. Choose up to eight favourites for weather and marine forecasts. Only Cape Town sites use the City water sample and coastal notice feeds.
+
+| Province | Sites | Areas covered |
+|---|---:|---|
+| Northern Cape | 4 | Namakwa |
+| Western Cape | 108 | West Coast, Cape Town, Overberg and Garden Route |
+| Eastern Cape | 18 | Tsitsikamma to the Wild Coast |
+| KwaZulu-Natal | 30 | South Coast to Kosi Bay Mouth |
+
+## What changed in 1.2
+
+**1.2.1** declares setup through Home Assistant’s integration UI and adds the Forecasts category to the manifest. Coverage and saved settings are unchanged.
+
+### Dashboard features introduced in 1.2.0
 
 **The card follows your Home Assistant theme by default.** Open the sliders beside the beach picker and choose **Theme → Midnight** for the original dark blue palette. Saved Ocean selections carry over to Midnight. **Light** and **System** remain available.
 
@@ -101,7 +116,7 @@ Each regional overview fits the dashboard width. Filter the map to your favourit
 
 ## Try the interactive demo
 
-[Download Beach-Watch-ZA-1.2.0.html](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.2.0/Beach-Watch-ZA-1.2.0.html) and open the file in a browser. It runs offline with fictional forecasts, history and phone registrations.
+[Download Beach-Watch-ZA-1.2.1.html](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.2.1/Beach-Watch-ZA-1.2.1.html) and open the file in a browser. It runs offline with fictional forecasts, history and phone registrations.
 
 1. Select **Waves**, **Sunrise**, **Sunset** or **Storm** above the card. Try **Night**, **Overcast night** and **Rain** on another favourite.
 2. Toggle **Wall display** or **Dark HA theme**. The theme toggle simulates Home Assistant when the card’s theme is set to **Home Assistant**.
@@ -122,7 +137,7 @@ Already using Beach Watch ZA? Update in HACS, restart Home Assistant Core and re
 3. Choose **Settings → Devices & services → Add integration → Beach Watch ZA**. Confirm your favourites and refresh intervals.
 4. Edit a dashboard and choose **Add card → By card → Beach Watch ZA**. Save. The card registers automatically.
 
-Requires Home Assistant 2026.4 or newer. For manual installation, download the [v1.2.0 ZIP](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.2.0/ha-beach-watch-za-1.2.0.zip) and follow the [installation instructions](docs/MANUAL.md#installation).
+Requires Home Assistant 2026.4 or newer. For manual installation, download the [v1.2.1 ZIP](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.2.1/ha-beach-watch-za-1.2.1.zip) and follow the [installation instructions](docs/MANUAL.md#installation).
 
 ## Before you head out
 

@@ -2,7 +2,7 @@
 
 [Installation](#installation) · [Dashboard](#dashboard) · [Automations](#automations) · [Sources](SOURCES.md)
 
-**Beach Watch ZA v1.2.0** · [Download the offline demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.2.0/Beach-Watch-ZA-1.2.0.html) or [watch the 20-second video](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.2.0/Beach-Watch-ZA-Scenes.mp4).
+**Beach Watch ZA v1.2.1** · [Download the offline demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.2.1/Beach-Watch-ZA-1.2.1.html) or [watch the 20-second video](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.2.1/Beach-Watch-ZA-Scenes.mp4).
 
 Open the HTML file in a browser. It starts on **Today** at Big Bay with fictional readings. Select **Waves**, **Sunrise**, **Sunset** or **Storm** above the card to change the sample conditions. Switch on **Wall display** to see the large layout. **Dark HA theme** simulates a change to the host palette when the card follows Home Assistant. These demo controls appear only in the HTML file.
 

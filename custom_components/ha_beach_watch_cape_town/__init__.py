@@ -15,6 +15,16 @@ from .records import check_health, rollup, statistics
 _LOGGER = logging.getLogger(__name__)
 
 
+def _validate_config(config: dict) -> dict:
+    """Use Home Assistant's UI-only schema while keeping offline tools importable."""
+    from homeassistant.helpers import config_validation as cv
+
+    return cv.config_entry_only_config_schema(DOMAIN)(config)
+
+
+CONFIG_SCHEMA = _validate_config
+
+
 async def async_setup(hass, config):
     from homeassistant.components.frontend import add_extra_js_url
     from homeassistant.components.http import StaticPathConfig

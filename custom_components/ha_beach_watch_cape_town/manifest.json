@@ -1,6 +1,7 @@
 {
   "domain": "ha_beach_watch_cape_town",
   "name": "Beach Watch ZA",
+  "categories": ["weather_alerts.forecasts"],
   "codeowners": [
     "@skstussy"
   ],
@@ -15,5 +16,5 @@
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/skstussy/ha-beach-watch-cape-town/issues",
   "requirements": [],
-  "version": "1.2.0"
+  "version": "1.2.1"
 }
