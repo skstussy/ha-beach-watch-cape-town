@@ -2413,6 +2413,18 @@ ha-card[data-layout="wall"] small {
   font-size: 14px;
 }
 .gulls {transform:translate(592px,36px)}
+.wing{transform-origin:11px 4px}
+@keyframes wingbeat{
+ 0%,15%,31%,47%,85%,100%{transform:scaleY(1)}
+ 8%,23%,39%{transform:scaleY(-.52)}
+ 63%{transform:scaleY(.43)}
+}
+@media (prefers-reduced-motion:no-preference){
+ ha-card:not(.still,[data-motion=Lite]) .wing{animation:wingbeat 3.55s ease-in-out infinite}
+ ha-card:not(.still,[data-motion=Lite]) [data-sky=sunrise] .sunDisc{animation:solarRise 8s ease-out both}
+ ha-card:not(.still,[data-motion=Lite]) [data-sky=sunset] .sunDisc{animation:solarRise 8s ease-in reverse both}
+}
+@keyframes solarRise{from{transform:translateY(105%)}to{transform:translateY(-25%)}}
 .stars {opacity:.84}
 .glint {opacity:.56}
 @media (prefers-reduced-motion: no-preference) {
@@ -3048,7 +3060,7 @@ main [tabindex="-1"] {
 button.primary,.tripCtas button:first-child {background:#72ecda;color:#042932;border:0;font-weight:750}
 button.primary:hover,.tripCtas button:first-child:hover {background:#acf9ea}
 button:focus-visible,summary:focus-visible,.timeRail:focus-visible {outline:3px solid #ffe2a3;outline-offset:1px}
-.plannerNav {grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.plannerNav {grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}
 .plannerNav button {font-size:13px;min-height:44px;padding:6px;white-space:normal;line-height:1.24}
 .tripBanner,.windDesk,.playback,.insights > .insight {
   background:linear-gradient(117deg,#11354a,#0c2335 82%);border:1px solid #2c5265;
@@ -3147,8 +3159,7 @@ dialog.graphView {width:100vw;height:100dvh;max-width:none;max-height:none;margi
  .maxMap .modelHead .modelLayers {grid-template-columns:repeat(4,1fr)}
 }
 @container (max-width:880px) {
- .plannerNav {grid-template-columns:repeat(3,minmax(0,1fr))}
- .plannerNav button:first-child {grid-column:1/-1}
+ .plannerNav {grid-template-columns:repeat(4,minmax(0,1fr))}
  .dayTools {grid-template-columns:1fr 1fr}
  .modelHead .modelLayers {grid-template-columns:repeat(4,1fr)}
 }
@@ -3928,6 +3939,36 @@ dialog.artDialog{width:100vw;height:100dvh;max-width:none;max-height:none;margin
 /* Activity illustrations stay clear of the instrument panel at every width. */
 .sessionHero.activityHero{display:block;min-height:0;padding:0;background:#082339;color:#fff}
 .activityHero:before{display:none}
+.forYou{padding:4px 0;overflow-wrap:anywhere}
+.forYou h2{text-shadow:none;font-size:clamp(21px,3cqw,30px);margin:16px 0 6px;letter-spacing:-.6px}
+.forYou p,.forYou small,.forYou summary{font-size:13px;line-height:1.45;color:var(--muted)}
+.forYou summary{padding:12px 0;cursor:pointer;color:var(--teal)}
+.forYou .pickNotice{border-left:3px solid var(--teal);padding:12px;background:var(--mild);color:var(--text)}
+.itineraries{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr));margin:12px 0}
+.itinerary{border:1px solid var(--edge);border-radius:16px;overflow:hidden;background:var(--plate)}
+.itinerary:first-child{grid-column:1/-1;border-color:var(--teal)}
+.tripArt{position:relative}
+.tripArt>span{position:absolute;top:10px;left:10px;border-radius:9px;background:#062637e6;color:#c5ffed;padding:6px 10px;font-size:13px;font-weight:650}
+.tripInfo{padding:15px}
+.tripInfo .tripResultActions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tripInfo h3{font-size:20px;margin:5px 0;line-height:1.2}
+.itinerary:first-child h3{font-size:clamp(22px,3cqw,30px)}
+.tripTimes{display:flex;gap:6px;justify-content:space-around;background:var(--mild);border-radius:10px;margin:12px 0;padding:10px 4px}
+.tripTimes span{text-align:center;font-size:12px;color:var(--muted)}
+.tripTimes b{font-variant-numeric:tabular-nums;display:block;font-size:clamp(14px,2cqw,19px);color:var(--text);margin-top:3px}
+.itinerary:first-child .tripInfo{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:3px 12px}
+.itinerary:first-child .tripTimes{grid-column:2;grid-row:1/4;align-self:stretch;align-items:center;margin:0}
+.itinerary:first-child .tripResultActions{grid-column:1/-1;margin-top:10px}
+@container(max-width:760px){
+ .itineraries{grid-template-columns:minmax(0,1fr)}
+ .itinerary:first-child .tripInfo{display:block}
+ .itinerary:first-child .tripTimes{margin:12px 0}
+}
+@container(max-width:480px){
+ .plannerNav{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .tripInfo{padding:10px}
+ .tripArt>span{font-size:11px;top:5px;left:5px;padding:3px 7px}
+}
 .actionStage{position:relative;isolation:isolate;width:100%;aspect-ratio:3;overflow:hidden}
 bwza-action,bwza-action canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .sceneNote{position:absolute;left:12px;bottom:10px;background:#041c30c9;padding:5px 10px;color:white;border-radius:12px}

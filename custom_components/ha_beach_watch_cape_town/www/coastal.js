@@ -214,11 +214,16 @@ export function coastal(Base,{esc,fmt,icon,sports,compass,date,clock,areas}) {
       this.localise();
     }
     get selectedFamily(){
-      const pick=this.familySelection;
-      return pick && pick.k===this.slug && this.activity==="family" ? pick : null;
+      return this.selectedWindow?.rule.family_limits?this.selectedWindow:null;
+    }
+    get selectedWindow(){
+      const pick=this.sessionSelection;
+      return pick && pick.k===this.slug && this.activity===pick.sport ? pick : null;
     }
     activityPlan(){
-      const pick=this.selectedFamily,now=this.tripStart>this.now?this.tripStart:this.now;
+      const pick=this.selectedWindow;
+      const ready=pick?.suggested?this.readyAt(this.slug):this.tripStart;
+      const now=ready>this.now?ready:this.now;
       if(!pick)return this.plan(this.slug,this.sessionIndex,now);
       // Revalidate against the current snapshot and never substitute a
       // different window when the chosen interval no longer qualifies.
@@ -228,7 +233,7 @@ export function coastal(Base,{esc,fmt,icon,sports,compass,date,clock,areas}) {
       const start=Math.max(w.start,day===now.slice(0,10)?minute(now):0);
       const match=plan.windows.find(v=>v.start<=start && v.end>=w.end);
       if(!match || w.end-start<rule.profile.duration*60){
-        return {...plan,windows:[],best:null,reason:plan.reason||"The family window has changed. Search again."};
+        return {...plan,windows:[],best:null,reason:plan.reason||(pick.suggested?"The suggested time has changed. Check your picks again.":"The family window has changed. Search again.")};
       }
       const rows=match.rows.filter(r=>r.start<w.end&&r.end>start);
       const best={start,end:w.end,rows,score:Math.round(rows.reduce((s,r)=>s+r.score,0)/rows.length)};
@@ -398,7 +403,7 @@ export function coastal(Base,{esc,fmt,icon,sports,compass,date,clock,areas}) {
     coastClick(a){
       const [cmd,id,arg,x,y]=a.split(":");
       switch(cmd){
-        case "allDay":this.familySelection=null;this.chosenHour=null;this.tripStart=null;break;
+        case "allDay":this.sessionSelection=null;this.chosenHour=null;this.tripStart=null;break;
         case "inspectSpot":{
           const pick=this.dialog==="family"?this.familyPicks?.get(id):null;
           this.dialog=null;
@@ -406,7 +411,7 @@ export function coastal(Base,{esc,fmt,icon,sports,compass,date,clock,areas}) {
             this.click("goPlan:"+id+":"+arg+":"+(pick?this.daysFromNow(pick.day):x)+":"+Math.floor(+y/60)+(pick?":familyPick":""));
             return true;
           }
-          this.familySelection=pick;
+          this.sessionSelection=pick;
           this.chosenHour=null;this.activeSport=arg;this.slug=id;this.outing=+x;this.tripStart=null;this.tab="activities";break;
         }
         case "coastTab":this.dialog=null;this.click("tab:"+id);return true;

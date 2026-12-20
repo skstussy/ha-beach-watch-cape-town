@@ -1,10 +1,10 @@
-import { buildSessions, sports } from "./activities.js?v=1.5.1";
-import "./surf.js?v=1.5.1";
-import "./motion.js?v=1.5.1";
-import { lightAt, panorama, skyAt, coastArt, beachScenes, landscape, hdImage } from "./panorama.js?v=1.5.1";
-import {studio,afCopy} from "./studio.js?v=1.5.1";
-import {coastal} from "./coastal.js?v=1.5.1";
-import {buildNational, municipalReport} from "./national-map.js?v=1.5.1";
+import { buildSessions, sports } from "./activities.js?v=1.6.0";
+import "./surf.js?v=1.6.0";
+import "./motion.js?v=1.6.0";
+import { lightAt, panorama, skyAt, coastArt, beachScenes, landscape, hdImage } from "./panorama.js?v=1.6.0";
+import {studio,afCopy} from "./studio.js?v=1.6.0";
+import {coastal} from "./coastal.js?v=1.6.0";
+import {buildNational, municipalReport} from "./national-map.js?v=1.6.0";
 const root = "/ha_beach_watch_cape_town/",
   city = "https://beachalerts.capetown.gov.za",
   secret = "https://secretcapetown.co.za/cape-town-webcams/",
@@ -1702,7 +1702,7 @@ ${rows.map(({ k, pick: r, reason }, i) => `<button data-a="${r ? "forecast" : "d
     const key = mapKey(this.s);
     if (!maps[key] && !this.streetError && !this.loadingShore) {
       this.loadingShore = true;
-      pendingMaps[key] ??= fetch(root + key + ".json?v=1.5.1")
+      pendingMaps[key] ??= fetch(root + key + ".json?v=1.6.0")
         .then((r) => {
           if (!r.ok) throw Error("Map unavailable");
           return r.json();
@@ -1772,7 +1772,7 @@ class Beach extends coastal(studio(buildNational(Planner,{esc,fmt,icon,ext,root,
   constructor() {
     super();
     this.attachShadow({ mode: "open" });
-    this.shadowRoot.innerHTML = `<link rel="stylesheet" href="${root}beach.css?v=1.5.1"><ha-card></ha-card>`;
+    this.shadowRoot.innerHTML = `<link rel="stylesheet" href="${root}beach.css?v=1.6.0"><ha-card></ha-card>`;
     this.el = this.shadowRoot.querySelector("ha-card");
     this.bindStudio();
     this.bindCoastal();
@@ -1815,11 +1815,14 @@ class Beach extends coastal(studio(buildNational(Planner,{esc,fmt,icon,ext,root,
         this.chosenHour=+e.target.value;
         e.target.setAttribute("aria-valuetext",String(this.chosenHour).padStart(2,"0")+":00 SAST");
         const cinema=this.el.querySelector(".cinemaBody");
+        const panel=cinema||this.el.querySelector(".scenePanel");
+        const old=panel?.querySelector(".panorama");
         if(cinema)cinema.innerHTML=this.cinemaBody();
         else {
           const plan=this.activityPlan();
-          this.el.querySelector(".scenePanel").innerHTML=this.scenePanel(plan,plan.hours[this.chosenHour]);
+          panel.innerHTML=this.scenePanel(plan,plan.hours[this.chosenHour]);
         }
+        this.fadeScene(panel.querySelector(".actionStage"),old);
         this.localise();
       }
       if (e.target.matches(".timeRail")) {
@@ -1841,14 +1844,16 @@ class Beach extends coastal(studio(buildNational(Planner,{esc,fmt,icon,ext,root,
       }
       if(e.target.matches(".activityHour")){
         if(this.dialog!=="cinema"){
+          const old=this.el.querySelector(".scenePanel .skyFade");
           this.draw();
+          this.fadeScene(this.el.querySelector(".scenePanel .actionStage"),old);
           this.el.querySelector(".activityHour")?.focus({preventScroll:true});
         }
         return;
       }
       if (e.target.matches("select.sport")) {
         this.tripStart = null;
-        this.familySelection=null;
+        this.sessionSelection=null;
         this.activeSport = e.target.value;
         this.chosenHour = null;
         this.draw();
@@ -1887,7 +1892,7 @@ class Beach extends coastal(studio(buildNational(Planner,{esc,fmt,icon,ext,root,
     this.nationalView=c.national===true;
     this.resetDiscovery();
     this.centre = null;
-    this.familySelection=this.familyPicks=null;
+    this.sessionSelection=this.familyPicks=null;
     this.activeSport = c.activity||this.look?.activity;
     this.duel = null;
     this.side = false;
@@ -2058,7 +2063,7 @@ class Beach extends coastal(studio(buildNational(Planner,{esc,fmt,icon,ext,root,
   choose(s) {
     if (!Object.hasOwn(this.data.sites, s)) return;
     this.tripStart = null;
-    this.familySelection=null;
+    this.sessionSelection=null;
     this.streetError = false;
     this.slug = s;
     if(this.nationalView && this.tab==="atlas") this.focusNational(s);
@@ -2078,8 +2083,9 @@ class Beach extends coastal(studio(buildNational(Planner,{esc,fmt,icon,ext,root,
     if(a.startsWith("za:")) return this.nationalAction(a.slice(3));
     if(this.data&&this.coastClick(a))return;
     let [cmd, v] = a.split(":");
+    if(["preferences","interest","onlySaved","outingMode"].includes(cmd))return this.suggestionControl(cmd,v);
     if(["tab","site","sessionDay","pickSession","weekPick","goPlan","visit","reviewPlan","journeys","compare","heat","saveChoice","clearChoice","useProfile","removeProfile"].includes(cmd))
-      this.familySelection=null;
+      this.sessionSelection=null;
     const fromMap = this.tab === "atlas";
     if(cmd==="skipSetup")this.saveView({skipped:true});
     if(this.data&&this.studioClick(cmd,v,a.split(":")[2]))return;
@@ -2120,6 +2126,7 @@ class Beach extends coastal(studio(buildNational(Planner,{esc,fmt,icon,ext,root,
       this.tripStart=null;
     }
     if(["heat","journeys","compare","reviewPlan"].includes(cmd)){
+      this.forYou=cmd==="compare" && v==="you";
       this.todayRank=cmd==="compare" && v==="today";
       this.heatTab=cmd==="heat";
       this.tripTab=cmd==="journeys";
@@ -2161,13 +2168,14 @@ class Beach extends coastal(studio(buildNational(Planner,{esc,fmt,icon,ext,root,
     if(cmd==="sportHour"){
       this.activeSport=v;
       this.chosenHour=this.sceneHour;
-      this.familySelection=null;
+      this.sessionSelection=null;
     }
     if (cmd === "goPlan"||cmd==="atBeach") {
-      this.familySelection=null;
+      this.sessionSelection=null;
       this.tripStart = cmd==="atBeach"?null:this.readyAt(v);
       const [, , sport, offset, h, source] = a.split(":");
-      if(source==="familyPick")this.familySelection=this.familyPicks.get(v);
+      if(source==="suggested")this.sessionSelection=this.shortlist?.find(p=>p.k===v&&p.sport===sport);
+      if(source==="familyPick")this.sessionSelection=this.familyPicks.get(v);
       this.slug = v;
       this.activeSport = sport;
       this.outing = +offset;
@@ -2264,7 +2272,7 @@ class Beach extends coastal(studio(buildNational(Planner,{esc,fmt,icon,ext,root,
     // Only explicit navigation should move the dashboard. Leave
     // the reader in place on data updates, minute ticks and filter changes.
     const destination = {
-      compare: v==="today" ? ".plannerNav" : fromMap && v === "side" ? ".duel" : null,
+      compare: v==="today"||v==="you" ? ".plannerNav" : fromMap && v === "side" ? ".duel" : null,
       heat: ".plannerNav",
       journeys: ".plannerNav",
       visit: ".sessionHero",
@@ -2335,7 +2343,7 @@ class Beach extends coastal(studio(buildNational(Planner,{esc,fmt,icon,ext,root,
       document.hidden ||
       !this.data ||
       this.data.demo ||
-      !this.el.querySelector(".hero, .turns, .mini, .smallActivity, .activityTools, .sessionTicker, .liveReadings, .tripRank")
+      !this.el.querySelector(".hero, .turns, .mini, .smallActivity, .activityTools, .sessionTicker, .liveReadings, .tripRank, .forYou")
     )
       return;
     // Align each tick to the wall clock, including after a delayed callback.
@@ -2346,9 +2354,9 @@ class Beach extends coastal(studio(buildNational(Planner,{esc,fmt,icon,ext,root,
     this.scheduleClock();
     if (this.minuteTimer === undefined) return;
     const now = this.now;
-    const rank=this.el.querySelector(".tripRank");
+    const rank=this.el.querySelector(".tripRank,.forYou");
     if(rank&&!this.dialog&&!rank.matches(":focus-within")&&!rank.querySelector("details[open]")){
-      rank.outerHTML=this.rankToday();
+      rank.outerHTML=this.forYou?this.forYouPanel():this.rankToday();
       this.localise();
     }
     const live=this.el.querySelector(".liveReadings");
@@ -2382,7 +2390,9 @@ class Beach extends coastal(studio(buildNational(Planner,{esc,fmt,icon,ext,root,
         hero.dataset.light !== lightAt(now, this.air?.sun?.[day]) ||
         hero.querySelector(".panorama").dataset.sky !== skyAt(now, this.air?.sun?.[day], this.r.weather_code)
       ) {
+        const old=hero.querySelector(".panorama");
         hero.outerHTML = this.scene(now);
+        this.fadeScene(this.el.querySelector(".hero"),old);
       } else {
         hero.querySelector("time").textContent = clock(now);
       }

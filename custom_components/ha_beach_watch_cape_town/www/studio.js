@@ -306,7 +306,7 @@ export function studio(Base,{esc,fmt,date,clock,icon,sports,compass,ext,cams,coa
       };
       const order=this.look.order||Object.keys(sections);
       return `<div class="coastGrid"><div>${this.hero()}</div><div class="coastUpdates">
-        <div class="tripLinks"><button data-a="compare:today">Best beach today ${icon("arrow",16)}</button><button data-a="za:discover">Explore beaches ${icon("atlas",16)}</button></div>
+        <div class="tripLinks"><button data-a="compare:you">Where should I go? ${icon("arrow",16)}</button><button data-a="compare:today">Best beach today ${icon("arrow",16)}</button><button data-a="za:discover">Explore beaches ${icon("atlas",16)}</button></div>
         ${this.coastDock()}<div class="coastAdvice">${this.advice()}</div>${this.tripList(true)}
         ${order.map(k=>(essential&&!["recommend","readings"].includes(k))||this.look.hidden?.includes(k)?"":parts[k]?.()).join("")}
         ${this.shortcuts()}</div></div>`;
@@ -513,6 +513,21 @@ export function studio(Base,{esc,fmt,date,clock,icon,sports,compass,ext,cams,coa
 
 // Interface copy only. Do not translate names or provider content.
 export const afCopy = {
+  "Where should I go?":"Waarheen moet ek gaan?",
+  "Where should I go today?":"Waarheen moet ek vandag gaan?",
+  "For you":"Vir jou",
+  "Family weekend":"Gesinsnaweek",
+  "This weekend with the family":"Hierdie naweek saam met die gesin",
+  "My saved beaches":"My gestoorde strande",
+  "Suggested time":"Voorgestelde tyd",
+  "Back to picks":"Terug na voorstelle",
+  "At the beach":"By die strand",
+  "Home by":"Tuis teen",
+  "Set travel time":"Stel reistyd",
+  "Choose activities +":"Kies aktiwiteite +",
+  "Choose activities −":"Kies aktiwiteite −",
+  "Plan trip":"Beplan uitstappie",
+  "Fit measures your preferences. Check local signs, flags and current conditions. Return estimates assume the same journey both ways.":"Die telling weerspieël jou voorkeure. Gaan plaaslike tekens, vlae en huidige toestande na. Reistyd word in albei rigtings dieselfde geraam.",
   "Best beach today":"Beste strand vandag",
   "Best beach tomorrow":"Beste strand môre",
   "Explore beaches":"Verken strande",

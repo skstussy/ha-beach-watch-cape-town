@@ -40,8 +40,16 @@ class BeachAction extends customElements.get("bwza-surf") {
     const limb=(a,b,len,side,w,c,tip=c)=>{
       const [x,y]=a,dx=b[0]-x,dy=b[1]-y,d=max(.1,hypot(dx,dy));
       const k=side*sqrt(max(0,len*len-d*d/4))/d;
-      const u=x+dx/2-dy*k,v=y+dy/2+dx*k;
-      line(c,w,x,y,u,v);line(tip,.72*w,u,v,...b);
+      const [u,v]=b.elbow||[x+dx/2-dy*k,y+dy/2+dx*k];
+      const segment=(ax,ay,bx,by,r,s,color)=>{
+        const angle=Math.atan2(by-ay,bx-ax),nx=sin(angle),ny=-cos(angle);
+        g.beginPath();g.moveTo(ax+nx*r,ay+ny*r);g.lineTo(bx+nx*s,by+ny*s);
+        g.lineTo(bx-nx*s,by-ny*s);g.lineTo(ax-nx*r,ay-ny*r);
+        g.fillStyle=color;g.fill();dot(color,ax,ay,r);dot(color,bx,by,s);
+      };
+      segment(x,y,u,v,w*.6,w*.43,c);
+      segment(u,v,...b,w*.43,w*.27,tip);
+      line("#ffffff36",w*.14,u,v,b[0],b[1]);
       line("#ffffff45",w*.16,x-1,y,u-1,v);
     };
     // Torso rotates from the hip. Head, hands and feet have independent targets.
@@ -56,11 +64,18 @@ class BeachAction extends customElements.get("bwza-surf") {
           path(grad(-26,0,shirt,shirt,navy),"M-6 1 Q-5 -7 -8 -18 Q-9 -27 1 -26 Q12 -24 7 -14 L6 1Z",navy,1.2);
           line(white,1.6,-6,-20,-3,-10,-4,-6);
           line(navy,3,-6,-3,6,-3);
+          line("#102d47a6",2,4,-21,2,-12,5,-4);
+          line("#ffffffe0",.9,-6,-23,0,-21,6,-23);
+          line("#d6fffa95",1,-5,-8,4,-8);
+          dot(gold,3,-3,1.2);
           line(skin,6,0,-23,0,-29);
           at(0,-31,-lean*.65,1,()=>{
             path(skin,"M-5 -1Q-5 -8 2 -6Q6 -6 6 -1L8 1 6 2 5 6 0 6-4 3Z");
             path(navy,"M-5 3Q-11 -8 0 -8 Q7 -8 6 -3 L1 -3 -2 2Z");
-            line("#14283a",2,1,-1,6,-1);
+            dot(skin,-2,1,1.7,2.2);
+            line("#14283a",2,0,-1,6,-1);
+            line("#8ff7fe",.9,4,-1,6,-1);
+            line("#ffcfaa",.8,5,3,3,4);
             if(cap){dot(gold,0,-5,6,4);line(gold,2,3,-4,10,-4)}
           });
         });
@@ -75,7 +90,9 @@ class BeachAction extends customElements.get("bwza-surf") {
         g.globalAlpha=(1-u)*.94;
         const dx=dir*spread*u*(.18+(i*17%37)/41);
         const dy=4*u*(1-u)*height*(.15+(i*7%29)/36);
-        dot(white,x+dx,y-dy+3*sin(i*4),.6+i%5*.28,1.1+i%4*.38,u*dir);
+        const px=x+dx-breeze*11*u*u,py=y-dy+3*sin(i*4);
+        dot(white,px,py,.4+i%5*.24,.7+i%4*.46,dir*(1.5-u));
+        if(i%3===0&&!this.lite)dot(white,px+sin(i)*4,py-5*u,.57);
       }
       g.restore();
     };
@@ -95,28 +112,97 @@ class BeachAction extends customElements.get("bwza-surf") {
     // A tracking view keeps each rider in frame while the swell passes.
     const ride=(fn)=>{
       const paddle=sport==="kayak"||sport==="sup";
-      const a=t*(paddle?.32:.69)-1.44,k=cos(a);
-      at(298+136*sin(a),222+13*k+bob,0,.94+.1*k,fn);
+      const a=t*(paddle?.28:.47)-1.44,k=cos(a);
+      at(300+116*sin(a),222+13*k+bob,0,.94+.1*k,fn);
+    };
+    // A short ballistic arc. The trailing animal follows a different line.
+    const dolphin=(phase,x,y,size)=>{
+      const u=phase/2.35;
+      if(u>1.18)return;
+      at(x+122*u,y+1.2*sin(4*t),0,size,()=>{
+        const lift=4*u*(1-u);
+        dot(shade,0,1,26*max(0,lift),2);
+        if(u<1){
+          g.save();g.beginPath();g.rect(-85,-95,170,95);g.clip();
+          at(0,14-52*lift,Math.atan((u-.5)*3.1),1,()=>{
+            path(grad(-11,10,"#8eb8c6","#24516c","#0e334d","#e6f4eb"),
+              "M-39 6 Q-24 0 -13 -6 Q-13 -10 -20 -16 Q-10 -17 -4 -9 Q17 -13 29 -4 L39 -1 Q41 2 29 1 Q10 15 -17 4 L-39 10Z",navy,.85);
+            path(blue,"M4 2 Q2 13 -10 15 L-4 4Z");
+            at(-36,7,.4*sin(9*t),1,()=>path(navy,"M3 -2 Q-5 -8 -16 -5 L-6 1 -12 9 Q-3 8 3 2Z"));
+            dot(navy,22,-3,1.4);line("#dcfbff",1,1,-8,12,-8,19,-6);
+          });
+          g.restore();
+        }
+        const splash=max(0,1-abs(u-.89)*5,1-u*5);
+        if(splash)foam(0,1,40,22*splash,25);
+        if(u>.82||u<.2)dot("#ffffff99",0,1,15,1.2);
+      });
+    };
+    const season=this.dataset.season==="true";
+    if(sport!=="whale"&&!this.lite){
+      if(season){
+        const u=(t%15)/6;
+        if(u<1)at(345+58*u,194+bob*.16,0,.52,()=>{
+          g.save();g.beginPath();g.rect(-90,-100,200,100);g.clip();
+          at(0,19-29*sin(PI*u),-.16*cos(PI*u),1,()=>{
+            path(grad(-9,9,blue,navy),"M-70 8 Q-27 -21 31 -8 Q58 -6 72 9Z");
+            if(u>.2&&u<.65)for(const side of [-1,1])foam(32,-6,46,51*sin(PI*(u-.2)/.45),21,side);
+          });
+          g.restore();dot("#fff9",0,0,65*sin(PI*u),1.6);
+        });
+      }
+      const delay=season?8:["kite","sup"].includes(sport)?0:4+sport.length;
+      for(let i=0;i<2;i++)dolphin((t+delay+i*.74)%14,319+i*42,202-i*6,.69-i*.14);
+    }
+    // The board tracks the curling face. The lip spills over just behind the tail.
+    const breaker=(lift,cut)=>{
+      at(-14,3,0,1,()=>{
+        g.scale(1,.78+sea*.35+lift*.32);
+        const lip=grad(-55,35,"#eaffff","#51e0daed","#038fa6e8","#04496aaa","#0aa6a800");
+        path(lip,"M-249 29 Q-193 22 -113 -25 Q-55 -66 -12 -47 Q6 -40 1 -26 Q-4 -40 -32 -31 Q-57 -20 -27 -5 Q-15 6 127 23 L133 43 L-235 40Z");
+        path("#04446188","M-116 -17 Q-76 -50 -21 -38 Q-69 -22 -28 -3 Q-92 -14 -137 5Z");
+        for(let j=0;j<19;j++){
+          const f=(j/19+t*.41)%1;
+          g.beginPath();g.moveTo(-100+67*f,-20-21*f);
+          g.quadraticCurveTo(-150+89*f,-6+10*f,-123+164*f,18+7*f);
+          g.strokeStyle="rgba(177,252,248,"+(.26*sin(f*PI))+")";g.lineWidth=.7+j%3*.38;g.stroke();
+        }
+        path(null,"M-178 10Q-133 -10 -94 -34Q-34 -66 -6 -43 Q4 -37 2 -26",white,3);
+        path(null,"M-100 -23 Q-56 -52 -16 -40","#ddffffcc",2);
+        for(let i=0;i<58;i+=this.lite?3:1){
+          const f=(i*.618+t*.28)%1;
+          const x=-162+164*f,y=6-60*sin(f*1.94)+16*f*f*f;
+          dot("#edffffbb",x,y+3*sin(i+t*6),2+i%5,1+i%4,.5-f);
+        }
+        foam(-15,-46,84,14+11*breeze,83);
+        foam(0,-32,55,8+5*cut,24,1);
+      });
     };
     if(["kite","surf","sail"].includes(sport)){
       ride(()=>{
-        const jump=sport==="kite"?max(0,sin(t*2-1))**2*(28+34*breeze):0;
-        const carve=sin(t*3),tilt=.08*carve;
-        wake(0,0,55);
-        if(jump<6)foam(-28,0,68,16+sea*16,76);
-        if(sport==="surf"){
-          at(-2,4,0,1,()=>{
-            path(grad(-23,21,"#edffffdd","#23c5bfbb","#07587580","#16708700"),
-              "M-170 14Q-115 2 -84 -16 Q-49 -36 -10 -12 Q-46 -20 -35 -2 Q-28 10 68 20 L-168 21Z");
-            path(null,"M-125 3 Q-68 -42 -19 -16 Q-48 -22 -37 -4",white,3);
-            foam(-34,-17,70,11,80);
-          });
+        const air=(t+.32)%5.8,phase=min(1,air/2.12);
+        const tuck=sport==="kite"?4*phase*(1-phase):0;
+        const jump=tuck*(45+24*breeze);
+        const landing=sport==="kite"?max(0,1-abs(air-2.17)*2.5):0;
+        const carve=sin(t*2.2),lift=(1+carve)*.5;
+        const tilt=sport==="kite"?.045*carve-.24*tuck+.16*tuck*cos(PI*phase):.12*cos(t*2.2);
+        if(sport==="surf")breaker(lift,carve);
+        if(jump<6){
+          wake(0,0,55);
+          foam(-28,0,74,14+sea*16+landing*38+lift*8,83);
+          if(landing)foam(19,0,64,34*landing,48,1);
+        }else{
+          dot(shade,0,1,47-jump*.25,3);
+          if(phase<.45)foam(-29-phase*108,0,74,24*(1-phase*2),55);
         }
-        at(0,-jump,tilt-jump*.004,1,()=>{
+        at(0,-jump,tilt,1,()=>{
           board(sport==="kite"?.83:1.15);
           const feet=[[-16,-5],[16,-6]];
           if(sport==="surf"){
-            person([-6,-31+carve*4],.34+tilt,feet,[[-21,-45+carve*10],[28,-52-carve*8]],teal);
+            const flex=6*lift;
+            person([-8,-34+flex],.32+.18*carve,feet,[[-23,-43+carve*9],[25,-55-carve*11]],teal);
+            line(navy,1,-16,-9,-28,-11,-45,0,-49,6);
+            foam(-38,0,54,10+lift*22,62);
           }else if(sport==="sail"){
             const rake=-.13+.11*sin(t*1.75);
             at(18,-4,rake,1,()=>{
@@ -129,15 +215,26 @@ class BeachAction extends customElements.get("bwza-surf") {
             });
             person([-21,-31],-.44,feet,[[-13,-53],[-6,-56]],coral);
           }else{
-            person([-9,-34+jump*.17],-.42,feet,[[-2,-60],[2,-52]],coral);
+            const hip=-34+13*tuck+6*landing;
+            const barX=-3+5*tuck,barY=hip-21-5*tuck;
+            const grab=tuck**6;
+            const hand=[barX-4-13*grab,barY-5+(-7-barY+5)*grab];
+            person([-9,hip],-.42+.49*tuck,feet,[hand,[barX+4,barY+5]],coral);
+            for(const i of [-1,1]){
+              path(null,i===1?"M13 -4 Q15 -13 23 -5":"M-19 -4 Q-17 -13 -9 -5",gold,2);
+            }
+            line(navy,2,-4,hip-4,barX,barY);
+            line(navy,3,barX-6,barY-8,barX+6,barY+8);
+            line(coral,3,barX-6,barY-8,barX-3,barY-4);
             const sweep=sin(t*1.3);
-            const x=80+sweep*51,y=-159+jump*.68+19*sweep*sweep;
-            const angle=.32+.38*sweep;
-            line(navy,3,-5,-64,6,-50);
+            const x=83+sweep*38-91*tuck,y=-163+jump*.74+13*sweep*sweep;
+            const angle=.23+.27*sweep-.3*tuck;
             for(const i of [-1,1]){
               const u=x+55*i*cos(angle)-17*sin(angle),v=y+55*i*sin(angle)+17*cos(angle);
-              line(navy,.9,i*4,-57+i*5,u,v);
-              line("#fff9",.8,0,-55,u-i*21,v-20);
+              const midX=(barX+u)*.5,midY=(barY+v)*.5+2;
+              line(navy,.95,barX+i*4,barY+i*5,midX,midY,u,v);
+              line("#ffffffe0",.85,barX,barY,u-i*23,v-21);
+              line(navy,.75,midX,midY,x+42*i*cos(angle)+10*sin(angle),y+42*i*sin(angle)-10*cos(angle));
             }
             at(x,y,angle,1,()=>{
               path(grad(-29,19,gold,coral,"#cf2125"),"M-56 19Q-51 -32 0 -29Q51 -32 56 19Q0 -21 -56 19Z",navy,1.6);
@@ -253,27 +350,61 @@ class BeachAction extends customElements.get("bwza-surf") {
       });
     }
     if(["dog","family","photo","run","fish"].includes(sport)){
-      // A thin sunlit strand along the bottom joins the various shoreline angles.
-      path(grad(249,300,warm?"#e99861":"#fdd69a",warm?"#ae6048":"#d69d68"),
-        "M261 301Q398 276 542 265T900 229V301Z");
-      path(null,"M269 300Q405 276 542 265T900 229","#fff2ceaa",2);
-      for(let i=0;i<160;i++)dot(i%3?"#74391944":"#fff6cc77",475+i*137%425,277+i*43%24,1+i%3,.55);
+      // An oscillating edge leaves a glossy band between the foam and dry sand.
+      const edge=x=>295-.109*(x-320)+max(0,340-x)*.13+3*sin(x*.034+t*2)+5*sin(t*1.3+x*.01);
+      g.beginPath();g.moveTo(250,316);
+      for(let x=250;x<=910;x+=5)g.lineTo(x,edge(x));
+      g.lineTo(910,316);g.closePath();
+      const sand=g.createLinearGradient(648,251,653,305);
+      [warm?"#ae8177":"#85acb1",warm?"#d99764":"#f0cc92",warm?"#aa5c42":"#d79e68"].forEach((c,i)=>sand.addColorStop(i*.5,c));
+      g.fillStyle=sand;g.fill();
+      g.strokeStyle="#fff2cebb";g.lineWidth=2;g.stroke();
+      for(let i=0;i<196;i++){
+        const x=303+i*137%600,y=edge(x);
+        dot("#edffffa8",x,y+2*sin(t*3+i),1+i%5,.6+i%3*.45);
+        dot(i%3?"#74391944":"#fff6cc88",x,y+6+i*43%44,1+i%3,.55);
+      }
     }
+    // Redraw the figure below its feet and break up its reflection with ripples.
+    const onSand=(x,y,angle,size,draw)=>{
+      if(!this.lite){
+        g.save();g.translate(x,y+1);g.scale(size,-abs(size)*.55);
+        g.globalAlpha=.28;g.rotate(-angle);
+        draw(true);
+        g.restore();
+        for(let i=1;i<23;i+=2)dot("#fff0ca66",x+16*sin(t*2+i),y+i,21+13*cos(i+t),.65);
+      }
+      at(x,y,angle,size,()=>draw(false));
+    };
     if(sport==="dog"||sport==="run"){
       const run=sport==="run",rate=run?9.7:5.6;
       // Advance one stride per cycle. Enter from the distant strand.
       const a=t*rate, distance=run?144:65;
       const x=454+((t-.92)*distance+82)%505,y=282-.083*(x-620);
-      at(x,y,-.055,1.07+(x-454)*.00065,()=>{
-        g.globalAlpha=min(1,(x-454)/55);
+      onSand(x,y,-.055,1.07+(x-454)*.00065,()=>{
+        g.globalAlpha*=max(0,min(1,(x-454)/55));
         const bob=abs(cos(a))*(run?5:2);
         dot(shade,-14,1,38,4);
         for(let i=0;i<6;i++){
           const v=(a/PI)%1+i;
           if(v*20<x-444)dot("#784a3977",-v*(run?37:27),2+sin(i*3)*2,4,1.2);
         }
-        const foot=i=>[i*sin(a)*(run?21:15),-2-max(0,i*cos(a))*(run?23:8)];
-        const hand=i=>[9-i*sin(a)*(run?16:13),-72+(run?10:23)-bob-i*cos(a)*5];
+        const foot=i=>{
+          const p=((a+(i<0?PI:0))/(2*PI))%1;
+          const stance=run?.34:.54,stride=distance*2*PI/rate/(1.07+(x-454)*.00065);
+          const swing=max(0,(p-stance)/(1-stance));
+          const advance=swing*swing*(3-2*swing);
+          return [stride*(stance/2-p+advance),-2-sin(swing*PI)*(run?23:8)];
+        };
+        const hand=i=>{
+          // Counter-swing the shoulders. Keep the elbows flexed through the stride.
+          const swing=i*cos(a-1.15),angle=(run?.79:.55)*swing-.16;
+          const elbow=[(run?4.8:1.25)+13*sin(angle),-54-bob+13*cos(angle)];
+          const forearm=angle+(run?1.64:.57);
+          const target=[elbow[0]+13*sin(forearm),elbow[1]+13*cos(forearm)];
+          target.elbow=elbow;
+          return target;
+        };
         const lead=run?hand(-1):[21,-49-bob];
         person([0,-33-bob],run?.23:.06,[foot(-1),foot(1)],[hand(1),lead],run?coral:teal,blue,true);
         if(!run){
@@ -295,7 +426,7 @@ class BeachAction extends customElements.get("bwza-surf") {
       });
     }
     if(sport==="fish"||sport==="photo"){
-      at(628,281,0,-1.36,()=>{
+      onSand(628,275,0,-1.36,()=>{
         dot(shade,-8,0,39,4);
         const fish=sport==="fish",s=sin(t*1.9),cast=max(0,s)**3;
         person([0,-36],fish?.04+cast*.18:.26+.09*s,[[-9,-2],[11,-2]],
@@ -322,7 +453,7 @@ class BeachAction extends customElements.get("bwza-surf") {
       });
     }
     if(sport==="family"){
-      at(644,276,0,1.1,()=>{
+      onSand(644,271,0,1.1,()=>{
         dot(shade,-22,1,83,7);
         path(coral,"M-80 0 L3 -5 19 7 -63 12Z");
         for(let i=0;i<5;i++)line(white,5,-74+16*i,1,-62+16*i,10);

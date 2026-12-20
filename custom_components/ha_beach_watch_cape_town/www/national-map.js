@@ -48,6 +48,8 @@ export function buildNational(Base,{esc,fmt,icon,ext,root,project,clamp,reliefBo
     this.zaCompare=[];
     this.zaProvince=this.zaMembers=this.zaTarget=this.zaPin=null;
     this.zaScale=1;
+    this.shortlist=this.lastPick=this.sessionSelection=null;
+    this.forYou=this.onlySaved=this.weekendFamily=this.showInterests=false;
     this.todayRank=this.rankMine=this.rankFiltered=false;
     this.rankOffset=0;
   }
@@ -403,7 +405,7 @@ export function buildNational(Base,{esc,fmt,icon,ext,root,project,clamp,reliefBo
     const svg=this.el.querySelector(".zaCanvas>svg");
     if(!svg)return;
     if(!nationalLine && !this.zaError){
-      lineRequest??=fetch(root+"shoreline.json?v=1.5.1").then(r=>{
+      lineRequest??=fetch(root+"shoreline.json?v=1.6.0").then(r=>{
         if(!r.ok)throw Error();
         return r.json();
       });

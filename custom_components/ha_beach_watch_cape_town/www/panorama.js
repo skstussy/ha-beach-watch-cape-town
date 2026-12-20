@@ -326,9 +326,10 @@ export function panorama(art, now, sun, reading = {}) {
         ${stars ? `<g class="stars" fill="#fff">${starField}</g>
           <path fill="#fff6db" d="M581 16a15 15 0 1 0 15 22 17 17 0 0 1-15-22Z"/>` : ""}
         ${birds ? `<g class="gulls" fill="#092c46">
-          <path d="M0 0q6-2 11 3 3-6 13-7-8 2-13 11Q7 2 0 0"/>
-          <path transform="translate(31 -10) scale(.7)" d="M0 0q6-2 11 3 3-6 13-7-8 2-13 11Q7 2 0 0"/>
-          <path transform="translate(-23 -5) scale(.55)" d="M0 0q6-2 11 3 3-6 13-7-8 2-13 11Q7 2 0 0"/>
+          ${[[0,0,1],[31,-10,.7],[-23,-5,.55]].map(([x,y,size],i)=>`<g transform="translate(${x} ${y}) scale(${size})">
+            <ellipse cx="11" cy="4" rx="3" ry="1.4"/>
+            <path class="wing" style="animation-delay:-${i*.91}s" d="M-3 -4 Q5 -5 11 3 Q17 -7 28 -7 Q19 -4 12 5 L10 5 Q4 -3 -3 -4"/>
+          </g>`).join("")}
         </g>` : ""}
         ${cloudy ? "" : `<path class="glint" d="${reflections}" stroke="#eaffff" stroke-width="1.2" stroke-linecap="round"/>`}
         ${wet ? rainCurtain(code,lean) : ""}
