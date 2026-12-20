@@ -17,6 +17,7 @@ export function municipalReport(key,site,ext,esc) {
 const embeddedLine = null;
 let nationalLine = embeddedLine, lineRequest;
 const siteTypes={beach:"Beach",custom:"Custom beach"};
+const visitFilters={flag:"Blue Flag",pilot:"Blue Flag pilot",guard:"Lifeguard information",wc:"Toilets",parking:"Parking",chair:"Beach wheelchair",access:"Access information",shower:"Showers"};
 const provinces=["Northern Cape","Western Cape","Eastern Cape","KwaZulu-Natal"];
 function province(s){
   if(s.region==="Northern Cape")return 0;
@@ -39,9 +40,135 @@ function closestShore(lon,lat){
 
 export function buildNational(Base,{esc,fmt,icon,ext,root,project,clamp,reliefBounds,areas,landscape,beachScenes}){
  return class extends Base {
+  resetDiscovery(){
+    this.zaFilters=new Set();
+    this.zaConfirm=this.zaPicking=false;
+    this.zaNote="";
+    this.zaMine=this.zaFavourites=this.zaGallery=this.zaMore=this.zaComparing=false;
+    this.zaCompare=[];
+    this.zaProvince=this.zaMembers=this.zaTarget=this.zaPin=null;
+    this.zaScale=1;
+    this.todayRank=this.rankMine=this.rankFiltered=false;
+    this.rankOffset=0;
+  }
+  get myBeaches(){
+    return (this.book.saved_beaches||[]).filter(k=>Object.hasOwn(this.data.sites,k));
+  }
+  saveBeachButton(k){
+    const saved=this.myBeaches.includes(k);
+    return `<button data-a="za:saveMine/${k}" aria-pressed="${saved}">${saved?"♥ Saved":"♡ Save for me"}</button>`;
+  }
+  rosterStatus(s,k){
+    const today=this.now.slice(0,10);
+    if(!this.zaRoster(s,k))return "Duty unknown";
+    const schedule=s.patrol_window;
+    const end=schedule?.[1]||(s.district==="George"&&s.roster?"2027-01-31":s.service?.includes("Dec 2026 festive")?"2026-12-31":null);
+    if(end&&today>end)return "Schedule expired · Duty unknown";
+    if(schedule&&today<schedule[0])return "Season ahead · Duty unknown";
+    return "Published information only · Duty unknown";
+  }
+  refreshNational(){
+    this.nationalAction(this.zaProvince==null?"all":"region/"+this.zaProvince);
+  }
+  get zaFamily(){
+    return ["wc","guard","parking"].every(key=>this.zaFilters.has(key));
+  }
+  discoveryAction(op,val){
+    const chips=this.zaFilters;
+    switch(op){
+      case "discover":
+        this.tab="atlas";this.nationalView=true;this.dialog=null;
+        this.refreshNational();return;
+      case "feature":
+        if(chips.has(val))chips.delete(val);
+        else {
+          if(val==="flag")chips.delete("pilot");
+          if(val==="pilot")chips.delete("flag");
+          chips.add(val);
+        }
+        break;
+      case "family":{
+        const active=this.zaFamily;
+        for(const key of ["wc","guard","parking"])active?chips.delete(key):chips.add(key);
+        break;
+      }
+      case "mine":this.zaMine=!this.zaMine;break;
+      case "saveMine":
+        return this.editBook({op:"save_beach",site:val,saved:!this.myBeaches.includes(val)});
+      case "more":this.zaMore=!this.zaMore;return this.draw();
+      case "gallery":this.zaGallery=!this.zaGallery;return this.draw();
+      case "compare":
+        this.zaComparing=!this.zaComparing;
+        if(this.zaComparing&&!this.zaCompare.length)this.zaCompare.push(this.slug);
+        return this.draw();
+      case "add":
+        if(Object.hasOwn(this.data.sites,val)&&this.zaCompare.length<3&&!this.zaCompare.includes(val))this.zaCompare.push(val);
+        this.zaComparing=true;
+        this.draw();
+        this.el.querySelector(".tripCompare")?.scrollIntoView({block:"nearest"});return;
+      case "remove":
+        this.zaCompare=this.zaCompare.filter(k=>k!==val);return this.draw();
+      case "travel":
+        if(!this.data.selected.includes(val))return;
+        this.slug=val;return this.click("dialog:choice");
+      case "rank":
+        if(this.zaFamily)this.activeSport="family";
+        this.rankFiltered=true;this.rankMine=false;this.rankOffset=0;
+        return this.click("compare:today");
+      case "unfilter":this.rankFiltered=false;return this.draw();
+      case "rankMine":this.rankMine=!this.rankMine;return this.draw();
+      case "when":this.rankOffset=+val;return this.draw();
+      default:return false;
+    }
+    this.refreshNational();
+  }
+  tripControls(sites){
+    const chip=(op,label,active)=>`<button data-a="za:${op}" aria-pressed="${!!active}">${label}</button>`;
+    const count=this.zaFilters.size;
+    const features=Object.entries(visitFilters).map(([key,label])=>chip("feature/"+key,label,this.zaFilters.has(key))).join("");
+    const title=Array.from(this.zaFilters,k=>visitFilters[k]).join(" · ");
+    return `<div class="tripBar">
+      ${chip("more","Filters"+(count?" · "+count:""),this.zaMore)}
+      ${chip("family","Family",this.zaFamily)}
+      ${chip("mine","♥ Mine · "+this.myBeaches.length,this.zaMine)}
+      ${chip("compare","Compare"+(this.zaCompare.length?" · "+this.zaCompare.length:""),this.zaComparing)}
+      ${chip("gallery","Gallery",this.zaGallery)}
+      <button data-a="za:rank">Best beach today →</button>
+      ${count||this.zaMine||this.zaFavourites?'<button data-a="za:all/reset">Clear filters</button>':""}
+    </div>
+    ${this.zaMore?`<div class="tripFilters"><small>Match every selection</small><div class="tripBar">${features}</div></div>`:""}
+    ${count?`<small class="tripSummary">${title}${this.zaFamily?" · Access details first in gallery. Check duty on site.":""}</small>`:""}
+    ${this.zaMine&&!this.myBeaches.length?"<p>Use Save for me on any beach to build your private list.</p>":""}
+    ${this.zaComparing?this.compareBeaches(sites):""}`;
+  }
+  compareBeaches(sites){
+    const keys=this.zaCompare=this.zaCompare.filter(k=>Object.hasOwn(this.data.sites,k));
+    const options=sites.filter(([k])=>!keys.includes(k)).sort(([,a],[,b])=>a.name.localeCompare(b.name));
+    const cards=keys.map(k=>{
+      const s=this.data.sites[k], art=this.artFor(k), d=this.data, r=d.snap[k];
+      const km=this.fromHome(k);
+      const forecast=d.selected.includes(k)&&d.air?.[k]&&d.marine?.[k];
+      const trip=forecast?this.tripMatch(k,0):null;
+      const facility=(key)=>this.zaFeature(s,k,key)?"Listed":"Unknown";
+      const facts=[["Toilets",s.wc.length?s.wc[0][0]+" m":facility("wc")],["Parking",s.nearby?.parking?s.nearby.parking.metres+" m":facility("parking")],["Showers",facility("shower")],["Access",esc(s.visitor?.access?.text||areas[k]?.access||"")||facility("access")],["Lifeguards",this.zaRoster(s,k)?"Info listed":"Unknown"],["Blue Flag",s.award?esc(s.award):"No listing"]];
+      return `<article>
+        <button class="tripImage" data-a="details:${k}" data-art="${art.key}">${landscape(art)}<span>${esc(s.name)}</span></button>
+        <small>${km==null?"Home distance unknown":fmt(km," km from home",1)}</small>
+        <div class="tripForecast">${forecast?`${r?this.wind(r.wind_speed_10m)+" · "+fmt(r.swell_wave_height," m swell"):""}<br>${this.tripTiming(trip)}`:"Guide only · No forecast"}</div>
+        ${facts.map(([label,value])=>`<div class="tripFact"><small>${label}</small><b>${value}</b></div>`).join("")}
+        <div class="tripBar">${this.saveBeachButton(k)}<button data-a="za:remove/${k}">Remove</button></div>
+      </article>`;
+    }).join("");
+    return `<section class="tripCompare"><div class="line"><b>Compare beaches</b><button data-a="za:compare">Close</button></div>
+      ${keys.length<3?`<select class="tripAdd" aria-label="Add beach to comparison"><option value="">Add a beach from this map…</option>${options.map(([k,s])=>`<option value="${k}">${esc(s.name)}</option>`).join("")}</select>`:""}
+      ${this.activityPick()}
+      <div class="tripCards">${cards}</div>
+      <small>Today · SAST · Straight-line distances. Lifeguard listings do not confirm duty. Only shared forecast beaches show conditions. Your comparison does not change them.</small>
+    </section>`;
+  }
   focusNational(key){
     const s=this.data.sites[key];
-    if(!this.zaIncludes(s,key)){this.zaProvince=null;this.zaFilter="";this.zaFavourites=false;}
+    if(!this.zaIncludes(s,key)){this.zaProvince=null;this.zaFilters.clear();this.zaMine=this.zaFavourites=false;}
     this.zaTarget=project(s.lon,s.lat);
     this.zaScale=this.zaProvince==null?24:7;
     this.zaPin=null;
@@ -93,6 +220,7 @@ export function buildNational(Base,{esc,fmt,icon,ext,root,project,clamp,reliefBo
     this.zaConfirm=action==="confirm";
     this.stopPlay();
     const [op,val]=action.split("/");
+    if(this.discoveryAction(op,val)!==false)return;
     if(op==="favourites"){
       this.zaFavourites=!this.zaFavourites;
       return this.nationalAction(this.zaProvince==null?"all":"region/"+this.zaProvince);
@@ -107,7 +235,7 @@ export function buildNational(Base,{esc,fmt,icon,ext,root,project,clamp,reliefBo
       this.zaPicking=false;
       this.zaPin=null;
       this.zaProvince=op==="all"?null:+val;
-      if(val==="reset")this.zaFilter="";
+      if(val==="reset"){this.zaFilters.clear();this.zaMine=false;this.zaGallery=false;}
       if(op==="all" && val==="reset")this.zaFavourites=false;
       this.zaMembers=null;
       this.zaError=false;
@@ -140,8 +268,12 @@ export function buildNational(Base,{esc,fmt,icon,ext,root,project,clamp,reliefBo
   zaIncludes(s,k){
     if(this.zaProvince!=null&&province(s)!==this.zaProvince)return false;
     if(this.zaFavourites&&!this.data.selected.includes(k))return false;
+    if(this.zaMine&&!this.myBeaches.includes(k))return false;
+    return [...this.zaFilters].every(key=>this.zaFeature(s,k,key));
+  }
+  zaFeature(s,k,key){
     const a=areas[k]||{};
-    switch(this.zaFilter){
+    switch(key){
       case "flag":return s.award==="Full award";
       case "pilot":return s.award==="Pilot site";
       case "wc":return !!(s.wc.length||s.visitor?.toilets);
@@ -150,15 +282,17 @@ export function buildNational(Base,{esc,fmt,icon,ext,root,project,clamp,reliefBo
       case "shower":return !!(s.nearby?.shower||s.visitor?.shower);
       case "access":return !!(a.chair||a.access||s.visitor?.access||s.nearby?.toilets?.chair);
       case "parking":return !!(s.nearby?.parking||s.visitor?.parking||a.park);
-      case "art":return Object.hasOwn(beachScenes,k);
       default:return true;
     }
   }
   nationalMap(){
-    if(!this.zaIncludes(this.s,this.slug)&&Object.entries(this.data.sites).some(([k,s])=>this.zaIncludes(s,k))){this.zaProvince=null;this.zaFavourites=false;this.zaFilter="";this.zaScale=1;this.zaTarget=null;}
     const d=this.data;
-    const all=Object.entries(d.sites);
-    const sites=all.filter(([k,s])=>this.zaIncludes(s,k));
+    const sites=Object.entries(d.sites).filter(([k,s])=>this.zaIncludes(s,k));
+    if(sites.length&&!sites.some(([k])=>k===this.slug)){
+      this.slug=sites[0][0];
+      this.zaScale=1;
+      this.zaTarget=this.zaMembers=null;
+    }
     const width=this.fullMap?Math.min(window.innerWidth-12,1680):this.el.clientWidth||this.clientWidth||360;
     const w=Math.max(240,width-(width>570?40:26)),h=this.fullMap?clamp(window.innerHeight-275,330,1050):clamp(Math.round(w*.555),318,565);
     const points=sites.map(([k,s])=>[k,...project(s.lon,s.lat)]);
@@ -217,14 +351,13 @@ export function buildNational(Base,{esc,fmt,icon,ext,root,project,clamp,reliefBo
     const bar=[.1,.2,.5,1,2,5,10,20,50,100,200,500].filter(v=>v*1000*scale<w*.21).pop()||.05;
     const active=d.selected.includes(this.slug),s=this.s,r=d.snap[this.slug],canAdd=d.demo||d.can_add;
     const art=this.artFor(this.slug);
-    const filters={"":"All features",flag:"Blue Flag",pilot:"Blue Flag pilot",guard:"Lifeguard service",wc:"Toilets",parking:"Parking",chair:"Beach wheelchair",access:"Access information",shower:"Showers",art:"Artwork gallery"};
     const tabs=["All coasts",...provinces].map((n,i)=>`<button data-a="za:${i?"region/"+(i-1):"all"}" aria-pressed="${i===0?this.zaProvince==null:this.zaProvince===i-1}">${n}</button>`).join("");
     return `<div class="zaAtlas">
       <div class="zaTop"><div><strong>South African coast</strong><small>${sites.length} ${sites.length===1?"beach":"beaches"} · ${this.zaProvince==null?"4 provinces":provinces[this.zaProvince]}</small></div>
       <div class="zaFind"><input type="search" autocomplete="off" placeholder="Find a beach" aria-label="Find a beach"><div class="zaHits"></div></div>
-      <select class="zaFilter" aria-label="Filter beach features">${Object.entries(filters).map(([key,label])=>`<option value="${key}" ${this.zaFilter===key?"selected":""}>${label}</option>`).join("")}</select>
       <button class="expandMap" data-a="wideMap">${this.fullMap?"Exit":"Full screen"}</button></div>
-      <div class="zaTabs">${tabs}<button class="zaBeachOnly" data-a="za:favourites" aria-pressed="${!!this.zaFavourites}">★ Favourites</button></div>
+      <div class="zaTabs">${tabs}<button class="zaBeachOnly" data-a="za:favourites" aria-pressed="${!!this.zaFavourites}">★ Forecasts</button></div>
+      ${this.tripControls(sites)}
       <div class="zaCanvas">
       <svg viewBox="0 0 ${w} ${h}" role="group" aria-label="Interactive South African coastline">
       <defs><linearGradient id="zaFade" x2="0" y2="1"><stop stop-color="#0b3048"/><stop offset=".18" stop-color="#0b3048" stop-opacity="0"/><stop offset=".8" stop-color="#0b3048" stop-opacity="0"/><stop offset="1" stop-color="#0b3048"/></linearGradient></defs>
@@ -254,10 +387,13 @@ export function buildNational(Base,{esc,fmt,icon,ext,root,project,clamp,reliefBo
       <strong>${esc(s.name)}</strong><small>${Math.abs(s.lat)}° S · ${s.lon}° E</small></div>
       ${active&&r?`<div class="zaReadings"><div>${fmt(r.sea_surface_temperature,"°C")}<small>Sea</small></div><div>${this.wind(r.wind_speed_10m)}<small>Wind</small></div><div>${fmt(r.swell_wave_height," m")}<small>Swell</small></div></div>`:""}
       <div class="zaActions"><button data-a="za:local">Local map</button><button data-a="details:${this.slug}">Guide</button>${active?'<button data-a="tab:activities">Activities</button>':canAdd?'<button data-a="za:confirm">★ Favourite</button>':""}</div></div>
+      <div class="tripBar">${this.saveBeachButton(this.slug)}
+      ${this.zaCompare.includes(this.slug)?`<button data-a="za:remove/${this.slug}">Remove from comparison</button>`:this.zaCompare.length<3?`<button data-a="za:add/${this.slug}">+ Compare</button>`:""}
+      <small>Personal saves are private. Forecasts are shared.</small></div><output class="bookStatus" role="status"></output>
       ${this.zaConfirm&&!active?`<div class="zaConfirm">Add ${esc(s.name)} to shared forecast favourites?<button data-a="za:save">Add beach</button><button data-a="za:cancel">Cancel</button></div>`:""}
       ${active||canAdd?"":"<small>An administrator can add this beach to forecast favourites.</small>"}
       <div class="zaFacts">${[s.award==="Full award"?"Blue Flag 2026/27":s.award?"Blue Flag pilot":"",s.wc.length?"Toilets · "+s.wc[0][0]+" m":s.visitor?.toilets?"Toilets listed":"",this.zaRoster(s,this.slug)?"Lifeguard info":"",s.nearby?.parking||s.visitor?.parking||areas[this.slug]?.park?"Parking":"",s.nearby?.shower||s.visitor?.shower?"Showers":"",areas[this.slug]?.chair?"Beach wheelchair":s.visitor?.access?"Access info":""].filter(Boolean).map(t=>`<span>${t}</span>`).join("")}</div>
-      ${this.zaFilter==="art"?`<div class="zaGallery" aria-label="Beach illustrations">${sites.sort(([,a],[,b])=>a.name.localeCompare(b.name)).map(([k,site])=>`<button data-a="details:${k}"><span data-art="${k}">${landscape({key:k})}</span>${esc(site.name)}</button>`).join("")}</div>`:""}
+      ${this.zaGallery?`<div class="zaGallery" aria-label="Beach illustrations">${sites.sort(([k,a],[l,b])=>(this.zaFamily?(+this.zaFeature(b,l,"access")- +this.zaFeature(a,k,"access")):0)||a.name.localeCompare(b.name)).map(([k,site])=>`<button data-a="details:${k}"><span data-art="${k}">${landscape({key:k})}</span>${esc(site.name)}</button>`).join("")}</div>`:""}
       ${municipalReport(this.slug,s,ext,esc)}`:'<button class="zaOpen" data-a="za:all/reset">No matching beaches · Clear filters</button>'}
       <small>Tap a number to zoom or choose a beach. Drag to pan. A pin does not confirm public access or swimming conditions.</small></div>`;
   }
@@ -266,7 +402,7 @@ export function buildNational(Base,{esc,fmt,icon,ext,root,project,clamp,reliefBo
     const svg=this.el.querySelector(".zaCanvas>svg");
     if(!svg)return;
     if(!nationalLine && !this.zaError){
-      lineRequest??=fetch(root+"shoreline.json?v=1.3.0").then(r=>{
+      lineRequest??=fetch(root+"shoreline.json?v=1.4.0").then(r=>{
         if(!r.ok)throw Error();
         return r.json();
       });
@@ -275,10 +411,8 @@ export function buildNational(Base,{esc,fmt,icon,ext,root,project,clamp,reliefBo
         this.zaError=true;
       }).finally(()=>{if(svg.isConnected)this.draw();});
     }
-    this.el.querySelector(".zaFilter").onchange=e=>{
-      this.zaFilter=e.target.value;
-      this.nationalAction(this.zaProvince==null?"all":"region/"+this.zaProvince);
-    };
+    const add=this.el.querySelector(".tripAdd");
+    if(add)add.onchange=e=>{if(e.target.value)this.nationalAction("add/"+e.target.value);};
     const search=this.el.querySelector(".zaFind input"),hits=this.el.querySelector(".zaHits");
     const clean=t=>t.normalize("NFD").replace(/\p{M}|['’]/gu,"").toLowerCase().trim();
     search.oninput=()=>{

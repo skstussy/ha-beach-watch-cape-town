@@ -1,9 +1,9 @@
-import { buildSessions, sports } from "./activities.js?v=1.3.0";
-import "./surf.js?v=1.3.0";
-import { lightAt, panorama, skyAt, coastArt, beachScenes, landscape, hdImage } from "./panorama.js?v=1.3.0";
-import {studio,afCopy} from "./studio.js?v=1.3.0";
-import {coastal} from "./coastal.js?v=1.3.0";
-import {buildNational, municipalReport} from "./national-map.js?v=1.3.0";
+import { buildSessions, sports } from "./activities.js?v=1.4.0";
+import "./surf.js?v=1.4.0";
+import { lightAt, panorama, skyAt, coastArt, beachScenes, landscape, hdImage } from "./panorama.js?v=1.4.0";
+import {studio,afCopy} from "./studio.js?v=1.4.0";
+import {coastal} from "./coastal.js?v=1.4.0";
+import {buildNational, municipalReport} from "./national-map.js?v=1.4.0";
 const root = "/ha_beach_watch_cape_town/",
   city = "https://beachalerts.capetown.gov.za",
   secret = "https://secretcapetown.co.za/cape-town-webcams/",
@@ -1700,7 +1700,7 @@ ${rows.map(({ k, pick: r, reason }, i) => `<button data-a="${r ? "forecast" : "d
     const key = mapKey(this.s);
     if (!maps[key] && !this.streetError && !this.loadingShore) {
       this.loadingShore = true;
-      pendingMaps[key] ??= fetch(root + key + ".json?v=1.3.0")
+      pendingMaps[key] ??= fetch(root + key + ".json?v=1.4.0")
         .then((r) => {
           if (!r.ok) throw Error("Map unavailable");
           return r.json();
@@ -1770,7 +1770,7 @@ class Beach extends coastal(studio(buildNational(Planner,{esc,fmt,icon,ext,root,
   constructor() {
     super();
     this.attachShadow({ mode: "open" });
-    this.shadowRoot.innerHTML = `<link rel="stylesheet" href="${root}beach.css?v=1.3.0"><ha-card></ha-card>`;
+    this.shadowRoot.innerHTML = `<link rel="stylesheet" href="${root}beach.css?v=1.4.0"><ha-card></ha-card>`;
     this.el = this.shadowRoot.querySelector("ha-card");
     this.bindStudio();
     this.bindCoastal();
@@ -1865,6 +1865,7 @@ class Beach extends coastal(studio(buildNational(Planner,{esc,fmt,icon,ext,root,
   setConfig(c) {
     this.c = c;
     this.nationalView=c.national===true;
+    this.resetDiscovery();
     this.centre = null;
     this.familySelection=this.familyPicks=null;
     this.activeSport = c.activity||this.look?.activity;
@@ -1896,6 +1897,7 @@ class Beach extends coastal(studio(buildNational(Planner,{esc,fmt,icon,ext,root,
     this.el.classList.toggle("haDark", !!h.themes?.darkMode);
     if (this.profileUser !== (h.user?.id || "demo")) {
       this.profileUser = h.user?.id || "demo";
+      this.resetDiscovery();
       this.user = h.user?.id;
       this.key = null;
       this.dialog = null;
@@ -2097,6 +2099,7 @@ class Beach extends coastal(studio(buildNational(Planner,{esc,fmt,icon,ext,root,
       this.tripStart=null;
     }
     if(["heat","journeys","compare","reviewPlan"].includes(cmd)){
+      this.todayRank=cmd==="compare" && v==="today";
       this.heatTab=cmd==="heat";
       this.tripTab=cmd==="journeys";
       this.side=this.weekView=this.quick=false;
@@ -2234,7 +2237,7 @@ class Beach extends coastal(studio(buildNational(Planner,{esc,fmt,icon,ext,root,
     // Only explicit navigation should move the dashboard. Leave
     // the reader in place on data updates, minute ticks and filter changes.
     const destination = {
-      compare: fromMap && v === "side" ? ".duel" : null,
+      compare: v==="today" ? ".plannerNav" : fromMap && v === "side" ? ".duel" : null,
       heat: ".plannerNav",
       journeys: ".plannerNav",
       visit: ".sessionHero",
@@ -2303,7 +2306,7 @@ class Beach extends coastal(studio(buildNational(Planner,{esc,fmt,icon,ext,root,
       document.hidden ||
       !this.data ||
       this.data.demo ||
-      !this.el.querySelector(".hero, .turns, .mini, .sessionTicker, .liveReadings")
+      !this.el.querySelector(".hero, .turns, .mini, .sessionTicker, .liveReadings, .tripRank")
     )
       return;
     // Align each tick to the wall clock, including after a delayed callback.
@@ -2314,6 +2317,11 @@ class Beach extends coastal(studio(buildNational(Planner,{esc,fmt,icon,ext,root,
     this.scheduleClock();
     if (this.minuteTimer === undefined) return;
     const now = this.now;
+    const rank=this.el.querySelector(".tripRank");
+    if(rank&&!this.dialog&&!rank.matches(":focus-within")&&!rank.querySelector("details[open]")){
+      rank.outerHTML=this.rankToday();
+      this.localise();
+    }
     const live=this.el.querySelector(".liveReadings");
     if(live)live.innerHTML=this.liveReadings();
     const countdown = this.el.querySelector(".sessionTicker");
@@ -2517,9 +2525,10 @@ ${times
   }
   visitGuide(){
     const s=this.s,fac=s.nearby||{},a=areas[this.slug]||{},info=s.visitor||{};
-    const listed=(key,fallback="Unverified")=>info[key]?ext(info[key].url,esc(info[key].text)):fallback;
+    const checked=entry=>entry.checked?"Source checked "+date(entry.checked)+" "+entry.checked.slice(0,4):"Check date unavailable";
+    const listed=(key,fallback="Unknown")=>info[key]?ext(info[key].url,esc(info[key].text)):fallback;
     const nearby=(key,label)=>fac[key]?ext("https://www.openstreetmap.org/"+fac[key].osm,`${label} · ${fac[key].metres} m${fac[key].fee?" · Fee":""}`):listed(key);
-    let guards="Hours unverified";
+    let guards="No published hours found";
     if(s.roster)guards=ext(s.roster_url||s.source,esc(s.roster));
     else if(s.service)guards=ext(s.patrol_link,esc(s.service));
     else if(a.guard)guards=ext(duty,a.patrol?"Patrol only":this.zaRoster(s,this.slug)?"10:00–18:00 · "+esc(a.guard):esc(a.guard));
@@ -2527,7 +2536,7 @@ ${times
     const access=[a.chair?ext(chairs,"Beach wheelchair listed"):esc(a.access||""),listed("access",""),fac.toilets?.chair?"Accessible toilet mapped":""].filter(Boolean);
     const rows=[
       ["Toilets",s.wc.length?ext(map(s.wc[0][2],s.wc[0][3]),`Nearest · ${s.wc[0][0]} m${fac.toilets?.fee?" · Fee":""}`):listed("toilets")],
-      ["Lifeguards",guards],
+      ["Lifeguards",guards+'<small>'+this.rosterStatus(s,this.slug)+'</small>'],
       ["Blue Flag · 2026/27",s.award?ext(s.award_url,esc(s.award)):"No matched listing"],
       ["Parking",fac.parking||info.parking?nearby("parking","Car park"):esc(a.park||"Unverified")],
       ["Showers",nearby("shower","Shower")],
@@ -2536,8 +2545,13 @@ ${times
     if(info.baby)rows.push(["Baby changing",listed("baby")]);
     if(info.change)rows.push(["Changing facilities",listed("change")]);
     if(fac.lifeguard)rows.push(["Lifeguard station",nearby("lifeguard","Mapped only")]);
-    return `<div class="zaVisit"><b>Plan your visit</b><div>${rows.map(([title,value])=>`<div><small>${title}</small>${value}</div>`).join("")}</div>
-      <small>${listed("caution","")} ${esc(s.award_note||"")} Distances are straight-line estimates. Check facilities, duty hours and flags on site.</small></div>`;
+    const sources=Object.entries(info).map(([k,entry])=>`<div>${ext(entry.url,({baby:"Baby changing",access:"Access",toilets:"Toilets",shower:"Showers",parking:"Parking",change:"Changing rooms",caution:"Local note"})[k]||esc(k))} · ${checked(entry)}</div>`);
+    if(s.wc.length||Object.keys(fac).length)sources.push("OpenStreetMap pins · Check date unavailable");
+    if(s.award)sources.push("Blue Flag · Award season 2026/27");
+    if(this.zaRoster(s,this.slug))sources.push("Lifeguard service · See published dates above");
+    return `<div class="zaVisit"><b>Plan your visit</b><section class="tripBar">${this.saveBeachButton(this.slug)}<output class="bookStatus"></output></section><div>${rows.map(([title,value])=>`<div><small>${title}</small>${value}</div>`).join("")}</div>
+      <small>${listed("caution","")} ${esc(s.award_note||"")} Distances are straight-line estimates. Check facilities, duty hours and flags on site. Unknown means no verified listing.</small>
+      ${sources.length?`<details class="visitSources"><summary>Sources and review dates</summary>${sources.join("")}<small>Review dates refer to published information. Opening hours and availability can change.</small></details>`:""}</div>`;
   }
   poolNote(){
     const p=this.s.pool;

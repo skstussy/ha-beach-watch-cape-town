@@ -83,30 +83,33 @@ def test_map_preview(tmp_path):
         def count():
             return page.evaluate("card.zaGroups.reduce((n,g)=>n+g.keys.length,0)")
 
-        filters = page.locator(".zaFilter")
         for width in [1030, 375, 310, 770]:
             page.set_viewport_size(dict(width=width, height=950))
             page.wait_for_timeout(180)
             assert page.evaluate("card.el.scrollWidth<=card.el.clientWidth+1")
             assert count() == 221
+        click("more")
         for f, n in [
             ("flag", 33),
             ("pilot", 11),
-            ("wc", 148),
+            ("wc", 152),
             ("guard", 62),
-            ("shower", 35),
-            ("parking", 158),
-            ("access", 30),
-            ("art", 221),
+            ("shower", 40),
+            ("parking", 163),
+            ("access", 34),
         ]:
-            filters.select_option(f)
+            click("feature/" + f)
             assert count() == n
+            click("feature/" + f)
+        click("gallery")
+        assert count() == 221
         assert page.locator(".zaGallery button").count() == 221
         tile = page.locator(".zaGallery button").first
         assert tile.bounding_box()["height"] >= 96
         assert tile.evaluate("e=>e.scrollHeight<=e.clientHeight+1")
         assert page.evaluate("Object.keys(card.data.sites).every(k=>Object.hasOwn(beachScenes,k))")
-        filters.select_option("flag")
+        click("gallery")
+        click("feature/flag")
         click("region/0")
         assert count() == 0 and page.locator(".zaOpen").is_visible()
         click("all/reset")

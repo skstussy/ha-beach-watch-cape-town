@@ -84,9 +84,10 @@ def test_visual_card(tmp_path):
         assert p.locator(".rank.first").count() == 0
         click("tab:guide")
         p.locator(".picker select").select_option("fish-hoek-beach")
-        p.locator("summary").click()
+        flags = p.locator("details").filter(has_text="Shark Spotters")
+        flags.locator("summary").click()
         assert "Full award" in p.locator("main").inner_text()
-        assert "07:00" in p.locator("details").inner_text()
+        assert "07:00" in flags.inner_text()
         click("tab:tides")
         click("day:2")
         assert p.locator("tbody tr").count() == 24

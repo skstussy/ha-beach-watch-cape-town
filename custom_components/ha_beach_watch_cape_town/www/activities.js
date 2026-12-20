@@ -497,6 +497,10 @@ export function buildSessions({
         if (data.demo) {
           book = structuredClone(this.book);
           this.demoExtras(book,edit);
+          if (edit.op==="save_beach") {
+            book.saved_beaches=(book.saved_beaches||[]).filter(k=>k!==edit.site);
+            if(edit.saved)book.saved_beaches.unshift(edit.site);
+          }
           if (edit.op === "language") book.language = edit.value;
           const {site,name}=edit;
           if (edit.op==="pack") book.trips.find(t=>t.id===edit.id).pack=edit.pack;
@@ -1652,9 +1656,70 @@ ${!site.region && wet(id) ? ext(cityRain, "City advice · Avoid swimming for 12�
 ${id === "fish" ? this.fishing(plan) : ""}${this.advice()}`
       );
     }
+    fromHome(k) {
+      return dist(this.h.config,this.data.sites[k]);
+    }
+    tripMatch(k,offset) {
+      const day=shift(this.now.slice(0,10),offset);
+      const travel=this.travelFor(k), ready=this.readyAt(k);
+      const km=this.fromHome(k);
+      const missing=!this.data.air?.[k]||!this.data.marine?.[k];
+      const plan=missing?{reason:"Forecast unavailable"}:ready.slice(0,10)>day?
+        {reason:"No time left after travel"}:this.personalPlan(k,this.activity,day,ready);
+      const best=plan.best;
+      // Fit remains unchanged. Only the order uses the distance from HA home.
+      const rank=best?best.score-Math.min(20,(km??0)/5):-Infinity;
+      return {k,offset,travel,km,best,rank,reason:plan.reason};
+    }
+    tripTiming({best,travel,reason,offset}) {
+      if(!best)return esc(reason);
+      const leave=best.start-travel;
+      const label=leave<0?"today ":offset?"tomorrow ":"";
+      return `<b>${displayMinute(best.start)}–${displayMinute(best.end)}</b>
+        <small>${travel?"Leave "+label+displayMinute((leave+1440)%1440)+" · "+travel+" min travel":"No travel time set"}</small>`;
+    }
+    rankToday(){
+      const offset=this.rankOffset, d=this.data;
+      const pool=Object.keys(d.sites).filter(k=>(!this.rankMine||this.myBeaches.includes(k))&&
+        (!this.rankFiltered||this.zaIncludes(d.sites[k],k)));
+      const rows=d.selected.filter(k=>pool.includes(k)).map(k=>this.tripMatch(k,offset))
+        .sort((a,b)=>b.rank-a.rank||(a.km??Infinity)-(b.km??Infinity));
+      const first=rows[0]?.best, guideOnly=pool.length-rows.length;
+      const cards=rows.map(({k,km,best,reason,travel},i)=>{
+        const s=d.sites[k],art=this.artFor(k);
+        const act=best?"goPlan:"+k+":"+this.activity+":"+offset+":"+Math.floor(best.start/60):"details:"+k;
+        const wind=best?.rows.map(r=>r.wind).filter(finite)||[];
+        const swell=best?.rows.map(r=>r.swell_wave_height).filter(finite)||[];
+        const conditions=[wind.length?fmt(Math.max(...wind)," kt peak wind",0):"",swell.length?fmt(Math.max(...swell)," m peak swell",1):""].filter(Boolean).join(" · ");
+        return `<article class="tripResult ${!i&&first?"pick":""}">
+          <div class="tripPic" data-art="${art.key}">${landscape(art)}</div>
+          <div>${!i&&first?'<small class="tripLabel">TOP MATCH</small>':""}
+          <b>${esc(s.name)}</b>
+          <small>${km==null?"Home distance unknown":fmt(km," km from home",1)}${s.region?" · Weather only":""}</small>
+          <div class="tripTime">${this.tripTiming({best,travel,reason,offset})}</div>
+          ${conditions?`<small>${conditions}</small>`:""}</div>
+          <div class="tripResultActions">${best?`<strong>${best.score}<small>/100 fit</small></strong>`:""}
+          <button data-a="${act}">${best?"Plan trip":"Guide"} →</button>
+          <button data-a="za:travel/${k}">Travel time</button></div>
+        </article>`;
+      }).join("");
+      return `<section class="tripRank">
+        <div class="line"><b>${offset?"Best beach tomorrow":"Best beach today"}</b><small>${rows.length} forecast ${rows.length===1?"beach":"beaches"}</small></div>
+        ${this.activityPick()}
+        <div class="tripBar"><button data-a="za:when/0" aria-pressed="${!offset}">Today</button><button data-a="za:when/1" aria-pressed="${!!offset}">Tomorrow</button>
+        <button data-a="za:rankMine" aria-pressed="${!!this.rankMine}">♥ Mine</button>
+        ${this.rankFiltered?'<button data-a="za:unfilter" aria-pressed="true">Map filters ×</button>':""}
+        <button data-a="za:discover">Explore map →</button></div>
+        ${first?"":"<p>No matching window. Try another activity, day or selection.</p>"}
+        <small>${guideOnly&& (this.rankMine||this.rankFiltered)?guideOnly+" guide-only beaches excluded. ":""}Ordered by fit and distance from home · SAST · Check local notices and conditions.</small>
+        ${cards}
+        <details><summary>How the ranking works</summary><p>Fit uses your activity, forecast limits and time available after travel. The order gives nearby beaches an advantage of one point per 5 km, capped at 20, using straight-line distance from Home Assistant. Fit scores are unchanged. With no home coordinates only fit counts. Travel uses your minutes, without traffic estimates. A match is not a safety assessment.</p></details>
+      </section>`;
+    }
     best() {
       const active = this.quick === true;
-      const toggle = `<div class="subtabs plannerNav"><button data-a="compare:session" aria-pressed="${!this.tripTab && !this.heatTab && !active && !this.weekView && !this.side}">Session planner</button><button data-a="compare:quick" aria-pressed="${active}">Quick comparison</button><button data-a="compare:week" aria-pressed="${!!this.weekView}">Weekend</button><button data-a="compare:side" aria-pressed="${!!this.side}">Side by side</button><button data-a="heat" aria-pressed="${!!this.heatTab}">Seven days</button><button data-a="journeys" aria-pressed="${!!this.tripTab}">My trips · ${this.trips.length}</button></div>`;
+      const toggle = `<div class="subtabs plannerNav"><button data-a="compare:today" aria-pressed="${!!this.todayRank}">Best beach today</button><button data-a="compare:session" aria-pressed="${!this.todayRank && !this.tripTab && !this.heatTab && !active && !this.weekView && !this.side}">Session planner</button><button data-a="compare:quick" aria-pressed="${active}">Quick comparison</button><button data-a="compare:week" aria-pressed="${!!this.weekView}">Weekend</button><button data-a="compare:side" aria-pressed="${!!this.side}">Side by side</button><button data-a="heat" aria-pressed="${!!this.heatTab}">Seven days</button><button data-a="journeys" aria-pressed="${!!this.tripTab}">My trips · ${this.trips.length}</button></div>`;
+      if(this.todayRank) return toggle+this.rankToday();
       if(this.heatTab) return toggle+this.heatmap();
       if(this.tripTab) return toggle+this.tripList()+this.pastTrips()+this.activityPick()+`<div class="actions"><button class="btn" data-a="dialog:choice">Beach preferences · ${esc(this.s.name)}</button>
       <button class="btn" data-a="heat">Seven days</button></div>`;

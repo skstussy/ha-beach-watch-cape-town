@@ -52,7 +52,7 @@ export function studio(Base,{esc,fmt,date,clock,icon,sports,compass,ext,cams,coa
       const key=coastArt(this.data.sites[slug], Object.hasOwn(beachScenes,choice) ? choice : slug);
       // Only our encoded raster images can be inserted into the local card.
       const photo=/^data:image\/(?:webp|png);base64,[a-zA-Z0-9+/]+=*$/.test(choice) ? choice : null;
-      return {key,photo,choice:photo ? "photo" : Object.hasOwn(beachScenes,choice) ? choice : "auto"};
+      return {key,photo,lite:this.look?.artQuality==="Lite",choice:photo ? "photo" : Object.hasOwn(beachScenes,choice) ? choice : "auto"};
     }
     async changeArtwork(input) {
       const key=this.storageKey+":art:"+this.slug;
@@ -306,6 +306,7 @@ export function studio(Base,{esc,fmt,date,clock,icon,sports,compass,ext,cams,coa
       };
       const order=this.look.order||Object.keys(sections);
       return `<div class="coastGrid"><div>${this.hero()}</div><div class="coastUpdates">
+        <div class="tripLinks"><button data-a="compare:today">Best beach today ${icon("arrow",16)}</button><button data-a="za:discover">Explore beaches ${icon("atlas",16)}</button></div>
         ${this.coastDock()}<div class="coastAdvice">${this.advice()}</div>${this.tripList(true)}
         ${order.map(k=>(essential&&!["recommend","readings"].includes(k))||this.look.hidden?.includes(k)?"":parts[k]?.()).join("")}
         ${this.shortcuts()}</div></div>`;
@@ -317,6 +318,8 @@ export function studio(Base,{esc,fmt,date,clock,icon,sports,compass,ext,cams,coa
         <p>Essential keeps the daily summary. Explorer opens charts on demand. Pro expands charts and local history.</p>
         ${choose("theme","Theme",["Home Assistant","Midnight","Light","System"],"Home Assistant")}
         ${choose("screen","Display",["Automatic","Wall panel"],"Automatic")}
+        ${choose("artQuality","Artwork quality",["Full HD","Lite"],"Full HD")}
+        <small>Lite reuses the small illustrations and draws fewer wave frames. Open View artwork for full resolution.</small>
         <label class="check"><input type="checkbox" data-style="still" ${this.look.still?"checked":""}>Reduce motion</label>
         ${this.artworkControls()}
         <h4>Today sections</h4>
@@ -509,6 +512,33 @@ export function studio(Base,{esc,fmt,date,clock,icon,sports,compass,ext,cams,coa
 
 // Interface copy only. Do not translate names or provider content.
 export const afCopy = {
+  "Best beach today":"Beste strand vandag",
+  "Best beach tomorrow":"Beste strand môre",
+  "Explore beaches":"Verken strande",
+  "Explore map →":"Verken kaart →",
+  "Plan trip →":"Beplan uitstappie →",
+  "Travel time":"Reistyd",
+  "TOP MATCH":"BESTE PASSING",
+  "No travel time set":"Geen reistyd gestel nie",
+  "How the ranking works":"Hoe die rangorde werk",
+  "Artwork quality":"Beeldgehalte",
+  "Lite":"Liggewig",
+  "Full HD":"Volle HD",
+  "♥ Mine":"♥ Myne",
+  "♡ Save for me":"♡ Stoor vir my",
+  "♥ Saved":"♥ Gestoor",
+  "Compare beaches":"Vergelyk strande",
+  "Compare":"Vergelyk",
+  "Gallery":"Galery",
+  "Clear filters":"Wis filters",
+  "Match every selection":"Pas alle keuses toe",
+  "Lifeguard information":"Lewensredderinligting",
+  "Access information":"Toegangsinligting",
+  "Sources and review dates":"Bronne en hersieningsdatums",
+  "Check date unavailable":"Kontroledatum onbekend",
+  "No published hours found":"Geen gepubliseerde ure gevind nie",
+  "Duty unknown":"Diensstatus onbekend",
+  "Add a beach from this map…":"Voeg ’n strand op hierdie kaart by…",
   "Family filters applied": "Gesinsfilters toegepas",
   "Family window": "Gesinstyd",
   "Show full day": "Wys volle dag",

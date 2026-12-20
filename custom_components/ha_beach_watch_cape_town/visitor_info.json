@@ -82,7 +82,21 @@
     "cpt-gordon-s-bay-beach": "https://www.capetown.gov.za/see-all-city-facilities/our-recreational-facilities/beaches/gordon-s-bay-beach/",
     "cpt-sunrise-beach": "https://www.capetown.gov.za/see-all-city-facilities/our-recreational-facilities/beaches/sunrise-beach/",
     "cpt-queen-s-beach": "https://www.capetown.gov.za/see-all-city-facilities/our-recreational-facilities/beaches/queen-s-beach/",
-    "cpt-harmony-park-beach": "https://www.capetown.gov.za/see-all-city-facilities/our-recreational-facilities/beaches/harmony-park-beach/"
+    "cpt-harmony-park-beach": "https://www.capetown.gov.za/see-all-city-facilities/our-recreational-facilities/beaches/harmony-park-beach/",
+    "boulders-access": "https://www.sanparks.org/parks/table-mountain/useful-information/people-with-disabilities",
+    "kings-access": "https://nmbt.co.za/disabled.html",
+    "santos-access": "https://www.mosselbayadvertiser.com/News/Article/Local-News/a-swim-for-siblings-with-friedreich-s-ataxia-202603130909",
+    "glentana": "https://www.colourdots.co.za/listings/glentana-beach/",
+    "pollock": "https://www.nmbt.co.za/listing/pollok_beach.html",
+    "big-bay": "https://www.cheapcapetownhotels.com/blog/best-beginner-surf-spots-cape-town-ranked/",
+    "umhlanga": "https://www.makemytrip.com/tripideas/attractions/umhlanga-main-beach",
+    "eerste": "https://www.ostrichtrails.com/africa/south-africa/blaauwberg-nature-reserve-walk/",
+    "paternoster": "https://d7.westerncape.gov.za/sites/www.westerncape.gov.za/files/documents/departments/local-government/idp-review-draft-saldanha_bay.pdf#page=181",
+    "hartenbos": "https://www.mosselbayadvertiser.com/News/Article/Local-News/hartenbos-seefront-explains-parking-tariffs-after-complaints-202412101208",
+    "bronze": "https://sandee.com/south-africa/kwazulu-natal/umhlanga/bronze-beach",
+    "kleinmond": "https://www.overstrand.gov.za/document/strategic-documents/annual-and-oversight-reports/oversight-report/final-overstrand-annual-report-2012-2013-1/?layout=file#page=142",
+    "kelly-parking": "https://portalfred.co.za/event/kiosk-at-kellys-beach-in-port-alfred/",
+    "ansteys": "https://sandee.com/south-africa/kwazulu-natal/bluff/ansteys-beach"
   },
   "listings": [
     {
@@ -336,7 +350,8 @@
       "beaches": [
         "gr-kleinkrantz"
       ],
-      "caution": "Local guide reports no beach ablutions."
+      "caution": "Local guide reports no beach ablutions.",
+      "checked": "2026-12-20"
     },
     {
       "source": "brenton",
@@ -941,6 +956,122 @@
       "toilets": "City listing",
       "parking": "City listing",
       "access": "City lists disability access"
+    },
+    {
+      "source": "boulders-access",
+      "beaches": [
+        "boulders-beach"
+      ],
+      "checked": "2026-12-20",
+      "access": "Willis Walk has steep sections. Assistance may be needed on the beach ramp."
+    },
+    {
+      "source": "kings-access",
+      "beaches": [
+        "za-kings"
+      ],
+      "checked": "2026-12-20",
+      "access": "Wheelchair access along the promenade"
+    },
+    {
+      "source": "santos-access",
+      "beaches": [
+        "gr-santos"
+      ],
+      "checked": "2026-12-20",
+      "access": "Beach wheelchair programme reported. Check availability before travelling."
+    },
+    {
+      "source": "glentana",
+      "beaches": [
+        "za-geo-1001518"
+      ],
+      "checked": "2026-12-20",
+      "toilets": "Beach ablution blocks",
+      "shower": "Outdoor showers"
+    },
+    {
+      "source": "pollock",
+      "beaches": [
+        "za-osm-w222397483"
+      ],
+      "checked": "2026-12-20",
+      "shower": "Surf shower block"
+    },
+    {
+      "source": "big-bay",
+      "beaches": [
+        "big-bay"
+      ],
+      "checked": "2026-12-20",
+      "shower": "Beach showers reported"
+    },
+    {
+      "source": "umhlanga",
+      "beaches": [
+        "kzn-umhlanga"
+      ],
+      "checked": "2026-12-20",
+      "shower": "Main beach showers reported"
+    },
+    {
+      "source": "eerste",
+      "beaches": [
+        "za-osm-w1573333274"
+      ],
+      "checked": "2026-12-20",
+      "toilets": "Picnic area inside the reserve"
+    },
+    {
+      "source": "paternoster",
+      "beaches": [
+        "za-paternoster"
+      ],
+      "checked": "2026-12-20",
+      "toilets": "Beachside public toilets in municipal inventory"
+    },
+    {
+      "source": "hartenbos",
+      "beaches": [
+        "gr-hartenbos"
+      ],
+      "checked": "2026-12-20",
+      "parking": "Hartenbos Seefront · Check charges"
+    },
+    {
+      "source": "bronze",
+      "beaches": [
+        "kzn-bronze"
+      ],
+      "checked": "2026-12-20",
+      "parking": "Limited parking reported near entrance"
+    },
+    {
+      "source": "kleinmond",
+      "beaches": [
+        "za-kleinmond"
+      ],
+      "checked": "2026-12-20",
+      "parking": "Lagoon car park · Historic municipal listing"
+    },
+    {
+      "source": "kelly-parking",
+      "beaches": [
+        "za-arthur"
+      ],
+      "checked": "2026-12-20",
+      "parking": "Car park by kiosk site"
+    },
+    {
+      "source": "ansteys",
+      "beaches": [
+        "kzn-ansteys"
+      ],
+      "checked": "2026-12-20",
+      "parking": "Beach parking reported",
+      "toilets": "Restrooms listed in beach directory",
+      "shower": "Showers reported",
+      "access": "Beach directory lists ramps. Confirm the route locally."
     }
   ]
 }

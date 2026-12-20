@@ -213,6 +213,7 @@ def public_book(book, now):
                 "keep",
                 "scores",
                 "groups",
+                "saved_beaches",
                 "visits",
                 "publish_plan",
             )
@@ -249,6 +250,19 @@ def update_book(book, request, d, now, home, route=None):
         return
     if op in ("activate", "choice", "remove", "reset"):
         book.pop("stamp", None)
+    if op == "save_beach":
+        key = request.get("site")
+        if (
+            not isinstance(key, str)
+            or key not in d["sites"]
+            or type(request.get("saved")) is not bool
+        ):
+            raise ValueError("Choose a beach in the directory.")
+        saved = [k for k in book.get("saved_beaches", []) if k != key and k in d["sites"]]
+        if request["saved"]:
+            saved.insert(0, key)
+        book["saved_beaches"] = saved
+        return
     if op == "language" and request.get("value") in ("en", "af"):
         book["language"] = request["value"]
         return

@@ -2419,7 +2419,8 @@ ha-card[data-layout="wall"] small {
   ha-card:not(.still) .gulls {animation:soar var(--flight) ease-in-out infinite}
   ha-card:not(.still) .stars {animation:twinkle 4s ease-in-out infinite alternate}
   ha-card:not(.still) .glint {animation:glint 3.4s ease-in-out infinite alternate}
-  ha-card:not(.still) .shower {animation:drizzle 1.6s linear infinite}
+  ha-card:not(.still) .shower path {animation:drizzle var(--fall) linear infinite}
+  ha-card:not(.still) .shower path+path {animation-delay:-.4s;animation-duration:calc(var(--fall)*.73)}
 }
 @keyframes soar {
   0% {transform:translate(450px,41px);opacity:0}
@@ -2437,7 +2438,7 @@ ha-card[data-layout="wall"] small {
     opacity: 0.5;
   }
   to {
-    transform: translate(-12px, 28px);
+    transform: translate(var(--slant), 36px);
     opacity: 0;
   }
 }
@@ -3047,7 +3048,7 @@ main [tabindex="-1"] {
 button.primary,.tripCtas button:first-child {background:#72ecda;color:#042932;border:0;font-weight:750}
 button.primary:hover,.tripCtas button:first-child:hover {background:#acf9ea}
 button:focus-visible,summary:focus-visible,.timeRail:focus-visible {outline:3px solid #ffe2a3;outline-offset:1px}
-.plannerNav {grid-template-columns:repeat(6,1fr);gap:3px}
+.plannerNav {grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
 .plannerNav button {font-size:13px;min-height:44px;padding:6px;white-space:normal;line-height:1.24}
 .tripBanner,.windDesk,.playback,.insights > .insight {
   background:linear-gradient(117deg,#11354a,#0c2335 82%);border:1px solid #2c5265;
@@ -3146,7 +3147,8 @@ dialog.graphView {width:100vw;height:100dvh;max-width:none;max-height:none;margi
  .maxMap .modelHead .modelLayers {grid-template-columns:repeat(4,1fr)}
 }
 @container (max-width:880px) {
- .plannerNav {grid-template-columns:repeat(3,1fr)}
+ .plannerNav {grid-template-columns:repeat(3,minmax(0,1fr))}
+ .plannerNav button:first-child {grid-column:1/-1}
  .dayTools {grid-template-columns:1fr 1fr}
  .modelHead .modelLayers {grid-template-columns:repeat(4,1fr)}
 }
@@ -3531,16 +3533,26 @@ ha-card .guideBanner .tag {color:#baf8ee}
 }
 .sheetBolt {filter:drop-shadow(0 0 4px #cbcbff);opacity:.82}
 bwza-surf {
-  display:block;position:absolute;inset:auto 0 0;height:38%;
-  mask-image:linear-gradient(90deg,#0009 20%,#000 53%,#000d 68%,transparent 85%);
+  display:block;position:absolute;left:0;bottom:var(--surf-bottom,4%);
+  height:var(--surf-height,34%);width:var(--surf-width,80%);
+  mask-image:radial-gradient(ellipse 64% 76% at 32% 46%,#000 14%,#000c 55%,transparent 90%);
 }
+/* Keep foam inside the open water in sheltered bays and curved beaches. */
+.panorama[data-art="big-bay"]{--surf-width:97%;--surf-height:38%;--surf-bottom:0%}
+.panorama[data-art="za-geo-3359463"]{--surf-width:77%;--surf-height:23%;--surf-bottom:18%}
+.panorama[data-art="za-geo-3368663"]{--surf-width:81%;--surf-height:18%;--surf-bottom:23%}
+.panorama[data-art="za-osm-w207529572"]{--surf-width:63%;--surf-height:19%;--surf-bottom:20%}
+.panorama[data-art="za-osm-w105257233"]{--surf-width:67%;--surf-height:26%;--surf-bottom:6%}
+.panorama[data-art="beta-beach"]{--surf-width:46%;--surf-height:24%;--surf-bottom:14%}
+.panorama[data-art="za-osm-w175663469"]{--surf-width:78%;--surf-height:21%;--surf-bottom:21%}
+.panorama[data-art="oudekraal"]{--surf-width:77%;--surf-height:26%;--surf-bottom:9%}
 bwza-surf canvas {display:block;width:100%;height:100%}
 .panorama[data-light=night] bwza-surf {opacity:.76}
 .panorama[data-sky=storm] .shower {stroke-width:1.6}
 @media(prefers-reduced-motion:no-preference) {
   ha-card:not(.still) .sheetBolt {animation:lightning 6s -0.6s linear infinite}
   ha-card:not(.still) .sunPath {animation:glint 3s ease-in-out alternate infinite}
-  ha-card:not(.still) .weatherSky {animation:skyDrift 18s ease-in-out alternate infinite}
+  ha-card:not(.still) .weatherSky {animation:skyDrift var(--drift) ease-in-out alternate infinite}
 }
 @keyframes lightning {
   0%,11%,47%,100% {opacity:.06}
@@ -3835,3 +3847,79 @@ dialog.artDialog{width:100vw;height:100dvh;max-width:none;max-height:none;margin
 :is([data-art="oudekraal"],[data-art="barley-bay"],[data-art="za-osm-w175827090"],[data-art="za-osm-w1322587550"],[data-art="za-geo-3360943"],[data-art="za-osm-w253509542"],[data-art="za-osm-w390001827"],[data-art="za-geo-956099"],[data-art="za-geo-1016705"],[data-art="za-osm-n10736651824"],[data-art="za-geo-952134"],[data-art="za-geo-958964"],[data-art="za-osm-w1060952297"],[data-art="za-geo-1004244"],[data-art="za-osm-w207529572"],[data-art="za-geo-10235553"],[data-art="za-geo-947673"],[data-art="za-geo-977588"]) .landscape {background-position:0 33.333333%}
 :is([data-art="cosy-bay"],[data-art="za-geo-3362631"],[data-art="za-osm-w1460682985"],[data-art="za-osm-w1573333274"],[data-art="za-osm-w1481417103"],[data-art="za-geo-3367007"],[data-art="za-geo-3368663"],[data-art="za-geo-992248"],[data-art="za-osm-w783009707"],[data-art="za-osm-w1501294044"],[data-art="za-geo-1017816"],[data-art="za-osm-w56126047"],[data-art="za-osm-w1060941267"],[data-art="za-osm-w105309908"],[data-art="za-geo-966562"],[data-art="za-geo-971286"],[data-art="za-geo-954235"],[data-art="za-osm-n3497177669"]) .landscape {background-position:0 66.666667%}
 :is([data-art="za-osm-w776542852"],[data-art="rocklands-beach"],[data-art="za-osm-w1573333277"],[data-art="windmill-beach"],[data-art="za-geo-3359463"],[data-art="za-osm-w88819991"],[data-art="za-osm-w95121953"],[data-art="za-geo-966294"],[data-art="za-osm-w1067810038"],[data-art="za-osm-w677059936"],[data-art="za-osm-w1221855389"],[data-art="za-geo-956100"],[data-art="za-osm-w204939281"],[data-art="za-geo-972364"],[data-art="za-geo-994491"],[data-art="za-geo-948466"],[data-art="za-geo-947128"],[data-art="za-osm-n12513757917"]) .landscape {background-position:0 100%}
+
+/* Trip discovery uses the active HA palette and supports narrow cards. */
+.tripLinks,.tripBar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:10px 0}
+.tripLinks button,.tripBar button,.tripResultActions button,.tripCompare .line button {
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  background:var(--plate);border:1px solid var(--edge);color:var(--text);min-height:39px;
+  padding:8px 12px;border-radius:11px;font-size:13px;font-weight:600;line-height:1.25
+}
+.tripLinks button{flex:1 1 auto;justify-content:space-between;padding:12px 14px}
+.tripBar button[aria-pressed=true],.tripLinks button:first-child,.tripResultActions button:first-of-type{
+  color:var(--text);background:color-mix(in srgb,var(--teal) 17%,var(--plate));border-color:color-mix(in srgb,var(--teal) 66%,var(--edge))
+}
+.tripBar button:hover,.tripLinks button:hover,.tripResultActions button:hover{border-color:var(--teal)}
+.tripFilters,.tripCompare,.tripResult{background:var(--plate);border:1px solid var(--edge);border-radius:16px;padding:14px;margin:12px 0}
+.tripFilters .tripBar{margin-bottom:0}
+.tripSummary{margin:4px 0 10px}
+.tripCompare .line{margin:0 0 12px}
+.tripAdd{width:100%;min-height:42px;color:var(--text);background:var(--mild);border:1px solid var(--edge);padding:8px;border-radius:10px}
+.tripCards{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(min(215px,72cqw),1fr);overflow:auto;gap:10px;scroll-snap-type:x proximity}
+.tripCards article{scroll-snap-align:start;min-width:0;background:var(--mild);border:1px solid var(--edge);border-radius:14px;padding:10px;overflow-wrap:anywhere}
+.tripCards .tripImage{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:flex-end;justify-content:start;text-align:left;border-radius:11px;padding:12px;width:100%;min-height:100px;margin-bottom:7px}
+.tripImage span{color:white;font-size:16px;font-weight:700}
+.tripImage:before{content:"";position:absolute;inset:0;background:linear-gradient(transparent,#041728e8);z-index:-1}
+.tripImage .landscape{z-index:-2}
+.tripForecast{font-size:13px;min-height:82px;margin:8px 0}
+.tripFact{display:flex;justify-content:space-between;align-items:baseline;gap:5px;border-top:1px solid var(--edge);padding:6px 0;font-size:13px}
+.tripFact b{text-align:right}
+.tripResult{display:grid;grid-template-columns:clamp(125px,24cqw,246px) minmax(0,1fr) auto;gap:16px;align-items:center}
+.tripResult.pick{border-color:var(--teal);background:linear-gradient(115deg,color-mix(in srgb,var(--teal) 8%,var(--plate)),var(--plate))}
+.tripPic{position:relative;align-self:stretch;min-height:102px;overflow:hidden;border-radius:12px}
+.tripPic,.tripImage{container-type:size}
+.tripPic .landscape,.tripImage .landscape{width:max(100%,300cqh);left:50%;transform:translateX(-50%)}
+.tripResult b{display:block;font-size:17px;line-height:1.3}
+.tripTime{margin:6px 0 2px}
+.tripTime b{font-size:15px}
+.tripLabel{font-weight:750;letter-spacing:1.6px;margin-bottom:5px}
+.tripResultActions{display:grid;justify-items:stretch;gap:6px;text-align:center}
+.tripResultActions strong{font-size:22px;line-height:1}
+.tripResultActions strong small{display:inline;font-size:13px;font-weight:500}
+.visitSources,.tripRank details{margin-top:12px;border-top:1px solid var(--edge);padding:11px 0 0;font-size:13px}
+.visitSources div{margin:8px 0}
+.visitSources summary,.tripRank summary{cursor:pointer;font-weight:600}
+.zaGallery button{content-visibility:auto;contain-intrinsic-size:auto 130px}
+@container(max-width:610px){
+ .tripResult{grid-template-columns:minmax(0,1fr);gap:10px;padding:11px}
+ .tripPic{aspect-ratio:3;min-height:0;width:100%}
+ .tripResultActions{display:flex;align-items:center;flex-wrap:wrap}
+ .tripResultActions strong{font-size:18px;margin-right:auto}
+ .tripBar button,.tripResultActions button{font-size:12px;padding:8px 10px}
+ .tripCompare{padding:10px}
+ .tripLinks{gap:5px}
+}
+
+.cloudVeil,.seaMist{position:absolute;inset:0 -26% 42%;pointer-events:none;
+ background:radial-gradient(ellipse 23% 11% at 28% 24%,#ffffff70,transparent),
+ radial-gradient(ellipse 26% 16% at 43% 29%,#ffffff50,transparent),
+ radial-gradient(ellipse 24% 9% at 76% 17%,#ffffff85,transparent),
+ radial-gradient(ellipse 10% 10% at 76% 12%,#ffffff50,transparent)}
+.panorama[data-sky=storm] .cloudVeil{filter:brightness(.25)}
+.panorama:is([data-sky=sunrise],[data-sky=sunset]) .cloudVeil{--veil:.36;opacity:.36}
+.panorama[data-light=night] .cloudVeil{--veil:.13;opacity:.13}
+.seaMist{inset:8% -35% 12%;
+ background:radial-gradient(ellipse 32% 18% at 40% 47%,#dee9f6d9,transparent),
+ radial-gradient(ellipse 26% 16% at 70% 60%,#d6e4eee8,transparent),
+ linear-gradient(transparent,#e3ecf187 50%,transparent)}
+.seaMist:before{content:"";position:absolute;inset:0;
+ background:radial-gradient(ellipse 33% 9% at 40% 72%,#fafaffad,transparent),
+ radial-gradient(ellipse 29% 15% at 65% 54%,#fafaff90,transparent)}
+@keyframes bankDrift{0%{transform:translateX(12%);opacity:0}20%,80%{opacity:var(--veil,1)}100%{transform:translateX(-12%);opacity:0}}
+@media(prefers-reduced-motion:no-preference){
+ ha-card:not(.still) :is(.cloudVeil,.seaMist),ha-card:not(.still) .seaMist:before{
+   animation:bankDrift var(--drift) ease-in-out infinite;
+   animation-direction:var(--flow);
+ }
+ ha-card:not(.still) .seaMist:before{animation-duration:calc(var(--drift)*.63);animation-delay:-4s}
+}

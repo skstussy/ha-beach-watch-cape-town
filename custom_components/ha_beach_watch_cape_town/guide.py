@@ -34,7 +34,7 @@ def visitor_information(sites):
                 continue
             site = sites[key]
             for feature, text in listing.items():
-                if feature in ("source", "beaches", "window"):
+                if feature in ("source", "beaches", "window", "checked"):
                     continue
                 if feature == "service":
                     # Reported days or hours alone cannot qualify a swimming slot.
@@ -43,7 +43,10 @@ def visitor_information(sites):
                     else:
                         site.update(service=text, patrol_link=url)
                 else:
-                    site.setdefault("visitor", {})[feature] = {"text": text, "url": url}
+                    item = {"text": text, "url": url}
+                    if listing.get("checked"):
+                        item["checked"] = listing["checked"]
+                    site.setdefault("visitor", {})[feature] = item
 
 
 def enrich(sites, facilities):

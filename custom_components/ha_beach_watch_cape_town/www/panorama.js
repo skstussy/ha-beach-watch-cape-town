@@ -254,9 +254,16 @@ export function lightAt(now, sun) {
 const starField = Array.from({ length: 45 }, (_, i) =>
   `<circle cx="${305 + i * 137 % 470}" cy="${6 + i * i * 19 % 53}" r="${i % 6 ? 0.7 : 1.4}"/>`
 ).join("");
-const rain = Array.from({ length: 80 }, (_, i) =>
-  `M${180 + i * 137 % 650} ${i * 53 % 298 - 36}l-4 11`
-).join("");
+// Use WMO intensity classes. Rain probability is not a measure of intensity.
+function rainCurtain(code,lean){
+  const strength=code>=95||[55,57,65,67,82].includes(code)?3:[53,63,81].includes(code)?2:1;
+  const layer=(n,depth)=>Array.from({length:n},(_,i)=>
+    `M${(i*137+depth*37)%870-30} ${(i*53+depth*31)%350-50}l${lean*depth} ${6*depth}`
+  ).join("");
+  return `<g class="shower" data-intensity="${strength}" stroke="#e3f5ff" opacity="${.25+.09*strength}">
+    <path stroke-width=".75" d="${layer(42*strength,1)}"/>
+    <path stroke-width="1.2" d="${layer(17*strength,2)}"/></g>`;
+}
 const reflections = Array.from({ length: 42 }, (_, i) =>
   `M${260 + i * 71 % 245} ${159 + i * 53 % 32}h${2 + i % 7}`
 ).join("");
@@ -282,7 +289,7 @@ export function hdImage(key) {
 }
 
 export function landscape(art, large=false) {
-  const src=art.photo || (large && hdImage(art.key));
+  const src=art.photo || (large && !art.lite && hdImage(art.key));
   return `<div class="landscape">${src ? `<img alt="" decoding="async" src="${src}">` : ""}</div>`;
 }
 
@@ -293,19 +300,23 @@ export function panorama(art, now, sun, reading = {}) {
   const golden = sky === "sunrise" || sky === "sunset";
   const waveLight = golden || sky === "storm" ? sky : light;
   const number = (n, fallback) => Number.isFinite(n) ? Math.max(0,n) : fallback;
+  const speed=Math.min(80,number(wind,0));
+  const east=Math.sin(number(reading.wind_direction_10m,90)*Math.PI/180);
+  const lean=Math.round(-east*speed/10);
   const surf = now && Number.isFinite(reading.swell_wave_height)
     ? `<bwza-surf data-swell="${number(reading.swell_wave_height,0)}" data-wind="${number(wind,0)}"
-       data-period="${number(reading.swell_wave_period,11)}" data-light="${waveLight}"></bwza-surf>` : "";
+       data-period="${number(reading.swell_wave_period,11)}" data-light="${waveLight}" data-drift="${-east}" data-lite="${!!art.lite}"></bwza-surf>` : "";
   const wet = (code >= 51 && code <= 67) || (code >= 80 && code <= 82) || code >= 95;
   const fog = code === 45 || code === 48;
   const cloudy = code >= 3 || light === "unknown";
   const stars = light === "night" && code != null && sky === "fair";
   const birds = light !== "night" && !wet && !fog && !golden;
   return `<div class="panorama" aria-hidden="true" data-art="${art.key}" data-light="${light}"
-      data-sky="${sky}" style="--flight:${wind > 25 ? 13 : 21}s">
+      data-sky="${sky}" style="--flight:${wind > 25 ? 13 : 21}s;--drift:${(42/(1+speed/14)).toFixed(1)}s;--flow:${east>=0?"normal":"reverse"};--slant:${lean*6}px;--fall:${(1.3-speed*.009).toFixed(2)}s">
     <div class="coastFrame">
       ${landscape(art,true)}
       ${golden || wet || sky==="cloudy" ? '<div class="weatherSky"></div>' : ""}
+      ${now&&(fog||cloudy||golden||code===1||code===2)?`<div class="${fog?"seaMist":"cloudVeil"}"></div>`:""}
       ${golden ? '<div class="sunDisc"></div><div class="sunPath"></div>' : ""}
       <svg viewBox="0 0 810 270" xmlns="http://www.w3.org/2000/svg">
         ${sky === "storm" ? `<g class="sheetBolt" stroke="#e6eaff" fill="none" stroke-linejoin="round">
@@ -320,7 +331,7 @@ export function panorama(art, now, sun, reading = {}) {
           <path transform="translate(-23 -5) scale(.55)" d="M0 0q6-2 11 3 3-6 13-7-8 2-13 11Q7 2 0 0"/>
         </g>` : ""}
         ${cloudy ? "" : `<path class="glint" d="${reflections}" stroke="#eaffff" stroke-width="1.2" stroke-linecap="round"/>`}
-        ${wet ? `<path class="shower" stroke="#def5ff" opacity=".4" d="${rain}"/>` : ""}
+        ${wet ? rainCurtain(code,lean) : ""}
       </svg>
     </div>
     ${surf}

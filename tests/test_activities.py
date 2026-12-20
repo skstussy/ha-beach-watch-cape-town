@@ -27,7 +27,7 @@ def test_activity_planner():
             if url.path == "/":
                 return route.fulfill(
                     content_type="text/html",
-                    body="""<beach-watch-cape-town></beach-watch-cape-town><script type="module" src="/ha_beach_watch_cape_town/beach-watch.js?v=1.3.0"></script>""",
+                    body="""<beach-watch-cape-town></beach-watch-cape-town><script type="module" src="/ha_beach_watch_cape_town/beach-watch.js?v=1.4.0"></script>""",
                 )
             asset = url.path.split("/")[-1]
             fetched.append(asset)
@@ -238,6 +238,19 @@ def test_activity_planner():
         click("tab:activities")
         assert "Marker buoy" in p.locator(".caveat").inner_text()
         assert not p.locator(".window").count()
+        p.evaluate("card.saveView({artQuality:'Lite'});card.draw()")
+        click("tab:coast")
+        fetched.clear()
+        click("tab:guide")
+        p.locator(".picker select").select_option("za-hobie")
+        assert p.locator(".guideBanner .landscape img").count() == 0
+        assert "za-hobie.webp" not in fetched
+        click("dialog:art")
+        p.locator(".artStage img").evaluate("e=>e.decode()")
+        assert fetched.count("za-hobie.webp") == 1
+        click("close")
+        p.locator(".picker select").select_option("tableview")
+        click("tab:activities")
         p.evaluate("""()=>{mock.air=null;mock.marine=null;card.draw()}""")
         assert "Forecast unavailable" in p.locator(".caveat").inner_text()
         assert p.evaluate("calls") == 1

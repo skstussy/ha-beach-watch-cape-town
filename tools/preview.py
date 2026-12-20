@@ -223,7 +223,7 @@ for(const [name,raw] of Object.entries(demoSheets)){
         .replace("${root}garden-relief.webp", uri("garden-relief.webp", "webp"))
         .replace("${root}icon.png", uri("icon.png", "png"))
         .replace(
-            '<link rel="stylesheet" href="${root}beach.css?v=1.3.0">', "<style>" + css + "</style>"
+            '<link rel="stylesheet" href="${root}beach.css?v=1.4.0">', "<style>" + css + "</style>"
         )
     )
     if (WEB / "shore.json").exists():
@@ -271,7 +271,7 @@ def map_preview():
         .replace('tab:"activities"', 'tab:"atlas",national:true')
         .replace(
             "Offline preview · Sample data only · Links open external sites or your phone dialler",
-            "Beach Watch ZA 1.3.0 · Offline preview · Sample forecasts",
+            "Beach Watch ZA 1.4.0 · Offline preview · Sample forecasts",
         )
     )
 
@@ -331,6 +331,7 @@ def review_preview():
         ("Sunset", 19, 43, 1),
         ("Storm", 15, 20, 95),
         ("Rain", 14, 30, 61),
+        ("Mist", 7, 5, 45),
         ("Night", 21, 15, 0),
         ("Overcast night", 23, 37, 3),
     ]:
@@ -359,6 +360,10 @@ def review_preview():
         """
 <style>
 aside{color:#b5cee0;font-size:12px}
+@media(max-width:600px){
+ aside div[role=group],aside .exampleOptions{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;padding:2px 0}
+ aside div button{flex:none}
+}
 aside button{border:1px solid #395f75;background:#102a3e;border-radius:18px;color:white;padding:8px 13px;cursor:pointer}
 aside button:hover{border-color:#74eadb}
 aside button[aria-pressed=true]{background:#74eadb;color:#062737}
@@ -370,6 +375,13 @@ beach-watch-cape-town.darkSample {
     --primary-text-color:#f4eef5;--secondary-text-color:#c4b9d2;--card-background-color:#191525;
     --secondary-background-color:#282134;--primary-color:#aa77ff;--divider-color:#524c60
 }</style>
+<div id="previewTours" role="group" aria-label="Explore v1.4.0">
+<button data-tour="today">Best beach today</button>
+<button data-tour="map">Map filters</button>
+<button data-tour="family">Family beaches</button>
+<button data-tour="compare">Compare beaches</button>
+<button data-tour="guide">Facility sources</button>
+<button data-tour="settings">Display settings</button></div>
 <div role="group" aria-label="Sample conditions">"""
         + buttons
         + """</div>
@@ -408,20 +420,58 @@ sampleWall.onclick=()=>{
 };
 new MutationObserver(syncWall).observe(card.el,{attributes:true,attributeFilter:["data-layout"]});
 syncWall();
+function tour(name){
+    if(!card.data)return requestAnimationFrame(()=>tour(name));
+    card.dialog=null;
+    card.fullMap=false;
+    card.resetDiscovery();
+    card.slug="big-bay";
+    card.activeSport="run";
+    if(["today","compare"].includes(name)){
+        const book=mock.book??={};
+        const choices=book.choices??={};
+        // Fictional, per-beach travel examples, preserving any edits made in this preview.
+        for(const [k,minutes] of [["big-bay",25],["za-langebaan",90],["za-grotto",110]]){
+            if(!choices[k])choices[k]={...card.ruleFor(k,"run"),travel:minutes};
+        }
+    }
+    if(name==="today"){card.click("compare:today");window.scrollTo(0,0);}
+    else if(name==="guide"){
+        card.click("details:boulders-beach");
+        const sources=card.el.querySelector(".visitSources");
+        if(sources){sources.open=true;sources.scrollIntoView({block:"center"});}
+    }else if(name==="settings")card.click("dialog:custom");
+    else {
+        card.zaMore=name==="map";
+        card.zaGallery=name==="family";
+        if(name==="family")card.zaFilters=new Set(["wc","guard","parking"]);
+        if(name==="compare"){
+            card.zaComparing=true;
+            card.zaCompare=["big-bay","gr-wilderness","boulders-beach"];
+        }
+        card.click("za:discover");
+    }
+}
+const tours=document.querySelectorAll("[data-tour]");
+tours.forEach(b=>b.onclick=()=>tour(b.dataset.tour));
 const choices=document.querySelectorAll("aside button[data-scene]");
 choices.forEach((button,i)=>button.onclick=()=>{
     choices.forEach(b=>b.setAttribute("aria-pressed",String(b===button)));
     const {now,snap}=variants[i];
     Object.assign(mock,{now,snap});
+    card.dialog=null;
+    card.fullMap=false;
     card.click("tab:coast");
 });
 const startScene=[...choices].find(b=>b.dataset.scene===location.hash.slice(1));
 if(startScene) startScene.click();
+else [...tours].find(b=>b.dataset.tour===location.hash.slice(1))?.click();
 </script>"""
     )
     return (
         render(sample)
         .replace('tab:"activities"', 'tab:"coast"')
+        .replace("Offline preview · Sample data only", "Beach Watch ZA v1.4.0 · Sample data")
         .replace("</aside>", controls + "</aside>")
         .replace("</html>", script + "</html>")
     )
@@ -433,8 +483,8 @@ if __name__ == "__main__":
     dest = ROOT / "dist"
     dest.mkdir(exist_ok=True)
     (ROOT / "docs").mkdir(exist_ok=True)
-    (dest / "Beach-Watch-ZA-1.3.0-Map.html").write_text(with_hd(map_preview()), encoding="utf8")
-    f = dest / "Beach-Watch-ZA-1.3.0.html"
+    (dest / "Beach-Watch-ZA-1.4.0-Map.html").write_text(with_hd(map_preview()), encoding="utf8")
+    f = dest / "Beach-Watch-ZA-1.4.0.html"
     f.write_text(
         with_hd(review_preview()),
         encoding="utf8",

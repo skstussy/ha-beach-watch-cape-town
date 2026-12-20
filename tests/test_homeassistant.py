@@ -230,6 +230,15 @@ async def test_install(hass, hass_ws_client, hass_admin_user):
         assert len(entry.runtime_data.selected) == 3
         await choose(["tableview"])
         assert entry.runtime_data.selected == ["tableview"]
+        private = {"op": "save_beach", "site": "boulders-beach", "saved": True}
+        assert await request(24, "planner", edit=private)
+        assert not await request(25, "planner", edit=dict(private, site="unknown"))
+        await client.send_json({"type": DOMAIN + "/dashboard", "id": 26})
+        assert (await client.receive_json())["result"]["book"]["saved_beaches"] == [
+            "boulders-beach"
+        ]
+        assert entry.runtime_data.selected == ["tableview"]
+        assert await request(27, "planner", edit=dict(private, saved=False))
         assert await entries.async_unload(entry.entry_id)
 
 
