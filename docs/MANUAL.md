@@ -2,11 +2,11 @@
 
 [Installation](#installation) · [Dashboard](#dashboard) · [Automations](#automations) · [Sources](SOURCES.md)
 
-**Beach Watch ZA v1.4.0** · [Download the dashboard demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.4.0/Beach-Watch-ZA-1.4.0.html) · [Map demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.4.0/Beach-Watch-ZA-1.4.0-Map.html) · [28-second video](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.4.0/Beach-Watch-ZA-Scenes.mp4).
+**Beach Watch ZA v1.5.0** · [Download the dashboard demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.5.0/Beach-Watch-ZA-1.5.0.html) · [Map demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.5.0/Beach-Watch-ZA-1.5.0-Map.html) · [Interactive activity tour](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.5.0/Beach-Watch-ZA-1.5.0-Preview.html) · [Watch all 13 activities · 61 seconds](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.5.0/Beach-Watch-ZA-13-Activities.mp4).
 
-Open either downloaded HTML file in a browser. The map demo starts on the national map. The dashboard demo starts on **Today** at Big Bay with fictional readings. Select **Waves**, **Sunrise**, **Sunset** or **Storm** above the card to change the sample conditions. Switch on **Wall display** to see the large layout. **Dark HA theme** simulates a change to the host palette when the card follows Home Assistant. These demo controls appear only in the HTML file.
+Open a downloaded HTML file in a browser. The activity tour has a **Play all 13** button and a choice of 13 sample beaches. The map demo starts on the national map. The dashboard demo starts on **Today** at Big Bay with fictional readings. Select **Waves**, **Sunrise**, **Sunset** or **Storm** above the card to change the sample conditions. Switch on **Wall display** to see the large layout. **Dark HA theme** simulates a change to the host palette when the card follows Home Assistant. These demo controls appear only in the HTML file.
 
-[Read the five-minute planning tour](REVIEW-1.1.md). For the full directory in 1.4.0, choose **Explore → South Africa · National map**. Select a numbered group to zoom in or tap a beach in the list below the map.
+[Read the five-minute planning tour](REVIEW-1.1.md). For the full directory in 1.5.0, choose **Explore → South Africa · National map**. Select a numbered group to zoom in or tap a beach in the list below the map.
 
 The demo uses central Cape Town as its reference for distances. It runs offline and does not connect to Home Assistant. External links open their own websites.
 
@@ -16,7 +16,9 @@ The demo uses central Cape Town as its reference for distances. It runs offline 
 
 Use [HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=skstussy&repository=ha-beach-watch-cape-town&category=integration). If HACS cannot find the project, open its three-dot menu, choose **Custom repositories**, paste `https://github.com/skstussy/ha-beach-watch-cape-town` and select **Integration**. Download the current release, restart Core, then refresh your dashboard.
 
-For a manual installation, download the numbered ZIP from [Releases](https://github.com/skstussy/ha-beach-watch-cape-town/releases). Extract into the Home Assistant configuration directory so the manifest is at `custom_components/ha_beach_watch_cape_town/manifest.json`. Restart Core. The optional HTML preview is a separate offline demo.
+HACS uses `ha_beach_watch_cape_town.zip`. This file opens directly inside the integration folder.
+
+For a manual installation, download [`ha-beach-watch-za-1.5.0.zip`](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.5.0/ha-beach-watch-za-1.5.0.zip). Extract into the Home Assistant configuration directory so the manifest is at `custom_components/ha_beach_watch_cape_town/manifest.json`. Restart Core. The optional HTML preview is a separate offline demo.
 
 1. Choose **Settings → Devices & services → Add integration** and search for **Beach Watch ZA**.
 2. Filter the list by region or continue without a filter. Choose one to 16 favourites. The defaults cover Tableview, Big Bay, Camps Bay Central, Muizenberg Surfers Corner, Fish Hoek Beach and Strand Lifesaving Club. Search by beach or region. Combine the Northern Cape, West Coast, Cape Town, Overberg, Garden Route, Eastern Cape, KwaZulu-Natal and KZN · Far North in any order. For example, type **Sodwana** to add Sodwana Bay. Save the settings and refresh the card. Previously saved non-beach locations are inactive. Reselect a beach if your old favourites contained only retired locations.
@@ -140,9 +142,11 @@ The sample badge shows the City's classification on the printed sample date. The
 
 ### Activities
 
-Pick a favourite, choose an activity and select a day. After sunset, the planner starts on tomorrow. The large reading is for the **hour printed above the beach name**. It opens on the first hour of the strongest matching window, or the current hour or noon if none match. Tap a wind bar or either arrow to inspect another hour. The window summary below is for the full day and stays put while you explore.
+Pick a favourite, choose an activity and select a day. After sunset, the planner starts on tomorrow. The large reading is for the **hour printed above the beach name**. It opens on the first hour of the strongest matching window, or the current hour or noon if none match. Drag the hour slider, tap a wind bar or use either arrow to inspect another hour. The window summary below is for the full day and stays put while you explore.
 
-![Kitesurfing outlook with wind dial, session times and gusts](activities.png)
+![A kitesurfing forecast with the selected hour, countdown and suggested gear](activities-150.png)
+
+**Compare activities** ranks the same hour at the same beach and explains the result for each activity. **Full screen** expands the illustration. **What to pack** lists equipment suggestions for the selected hour. [Read about scoring, motion settings and four optional dashboard cards](ACTIVITIES.md).
 
 - **Kitesurfing and windsurfing** show sustained wind and gusts in knots regardless of the Today unit. The orange dot is the wind source. The arrow shows where it blows. The teal half faces out to sea and the sand line approximates the shore. Spread is the difference between gust and sustained wind. Confirm actual conditions on site. The filter excludes unverified angles, offshore components and direct onshore winds. Candidates include Big Bay, Tableview, Melkbosstrand, Wilderness Main Beach, Hartenbos, Langebaan, Umdloti North and Kings Beach in Gqeberha. Northern Cape sites show forecasts without a verified wind sport area. No pin represents a launch site.
 - **Surfing, swimming, stand-up paddling, kayaking and snorkelling** use separate limits. Check swell and locally generated wind waves separately. Visibility is atmospheric. The current estimate is for the offshore grid and cannot detect rip currents. Swimming uses dated lifeguard schedules where available. Always confirm the flags and actual staffing.

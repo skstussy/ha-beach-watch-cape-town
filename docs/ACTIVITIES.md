@@ -1,4 +1,4 @@
-# Beach Watch ZA 1.5.0 preview
+# Beach Watch ZA 1.5.0
 
 Open **Activities**, choose a beach and activity, then drag the hour slider. The illustration follows the hourly SAST forecast. **Full screen** keeps the selected beach, hour, wind and activity readings visible. Close it to continue planning at the last hour you viewed.
 
@@ -34,7 +34,7 @@ activity: kite
 
 Choose a configured favourite for `start`. Activity IDs are `kite`, `surf`, `swim`, `sup`, `snorkel`, `fish`, `kayak`, `sail`, `dog`, `family`, `photo`, `run` and `whale`.
 
-## Local review and packaging
+## Rebuild the demo and HACS package
 
 Run `python -m tools.activity_preview` from the repository root for a self-contained tour using 13 representative HD images and fictional conditions. Scene weather overrides in the tour are illustrative. Open planner to use the sample hourly forecast.
 
