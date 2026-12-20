@@ -151,7 +151,10 @@ def test_local_dashboard(tmp_path):
         p.goto(f.as_uri())
         p.locator(".windRun").wait_for()
         p.evaluate("()=>{card.h.callWS=async()=>{throw Error('unexpected dashboard request')}}")
-        p.on("request", lambda req: errors.append(req.url))
+        # Only locally created preview sheets may load after the initial render.
+        sheets = set(p.evaluate("Object.values(demoSheets)"))
+        assert sheets and all(url.startswith("blob:null/") for url in sheets)
+        p.on("request", lambda req: errors.append(req.url) if req.url not in sheets else None)
 
         def click(action):
             p.locator(f'[data-a="{action}"]').first.click()
