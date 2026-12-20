@@ -3873,6 +3873,7 @@ dialog.artDialog{width:100vw;height:100dvh;max-width:none;max-height:none;margin
 .tripImage .landscape{z-index:-2}
 .tripForecast{font-size:13px;min-height:82px;margin:8px 0}
 .tripFact{display:flex;justify-content:space-between;align-items:baseline;gap:5px;border-top:1px solid var(--edge);padding:6px 0;font-size:13px}
+.tripFact small{flex-shrink:0}
 .tripFact b{text-align:right}
 .tripResult{display:grid;grid-template-columns:clamp(125px,24cqw,246px) minmax(0,1fr) auto;gap:16px;align-items:center}
 .tripResult.pick{border-color:var(--teal);background:linear-gradient(115deg,color-mix(in srgb,var(--teal) 8%,var(--plate)),var(--plate))}

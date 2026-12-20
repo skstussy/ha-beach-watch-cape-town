@@ -300,7 +300,8 @@ export function buildNational(Base,{esc,fmt,icon,ext,root,project,clamp,reliefBo
       const values=points.map(p=>p[i]);return [Math.min(...values),Math.max(...values)];
     }):[[-190000,1330000],[-793000,96000]];
     const [left,top,sx,sy]=reliefBounds.national;
-    const fit=Math.min((w-78)/(bounds[0][1]-bounds[0][0]+1000),(h-94)/(bounds[1][1]-bounds[1][0]+1000));
+    // Leave room for the zoom buttons beyond the outermost markers.
+    const fit=Math.min((w-136)/(bounds[0][1]-bounds[0][0]+1000),(h-122)/(bounds[1][1]-bounds[1][0]+1000));
     const scale=(this.zaScale??=1)*Math.min(fit,.003);
     const [cx,cy]=this.zaTarget??=bounds.map(([lo,hi])=>(lo+hi)/2);
     this.zaFrame={cx,cy,w,h,scale};

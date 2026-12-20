@@ -11,53 +11,67 @@
   <strong>☕ Tip Me</strong> · <a href="https://ko-fi.com/skstussy43571">Ko-fi</a> · <a href="https://www.paypal.com/donate/?hosted_button_id=G2PU9CH6A53HU">PayPal</a>
 </p>
 
-**Beach Watch ZA v1.3.0** helps you choose a beach and a time to visit. Explore 221 South African beaches in Home Assistant, compare forecasts for up to 16 favourites and plan around wind, swell, daylight and tides. Personal, non-commercial use requires no API keys or paid plans.
+**Beach Watch ZA v1.4.0** helps you choose a beach and a time to visit. Explore 221 South African beaches in Home Assistant, compare forecasts for up to 16 favourites and plan around wind, swell, daylight and tides. Personal, non-commercial use requires no API keys or paid plans.
 
-[Open in HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=skstussy&repository=ha-beach-watch-cape-town&category=integration) · [Dashboard demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.3.0/Beach-Watch-ZA-1.3.0.html) · [Map demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.3.0/Beach-Watch-ZA-1.3.0-Map.html) · [20-second video](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.3.0/Beach-Watch-ZA-Scenes.mp4) · [User manual](docs/MANUAL.md)
+[Open in HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=skstussy&repository=ha-beach-watch-cape-town&category=integration) · [Dashboard demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.4.0/Beach-Watch-ZA-1.4.0.html) · [Map demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.4.0/Beach-Watch-ZA-1.4.0-Map.html) · [28-second video](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.4.0/Beach-Watch-ZA-Scenes.mp4) · [User manual](docs/MANUAL.md)
 
-![Big Bay at sunset in Wall panel mode with sample tide, swell, wind and UV readings](docs/wall-130.png)
+![Big Bay at sunset in Wall panel mode with sample tide, swell, wind and UV readings](docs/wall-140.png)
 
-## What's new in 1.3.0
+## What's new in 1.4.0
 
-### Find a beach on the national map
+### Pick a beach and see when to leave
 
-Choose **Explore → South Africa · National map**. Search by name, choose a province or tap a numbered group to zoom in. Filter by toilets, parking, showers, accessibility, beach wheelchairs, lifeguard service or Blue Flag status. Full awards and pilots have separate filters.
+Open **Planner → Best beach today**, choose an activity and switch between **Today** and **Tomorrow**. The planner looks for a window you can reach after travelling. Set **Travel time** for each beach, then select **Plan trip** to review the forecast and save an outing.
 
-![Interactive national map with grouped beaches, forecast favourites and Big Bay selected](docs/map-130.png)
+In the example below, Big Bay is close enough to outrank a slightly better forecast at Wilderness. A 25-minute trip means leaving at 17:35 for an 18:00 start. The displayed score measures how well the forecast matches your preferences. Distance changes the order, and travel times use your estimates.
 
-[See the phone layout](docs/map-phone-130.png) · [Browse the beach directory](docs/COVERAGE.md)
+![Running windows for Big Bay and Wilderness, showing fit, distance and departure time](docs/planner-140.png)
 
-**Missing your favourite beach?** Administrators can add a beach by GPS from the map. Saved names and locations are shared with dashboard users. Open-Meteo receives the coordinates for forecasts. Custom beaches use regional artwork.
+### Combine map filters
+
+Choose **Explore → South Africa · National map → Filters**. Select several features to require all of them. **Family** selects toilets, parking and published lifeguard information together. There are 57 matches in this release. Add **Access information** or **Beach wheelchair** to narrow the list further. Blue Flag awards and pilots have separate filters.
+
+![South African coastline with the Family filters active and 57 matching beaches](docs/map-140.png)
+
+[See the Family gallery on a phone](docs/family-phone-140.png) · [Check your beach in the directory](docs/COVERAGE.md)
+
+### Compare three beaches and keep your own list
+
+- **Compare** puts up to three beaches side by side. Check facilities and distance for any beach. Shared forecast favourites also show conditions and activity windows.
+- **Save for me** adds a beach to your Home Assistant account. Select **♥ Mine** to find it again. Personal saves leave the household's 16 forecast slots unchanged.
+- **Best beach today** on the map carries your filters into the planner. Beaches without forecasts stay in the guide and are excluded from the ranking.
+
+![Big Bay, Wilderness and Boulders compared side by side, including a beach with guide information only](docs/compare-140.png)
+
+Administrators can add a shared forecast favourite using **★ Favourite** or add a missing beach by GPS. A custom pin uses regional artwork. Its name and location are visible to dashboard users, and Open-Meteo receives its coordinates.
 
 ### Check facilities before you leave
 
-Open **Guide → Plan your visit**. Tap a distance for a map pin or a written listing for its source. **Unverified** means the guide has no reliable match. A published schedule cannot confirm who is on duty. Check local flags, access and conditions when you arrive.
+This release adds 18 facility entries across 14 beaches. In **Guide → Plan your visit**, open **Sources and review dates** to see where a listing came from and when it was checked, where recorded. **Unknown** means the directory lacks a reliable match. Published lifeguard hours cannot confirm who is on duty. Check local flags and signs on arrival.
 
-![Margate Main Beach guide showing toilets, patrol information, parking, accessibility and baby changing](docs/guide-130.png)
-
-| Information in the directory | Beaches |
+| Directory information | Beaches |
 |---|---:|
-| Parking | 158 |
-| Toilets | 148, including 113 with map pins |
+| Parking | 163 |
+| Toilets | 152, including 113 with map pins |
 | Lifeguard service or roster | 62 |
 | Blue Flag for 2026/27 | 33 full awards and 11 pilots |
-| Showers | 35 |
-| Accessibility | 30 |
-
-### Browse the coast in full screen
-
-Choose **Beach artwork** on the national map and tap an illustration. In the guide, select **View artwork** to browse with the arrows. **Whole panorama** shows the full width of each scene.
-
-![Full-screen artwork viewer showing Arniston, with navigation and a link to its beach guide](docs/viewer-130.png)
-
-148 beaches have individual illustrations, including every matched Blue Flag beach, pilot and beach with a published lifeguard service. The other 73 use eight regional scenes. The illustrations are super-resolution panoramas at 3240 × 1080 pixels. The card loads smaller thumbnails while you browse.
+| Showers | 40 |
+| Accessibility information | 34 |
 
 <details>
-<summary>See eight more beach illustrations</summary>
+<summary>See the Boulders Beach access notes and source dates</summary>
 
-![Eight illustrations from the South African coast](docs/artwork-130.png)
+![Boulders Beach facilities and linked sources, including a note about the steep beach ramp](docs/guide-140.png)
 
 </details>
+
+### Browse 221 illustrated beaches
+
+The final 73 beaches now have their own artwork. Choose **Gallery** on the national map, open a beach and select **View artwork**. Use the arrows to browse or **Whole panorama** to see the complete 3240 × 1080 illustration.
+
+![West Beach in Muizenberg in the full-screen illustration viewer](docs/viewer-140.png)
+
+On a tablet, try **Dashboard settings → Artwork quality → Lite**. This uses smaller pictures and draws fewer wave frames. The full-resolution viewer stays available. Both modes use the same installation package.
 
 ### Coastal coverage
 
@@ -76,15 +90,15 @@ The directory lists beaches. Nearby tidal pools appear in their guides where rec
 
 **The card follows your Home Assistant theme by default.** Open the sliders beside the beach picker and choose **Theme → Midnight** for the original dark blue palette. Saved Ocean selections carry over to Midnight. **Light** and **System** remain available.
 
-**Swipe to compare beaches.** The new favourites strip shows sea temperature and wind for each beach. Tap a thumbnail or swipe across the main scene to switch locations. On a larger screen, choose **Display → Wall panel** to see the four main readings over the landscape.
+**Swipe to compare beaches.** The favourites strip shows sea temperature and wind for each beach. Tap a thumbnail or swipe across the main scene to switch locations. On a larger screen, choose **Display → Wall panel** to see the four main readings over the landscape.
 
 <p align="center"><img width="66%" src="docs/today-120.png" alt="Big Bay in the light Home Assistant theme with animated swell and a favourites strip"> <img width="29%" src="docs/phone-120.png" alt="Wilderness Main Beach at sunrise on a phone using Midnight"></p>
 
-**Watch the weather change.** Swell height, period and wind drive the moving waves, foam and spray. The sky changes near local sunrise and sunset. Storm forecasts bring rain and occasional lightning. **Reduce motion** in Dashboard settings or on your device stops the animation. The scenes illustrate forecast data and cannot show actual breaking waves or swimming conditions.
+**Watch the weather change.** Wind moves the clouds and spray. Swell height and period shape the breakers and foam. Reflections shift at sunrise and sunset. Mist drifts over the water, and rain varies with the forecast weather code. **Reduce motion** in Dashboard settings or on your device stops the animation. The scenes illustrate forecast data and cannot show actual breaking waves or swimming conditions.
 
-<p align="center"><img width="49%" src="docs/storm-120.png" alt="Rain and lightning over Big Bay in the storm demo"> <img width="49%" src="docs/night-120.png" alt="Hobie Beach and Shark Rock Pier under a crescent moon"></p>
+<p align="center"><img width="49%" src="docs/storm-140.png" alt="Rain and lightning over Big Bay in the storm demo"> <img width="49%" src="docs/mist-140.png" alt="Coastal mist over Big Bay"></p>
 
-**Choose a background for each beach.** 148 beach illustrations and eight regional scenes cover the entire directory, including Guide entries without a forecast. Under **Dashboard settings → Beach background**, choose an illustration or add your own photo. Your choice stays in this browser. Select **Automatic** to restore the default. [See supported photo formats and storage details](docs/MANUAL.md#dashboard).
+**Choose a background for each beach.** 221 beach illustrations and eight regional scenes cover the entire directory, including Guide entries without a forecast. Under **Dashboard settings → Beach background**, choose an illustration or add your own photo. Your choice stays in this browser. Select **Automatic** to restore the default. [See supported photo formats and storage details](docs/MANUAL.md#dashboard).
 
 The screenshots use fictional readings. [Try the interactive demo](#try-the-interactive-demo) to switch between waves, sunrise, sunset and a storm.
 
@@ -156,11 +170,12 @@ Each regional overview fits the dashboard width. Filter the map to your favourit
 
 ## Try the interactive demo
 
-[Download Beach-Watch-ZA-1.3.0.html](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.3.0/Beach-Watch-ZA-1.3.0.html) and open the file in a browser. Each demo is about 139 MB because it includes the artwork. Forecasts, history and phone registrations are fictional. External links open their own websites.
+[Download Beach-Watch-ZA-1.4.0.html](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.4.0/Beach-Watch-ZA-1.4.0.html) and open the file in a browser. Each demo is about 196 MB because it includes the artwork. Forecasts, history and phone registrations are fictional. External links open their own websites.
 
-1. Select **Waves**, **Sunrise**, **Sunset** or **Storm** above the card. Try **Night**, **Overcast night** and **Rain** on another favourite.
-2. Toggle **Wall display** or **Dark HA theme**. The theme toggle simulates Home Assistant when the card’s theme is set to **Home Assistant**.
-3. Choose **Explore → South Africa · National map** or [download the map demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.3.0/Beach-Watch-ZA-1.3.0-Map.html) to start on the coast. [Take the five-minute planning tour](docs/REVIEW-1.1.md).
+1. Try **Best beach today**, **Map filters**, **Family beaches**, **Compare beaches** or **Facility sources** above the card.
+2. Select **Waves**, **Sunrise**, **Sunset** or **Storm** above the card. Try **Mist**, **Night**, **Overcast night** and **Rain** on another favourite.
+3. Toggle **Wall display** or **Dark HA theme**. The theme toggle simulates Home Assistant when the card’s theme is set to **Home Assistant**.
+4. Choose **Explore → South Africa · National map** or [download the map demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.4.0/Beach-Watch-ZA-1.4.0-Map.html) to start on the coast. [Take the five-minute planning tour](docs/REVIEW-1.1.md).
 
 Outside Cape Town, check local sources for water quality, flags and restrictions. The guide links to the eThekwini water results for Durban beaches.
 
@@ -177,7 +192,7 @@ Already using Beach Watch ZA? Update in HACS, restart Home Assistant Core and re
 3. Choose **Settings → Devices & services → Add integration → Beach Watch ZA**. Confirm your favourites and refresh intervals.
 4. Edit a dashboard and choose **Add card → By card → Beach Watch ZA**. Save. The card registers automatically.
 
-Requires Home Assistant 2026.4 or newer. For manual installation, download the [v1.3.0 ZIP](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.3.0/ha-beach-watch-za-1.3.0.zip) and follow the [installation instructions](docs/MANUAL.md#installation).
+Requires Home Assistant 2026.4 or newer. For manual installation, download the [v1.4.0 ZIP](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.4.0/ha-beach-watch-za-1.4.0.zip) and follow the [installation instructions](docs/MANUAL.md#installation).
 
 ## Before you head out
 

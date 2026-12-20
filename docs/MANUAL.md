@@ -2,11 +2,11 @@
 
 [Installation](#installation) · [Dashboard](#dashboard) · [Automations](#automations) · [Sources](SOURCES.md)
 
-**Beach Watch ZA v1.3.0** · [Download the dashboard demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.3.0/Beach-Watch-ZA-1.3.0.html) · [Map demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.3.0/Beach-Watch-ZA-1.3.0-Map.html) · [20-second video](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.3.0/Beach-Watch-ZA-Scenes.mp4).
+**Beach Watch ZA v1.4.0** · [Download the dashboard demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.4.0/Beach-Watch-ZA-1.4.0.html) · [Map demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.4.0/Beach-Watch-ZA-1.4.0-Map.html) · [28-second video](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.4.0/Beach-Watch-ZA-Scenes.mp4).
 
 Open either downloaded HTML file in a browser. The map demo starts on the national map. The dashboard demo starts on **Today** at Big Bay with fictional readings. Select **Waves**, **Sunrise**, **Sunset** or **Storm** above the card to change the sample conditions. Switch on **Wall display** to see the large layout. **Dark HA theme** simulates a change to the host palette when the card follows Home Assistant. These demo controls appear only in the HTML file.
 
-[Read the five-minute planning tour](REVIEW-1.1.md). For the full directory in 1.3.0, choose **Explore → South Africa · National map**. Select a numbered group to zoom in or tap a beach in the list below the map.
+[Read the five-minute planning tour](REVIEW-1.1.md). For the full directory in 1.4.0, choose **Explore → South Africa · National map**. Select a numbered group to zoom in or tap a beach in the list below the map.
 
 The demo uses central Cape Town as its reference for distances. It runs offline and does not connect to Home Assistant. External links open their own websites.
 
@@ -31,9 +31,11 @@ For a manual installation, download the numbered ZIP from [Releases](https://git
 
 **Favourite beaches** appear in a scrollable strip on Today when you have at least two. Swipe the main scene to switch beaches, or scroll the strip and tap a thumbnail. You can also focus a thumbnail, use Left, Right, Home or End, then press Enter. Each thumbnail shows modelled sea temperature and wind.
 
-**Beach background** in Dashboard settings applies to the current beach. Automatic selects one of 148 dedicated beach scenes or eight regional illustrations. They suggest local scenery. For camera coverage, open **Live**.
+Use **Artwork quality → Lite** in Dashboard settings to load the smaller illustrations for everyday use and lower the wave frame rate. Full HD remains the default. **View artwork** still loads a full panorama. **Reduce motion** stops the animation.
 
-Choose any of the 156 illustrations or select **Use a photo** to add a JPEG, PNG or WebP up to 12 MB. A wide landscape photo works best. The browser compresses the photo and keeps it locally for that account and beach. The photo does not sync to other devices. Available space depends on your browser. Selecting another background replaces the saved photo. Choose **Automatic** to clear the override.
+**Beach background** in Dashboard settings applies to the current beach. Automatic shows a dedicated scene for each of the 221 built-in beaches and a regional illustration for custom pins. The images suggest local scenery. For camera coverage, open **Live**.
+
+Choose any of the 229 illustrations or select **Use a photo** to add a JPEG, PNG or WebP up to 12 MB. A wide landscape photo works best. The browser compresses the photo and keeps it locally for that account and beach. The photo does not sync to other devices. Available space depends on your browser. Selecting another background replaces the saved photo. Choose **Automatic** to clear the override.
 
 **Weather scenes** use forecast conditions and local sunrise and sunset times. Clear and partly cloudy skies within 45 minutes of either event show the corresponding light. Storms show moving rain and occasional lightning. The wave animation responds to modelled swell height, swell period and wind speed. It is decorative and cannot predict surf at the shoreline. Guide entries use daylight artwork even without forecasts. Enable **Reduce motion** on the card or your device to stop the animations.
 
@@ -163,6 +165,12 @@ Scroll the hourly list vertically or sideways on small displays. The distance ab
 
 ### Planner
 
+Choose **Best beach today**, select your activity and switch between **Today** and **Tomorrow**. Open **Travel time** to save a travel allowance in minutes for a beach. The planner excludes time before you can arrive. If the first matching window starts at 18:00 and your trip takes 25 minutes, the suggested departure is 17:35 SAST. There is no live traffic estimate.
+
+The displayed fit score reflects your activity and forecast preferences. To sort the results, the planner subtracts one point per 5 km of straight-line distance from Home Assistant, up to 20 points. With no home coordinates it uses fit alone. Choose **Plan trip** to review the matching hours before saving a trip.
+
+Starting **Best beach today** from the national map keeps your map selection. Choose **Map filters ×** to return to the full forecast list. Only shared forecast favourites are ranked.
+
 Open **Weekend** to compare Saturday and Sunday for the current activity. The top matching beach on each day is highlighted. Tap a row to see the matching hours or why your filters exclude that beach. On Sunday, Saturday is marked past. A missing forecast stays unavailable.
 
 **Regional information** — Open **Guide** for local sources and nearby mapped toilets. For eThekwini, the municipal water results open in your browser. Check the sample date and exact beach there. KZN cameras open their hosts in **Live**. Northern Cape and park locations are approximate reference points. Confirm access locally before travelling.
@@ -181,7 +189,13 @@ A good forecast match cannot confirm water quality, lifeguard presence or swimmi
 
 ### Explore
 
-Choose **South Africa · National map** to browse all four coastal provinces. Tap a numbered group, search by name or choose a province. Use **All features** to select a filter. **Beach artwork** shows the gallery. Tap any picture for a guide. To see all 148 dedicated scenes, choose **All coasts** and turn off **Favourites**. **View artwork** opens the illustration without text over the beach. Use the arrow buttons or keyboard arrows to browse. Choose **Whole panorama** to see both edges, **Fit screen** to fill the viewer or **Beach guide** to see details of the pictured beach. Regional scenes have no single beach guide. The map button beneath the zoom controls clears the filters.
+Choose **South Africa · National map** to browse all four coastal provinces. Tap a numbered group, search by name or choose a province. Open **Filters** and select everything you need. **Family** selects toilets, parking and lifeguard information. Select **Gallery** to browse the matching illustrations. With the Family filters active, beaches with access notes appear first. Tap any picture for its guide. **Clear filters** resets the list. Select **All coasts** and **Gallery** to see all 221 illustrated beaches.
+
+**Save for me** in the map or guide adds the beach to your Home Assistant account. Select **♥ Mine** on the national map or in the ranking to show your list. Tap **♥ Saved** to remove a beach. The **★ Forecasts** filter shows the shared list. Saving privately does not add forecasts or change the shared list.
+
+Select **Compare** and choose up to three beaches. On a narrow screen, swipe across the cards to see each beach. Guide-only entries show facilities and distance. Forecast favourites also show weather and matching windows for your chosen activity. Remove a card to make space for another beach.
+
+**View artwork** opens the illustration without text over the beach. Use the arrow buttons or keyboard arrows to browse. Choose **Whole panorama** to see both edges, **Fit screen** to fill the viewer or **Beach guide** to see details of the pictured beach. Regional scenes have no single beach guide. The map button beneath the zoom controls clears the filters.
 
 Choose **★ Favourite** to add a beach to shared forecasts as an administrator. For a missing beach choose **+ Add beach**, tap near the coast to snap to the shoreline or enter coordinates, then give the beach a name. You can also use **Configure** and enter one beach per line, for example `My beach, -33.82731, 18.47976`. A custom pin must be within 2 km of the simplified mainland coast. Confirm that the pin is on a real beach with appropriate access. Everyone using the integration can see the saved name and location. Open-Meteo receives the coordinates. Custom pins have regional art and no automatic municipal or facility matches.
 
@@ -201,7 +215,7 @@ Toilet locations there come from OpenStreetMap and may have restricted access. I
 
 **Beach patrol** shows published 2026/27 area hours and exceptions, including patrol-only areas. Tap the roster for updates. Tap **Shark Spotters** to expand the flag guide, area schedule and official update links. The app cannot see the current flag, spotter, net or lifeguard status. Follow signs, sirens and staff on site. A green sample badge is a water test, unrelated to flags.
 
-**Plan your visit** distinguishes full Blue Flag awards from pilot sites. A distance opens a mapped location. A description such as **Main beach** opens a published listing when coordinates are unavailable. Maps and activities that require an exact toilet pin still use mapped records only. **Access information** includes partial access, boardwalks or accessible toilets. **Beach wheelchair** specifically identifies a listed programme. Distances are straight lines to mapped facilities. Unverified entries indicate gaps in the records. A lifeguard station is a mapped structure and a local link may only cover the municipality. Check duty flags at the beach. [Browse coverage by beach](COVERAGE.md). Use the dog-zone chart to check boundaries, dates and leash requirements. Parking opens a nearby search. Where a beach wheelchair is listed, ask lifeguards about availability and assistance. Missing coverage means the guide could not confirm a detail.
+**Plan your visit** distinguishes full Blue Flag awards from pilot sites. A distance opens a mapped location. A description such as **Main beach** opens a published listing when coordinates are unavailable. Maps and activities that require an exact toilet pin still use mapped records only. **Access information** includes partial access, boardwalks or accessible toilets. **Beach wheelchair** specifically identifies a listed programme. Distances are straight lines to mapped facilities. **Unknown** indicates a gap in the records. Expand **Sources and review dates** to check the listings. A review date records when a published source was checked. Older sources may have no recorded date. A lifeguard station is a mapped structure and a local link may only cover the municipality. Check duty flags at the beach. [Browse coverage by beach](COVERAGE.md). Use the dog-zone chart to check boundaries, dates and leash requirements. Parking opens a nearby search. Where a beach wheelchair is listed, ask lifeguards about availability and assistance. Missing coverage means the guide could not confirm a detail.
 
 
 The selector groups the rest of the directory by region. Selecting one opens its guide, or centres it in Explore. Add the site through **Configure** to see forecasts and sensors for it. Opening Today or Forecast from a guide-only site returns to the first favourite.
