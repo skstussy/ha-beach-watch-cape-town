@@ -308,13 +308,20 @@ export function coastal(Base,{esc,fmt,icon,sports,compass,date,clock,areas}) {
         <details class="coastBlock"><summary>Forecast changes</summary>${t.score==null?"<p>Forecast unavailable</p>":this.deltaRows(t.original,t.latest,"Booking")}${t.previous&&t.score!=null?this.deltaRows(t.previous,t.latest):""}
         ${alternatives.length?"<h4>Other windows</h4>":""}${alternatives.slice(0,3).map(w=>button("moveSlot:"+t.id+":"+w.start+":"+w.end,rowText(w)+" · "+w.score)).join("")}</details>`;
     }
+    packFor(id,rows){
+      const gear={kite:"Kite, harness",surf:"Board, leash",swim:"Goggles, towel",family:"Shade, towels",photo:"Camera, tripod, spare battery",snorkel:"Mask, fins, snorkel",sup:"Board, paddle, flotation aid",kayak:"Paddle, flotation aid, dry bag",sail:"Board, rig, harness",dog:"Lead, bowl, waste bags",fish:"Rod, tackle, permit",run:"Running shoes, cap",whale:"Binoculars, camera"};
+      const items=["Water","Sunscreen",...gear[id].split(", ")];
+      if(["kite","surf","swim","sup","snorkel","kayak","sail"].includes(id)&&rows.some(r=>n(r.sea_surface_temperature)&&r.sea_surface_temperature<18))items.push("Wetsuit");
+      if(rows.some(r=>r.gust>18||(n(r.temperature_2m)&&r.temperature_2m<16)))items.push("Windbreaker");
+      if(rows.some(r=>r.precipitation_probability>=40||r.precipitation>0))items.push("Rain jacket");
+      if(rows.some(r=>r.uv_index>=6))items.push("Sun hat");
+      return items;
+    }
     suggestGear(){
       const form=this.el.querySelector(".bookForm"),f=new FormData(form);
       const start=minute(this.coastDay+"T"+f.get("start")),end=minute(this.coastDay+"T"+f.get("end"));
       const rows=(this.booking.window?.rows||[]).filter(r=>r.start<end&&r.end>start);
-      const items=[form.elements.equipment.value,"Water","Sunscreen",({kite:"Kite, harness",surf:"Board, leash",swim:"Goggles",family:"Shade, towels",photo:"Camera",snorkel:"Mask, fins"})[this.activity]];
-      if(rows.some(r=>n(r.sea_surface_temperature)&&r.sea_surface_temperature<18))items.push("Wetsuit");
-      if(rows.some(r=>r.gust>18||(n(r.temperature_2m)&&r.temperature_2m<16)))items.push("Windbreaker");
+      const items=[form.elements.equipment.value,...this.packFor(this.activity,rows)];
       const af={Water:"Water",Sunscreen:"Sonskerm",Kite:"Vlieër",harness:"Harnas",Board:"Plank",leash:"Lyn",Goggles:"Swembril",Shade:"Skadu",towels:"Handdoeke",Camera:"Kamera",Mask:"Masker",fins:"Paddavoete",Wetsuit:"Duikpak",Windbreaker:"Windjakker"};
       const extras=items.slice(1).filter(Boolean).join(", ").split(", ").map(s=>this.book.language==="af"&&Object.hasOwn(af,s)?af[s]:s);
       form.elements.equipment.value=[...new Set([...items[0].split(",").map(s=>s.trim()),...extras].filter(Boolean))].join(", ").slice(0,240);

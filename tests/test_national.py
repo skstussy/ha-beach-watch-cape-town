@@ -92,11 +92,11 @@ def test_map_preview(tmp_path):
         for f, n in [
             ("flag", 33),
             ("pilot", 11),
-            ("wc", 152),
+            ("wc", 154),
             ("guard", 62),
-            ("shower", 40),
-            ("parking", 163),
-            ("access", 34),
+            ("shower", 41),
+            ("parking", 168),
+            ("access", 36),
         ]:
             click("feature/" + f)
             assert count() == n

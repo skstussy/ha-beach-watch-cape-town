@@ -15,7 +15,7 @@ from custom_components.ha_beach_watch_cape_town.model import SAST, current, turn
 WEB = ROOT / "custom_components/ha_beach_watch_cape_town/www"
 
 
-def demo(kzn=False, national=False):
+def demo(kzn=False, national=False, favourites=None):
     sites = catalogue()
     now = datetime(2026, 12, 17, 9, 30, tzinfo=SAST)
     selected = DEFAULT + ["gr-wilderness", "gr-hartenbos"]
@@ -32,6 +32,8 @@ def demo(kzn=False, national=False):
             "za-sodwana",
             "za-nolloth",
         ]
+    if favourites:
+        selected = list(favourites)
     marine, air = {}, {}
     for i, k in enumerate(selected):
         s = sites[k]
@@ -153,11 +155,12 @@ def render(data=None):
         + activities
         + "\nreturn {sports,buildSessions}})();\n"
         + (WEB / "surf.js").read_text("utf8")
+        + (WEB / "motion.js").read_text("utf8")
         + (WEB / "panorama.js").read_text("utf8").replace("export ", "")
         + (WEB / "studio.js").read_text("utf8").replace("export ", "")
         + (WEB / "coastal.js").read_text("utf8").replace("export ", "")
         + (WEB / "national-map.js").read_text("utf8").replace("export ", "")
-        + js.split(";", 6)[6]
+        + js.split(";", 7)[7]
     )
     js = js.replace(
         "const embeddedLine = null;",
@@ -223,7 +226,7 @@ for(const [name,raw] of Object.entries(demoSheets)){
         .replace("${root}garden-relief.webp", uri("garden-relief.webp", "webp"))
         .replace("${root}icon.png", uri("icon.png", "png"))
         .replace(
-            '<link rel="stylesheet" href="${root}beach.css?v=1.4.0">', "<style>" + css + "</style>"
+            '<link rel="stylesheet" href="${root}beach.css?v=1.5.0">', "<style>" + css + "</style>"
         )
     )
     if (WEB / "shore.json").exists():
@@ -251,13 +254,14 @@ card.setConfig({tab:"activities",start:"big-bay",activity:"kite"});card.hass={co
     )
 
 
-def with_hd(html):
+def with_hd(html, keys=None):
     """Embed the WebPs once for the self-contained downloadable previews."""
     assets = "".join(
         f'<script type="application/octet-stream" id="hd-{p.stem}">data:image/webp;base64,'
         + base64.b64encode(p.read_bytes()).decode()
         + "</script>"
         for p in sorted((WEB / "hd").glob("*.webp"))
+        if not keys or p.stem in keys
     )
     return html.replace('const hdRoot = "";', 'const hdRoot = "#";').replace(
         "<beach-watch-cape-town>", assets + "<beach-watch-cape-town>", 1
@@ -271,7 +275,7 @@ def map_preview():
         .replace('tab:"activities"', 'tab:"atlas",national:true')
         .replace(
             "Offline preview · Sample data only · Links open external sites or your phone dialler",
-            "Beach Watch ZA 1.4.0 · Offline preview · Sample forecasts",
+            "Beach Watch ZA 1.5.0 · Offline preview · Sample forecasts",
         )
     )
 
@@ -375,7 +379,7 @@ beach-watch-cape-town.darkSample {
     --primary-text-color:#f4eef5;--secondary-text-color:#c4b9d2;--card-background-color:#191525;
     --secondary-background-color:#282134;--primary-color:#aa77ff;--divider-color:#524c60
 }</style>
-<div id="previewTours" role="group" aria-label="Explore v1.4.0">
+<div id="previewTours" role="group" aria-label="Explore v1.5.0">
 <button data-tour="today">Best beach today</button>
 <button data-tour="map">Map filters</button>
 <button data-tour="family">Family beaches</button>
@@ -471,7 +475,7 @@ else [...tours].find(b=>b.dataset.tour===location.hash.slice(1))?.click();
     return (
         render(sample)
         .replace('tab:"activities"', 'tab:"coast"')
-        .replace("Offline preview · Sample data only", "Beach Watch ZA v1.4.0 · Sample data")
+        .replace("Offline preview · Sample data only", "Beach Watch ZA v1.5.0 · Sample data")
         .replace("</aside>", controls + "</aside>")
         .replace("</html>", script + "</html>")
     )
@@ -483,8 +487,8 @@ if __name__ == "__main__":
     dest = ROOT / "dist"
     dest.mkdir(exist_ok=True)
     (ROOT / "docs").mkdir(exist_ok=True)
-    (dest / "Beach-Watch-ZA-1.4.0-Map.html").write_text(with_hd(map_preview()), encoding="utf8")
-    f = dest / "Beach-Watch-ZA-1.4.0.html"
+    (dest / "Beach-Watch-ZA-1.5.0-Map.html").write_text(with_hd(map_preview()), encoding="utf8")
+    f = dest / "Beach-Watch-ZA-1.5.0.html"
     f.write_text(
         with_hd(review_preview()),
         encoding="utf8",

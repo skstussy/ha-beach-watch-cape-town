@@ -96,7 +96,16 @@
     "bronze": "https://sandee.com/south-africa/kwazulu-natal/umhlanga/bronze-beach",
     "kleinmond": "https://www.overstrand.gov.za/document/strategic-documents/annual-and-oversight-reports/oversight-report/final-overstrand-annual-report-2012-2013-1/?layout=file#page=142",
     "kelly-parking": "https://portalfred.co.za/event/kiosk-at-kellys-beach-in-port-alfred/",
-    "ansteys": "https://sandee.com/south-africa/kwazulu-natal/bluff/ansteys-beach"
+    "ansteys": "https://sandee.com/south-africa/kwazulu-natal/bluff/ansteys-beach",
+    "george-access": "https://www.george.gov.za/wp-content/uploads/2024/04/George-Wilderness-Uniondale-Tourism-Digital-Brochure.pdf#page=102",
+    "santos-shower": "https://wanderlog.com/place/details/203962/santos-beach-mosselbay",
+    "dana-parking": "https://www.colourdots.co.za/listings/dana-bay/",
+    "glenmore-parking": "https://www.rnm.gov.za/images/docs/mini%20tenders/2024/mbongeni/SCM04-0102-24%20REQUEST%20FOR%20THE%20PROVISION%20OF%20A%20CLEANING%20SERVICE%20FOR%20BEACHES%20INCLUDING%20BEACH%20FACILITIES%20FROM%20SOUTHBROOM%20TO%20PORT%20EDWARD.pdf#page=2",
+    "alkantstrand": "https://ucto.org.za/experiences.html",
+    "alkantstrand-access": "https://www.lekkeslaap.co.za/attractions/alkantstrand",
+    "palm-wc": "https://palmbeachconservancy.co.za/",
+    "palm-parking": "https://southcoastexplore.co.za/palm-beach/",
+    "west-alfred": "https://beaches-searcher.com/en/beach/710201143/west-beach"
   },
   "listings": [
     {
@@ -1072,6 +1081,79 @@
       "toilets": "Restrooms listed in beach directory",
       "shower": "Showers reported",
       "access": "Beach directory lists ramps. Confirm the route locally."
+    },
+    {
+      "source": "george-access",
+      "beaches": [
+        "gr-wilderness"
+      ],
+      "checked": "2026-12-20",
+      "access": "Accessible toilet and designated parking listed by George Municipality"
+    },
+    {
+      "source": "santos-shower",
+      "beaches": [
+        "gr-santos"
+      ],
+      "checked": "2026-12-20",
+      "shower": "Showers reported by beach visitors"
+    },
+    {
+      "source": "dana-parking",
+      "beaches": [
+        "gr-dana"
+      ],
+      "checked": "2026-12-20",
+      "parking": "Parking at beach access areas"
+    },
+    {
+      "source": "glenmore-parking",
+      "beaches": [
+        "kzn-glenmore"
+      ],
+      "checked": "2026-12-20",
+      "parking": "Car park listed in municipal cleaning schedule"
+    },
+    {
+      "source": "alkantstrand",
+      "beaches": [
+        "za-alkantstrand"
+      ],
+      "checked": "2026-12-20",
+      "parking": "Parking listed by local tourism office"
+    },
+    {
+      "source": "alkantstrand-access",
+      "beaches": [
+        "za-alkantstrand"
+      ],
+      "checked": "2026-12-20",
+      "access": "Wheelchair access reported. Check the route to the sand locally."
+    },
+    {
+      "source": "palm-wc",
+      "beaches": [
+        "za-geo-966562"
+      ],
+      "checked": "2026-12-20",
+      "toilets": "Beach ablutions listed by Palm Beach Conservancy"
+    },
+    {
+      "source": "palm-parking",
+      "beaches": [
+        "za-geo-966562"
+      ],
+      "checked": "2026-12-20",
+      "parking": "Parking near the beach"
+    },
+    {
+      "source": "west-alfred",
+      "beaches": [
+        "za-geo-940400"
+      ],
+      "checked": "2026-12-20",
+      "parking": "Beach parking reported in directory",
+      "toilets": "Toilets reported in beach directory"
     }
   ]
 }

@@ -1,20 +1,20 @@
 # Beach guide coverage
 
-Beach Watch ZA 1.4.0 · 20 December 2026 · [Sources](SOURCES.md)
+Beach Watch ZA 1.5.0 · 20 December 2026 · [Sources](SOURCES.md)
 
 Each of the 221 beaches has its own 3240 × 1080 super-resolution panorama. Eight additional regional scenes are available for custom pins and background choices.
 
 | Coverage | Beaches |
 |---|---:|
 | Dedicated artwork | 221 |
-| Toilets, including source-only listings | 152 |
+| Toilets, including source-only listings | 154 |
 | Toilets with mapped positions | 113 |
 | Lifeguard service or roster | 62 |
 | Full Blue Flag award | 33 |
 | Blue Flag pilot | 11 |
-| Parking | 163 |
-| Shower | 40 |
-| Accessibility information | 34 |
+| Parking | 168 |
+| Shower | 41 |
+| Accessibility information | 36 |
 | Family filter (toilets, parking and lifeguard information) | 57 |
 
 **—** means no match in our records. Distances to mapped facilities are straight lines. Other listings come from published sources without a precise pin. A local link may cover a whole municipality. A listed lifeguard service does not confirm staffing. Check dates, duty hours and flags locally. A pilot site has not received a full award.
@@ -138,7 +138,7 @@ Each of the 221 beaches has its own 3240 × 1080 super-resolution panorama. Eigh
 | Brenton-on-Sea | Dedicated | 360 m | 1 Dec 2026 – 31 Jan 2027 · 09:00–18:00 | — | 236 m | Facilities and path to beach | — | — |
 | Buffalo Bay | Dedicated | Main beach | 1 Dec 2026 – 31 Jan 2027 · 09:00–18:00 | — | 310 m | — | — | — |
 | Central Beach · Plettenberg Bay | Dedicated | 90 m | Summer 2026/27 from 1 Nov · 07:00–19:00 | — | 35 m | — | — | — |
-| Dana Bay | Dedicated | 890 m | — | — | — | — | — | — |
+| Dana Bay | Dedicated | 890 m | — | — | Parking at beach access areas | — | — | — |
 | Diaz Beach | Dedicated | Beach facilities | 1 Dec 2026 – 10 Jan 2027 · 09:00–18:00 | — | 358 m | Beach facilities | Some wheelchair access | — |
 | Glentana Beach | Dedicated | Beach ablution blocks | 1 Dec 2026 – 10 Jan 2027 · 09:00–18:00 | — | 215 m | Outdoor showers | — | — |
 | Grootjongensfonteinstrand | Dedicated | Tidal pool area | — | Full award | 130 m | — | — | — |
@@ -157,13 +157,13 @@ Each of the 221 beaches has its own 3240 × 1080 super-resolution panorama. Eigh
 | Poortjies Beach (Lagoon) | Dedicated | 581 m | — | — | — | — | — | — |
 | Reebokstrand | Dedicated | — | — | — | — | — | — | — |
 | Robberg Beach · Plettenberg Bay | Dedicated | 120 m | Robberg 1, 2 and 5 only · Summer 2026/27 from 1 Nov · 07:00–19:00 | — | 136 m | — | — | — |
-| Santos Beach · Mossel Bay | Dedicated | 150 m | 1 Dec 2026 – 10 Jan 2027 · 09:00–18:00 | — | 118 m | — | Beach wheelchair programme reported. Check availability before travelling. | — |
+| Santos Beach · Mossel Bay | Dedicated | 150 m | 1 Dec 2026 – 10 Jan 2027 · 09:00–18:00 | — | 118 m | Showers reported by beach visitors | Beach wheelchair programme reported. Check availability before travelling. | — |
 | Shelly Beach · Stilbaai | Dedicated | 688 m | — | — | — | — | — | — |
 | Skulpstrand | Dedicated | — | — | — | — | — | — | — |
 | Stilbaai · Lappiesbaai | Dedicated | 280 m | — | Full award | 101 m | — | — | — |
 | Swartvleistrand | Dedicated | At the car park | 5 Dec 2026 – 31 Jan 2027 · 10:00–18:00 | — | 114 m | Outdoor shower | — | — |
 | Victoria Bay | Dedicated | 80 m | 1–13 Dec 2026 · 09:00–17:00 / 14 Dec 2026 to 31 Jan 2027 · 07:00–19:00 | Full award | 247 m | 82 m | Wheelchair access and accessible parking | — |
-| Wilderness Main Beach | Dedicated | 280 m | 1–13 Dec 2026 · 09:00–17:00 / 14 Dec 2026 to 31 Jan 2027 · 07:00–19:00 | Full award | 234 m | — | — | — |
+| Wilderness Main Beach | Dedicated | 280 m | 1–13 Dec 2026 · 09:00–17:00 / 14 Dec 2026 to 31 Jan 2027 · 07:00–19:00 | Full award | 234 m | — | Accessible toilet and designated parking listed by George Municipality | — |
 | Witsand Beach | Dedicated | 130 m | — | Full award | — | — | — | — |
 
 ## Eastern Cape
@@ -207,7 +207,7 @@ Each of the 221 beaches has its own 3240 × 1080 super-resolution panorama. Eigh
 | Skuitbaai Beach | Dedicated | — | — | — | — | — | — | — |
 | Stilwaterstrand | Dedicated | — | — | — | — | — | — | — |
 | Third Beach · Port St Johns | Dedicated | — | — | — | — | — | — | — |
-| West Beach · Port Alfred | Dedicated | — | — | — | — | — | — | — |
+| West Beach · Port Alfred | Dedicated | Toilets reported in beach directory | — | — | Beach parking reported in directory | — | — | — |
 | Winterstrand | Dedicated | 778 m | — | — | 186 m | — | — | — |
 | Yellow Sands Beach | Dedicated | — | — | — | — | — | — | — |
 
@@ -226,7 +226,7 @@ Each of the 221 beaches has its own 3240 × 1080 super-resolution panorama. Eigh
 | Bronze Beach · Umhlanga | Dedicated | 110 m | 06:00–18:30 daily · Dec 2026 festive schedule | — | Limited parking reported near entrance | — | — | — |
 | Country Club Beach | Dedicated | 747 m | 06:00–18:30 daily · Dec 2026 festive schedule | — | 146 m | — | — | — |
 | Doonside Beach | Dedicated | 116 m | 06:00–18:30 daily · Dec 2026 festive schedule | — | 248 m | — | — | — |
-| Glenmore Beach | Dedicated | — | Weekends and public holidays only · Check duty flags | — | — | — | — | — |
+| Glenmore Beach | Dedicated | — | Weekends and public holidays only · Check duty flags | — | Car park listed in municipal cleaning schedule | — | — | — |
 | Isipingo Beach | Dedicated | — | Local link | — | — | — | — | — |
 | Ivy Beach | Dedicated | — | — | — | 219 m | — | — | — |
 | Kidds Beach | Dedicated | — | Weekends and public holidays only · Check duty flags | — | — | — | — | — |
@@ -238,7 +238,7 @@ Each of the 221 beaches has its own 3240 × 1080 super-resolution panorama. Eigh
 | New Beach · Durban | Dedicated | 160 m | Local link | — | 287 m | 136 m | — | — |
 | Newsel Beach | Dedicated | — | Local link | — | 229 m | — | — | — |
 | North Beach · Durban | Dedicated | 950 m | 06:00–18:30 daily · Dec 2026 festive schedule | — | 212 m | Beach facilities | — | Changing rooms |
-| Palm Beach | Dedicated | — | — | — | — | — | — | — |
+| Palm Beach | Dedicated | Beach ablutions listed by Palm Beach Conservancy | — | — | Parking near the beach | — | — | — |
 | Pennington Beach | Dedicated | 390 m | Daily service reported for summer 2026/27. Check today's hours at the beach. | Full award | 423 m | — | — | — |
 | Port Edward Beach | Dedicated | Silver Beach | Daily service listed · Check duty flags | Pilot site | Silver Beach car park | — | — | Changing facilities |
 | Ramsgate Beach | Dedicated | Main beach | Daily service listed · Check duty flags | Pilot site | 106 m | — | Accessible toilet listed | Changing table listed |
@@ -266,7 +266,7 @@ Each of the 221 beaches has its own 3240 × 1080 super-resolution panorama. Eigh
 
 | Beach | Artwork | Toilets | Lifeguards | Blue Flag | Parking | Shower | Access | Other information |
 |---|---|---|---|---|---|---|---|---|
-| Alkantstrand Beach · Richards Bay | Dedicated | 460 m | — | — | — | — | — | — |
+| Alkantstrand Beach · Richards Bay | Dedicated | 460 m | — | — | Parking listed by local tourism office | — | Wheelchair access reported. Check the route to the sand locally. | — |
 | Cape Vidal Beach | Dedicated | 270 m | — | — | 175 m | 272 m | — | — |
 | Estuary Beach | Dedicated | 597 m | — | — | — | — | Accessible toilet | — |
 | Five Mile Beach | Dedicated | — | — | — | — | — | — | — |

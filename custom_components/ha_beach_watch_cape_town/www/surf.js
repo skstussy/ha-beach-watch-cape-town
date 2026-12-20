@@ -6,12 +6,10 @@ class BeachWatchSurf extends HTMLElement {
     this.replaceChildren(this.canvas);
     this.ctx = this.canvas.getContext("2d");
     if (!this.ctx) return;
-    // Reuse deterministic spray locations. A regular grid looks mechanical.
-    let seed = 17;
-    const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-    this.spray = Array.from({length:640}, () => [random(),random(),random(),random()]);
-    this.lite = this.dataset.lite==="true";
-    this.outline=Array.from({length:451},()=>({}));
+    this.quality=this.closest("[data-motion]")?.dataset.motion || "Balanced";
+    this.lite=this.dataset.lite==="true" || this.quality==="Lite";
+    this.interval=this.lite?84:this.quality==="High"?16:32;
+    this.setup();
     this.motion = matchMedia("(prefers-reduced-motion: reduce)");
     this.motion.addEventListener("change", this.update);
     this.visibility = new IntersectionObserver(([entry]) => {
@@ -23,6 +21,15 @@ class BeachWatchSurf extends HTMLElement {
     this.resize.observe(this);
     document.addEventListener("visibilitychange", this.update);
   }
+  setup() {
+    this.heightUnits=150;
+    // Reuse deterministic spray locations. A regular grid looks mechanical.
+    let seed = 17;
+    const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+    this.spray = Array.from({length:640}, () => [random(),random(),random(),random()]);
+
+    this.outline=Array.from({length:451},()=>({}));
+  }
   disconnectedCallback() {
     this.visibility?.disconnect();
     this.resize?.disconnect();
@@ -33,17 +40,17 @@ class BeachWatchSurf extends HTMLElement {
   update = () => {
     cancelAnimationFrame(this.frame);
     if (!this.isConnected || !this.visible || document.hidden || !this.clientWidth) return;
-    const scale = Math.min(devicePixelRatio, this.lite?1:2, (this.lite?800:1600) / this.clientWidth);
+    const scale = Math.min(devicePixelRatio, this.lite?1:2, (this.lite?800:this.quality==="High"?3240:1800) / this.clientWidth);
     this.canvas.width = Math.round(this.clientWidth * scale);
     this.canvas.height = Math.round(this.clientHeight * scale);
-    this.ctx.setTransform(this.canvas.width / 900, 0, 0, this.canvas.height / 150, 0, 0);
+    this.ctx.setTransform(this.canvas.width / 900, 0, 0, this.canvas.height / this.heightUnits, 0, 0);
     const animate = !this.motion.matches && !this.closest(".still");
     this.paint(animate ? performance.now()/1000 : 0);
     if (animate) this.frame = requestAnimationFrame(this.tick);
   };
   tick = (time) => {
     if (!this.isConnected) return;
-    if (!this.last || time - this.last >= (this.lite?74:38)) {
+    if (!this.last || time - this.last >= this.interval) {
       this.paint(time / 1000);
       this.last = time;
     }

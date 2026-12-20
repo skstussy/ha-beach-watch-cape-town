@@ -461,6 +461,7 @@ const rangeText = (w) => displayMinute(w.start) + "–" + displayMinute(w.end);
 const grade = (s) => (s >= 80 ? "strong" : s >= 60 ? "fair" : "low");
 export function buildSessions({
   panorama,
+  skyAt,
   icon,
   esc,
   ext,
@@ -1565,8 +1566,109 @@ ${finite(dir) ? `<g class="needle" style="--angle:${dir}deg"><path d="M90 139 75
       const winds = w.rows.map((r) => r.wind);
       return `${rangeText(w)} · ${fmt(Math.min(...winds), "", 0)}–${fmt(Math.max(...winds), " kt", 0)} · Gust ${fmt(Math.max(...w.rows.map((r) => r.gust)), " kt", 0)}`;
     }
-    countdown() {
-      const w = this.tickerWindow;
+    matchAt(plan,h,at=null) {
+      const r=plan.hours[h];
+      const slot=plan.windows.find(w=>w.rows.some(row=>row.h===h) &&
+        (at===null || (w.start<=at && at<w.end)));
+      const missing=!finite(r.weather_code)||!finite(r.wind)||!finite(plan.rise)||!finite(plan.set);
+      const past=plan.day===this.now.slice(0,10) && h<+this.now.slice(11,13);
+      const reason=missing?"Forecast unavailable":r.weather_code>=95?"Thunderstorms forecast":
+        past?"Hour has passed":r.reason||plan.reason||
+        (!slot?(r.score!=null?"Outside a matching window":"Outside preferred hours or daylight"):"");
+      const score=slot&&!reason?r.score:null;
+      const label=score==null?(/unavailable|unconfirmed|missing|incomplete|unverified|no confirmed|passed|review|check city|outside preferred|no matching/i.test(reason)?"Unavailable":"Poor"):
+        score>=85?"Excellent":score>=70?"Good":score>=50?"Fair":"Poor";
+      return {label,score,reason:reason||`${rangeText(slot)} · Matches your limits`};
+    }
+    compareSports(day,h,at=null) {
+      return Object.keys(sports).map(id=>{
+        const plan=at===null&&id===this.activity?this.activityPlan():this.personalPlan(this.slug,id,day);
+        return {id,...this.matchAt(plan,h,at)};
+      }).sort((a,b)=>(b.score??-1)-(a.score??-1));
+    }
+    bestNow(){
+      const now=minute(this.now);
+      return this.compareSports(this.now.slice(0,10),Math.floor(now/60),now).find(item=>item.score>=50);
+    }
+    nextMatch() {
+      for(let i=0;i<7;i++){
+        const plan=this.plan(this.slug,i);
+        const w=plan.windows.reduce((a,b)=>!a||b.start<a.start?b:a,null);
+        if(w)return {...w,day:plan.day,offset:i};
+      }
+    }
+    activityMetric(id,r){
+      const wave=fmt(r.swell_wave_height," m"),sea=fmt(r.sea_surface_temperature,"°C");
+      const vis=fmt(finite(r.visibility)?r.visibility/1000:null," km");
+      return ({
+        kite:`Gust ${fmt(r.gust," kt",0)} · ${r.shore.label}`,
+        sail:`${r.shore.label} · Chop ${fmt(r.wind_wave_height," m")}`,
+        surf:`Swell ${wave} at ${fmt(r.swell_wave_period," s")}`,
+        swim:`Sea ${sea} · Swell ${wave}`,
+        sup:`Chop ${fmt(r.wind_wave_height," m")} · ${r.shore.label}`,
+        snorkel:`Sea ${sea} · Swell ${wave}`,
+        fish:`Tide ${r.tide} · Swell ${wave}`,
+        kayak:`Current ${fmt(r.ocean_current_velocity," km/h")} · Swell ${wave}`,
+        dog:`Tide ${r.tide} · Air ${fmt(r.temperature_2m,"°C")}`,
+        family:`UV ${fmt(r.uv_index)} · Sea ${sea}`,
+        photo:`Cloud ${fmt(r.cloud_cover,"%",0)} · Visibility ${vis}`,
+        run:`Feels like ${fmt(r.apparent_temperature,"°C")} · UV ${fmt(r.uv_index)}`,
+        whale:`Visibility ${vis} · Swell ${wave}`,
+      })[id];
+    }
+    activityScene(plan,r,id=this.activity){
+      const art=this.artFor(plan.k);
+      const {weather_code:code}=r;
+      const light=skyAt(r.t,plan.sun,code);
+      const pause=!finite(code)||!finite(r.wind)||!finite(plan.rise)||!finite(plan.set)?"Forecast unavailable":
+        code>=95?"Storm":r.t<plan.sun[0]||r.t>=plan.sun[1]?"Night":"";
+      return `<div class="actionStage">${panorama(art,r.t,plan.sun,r)}
+        ${!id?"":pause?`<small class="sceneNote">${pause} · Activity paused</small>`:
+          `<bwza-action aria-hidden="true" data-sport="${id}" data-light="${light}" data-wind="${r.wind}" data-swell="${r.swell_wave_height||0}" data-lite="${!!art.lite}"></bwza-action>`}
+        </div>`;
+    }
+    hourRail(hour) {
+      return `<label class="hourRail"><span>00h</span><input type="range" class="activityHour" min="0" max="23" step="1" value="${hour}" aria-label="Activity forecast hour" aria-valuetext="${hr(hour)} SAST"><span>23h</span></label>`;
+    }
+    scenePanel(plan,r){
+      const m=this.matchAt(plan,r.h);
+      return `<div class="sessionHero activityHero">${this.activityScene(plan,r)}
+        <div class="sessionTitle"><div><div class="tag">${date(plan.day)} · ${hr(r.h)} SAST</div>
+        <h2>${esc(plan.site.name)}</h2><small>${sports[this.activity]} · ${this.activityMetric(this.activity,r)}</small></div>
+        <div class="knots">${fmt(r.wind,"",0)}<span>kt · ${compass(r.wind_direction_10m)}</span></div>
+        ${this.dial(r,plan.site.facing)}</div></div>
+        <div class="actionFit"><div><b>${m.label}${m.score!=null?` · ${m.score}/100`:""}</b> · ${esc(m.reason)}</div>
+        <button class="btn" data-a="dialog:cinema">⛶ Full screen</button></div>`;
+    }
+    cinemaBody(){
+      const plan=this.activityPlan(),r=plan.hours[this.chosenHour??this.sceneHour];
+      return `${this.activityScene(plan,r)}<div class="cinemaInfo">${esc(plan.site.name)} · ${date(plan.day)} · ${hr(r.h)} SAST · ${fmt(r.wind," kt",0)} · ${this.activityMetric(this.activity,r)}<small>Illustration only · ${this.matchAt(plan,r.h).label} preference fit</small></div>`;
+    }
+    activitySummary(){
+      const now=this.bestNow(),next=this.nextMatch();
+      return `<div class="activityTools">
+        ${now?`<button data-a="atBeach:${this.slug}:${now.id}:0:${+this.now.slice(11,13)}"><small>Best activity now</small><b>${sports[now.id]} · ${now.score}/100</b></button>`:"<div><small>Best activity now</small>No matching activity</div>"}
+        ${next?`<button data-a="atBeach:${this.slug}:${this.activity}:${next.offset}:${next.rows[0].h}"><small>${sports[this.activity]} · ${date(next.day)} · ${rangeText(next)}</small><b class="nextTicker">${this.countdown(next)}</b></button>`:"<div>No match in the seven-day forecast</div>"}</div>`;
+    }
+    activityInsights(plan,r){
+      return `${this.activitySummary()}
+        <details class="compareSports"><summary>Compare activities · ${hr(r.h)} SAST</summary>
+        ${this.compareSports(plan.day,r.h).map(m=>`<button class="row" data-a="sportHour:${m.id}"><span>${sports[m.id]}<small>${esc(m.reason)}</small></span><b>${m.label} ${m.score??""}</b></button>`).join("")}</details>
+        <details class="packList"><summary>What to pack · ${sports[this.activity]}</summary><p>${esc(this.packFor(this.activity,[r]).join(" · "))}</p></details>`;
+    }
+    smallActivityCard(variant){
+      const now=this.now,h=+now.slice(11,13),day=now.slice(0,10);
+      const best=variant==="best-activity"?this.bestNow():null;
+      const id=best?.id||this.activity,plan=this.personalPlan(this.slug,id,day),r=plan.hours[h];
+      const conditions=variant==="conditions", empty=variant==="best-activity"&&!best;
+      const title=conditions?"Beach conditions":empty?"No matching activity":sports[id];
+      const metric=conditions||empty?`Sea ${fmt(r.sea_surface_temperature,"°C")} · Swell ${fmt(r.swell_wave_height," m")}`:this.activityMetric(id,r);
+      return `<div class="smallActivity">${this.activityScene(plan,r,conditions||empty?null:id)}
+        <button data-a="${conditions?"tab:coast":`atBeach:${this.slug}:${id}:0:${h}`}">
+        <small>${esc(this.s.name)} · ${hr(h)} SAST</small><b>${best?"Best now · ":""}${title} · ${fmt(r.wind," kt",0)}</b>
+        <small>${metric}${conditions||empty?"":` · ${this.matchAt(plan,h,minute(now)).label} fit`} · Illustration</small></button></div>`;
+    }
+    countdown(w=this.tickerWindow) {
       if (!w) return "";
       const delta = Math.round(
         (Date.parse(w.day + "T00:00Z") - Date.parse(this.now + ":00Z")) / 60000,
@@ -1593,8 +1695,7 @@ ${finite(dir) ? `<g class="needle" style="--angle:${dir}deg"><path d="M90 139 75
           (this.sessionIndex === 0 ? Number(this.now.slice(11, 13)) : 12),
         r = hours[hour];
       this.tickerWindow = best && { day, start: best.start, end: best.end };
-      const art = this.artFor(this.slug);
-      const sailing = kiters.includes(id) && art.choice === "auto";
+      this.sceneHour=hour;
       const kt = (v) => fmt(v, " kt", 0);
       const diff =
         finite(r.gust) && finite(r.wind) ? Math.max(0, r.gust - r.wind) : null;
@@ -1606,11 +1707,11 @@ ${finite(dir) ? `<g class="needle" style="--angle:${dir}deg"><path d="M90 139 75
         this.activityPick() +
         this.days(this.sessionIndex) +
         `
-<div class="sessionHero ${sailing ? "sailing" : ""}">
-${sailing ? "" : panorama(art, r.t, plan.sun, r)}
-<div class="sessionTitle"><div class="tag">${date(day)} · ${hr(r.h)} SAST</div><h2>${esc(site.name)}</h2><div class="knots">${fmt(r.wind, "", 0)}<span>kt · ${compass(r.wind_direction_10m)}</span></div>
-<strong>${r.shore.label}</strong><small>Gust ${kt(r.gust)} · Spread ${kt(diff)}</small></div>
-${this.dial(r, site.facing)}</div>
+<div class="scenePanel">${this.scenePanel(plan,r)}</div>
+${this.hourRail(hour)}
+<small class="actionDisclaimer">Illustration only · No live activity, wildlife sightings or safety assurance</small>
+${this.activityInsights(plan,r)}
+<small class="actionDisclaimer">${r.shore.label} · Gust ${kt(r.gust)} · Spread ${kt(diff)}</small>
 <div class="key"><i></i>Wind from ${compass(r.wind_direction_10m)} · ${fmt(r.wind_direction_10m, "°", 0)}<span></span>Sea side ${compass(site.facing)} · est.</div>
 ${this.selectedFamily?`<div class="studioBar"><b>Family filters applied</b><button class="btn" data-a="dialog:family">Family outing</button><button class="btn" data-a="allDay">Show full day</button></div>`:""}
 ${this.warning(plan, r)}${this.kit(r)}

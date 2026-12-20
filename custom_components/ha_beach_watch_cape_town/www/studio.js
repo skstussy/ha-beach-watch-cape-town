@@ -318,6 +318,7 @@ export function studio(Base,{esc,fmt,date,clock,icon,sports,compass,ext,cams,coa
         <p>Essential keeps the daily summary. Explorer opens charts on demand. Pro expands charts and local history.</p>
         ${choose("theme","Theme",["Home Assistant","Midnight","Light","System"],"Home Assistant")}
         ${choose("screen","Display",["Automatic","Wall panel"],"Automatic")}
+        ${choose("motion","Animation quality",["High","Balanced","Lite","Off"],"Balanced")}
         ${choose("artQuality","Artwork quality",["Full HD","Lite"],"Full HD")}
         <small>Lite reuses the small illustrations and draws fewer wave frames. Open View artwork for full resolution.</small>
         <label class="check"><input type="checkbox" data-style="still" ${this.look.still?"checked":""}>Reduce motion</label>
@@ -522,6 +523,23 @@ export const afCopy = {
   "No travel time set":"Geen reistyd gestel nie",
   "How the ranking works":"Hoe die rangorde werk",
   "Artwork quality":"Beeldgehalte",
+  "Animation quality":"Animasiegehalte",
+  "Balanced":"Gebalanseerd",
+  "Off":"Af",
+  "Fair":"Redelik",
+  "Poor":"Swak",
+  "Best activity now":"Beste aktiwiteit nou",
+  "Activity paused":"Aktiwiteit onderbreek",
+  "Hour has passed":"Uur reeds verby",
+  "Compare activities":"Vergelyk aktiwiteite",
+  "What to pack":"Wat om in te pak",
+  "Activity forecast hour":"Aktiwiteitsvoorspellingsuur",
+  "⛶ Full screen":"⛶ Volskerm",
+  "Matches your limits":"Binne jou perke",
+  "No matching activity":"Geen passende aktiwiteit nie",
+  "No match in the seven-day forecast":"Geen passing in die sewedagvoorspelling nie",
+  "Illustration only":"Slegs ter illustrasie",
+  "No live activity, wildlife sightings or safety assurance":"Geen regstreekse aktiwiteit, dierewaarnemings of veiligheidswaarborg nie",
   "Lite":"Liggewig",
   "Full HD":"Volle HD",
   "♥ Mine":"♥ Myne",

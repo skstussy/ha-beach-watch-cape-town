@@ -1,5 +1,7 @@
 {
   "name": "Beach Watch ZA",
   "homeassistant": "2026.4.0",
-  "content_in_root": false
+  "content_in_root": false,
+  "zip_release": true,
+  "filename": "ha_beach_watch_cape_town.zip"
 }
