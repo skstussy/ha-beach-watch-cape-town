@@ -499,7 +499,7 @@ class BeachWatchSurf extends HTMLElement {
       this.canvas.style.maskImage=recentMasks.get(key);
       this.canvas.style.maskSize="100% 100%";
     }
-    this.setup();
+    this.setup(this.zone ? waterMasks[scene.dataset.art] : null);
     this.motion = matchMedia("(prefers-reduced-motion: reduce)");
     this.motion.addEventListener("change", this.update);
     this.visibility = new IntersectionObserver(([entry]) => {
@@ -509,6 +509,7 @@ class BeachWatchSurf extends HTMLElement {
     this.visibility.observe(this);
     this.resize = new ResizeObserver(this.update);
     this.resize.observe(this);
+    if(this.dataset.sport==="living")this.resize.observe(this.parentElement);
     document.addEventListener("visibilitychange", this.update);
   }
   setup() {
@@ -547,6 +548,7 @@ class BeachWatchSurf extends HTMLElement {
     if(this.canvas.width!==width)this.canvas.width=width;
     if(this.canvas.height!==height)this.canvas.height=height;
     this.ctx.setTransform(this.canvas.width / 900, 0, 0, this.canvas.height / this.heightUnits, 0, 0);
+    this.layout?.();
     const animate = !this.motion.matches && !this.closest(".still");
     this.paint(animate ? performance.now()/1000 : 0);
     if (animate) this.frame = requestAnimationFrame(this.tick);

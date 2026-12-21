@@ -1,9 +1,54 @@
 // Local illustrations in a 900 × 300 scene. Share surf's visibility and motion controls.
 class BeachAction extends customElements.get("bwza-surf") {
-  setup() {
+  setup(mask) {
     this.heightUnits=300;
     this.paths=new Map();
+    if(this.dataset.sport==="living"&&!this.lite&&mask){
+      const water=atob(mask);
+      this.layout=()=>this.placeSail(water);
+    }
     this.epoch=performance.now()/1000;
+  }
+  // Find a visible stretch of open water in the same 64 × 20 mask used by
+  // the surf. Work in panorama units so narrow bays do not shrink the boat.
+  placeSail(water) {
+    const [left,right,top,bottom]=this.zone;
+    const frame=this.parentElement.getBoundingClientRect(),art=this.getBoundingClientRect();
+    const size=Math.min(1.22,Math.max(.86,625/this.clientWidth));
+    const edge=22*size,unit=900/art.width;
+    const start=Math.max(left*10,(frame.left-art.left)*unit);
+    const end=Math.min(right*10,(frame.right-art.left)*unit);
+    const cell=(right-left)*10/64;
+    const cropped=frame.width<art.width*.85;
+    // Keep the crossing clear of the lower-left title on cropped phone scenes.
+    const title=this.closest(".bdHero")?.querySelector(".bdHeading");
+    const region=title?.querySelector("small")?.getBoundingClientRect();
+    const name=title?.querySelector("h2")?.getBoundingClientRect();
+    const preferred=cropped?(frame.left-art.left+frame.width*.34)*unit:118;
+    const length=cropped?128:360;
+    this.sail=null;
+    let best=0;
+    for(let row=1;row<=8;row++){
+      const y=150+(top+(bottom-top)*(row+.5)/20)*300/90;
+      const base=art.top+y*art.height/300;
+      if(base+5>frame.bottom||base-40*size*art.height/300<frame.top)continue;
+      if(name&&base+5>name.top)continue;
+      const safe=region&&base+5>region.top?Math.max(start,(region.right+4-art.left)*unit):start;
+      let from=safe;
+      for(let i=0;i<=64;i++){
+        const open=r=>water.charCodeAt(r*8+(i>>3))&(128>>(i%8));
+        if(i<64&&open(row-1)&&open(row)&&open(row+1))continue;
+        const to=Math.min(end,left*10+i*cell)-edge;
+        const x=Math.max(from+edge,Math.min(preferred,to-(cropped?55:length)));
+        const span=Math.min(length,to-x);
+        const score=span-Math.abs(row-5)*9;
+        if(span>=35&&score>best){
+          best=score;
+          this.sail={x,y,span,size};
+        }
+        from=Math.max(safe,left*10+(i+1)*cell);
+      }
+    }
   }
   paint(time) {
     const g=this.ctx,{sport,wind,swell,light}=this.dataset;
@@ -181,6 +226,29 @@ class BeachAction extends customElements.get("bwza-surf") {
         if(u>.82||u<.2)dot("#ffffff99",0,1,15,1.2);
       });
     };
+    if(sport==="living"&&this.sail&&!this.lite&&sea<.83&&breeze<.87){
+      const passage=(t+12)%67;
+      if(passage<38){
+        const travel=passage/38,{x,y,size,span}=this.sail;
+        at(x+span*travel,y+2*sin(t*.31)+.2*bob,.042*sin(swellPhase),size,()=>{
+          g.globalAlpha*=.92*smooth(8*travel)*smooth(8*(1-travel));
+          dot("#10385575",-2,.4,19,1.5);
+          dot("#f2ffff70",-18,1,23,1.05);
+          path(navy,"M-17 -5 Q-6 -4 20 -6 L13 0H-12Z");
+          path(white,"M-17 -5 Q-6 -4 20 -6 L17 -3 Q0 -2 -15 -3Z");
+          path("#accddd","M-9 -5L-6 -8H3L7 -5Z");
+          line(navy,1.05,0,-4,0,-39);
+          path(grad(-38,-8,white,white,"#c4d8e6"),"M-1 -37 Q-12 -21 -16 -10 L-1 -8Z","#19345265",.55);
+          path(grad(-31,-9,"#fff5d6","#ffbd67"),"M2 -32Q9 -18 16 -9L2 -8Z","#273d5450",.5);
+          path("#ef703e","M-1 -23L-8 -22L-10 -19L-1 -20Z");
+          line("#183953aa",.7,0,-39,17,-6);
+          for(let i=0;i<13;i++){
+            const u=(t*.42+i*.618)%1;
+            dot("#caf1ff65",9-50*u,1+u*(i%4)+.6*sin(i+t*4),2*(1-u),.55);
+          }
+        });
+      }
+    }
     g.save();
     if(this.zone){
       const [left,right,top,bottom]=this.zone;
@@ -480,20 +548,6 @@ class BeachAction extends customElements.get("bwza-surf") {
       });
     }
     if(sport==="living"&&!this.lite){
-      // Small, infrequent crossings behind the inshore wildlife, in water coordinates.
-      const passage=(t+12)%67;
-      if(passage<38&&sea<.83&&breeze<.87){
-        const travel=passage/38;
-        at(112+360*travel,194+2*sin(t*.31)+.2*bob,.042*sin(swellPhase),.48,()=>{
-          g.globalAlpha*=.76*smooth(8*travel)*smooth(8*(1-travel));
-          dot("#e2f4ef80",-21,1,26,1.5);
-          path(navy,"M-17 -5L20 -5L13 0H-12Z");
-          line(navy,1.3,0,-4,0,-38);
-          path(white,"M-1 -37 Q-12 -21 -16 -9 L-1 -7Z");
-          path("#ffcf88","M2 -30L15 -9L2 -8Z");
-          for(let i=0;i<12;i++)dot("#d2e9fc44",-21+(i*7+t*3)%34,3+i%3*2,2,.8);
-        });
-      }
       // A seal surfaces briefly, then sinks into a spreading ring.
       const u=(t+4)%16/6;
       if(u<1)at(245+28*u,212+bob*.25,0,.62,()=>{

@@ -44,6 +44,20 @@ def test_beach_week_and_wall(tmp_path):
         def fits():
             assert js("card.el.scrollWidth <= card.el.clientWidth+1")
 
+        # Resize the same live scene. A phone crops the left side of the
+        # panorama, so the original desktop path would leave the viewport.
+        for width in (390, 1120, 390):
+            page.set_viewport_size({"width": width, "height": 840})
+            page.wait_for_function("""() => {
+              const boat=card.el.querySelector(".bdHero bwza-action");
+              if(!boat?.sail)return false;
+              const art=boat.getBoundingClientRect(), frame=boat.parentElement.getBoundingClientRect();
+              const {size,x,span}=boat.sail;
+              return size>=.86 && span>0 &&
+                art.left+(x-18*size)*art.width/900>=frame.left &&
+                art.left+(x+span+20*size)*art.width/900<=frame.right &&
+                (frame.width>750 ? span>128 : span<=128)
+            }""")
         assert "Consistent" in page.locator(".bdConfidence").inner_text()
         assert js("card.dayMatches(0)[0].k==='big-bay'")
         js("""() => {
