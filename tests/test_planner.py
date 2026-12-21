@@ -234,3 +234,56 @@ def test_local_dashboard(tmp_path):
         assert p.locator(".graphView").is_visible()
         assert not errors
         browser.close()
+
+
+def test_repeat_departure_once_for_current_route():
+    d = demo(national=True)
+    book = {}
+    edit = dict(
+        op="trip",
+        site=SITE,
+        day="2026-12-17",
+        start=660,
+        end=780,
+        rule=RULE,
+        alerts=["remind"],
+        route="phone",
+    )
+    update_book(book, edit, d, NOW, HOME, "phone")
+    t = book["trips"][0]
+    request = dict(op="repeat_reminder", id=t["id"])
+    with pytest.raises(ValueError):
+        update_book(book, request, d, NOW, HOME, "phone")
+    due = NOW + timedelta(minutes=30)
+    assert monitor_trip(t, d, due, HOME)[0][2] == "remind"
+    assert public_book(book, due)["trips"][0]["can_repeat"]
+    with pytest.raises(ValueError):
+        update_book(book, request, d, due, HOME, "different")
+    update_book(book, request, d, due, HOME, "phone")
+    with pytest.raises(ValueError):
+        update_book(book, request, d, due, HOME, "phone")
+    assert not monitor_trip(t, d, due + timedelta(minutes=9), HOME)
+    again = due + timedelta(minutes=10)
+    assert monitor_trip(t, d, again, HOME)[0][2] == "remind"
+    assert not monitor_trip(t, d, again, HOME)
+    with pytest.raises(ValueError):
+        update_book(book, request, d, again, HOME, "phone")
+
+
+def test_departure_alert_opt_in():
+    d = demo(national=True)
+    book = {}
+    edit = dict(op="trip", site=SITE, day="2026-12-17", start=660, end=780, rule=RULE, alerts=[])
+    update_book(book, edit, d, NOW, HOME)
+    trip = book["trips"][0]
+    assert not trip["alerts"]
+    request = dict(op="departure_alert", id=trip["id"], enabled=True, route="phone")
+    with pytest.raises(ValueError):
+        update_book(book, request, d, NOW, HOME, "different")
+    for _ in range(2):
+        update_book(book, request, d, NOW, HOME, "phone")
+    assert trip["alerts"] == ["remind"] and trip["lead"] == 30
+    update_book(book, {**request, "enabled": False}, d, NOW, HOME, "phone")
+    assert not trip["alerts"] and not trip.get("route")
+    with pytest.raises(ValueError):
+        update_book(book, request, d, NOW + timedelta(minutes=30), HOME, "phone")

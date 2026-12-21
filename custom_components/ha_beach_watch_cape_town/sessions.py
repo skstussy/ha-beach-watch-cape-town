@@ -59,7 +59,14 @@ def assess(t, d, now, emit):
         and abs(current[k] - t["original"][k]) >= threshold - 1e-6
     ]
     if changed and (t["day"], t["start"]) > (now.date().isoformat(), now.hour * 60 + now.minute):
-        emit("weather", "Change since booking · " + ", ".join(changed), "trip_weather")
+        windier = any(
+            k in current
+            and k in t["original"]
+            and current[k] - t["original"][k] >= METRICS[k][2] - 1e-6
+            for k in ("wind", "gust")
+        )
+        label = "Stronger wind forecast · " if windier else ""
+        emit("weather", label + "Change since booking · " + ", ".join(changed), "trip_weather")
 
 
 def text_value(s, limit):
@@ -219,7 +226,11 @@ def watch_matches(book, d, now, home, pref, available, matches):
         after = max(0, now.hour * 60 + now.minute + rule["travel"] - 1440 * offset)
         result = matches(d, k, rule, date, home, after)
         if not result:
-            status("Review City notice" if notices(d, k) else "No matching window")
+            status(
+                "Review City notice"
+                if notices(d, k, item["rule"]["sport"])
+                else "No matching window"
+            )
             continue
         w = result[0]
         # A moving start in the same continuous window isn't a fresh match.

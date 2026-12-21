@@ -319,7 +319,9 @@ export function calculate(d, k, id, p, day, areas, home) {
   if (!air || !sea || !finite(rise) || !finite(set))
     reason = "Forecast unavailable";
   else if (!regional && !notes) reason = "City notices unavailable";
-  else if (notes?.length) reason = "Review City notice";
+  else if (notes?.some(n=>n.impact==="closure")) reason = "Beach closure · Review City notice";
+  else if (notes?.some(n=>n.unresolved||!n.sites.length||!["run","dog","photo"].includes(id)||
+    !["offshore","water"].includes(n.impact))) reason = "Review City notice";
   else if (!regional && wet(id) && sampled?.flag !== "Green")
     reason = "Check City water sample";
   else if (
@@ -494,12 +496,17 @@ export function buildSessions({
     async editBook(edit, next) {
       if (this.writing) return;
       this.writing = true;
-      const data = this.data, user = this.user, out = this.el.querySelector("dialog .bookStatus") || this.el.querySelector(".bookStatus");
+      const data = this.data, user = this.user, out = this.el.querySelector("dialog .bookStatus") || this.el.querySelector(".dayReminders[open] .bookStatus") || this.el.querySelector(".quickDay > .bookStatus") || this.el.querySelector(".bookStatus");
       try {
         let book;
         if (data.demo) {
           book = structuredClone(this.book);
           this.demoExtras(book,edit);
+          if(edit.op==="departure_alert"){
+            const trip=book.trips.find(t=>t.id===edit.id);
+            trip.alerts=trip.alerts.filter(a=>a!=="remind");
+            if(edit.enabled){trip.alerts.push("remind");trip.lead=30;}
+          }
           if(edit.op==="home_view")book.home_view=edit;
           if (edit.op==="save_beach") {
             book.saved_beaches=(book.saved_beaches||[]).filter(k=>k!==edit.site);

@@ -127,9 +127,13 @@ async def submit(hass, user, pref, payload, slug):
                     links = [
                         ("Open trip", "trips"),
                         ("Review alternative", "alternatives"),
-                        links[1],
+                        ("Remind me again", "reminder") if payload.get("repeatable") else links[1],
                     ]
-                payload = {key: value for key, value in payload.items() if key != "trip"}
+                payload = {
+                    key: value
+                    for key, value in payload.items()
+                    if key not in ("trip", "repeatable")
+                }
                 payload["data"] = {
                     "actions": [
                         {"action": "URI", "title": label, "uri": url + "&bw_view=" + view}
@@ -147,7 +151,9 @@ async def submit(hass, user, pref, payload, slug):
                     },
                 }
             await phone.deliver(
-                hass, {key: value for key, value in payload.items() if key != "trip"}, url
+                hass,
+                {key: value for key, value in payload.items() if key not in ("trip", "repeatable")},
+                url,
             )
             status = "Submitted"
         except (HomeAssistantError, TimeoutError, KeyError, ValueError):
@@ -371,7 +377,23 @@ async def watch_trips(hass, runtime, now):
                         )
                     title = f"{NAME} · {d['sites'][k]['name']}"
                     message = f"{SPORTS[t['sport']]} · {t['day']} {hhmm(t['start'])} SAST · {body}"
-                    queue.append((t, k, dict(title=title, message=message, trip=t["id"][-10:])))
+                    repeatable = (
+                        event == "remind"
+                        and t.get("lead", 30) > 10
+                        and "repeat" not in t["memory"]["sent"]
+                    )
+                    queue.append(
+                        (
+                            t,
+                            k,
+                            dict(
+                                title=title,
+                                message=message,
+                                trip=t["id"][-10:],
+                                repeatable=repeatable,
+                            ),
+                        )
+                    )
             summary, signals = household(book, d, now, home, available, matches)
             for site, kind in signals:
                 async_dispatcher_send(hass, DOMAIN + "_event", site, kind, {})

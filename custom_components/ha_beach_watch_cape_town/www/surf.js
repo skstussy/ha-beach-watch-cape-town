@@ -466,6 +466,7 @@ const waterMasks={
 };
 // Reuse a small set of decoded coastal masks while scrubbing or switching tabs.
 const recentMasks=new Map();
+let shoreSpray,shoreSpark;
 class BeachWatchSurf extends HTMLElement {
   connectedCallback() {
     this.canvas = document.createElement("canvas");
@@ -474,7 +475,7 @@ class BeachWatchSurf extends HTMLElement {
     if (!this.ctx) return;
     this.quality=this.closest("[data-motion]")?.dataset.motion || "Balanced";
     this.lite=this.dataset.lite==="true" || this.quality==="Lite";
-    this.interval=this.lite?84:this.quality==="High"?16:32;
+    this.interval=this.lite?84:this.closest(".wallScene")?40:this.quality==="High"?16:32;
     this.slow=0;this.last=0;
     const scene=this.closest(".panorama")||this.closest(".actionStage")?.querySelector(".panorama");
     this.zone=scene&&!scene.hasAttribute("data-photo")?beachZones[scene.dataset.art]:null;
@@ -515,15 +516,18 @@ class BeachWatchSurf extends HTMLElement {
     // Reuse deterministic spray locations. A regular grid looks mechanical.
     let seed = 17;
     const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-    this.spray = Array.from({length:640}, () => [random(),random(),random(),random()]);
+    this.spray = shoreSpray??=Array.from({length:640}, () => [random(),random(),random(),random()]);
 
     // Cache one feathered highlight instead of creating gradients per droplet.
+    if(!shoreSpark){
     this.spark=document.createElement("canvas");
     this.spark.width=this.spark.height=24;
     const brush=this.spark.getContext("2d");
     const soft=brush.createRadialGradient(12,12,0,12,12,12);
     soft.addColorStop(0,"#fffbea");soft.addColorStop(1,"#fffbea00");
     brush.fillStyle=soft;brush.fillRect(0,0,24,24);
+    shoreSpark=this.spark;
+    }else this.spark=shoreSpark;
     this.outline=Array.from({length:451},()=>({}));
   }
   disconnectedCallback() {
@@ -580,18 +584,19 @@ class BeachWatchSurf extends HTMLElement {
       const source=warm?675:662;
       const cx=this.zone?Math.max(42,Math.min(858,(source-this.zone[0]*10)*90/(this.zone[1]-this.zone[0]))):source;
       const tint=warm?"255,193,119":"182,213,245";
-      const pool=g.createRadialGradient(cx,68,0,cx,68,81);
+      const pool=g.createRadialGradient(cx,68,0,cx,68,81+6*sin(t*.34));
       pool.addColorStop(0,`rgba(${tint},${warm?.16:.085})`);
       pool.addColorStop(.55,`rgba(${tint},${warm?.07:.04})`);
       pool.addColorStop(1,`rgba(${tint},0)`);
       g.fillStyle=pool;g.fillRect(cx-82,0,164,150);
-      for(let j=0;j<110;j++){
+      // A shifting field of reflected light. Gaps follow passing wave groups.
+      for(let j=0;j<145;j++){
         const [pos,v,size,phase]=this.spray[j];
         const ripple=t*(1.2+breeze+size)+phase*18;
         const bend=(6+14*energy)*sin(v*12+t*.68)+4*sin(v*28-t*.88);
         const x=cx+bend+(pos-.5)*(36+158*v);
         const y=21+v*113+sin(ripple)*1.3;
-        const falloff=sin(v*PI)*(1-Math.abs(pos-.5)*2);
+        const falloff=sin(v*PI)*(1-Math.abs(pos-.5)*2)*(.82+.24*cos(18*v-t*1.5+pos));
         g.globalAlpha=falloff*(warm?.32:.16)*(.5+.5*cos(ripple))**2;
         g.drawImage(this.spark,x-4,y-2,4+size*6,3+size*3);
       }
@@ -618,7 +623,7 @@ class BeachWatchSurf extends HTMLElement {
       const depth = (row + phase + .45) / 3.45;
       if (depth <= 0 || depth > 1.2) continue;
       const seed = row - Math.floor(advance);
-      const y = 12 + 142 * depth ** 1.55;
+      const y = 12 + 142 * depth ** 1.55+sin(seed*.61)*4*depth;
       const height = (1+.14*sin(seed*1.67)+.07*cos(seed*.81))*(7 + 32*energy + 5*breeze + (light==="storm"?10:0)) * depth;
       const breaking=sin(Math.max(0,Math.min(1,(depth-.31)/.69))*PI);
       const breakAt = 435 + 92 * sin(seed*4.9) - 148 * (depth-.5)+flow*38*breaking;
@@ -749,14 +754,19 @@ class BeachWatchSurf extends HTMLElement {
       g.moveTo(0,91);
       for(let x=0;x<=900;x+=4){
         const u=x/900;
-        const edge=116+10*tide+27*run-21*u+6*sin(12*u+advance)+4*sin(47*u-advance*2);
+        const edge=116+10*tide+(19+14*energy+5*sin(17*u+advance))*run-21*u+6*sin(12*u+advance)+4*sin(47*u-advance*2);
         g.lineTo(x,edge+1.6*sin(x*.15+t));
       }
       g.lineTo(900,91);g.closePath();g.fill();
       for(let i=0;i<410;i++){
         const [u,v,size,phase]=this.spray[i],x=u*900;
-        const edge=116+10*tide+27*run-21*u+6*sin(12*u+advance)+4*sin(47*u-advance*2);
-        const y=edge-(5+14*(1-run))*v;
+        const edge=116+10*tide+(19+14*energy+5*sin(17*u+advance))*run-21*u+6*sin(12*u+advance)+4*sin(47*u-advance*2);
+        const pocket=sin(17*u-advance*1.6)+cos(45*u+advance);
+        const y=edge-(6+15*(1-run))*v+3*pocket;
+        if(phase<.42){
+          g.globalAlpha=.17*run*sin(PI*u);
+          g.drawImage(this.spark,x+flow*6*run,y+v*4,4+size*9,3+run*4);
+        }
         g.globalAlpha=(.05+.26*run)*sin(PI*u)*(.5+.5*cos(phase*8+t*1.6));
         g.drawImage(this.spark,x,y,3+size*12,1.2+size*3);
       }

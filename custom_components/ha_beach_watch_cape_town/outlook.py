@@ -258,13 +258,18 @@ def score(sport, p, r, site, sun, month, h):
         return None
 
 
-def notices(data, k):
+def notices(data, k, sport=None):
     if not city_site(k):
         return []
     return [
         n["title"]
         for n in data.get("alerts") or []
-        if not n["sites"] or n.get("unresolved") or k in n["sites"]
+        if not n["sites"]
+        or n.get("unresolved")
+        or (
+            k in n["sites"]
+            and not (sport in ("run", "dog", "photo") and n.get("impact") in ("offshore", "water"))
+        )
     ]
 
 
@@ -281,7 +286,7 @@ def windows(data, k, sport, p, day, home, after=0, *, family_limits=None):
         sample = (data.get("quality") or {}).get(k, {})
         if (
             data.get("alerts") is None
-            or notices(data, k)
+            or notices(data, k, sport)
             or (sport in WET and sample.get("flag") != "Green")
         ):
             return []

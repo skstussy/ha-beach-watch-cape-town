@@ -121,3 +121,32 @@ def test_strand_does_not_cancel_big_bay_sessions():
     assert not matches(parse("/big-bay/"))
     assert not matches(parse("/strand-pipe-surfing/", "/unknown/"))
     assert not matches(None)
+
+
+@pytest.mark.parametrize(
+    "title,kind",
+    [
+        ("Warning marker buoy for the Seli 1 wreck, Table View, has been deployed", "offshore"),
+        ("Water quality advisory", "water"),
+        ("Beach closed", "closure"),
+        ("Water quality advisory and beach closed", "closure"),
+        ("Swimming prohibited due to debris", "review"),
+    ],
+)
+def test_notice_impact_requires_resolved_scope(title, kind):
+    page = (
+        '<span class="alerts-page__count">1</span><article class="alert-card">'
+        f'<h3 class="alert-card__title">{title}</h3>'
+        '<a class="alert-card__link" href="/tableview/"></a></article>'
+    )
+    entry = notices(page, catalogue())[0]
+    data = dict(alerts=[entry])
+    assert entry.get("impact", "review") == kind
+    assert relevant(data, "tableview") == [title]
+    assert not relevant(data, "big-bay", "swim")
+    for sport in ("swim", "family", "surf", "kite", "fish", "snorkel"):
+        assert relevant(data, "tableview", sport) == [title]
+    for sport in ("dog", "run", "photo"):
+        assert bool(relevant(data, "tableview", sport)) == (kind not in {"water", "offshore"})
+    entry["unresolved"] = True
+    assert relevant(data, "big-bay", "run") == [title]

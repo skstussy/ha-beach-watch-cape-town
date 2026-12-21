@@ -330,7 +330,7 @@ export function panorama(art, now, sun, reading = {}) {
   const fog = code === 45 || code === 48;
   const cloudy = code >= 3 || light === "unknown";
   const stars = light === "night" && code != null && sky === "fair";
-  const birds = light !== "night" && !wet && !fog && !golden;
+  const birds = light !== "night" && !wet && !fog && speed<58;
   const cover=Math.min(1,number(reading.cloud_cover,cloudy?80:18)/100);
   const event=golden?sun[sky==="sunrise"?0:1]:null;
   const altitude=event?(Date.parse(now.slice(0,16)+"Z")-Date.parse(event.slice(0,16)+"Z"))/60000*(sky==="sunrise"?1:-1):0;
@@ -339,7 +339,7 @@ export function panorama(art, now, sun, reading = {}) {
   const twilight=now&&sun?.[0]&&sun?.[1]?Math.max(0,1-Math.min(...sun.slice(0,2).map(v=>Math.abs(Date.parse(now.slice(0,16)+"Z")-Date.parse(v.slice(0,16)+"Z"))))/6000000):0;
   const haze=sky==="storm"?1:golden?.36:light==="night"?.18:cover*.86;
   return `<div class="panorama" aria-hidden="true" data-art="${art.key}" ${art.photo?"data-photo":""} data-light="${light}"
-      data-sky="${sky}" style="--amber:${twilight*.5};--moon-dx:${(hour>12?hour-24:hour)*14}px;--elevation:${top}%;--haze:${haze};--flight:${wind > 25 ? 13 : 21}s;--drift:${(42/(1+speed/14)).toFixed(1)}s;--flow:${east>=0?"normal":"reverse"};--slant:${lean*6}px;--fall:${(1.3-speed*.009).toFixed(2)}s">
+      data-sky="${sky}" style="--gust-time:${(5.9-speed*.049).toFixed(1)}s;--amber:${twilight*.5};--moon-dx:${(hour>12?hour-24:hour)*14}px;--elevation:${top}%;--haze:${haze};--flight:${wind > 25 ? 13 : 21}s;--drift:${(42/(1+speed/14)).toFixed(1)}s;--flow:${east>=0?"normal":"reverse"};--slant:${lean*6}px;--fall:${(1.3-speed*.009).toFixed(2)}s">
     <div class="coastFrame">
       ${landscape(art,true)}
       ${now&&!fog&&light!=="unknown"&&(golden||cloudy||code>0)?'<div class="coastShade"></div>':""}
@@ -368,6 +368,7 @@ export function panorama(art, now, sun, reading = {}) {
         ${art.key==="camps-bay-central"&&!art.photo&&light==="day"&&speed>6?`<g style="--bend:${-east*Math.min(15,speed/4)}deg" opacity=".72">${palms}</g>`:""}
         ${wet ? rainCurtain(code,lean) : ""}
       </svg>
+      ${now&&(golden||fog||stars||wet)?`<div class="coastAir ${golden?"gilded":fog?"fogPocket":stars?"nightBloom":"rainBand"}"></div>`:""}
       ${surf}
     </div>
   </div>`;

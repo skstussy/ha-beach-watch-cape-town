@@ -1,14 +1,14 @@
-import { dayCardUI } from "./beach-day.js?v=2.2.0";
-import { buildSessions, sports } from "./activities.js?v=2.2.0";
-import "./surf.js?v=2.2.0";
-import "./motion.js?v=2.2.0";
-import { lightAt, panorama, skyAt, coastArt, beachScenes, landscape, hdImage } from "./panorama.js?v=2.2.0";
-import {studio,afCopy} from "./studio.js?v=2.2.0";
-import {coastal} from "./coastal.js?v=2.2.0";
-import {buildNational, municipalReport} from "./national-map.js?v=2.2.0";
-import {experience} from "./experience.js?v=2.2.0";
-import {explorer} from "./explore.js?v=2.2.0";
-import {horizon} from "./horizon.js?v=2.2.0";
+import { dayCardUI } from "./beach-day.js?v=2.3.0";
+import { buildSessions, sports } from "./activities.js?v=2.3.0";
+import "./surf.js?v=2.3.0";
+import "./motion.js?v=2.3.0";
+import { lightAt, panorama, skyAt, coastArt, beachScenes, landscape, hdImage } from "./panorama.js?v=2.3.0";
+import {studio,afCopy} from "./studio.js?v=2.3.0";
+import {coastal} from "./coastal.js?v=2.3.0";
+import {buildNational, municipalReport} from "./national-map.js?v=2.3.0";
+import {experience} from "./experience.js?v=2.3.0";
+import {explorer} from "./explore.js?v=2.3.0";
+import {horizon} from "./horizon.js?v=2.3.0";
 const root = "/ha_beach_watch_cape_town/",
   city = "https://beachalerts.capetown.gov.za",
   secret = "https://secretcapetown.co.za/cape-town-webcams/",
@@ -1716,7 +1716,7 @@ ${rows.map(({ k, pick: r, reason }, i) => `<button data-a="${r ? "forecast" : "d
     const key = mapKey(this.s);
     if (!maps[key] && !this.streetError && !this.loadingShore) {
       this.loadingShore = true;
-      pendingMaps[key] ??= fetch(root + key + ".json?v=2.2.0")
+      pendingMaps[key] ??= fetch(root + key + ".json?v=2.3.0")
         .then((r) => {
           if (!r.ok) throw Error("Map unavailable");
           return r.json();
@@ -1786,7 +1786,7 @@ class Beach extends coastal(studio(buildNational(explorer(experience(horizon(day
   constructor() {
     super();
     this.attachShadow({ mode: "open" });
-    this.shadowRoot.innerHTML = `<link rel="stylesheet" href="${root}beach.css?v=2.2.0"><ha-card></ha-card>`;
+    this.shadowRoot.innerHTML = `<link rel="stylesheet" href="${root}beach.css?v=2.3.0"><ha-card></ha-card>`;
     this.el = this.shadowRoot.querySelector("ha-card");
     this.bindStudio();
     this.bindCoastal();
@@ -2013,6 +2013,10 @@ class Beach extends coastal(studio(buildNational(explorer(experience(horizon(day
       this.tab = view==="weatherMap"?"weatherMap":view==="tides"?"tides":["trips","alternatives"].includes(view)?"best":"coast";
       this.tripTab=this.tab==="best";this.heatTab=false;
       if(view==="mute"&&this.data.phone)this.dialog="mute";
+      if(view==="reminder"&&trip){
+        const saved=this.trips.find(t=>t.site===key&&t.id.endsWith(trip));
+        if(saved){this.journeyId=saved.id;this.dialog="journey";}
+      }
       this.expanded = true;
       this.draw();
       if(this.tripTab && trip){
@@ -2453,7 +2457,7 @@ class Beach extends coastal(studio(buildNational(explorer(experience(horizon(day
       document.hidden ||
       !this.data ||
       this.data.demo ||
-      !this.el.querySelector(".quickDay, .shorePanel, .hWeek, .hBrief, .wxView, .hero, .turns, .mini, .smallActivity, .activityTools, .sessionTicker, .liveReadings, .tripRank, .forYou, .fetchStrip")
+      !this.el.querySelector(".wallScene, .quickDay, .shorePanel, .hWeek, .hBrief, .wxView, .hero, .turns, .mini, .smallActivity, .activityTools, .sessionTicker, .liveReadings, .tripRank, .forYou, .fetchStrip")
     )
       return;
     // Align each tick to the wall clock, including after a delayed callback.
@@ -2472,6 +2476,11 @@ class Beach extends coastal(studio(buildNational(explorer(experience(horizon(day
       }
     }
     if(!this.dialog&&this.isTemporary()&&this.temporary.get(this.slug).expires<=Date.now())return this.draw();
+      if(this.wallSite&&this.el.querySelector(".wallScene")){
+       const label=this.el.querySelector(".wallTime b");
+       if(label.textContent.slice(0,2)!==now.slice(11,13))return this.draw();
+       label.textContent=now.slice(11);return;
+      }
     if(!this.dialog&&!this.el.matches(":focus-within")&&!this.el.querySelector("details[open]")){
       if(this.dayTimer||this.wxTimer)return;
       if(this.el.querySelector(".quickDay,.shorePanel,.hWeek,.hSolo")||this.c.variant==="briefing"&&!this.expanded)return this.draw();

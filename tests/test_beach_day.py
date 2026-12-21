@@ -76,3 +76,65 @@ def test_beach_day(tmp_path):
         assert page.locator('[data-a="bdPlay"]').count() == 0
         assert not errors
         browser.close()
+
+
+def test_concierge_trips_and_tours(tmp_path):
+    review = tmp_path / "review.html"
+    review.write_text(preview(hd=False), encoding="utf8")
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch()
+        page = browser.new_page(offline=True, viewport={"width": 390, "height": 840})
+        page.set_default_timeout(8000)
+        errors = []
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        page.goto(review.as_uri())
+        page.wait_for_function("window.ready")
+        js = page.evaluate
+
+        def tap(cmd):
+            page.locator(f'[data-a="{cmd}"]').first.click()
+
+        heart = page.locator(".dayHeart")
+        saved = heart.get_attribute("aria-pressed")
+        heart.click()
+        assert heart.get_attribute("aria-pressed") != saved
+        heart.click()
+        assert page.locator(".dayAmenities b").count() == 8
+        layer = page.locator(".dayLayer select")
+        assert layer.locator("option").count() == 9
+        for index in range(9):
+            layer.select_option(index=index)
+            assert js("card.dayLayer") == layer.input_value()
+            assert "NaN" not in page.locator("ha-card").inner_text()
+        page.click(".dayPrefs summary")
+        page.fill('.dayPrefs [name="radius"]', "100")
+        tap("bdApply")
+        assert js("card.look.dayPrefs.radius") == 100
+        page.click(".dayPrefs summary")
+        tap("bdReset")
+        tap("bdSlot:pm")
+        tap("bdWhy")
+        assert "Ranked" in page.locator(".dayExplain").inner_text()
+        js("card.data.book.trips=[];card.draw()")
+        page.locator('.dayActions [data-a^="bdSave:"]').click()
+        assert js(
+            "card.trips.length===1 && card.trips[0].pack.length>0 && !card.trips[0].alerts.length"
+        )
+        page.click(".dayReminders summary")
+        remind = page.locator('.dayReminders [data-a^="bdAlert:"]')
+        remind.click()
+        assert js("card.trips[0].alerts") == ["remind"]
+        remind.click()
+        assert not js("card.trips[0].alerts")
+        page.click("#mapTour")
+        assert page.locator(".wxKey").count() and page.locator(".wxScene").count()
+        page.click("#wallTour")
+        assert page.locator(".wallScene").is_visible()
+        page.click(".wallScene")
+        page.click("#hazardTour")
+        assert js("card.activity") == "run"
+        assert "Water quality advisory" in page.locator(".dayStatus").inner_text()
+        page.locator(".compareActivity").select_option("swim")
+        assert not js("card.dayHour(0).fit.score")
+        assert not errors
+        browser.close()

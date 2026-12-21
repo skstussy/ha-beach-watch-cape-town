@@ -107,11 +107,11 @@ def test_personal_dashboard(tmp_path):
         panel.get_by_text("Compare", exact=True).click()
         assert page.locator(".pairTiles button").count() == 3
         page.locator(".compareActivity").select_option("surf")
-        panel.get_by_text("Departure", exact=True).click()
+        panel.get_by_text("Trips", exact=True).click()
         assert page.locator(".shorePanel").count() == 1
         page.locator('.quickLinks [data-a="tab:coast"]').click()
         page.locator('.quickLinks [data-a="compact"]').click()
-        assert panel.locator('[aria-pressed="true"]').inner_text() == "Departure"
+        assert panel.locator('[aria-pressed="true"]').inner_text() == "Trips"
         panel.get_by_text("Compare", exact=True).click()
         assert page.locator(".compareActivity").input_value() == "surf"
         assert not errors

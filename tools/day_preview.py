@@ -16,11 +16,13 @@ aside button[aria-pressed=true],aside button:hover{background:#8beadc;color:#052
 beach-watch-za-now{display:block}
 #caption{width:100%}
 </style>
-<aside><strong>BEACH WATCH ZA · 2.2.0</strong>
+<aside><strong>BEACH WATCH ZA · 2.3.0</strong>
 <button id="desktop" aria-pressed="true">Desktop</button><button id="phone" aria-pressed="false">Mobile</button>
 <button id="theme">Light theme</button>
 <select id="weather" aria-label="Weather scene"></select><button id="film">▶ Scenes</button>
 <select id="sport" aria-label="Animated activity"></select><button id="tour">▶ All 13</button>
+<button id="mapTour">Weather map</button><button id="wallTour">Wall display</button>
+<button id="hazardTour">Notice example</button><button id="resetDay">Reset demo</button>
 <div id="caption">Offline sample · Fictional conditions and trips · External links and dialler remain active</div></aside>
 """
 SCRIPT = """
@@ -28,13 +30,20 @@ const byId=id=>document.getElementById(id);
 const beaches=BEACH_LIST,ids=Object.keys(sports),scenes=[
  ["Sunrise",6,0],["Daylight",10,1],["Coastal mist",9,45],["Rain",13,63],
  ["Thunderstorm",14,95],["Sunset",19,0],["Moonlight",22,0]];
-const day=mock.now.slice(0,10),original=structuredClone(mock.air);
+const day=mock.now.slice(0,10),original=structuredClone(mock.air),originalAlerts=mock.alerts;
+function demoBase(){
+ stop();card.wallSite=null;card.expanded=false;card.dialog=null;card.sessionSelection=null;
+ mock.alerts=originalAlerts;card.data.alerts=mock.alerts;
+ byId("sport").selectedIndex=0;byId("weather").selectedIndex=0;
+}
+
 let timer;
 function stop(){
  clearInterval(timer);timer=null;
  byId("film").textContent="▶ Scenes";byId("tour").textContent="▶ All 13";
 }
 function show(mode,i){
+ card.wallSite=null;card.dialog=null;mock.alerts=originalAlerts;card.data.alerts=mock.alerts;
  const isSport=mode==="sport",k=isSport?beaches[i]:"big-bay";
  const [label,h,code]=isSport?[sports[ids[i]],i===10?18:10,1]:scenes[i];
  const stamp=day+"T"+String(h).padStart(2,"0")+":00";
@@ -58,11 +67,11 @@ function play(mode){
  const sport=mode==="sport",n=sport?13:scenes.length;
  let i=0;show(mode,i);
  byId(sport?"tour":"film").textContent="Ⅱ Stop";
- timer=setInterval(()=>{if(!document.hidden){if(++i>=n)stop();else show(mode,i)}},sport?5800:5100);
+ timer=setInterval(()=>{if(!document.hidden){if(++i>=n)stop();else show(mode,i)}},sport?7200:5500);
 }
 function begin(){
  if(!card.data)return requestAnimationFrame(begin);
- Object.assign(card.look,{theme:"Midnight",motion:"High",dayCompact:false,interests:["kite","surf","swim"]});
+ Object.assign(card.look,{theme:"Midnight",motion:"High",dayCompact:false,dayCinema:false,dayPrefs:{},interests:["kite","surf","swim"]});
  const plan=card.ruleFor("big-bay","kite");
  mock.book.trips=[{...plan,site:"big-bay",id:"sample",start:960,end:1080,day,prep:15,travel:26,alerts:[],score:84,initial:87,
  pack:["Water","Sunscreen","Kite","Harness","Towel"].map((text,i)=>({text,done:i<3}))}];
@@ -83,6 +92,22 @@ function begin(){
   byId("theme").textContent=dark?"Light theme":"Midnight";card.draw();
  };
  byId("tour").onclick=()=>play("sport");byId("film").onclick=()=>play("weather");
+ byId("mapTour").onclick=()=>{
+  demoBase();card.quickPanel="map";card.wxOffset=0;card.wxSite="big-bay";card.wxLayer="wind";card.wxZoom=false;
+  card.draw();if(!card.motionOff())card.horizonClick("wxPlay");
+  byId("caption").textContent="48-hour simulated forecast · Switch layers or select a station to see its HD scene";
+ };
+ byId("wallTour").onclick=()=>{
+  demoBase();card.quickPanel="now";card.dayOffset=0;card.draw();card.beachDayClick("bdWall");
+  byId("caption").textContent="Wall display · Select the scene to return · Simulated conditions";
+ };
+ byId("hazardTour").onclick=()=>{
+  demoBase();show("weather",1);card.activeSport="run";
+  mock.alerts=[{sites:["big-bay"],title:"Water quality advisory",impact:"water"}];card.data.alerts=mock.alerts;
+  card.dayOpen=true;card.draw();
+  byId("caption").textContent="Fictional water advisory at Big Bay · Switch Beach running to Swimming and compare the notice";
+ };
+ byId("resetDay").onclick=()=>location.reload();
  card.addEventListener("pointerdown",stop);
  window.ready=true;
 }
@@ -124,7 +149,7 @@ def preview(hd=True):
 
 
 if __name__ == "__main__":
-    dest = ROOT / "dist" / "Beach-Watch-ZA-2.2.0-Review.html"
+    dest = ROOT / "dist" / "Beach-Watch-ZA-2.3.0-Review.html"
     dest.parent.mkdir(exist_ok=True)
     dest.write_text(preview(), encoding="utf8")
     print(dest, dest.stat().st_size)

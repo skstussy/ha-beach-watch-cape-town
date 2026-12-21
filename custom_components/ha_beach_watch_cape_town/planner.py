@@ -238,6 +238,14 @@ def public_book(book, now):
         language=book.get("language", "en"),
         trips=[
             {k: v for k, v in t.items() if k not in ("memory", "route")}
+            | (
+                {"can_repeat": True}
+                if "remind" in t.get("alerts", [])
+                and "remind" in t["memory"]["sent"]
+                and "repeat" not in t["memory"]["sent"]
+                and not t.get("repeat_at")
+                else {}
+            )
             for t in book.get("trips", [])
             if not expired(t, now)
         ],
@@ -323,6 +331,45 @@ def update_book(book, request, d, now, home, route=None):
         book["keep"] = request["keep"]
         if not book["keep"]:
             book.pop("past", None)
+        return
+    if op == "departure_alert":
+        t = next((t for t in book.get("trips", []) if t["id"] == request.get("id")), None)
+        if not t or expired(t, now) or type(request.get("enabled")) is not bool:
+            raise ValueError("Choose an upcoming saved trip.")
+        if not request["enabled"]:
+            t["alerts"] = [v for v in t["alerts"] if v != "remind"]
+            t.pop("repeat_at", None)
+            if not t["alerts"]:
+                t["route"] = None
+            return
+        if not route or request.get("route") != route or t.get("route") not in (None, route):
+            raise ValueError("Check your saved Companion App phone.")
+        if "remind" in t["alerts"]:
+            return
+        if "prepare" in t["alerts"] and t.get("prep") == 30:
+            raise ValueError("You already have a preparation reminder at that time.")
+        due = datetime.fromisoformat(t["day"] + "T" + hhmm(t["start"])).replace(
+            tzinfo=now.tzinfo
+        ) - timedelta(minutes=t["travel"] + 30)
+        if due <= now or "remind" in t["memory"]["sent"]:
+            raise ValueError("The reminder time has passed.")
+        t["alerts"].append("remind")
+        t.update(lead=30, route=route)
+        return
+    if op == "repeat_reminder":
+        t = next((t for t in book.get("trips", []) if t["id"] == request.get("id")), None)
+        if not t or not route or t.get("route") != route or "remind" not in t["alerts"]:
+            raise ValueError("Choose a trip with an active departure reminder.")
+        leave = datetime.fromisoformat(t["day"] + "T" + hhmm(t["start"])).replace(
+            tzinfo=now.tzinfo
+        ) - timedelta(minutes=t["travel"])
+        again = now.replace(second=0, microsecond=0) + timedelta(minutes=10)
+        sent = t["memory"]["sent"]
+        if "remind" not in sent or "repeat" in sent or t.get("repeat_at") or again >= leave:
+            raise ValueError(
+                "Repeat once after the original reminder and at least 11 minutes before departure."
+            )
+        t["repeat_at"] = again.isoformat()
         return
     if op == "pack":
         t = next((t for t in book.get("trips", []) if t["id"] == request.get("id")), None)
@@ -557,6 +604,17 @@ def monitor_trip(t, d, now, home, choices=None):
         and "remind" in t["alerts"]
     ):
         emit("remind", f"{lead} min to departure · {leave:%H:%M} SAST. {brief}")
+    if t.get("repeat_at"):
+        repeat = datetime.fromisoformat(t["repeat_at"])
+        if now >= repeat:
+            t.pop("repeat_at")
+            if (
+                now < min(leave, repeat + timedelta(minutes=1))
+                and "remind" in t["alerts"]
+                and "repeat" not in mem["sent"]
+            ):
+                mem["sent"].append("repeat")
+                emit("remind", f"Reminder · Depart at {leave:%H:%M} SAST. {brief}", once=False)
     if leave <= now < start + timedelta(minutes=1):
         emit("leave", f"Departure {leave:%H:%M} SAST. {brief}", "trip_due")
     if city_site(k) and d.get("alerts") is not None:

@@ -128,6 +128,7 @@ activity: ${this.activity}</textarea>
     <h2 class="journeyTime">${countdown}</h2>
     <p>${drive?`${leave}${t.start<drive?" previous day":""} · ${drive} min drive · ${this.routeMinutes(k)!=null?"Travel sensor":"Saved estimate"}`:"Start time only · Add travel minutes"}</p>
     <strong>${fit}</strong>
+    ${t.repeat_at?`<p>Reminder set for ${esc(t.repeat_at.slice(11,16))} SAST · Quiet hours apply</p>`:t.can_repeat&&minutes>10?btn("repeatReminder:"+t.id,"Remind me again in 10 min"):""}
     ${!short?`<p>Sunset ${sun||"—"} · Estimated tides</p><div class="turnLine">${turns.map(a=>`<span>${a.kind} ${a.time.slice(11,16)}</span>`).join("")||"Unavailable"}</div>
      <p>${directions||"No mapped car park"}</p>
      <small>Listed facilities · ${[s?.wc?.length||s?.visitor?.toilets?"Toilets":"",car||s?.visitor?.parking?"Parking":"",s?.nearby?.shower||s?.visitor?.shower?"Showers":"",s?.visitor?.access?.text].filter(Boolean).map(esc).join(" · ")||"Check local signs"}</small>
@@ -173,6 +174,7 @@ activity: ${this.activity}</textarea>
     case "tripReview21":this.dialog=null;this.click("journeys");return true;
     case "journal21":if(this.data.sites[id])this.slug=id;this.dialog="diary";break;
     case "offline21":this.saveSnapshot();return true;
+    case "repeatReminder":this.editBook({op:"repeat_reminder",id},"openJourney:"+id);return true;
     case "toggleGear":{
      const t=this.trips.find(t=>t.id===this.journeyId);if(!t?.pack?.[+id])return true;
      const pack=t.pack.map((x,i)=>({...x,done:i===+id?!x.done:x.done}));
@@ -321,7 +323,7 @@ activity: ${this.activity}</textarea>
    if(!this.data.selected.includes(this.wxSite))this.wxSite=this.data.selected.includes(this.slug)?this.slug:this.data.selected[0];
    return `<div class="wxView"><div class="line"><b>Coastal Weather</b>${btn("wxZoom",this.wxZoom?"All coasts":"Zoom in")}${btn("wxWide","⛶ Full screen")}</div>
     <div class="hBar">${Object.entries(layers).map(([k,n])=>btn("wxLayer:"+k,n,this.wxLayer===k)).join("")}</div>
-    <div class="wxChart"></div><div class="wxTime">${btn("wxPlay",this.motionOff()?"Manual":"▶ Play")}<input aria-label="Forecast hour" type="range" min="0" max="47" value="${this.wxOffset}"><output></output></div>
+    <div class="wxChart"></div><div class="wxKey"></div><div class="wxTime">${btn("wxPlay",this.motionOff()?"Manual":"▶ Play")}<input aria-label="Forecast hour" type="range" min="0" max="47" value="${this.wxOffset}"><output></output></div>
     <select aria-label="Weather station">${this.data.selected.map(k=>`<option value="${k}" ${k===this.wxSite?"selected":""}>${esc(this.data.sites[k].name)}</option>`).join("")}</select>
     <div class="wxDetails"></div><small>48 hourly forecasts · SAST · Open-Meteo · Copernicus Marine. Colours cover sampled points only. Rain shows probability, not radar. Arrows show movement.</small></div>`;
   }
@@ -336,10 +338,13 @@ activity: ${this.activity}</textarea>
    const markers=[],labels=[],halos=[],placed=[];
    const items=this.data.selected.slice().sort((a,b)=>Number(b===this.wxSite)-Number(a===this.wxSite));
    const sun=this.data.air?.[this.wxSite]?.sun?.[day],light=sun?.[0]&&sun?.[1]?Math.min(Date.parse(t+"Z")-Date.parse(sun[0]+"Z"),Date.parse(sun[1]+"Z")-Date.parse(t+"Z"))/60000:null;
-   const moving=!this.motionOff(),lite=this.el.dataset.motion==="Lite";
+   const moving=!this.motionOff()&&!document.hidden&&this.visibleCard!==false,lite=this.el.dataset.motion==="Lite";
+   const key={wind:"0–60 km/h",waves:"0–5 m",sea:"10–28°C",clouds:"0–100% cover",rain:"0–100% probability",fit:"0–100% match"};
+   el.querySelector(".wxKey").innerHTML=`<span class="wxGradient ${layer}"></span>${key[layer]} <small>${layer==="rain"?"Forecast · Not radar":"Forecast points · SAST"}</small>`;
    for(const k of items){
     const s=this.data.sites[k],r=this.data.air?.[k]?.hours?.[t]||{},m=this.data.marine?.[k]?.hours?.[t]||{};
-    const fit=layer==="fit"?this.matchAt(this.personalPlan(k,this.activity,day),h).score:null;
+    const activeSite=k===this.wxSite;
+    const fit=layer==="fit"||activeSite?this.matchAt(this.personalPlan(k,this.activity,day),h,this.wxOffset?null:h*60+(+this.now.slice(14,16))).score:null;
     const [value,max,unit,dir]=({
      wind:[r.wind_speed_10m,60," km/h",r.wind_direction_10m],waves:[m.swell_wave_height,5," m",m.swell_wave_direction],
      sea:[m.sea_surface_temperature,30,"°C"],fit:[fit,100,"%"],clouds:[r.cloud_cover,100,"%"],rain:[r.precipitation_probability,100,"%"]
@@ -349,13 +354,15 @@ activity: ${this.activity}</textarea>
     const [px,py]=project(s.lon,s.lat),u=(px-left)/factor,v=(py-top)/factor;
     if(u<0||v<0||u>1000||v>575)continue;
     const amount=ok?fmt(value,unit,layer==="waves"?1:0):"—";
-    const title=esc(s.name)+" · "+amount;
+    const title=esc(s.name)+" · "+amount+(this.myBeaches.includes(k)?" · Saved":"");
     if(active){
      const pair=this.wxPair=(this.wxPair||[]).filter(k=>this.data.selected.includes(k));
      const art=this.artFor(k),stampLabel=light==null?"":light<0?"Night":light<60?"Low sun":"Daylight";
-     el.querySelector(".wxDetails").innerHTML=`<button class="hPick" data-a="hGuide:${k}"><div class="findArt wxScene">${panorama(art,t,sun,{...r,...m})}</div><span><b>${esc(s.name)}</b><small>${layers[layer]} ${layer==="fit"?sports[this.activity]:""} · ${amount} ${Number.isFinite(dir)?"from "+compass(dir):""}</small></span>${icon("arrow")}</button>
-      <div class="wxPair">${btn("wxPair:"+k,pair.includes(k)?"Remove from comparison":pair.length<3?"+ Compare":"3 selected · Remove one first",pair.includes(k))}<small>${stampLabel} · ${sports[this.activity]} · ${pair.length}/3</small></div>
+     const previous=el.querySelector(".wxScene .panorama");
+     el.querySelector(".wxDetails").innerHTML=`<button class="hPick wxHero" data-a="hGuide:${k}"><div class="findArt wxScene">${panorama(art,t,sun,{...r,...m})}</div><span><b>${esc(s.name)}</b><small>${layers[layer]} ${layer==="fit"?sports[this.activity]:""} · ${amount} ${Number.isFinite(dir)?"from "+compass(dir):""}</small></span>${icon("arrow")}</button>
+      <div class="wxPair">${btn("wxPair:"+k,pair.includes(k)?"Remove from comparison":pair.length<3?"+ Compare":"3 selected · Remove one first",pair.includes(k))}<small>${stampLabel} · ${sports[this.activity]} · ${Number.isFinite(fit)?fit+"% fit":"No confirmed match"} · ${pair.length}/3</small></div>
       ${this.compareTiles(pair,t,true)}`;
+     if(previous&&moving)this.fadeScene(el.querySelector(".wxScene"),previous,650);
     }
     const near=placed.some(([a,b])=>Math.abs(a-u)<102&&Math.abs(b-v)<58);
     if(near){markers.unshift(`<circle data-a="wxSite:${k}" cx="${u}" cy="${v}" r="5" fill="${col}" stroke="#062237"/>`);continue}
@@ -368,6 +375,18 @@ activity: ${this.activity}</textarea>
      }
      trails=`<g transform="rotate(${dir+180})">${trails}<path d="M0 -13V-36m-7 8 7-8 7 8" fill="none" stroke="white" stroke-width="3"/></g>`;
     }
+    if(ok&&moving&&!lite&&layer==="wind"&&Number.isFinite(dir)&&value>0){
+     // Separate station plumes. Never interpolate a forecast between beaches.
+     const ribbons=Array.from({length:13},(_,j)=>{
+      const x=Math.sin(j*23)*42,d=4.8-f*3,delay=j*.35;
+      return `<circle r="${1.1+j%3*.55}" fill="white"><animateMotion path="M${x} 82 q${j%2?15:-12} -40 0 -81 t0 -83" begin="-${delay}s" dur="${d}s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;.95;.65;0" begin="-${delay}s" dur="${d}s" repeatCount="indefinite"/></circle>`;
+     });
+     trails+=`<g transform="rotate(${dir+180})">${ribbons.join("")}</g>`;
+    }
+    if(ok&&moving&&!lite&&layer==="waves"&&Number.isFinite(dir)&&value>0){
+     const interval=Math.max(2,Math.min(6,(m.swell_wave_period||10)/3));
+     trails+=`<g transform="rotate(${dir+180})">${[0,1,2].map(j=>`<path d="M-37 0 Q-6 -15 36 2" fill="none" stroke="#e4ffff" stroke-width="${1+2*f}"><animateTransform attributeName="transform" type="translate" from="0 56" to="0 -68" dur="${interval}s" begin="-${j*interval/3}s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;.9;0" dur="${interval}s" begin="-${j*interval/3}s" repeatCount="indefinite"/></path>`).join("")}</g>`;
+    }
     if(ok&&moving&&!lite&&layer==="rain"){
      for(let i=0;i<Math.round(32*f);i++){
       const dx=48*Math.sin(i*23.1),delay=(i*.132)%1;
@@ -378,11 +397,11 @@ activity: ${this.activity}</textarea>
      trails=`<g fill="#dce8fc" opacity="${.64*f}"><ellipse cx="5" cy="-17" rx="34" ry="11"/><ellipse cy="-25" rx="18" ry="14"/>${moving?'<animateTransform attributeName="transform" type="translate" values="-16 0;16 0;-16 0" dur="12s" repeatCount="indefinite"/>':""}</g>`;
     }
     if(ok){
-     const rad=layer==="rain"||layer==="clouds"?20+f*70:76;
+     const rad=layer==="rain"||layer==="clouds"?24+f*84:76;
      halos.push(`<g transform="translate(${u} ${v})"><defs><radialGradient id="glow${k}"><stop stop-color="${col}" stop-opacity=".8"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></radialGradient></defs><circle r="${rad}" fill="url(#glow${k})">${moving&&!lite?`<animate attributeName="r" values="${rad};${rad*.78};${rad}" dur="4s" repeatCount="indefinite"/>`:""}</circle>${trails}</g>`);
     }
     markers.push(`<g data-a="wxSite:${k}" transform="translate(${u} ${v})"><title>${title}</title><circle r="21" fill="transparent"/><circle r="${active?11:8}" stroke="${active?"white":"#092238"}" stroke-width="3" fill="${col}"/></g>`);
-    labels.push(`<g data-a="wxSite:${k}" transform="translate(${u} ${v+29})"><rect x="-43" y="-15" rx="10" width="86" height="28" fill="${active?"#ecffff":"#031b2ee6"}"/><text y="5" fill="${active?"#063048":"white"}">${amount}</text></g>`);
+    labels.push(`<g data-a="wxSite:${k}" transform="translate(${u} ${v+29})"><rect x="-43" y="-15" rx="10" width="86" height="28" fill="${active?"#ecffff":"#031b2ee6"}"/><text y="5" fill="${active?"#063048":"white"}">${amount}</text>${this.myBeaches.includes(k)?'<text x="0" y="-49" fill="#fff2be">♥</text>':""}</g>`);
    }
    el.querySelector(".wxChart").innerHTML=`<svg viewBox="0 0 1000 575" aria-label="South Africa · ${layers[layer]}">
     <image href="${root}national-relief.webp" x="${(x-left)/factor}" y="${(y-top)/factor}" width="${width/factor}" height="${height/factor}" preserveAspectRatio="none"/>

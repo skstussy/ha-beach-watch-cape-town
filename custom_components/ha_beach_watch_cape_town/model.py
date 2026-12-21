@@ -145,6 +145,27 @@ def _notice_scope(article, sites):
     return sorted(matched), sorted(sectors), incomplete or len(resolved) < len(names)
 
 
+def notice_impact(title):
+    """Only single-purpose, recognised water notices allow dry-land scoring."""
+    text = " ".join(title.casefold().split()).rstrip(".")
+    if re.fullmatch(
+        r"warning marker buoy for the seli 1 wreck, table view, has been deployed", text
+    ):
+        return "offshore"
+    if re.fullmatch(
+        r"(?:poor bathing water quality|water contamination|bathing water contamination|"
+        r"swimming prohibited due to poor water quality|water quality advisory|"
+        r"no swimming due to water contamination|swimming prohibited due to water contamination)",
+        text,
+    ):
+        return "water"
+    if re.search(
+        r"\b(?:beach (?:is |temporarily )?closed|beach closure|closure of the beach)\b", text
+    ):
+        return "closure"
+    return None
+
+
 def notices(page, sites):
     """Fail visibly if the City's public alert count and article structure diverge."""
     counter = re.search(r'class="alerts-page__count">\s*(\d+)\s*<', page)
@@ -160,9 +181,12 @@ def notices(page, sites):
         text = " ".join(unescape(re.sub("<[^>]*>", " ", title[1])).split())[:240]
         if not text:
             raise ValueError("Missing advisory title")
+        impact = notice_impact(text) if matched and not incomplete else None
         if sectors:
             text = (", ".join(sectors) + " · " + text)[:240]
         notice = {"title": text, "sites": matched}
+        if impact:
+            notice["impact"] = impact
         if matched and incomplete:
             notice["unresolved"] = True
         out.append(notice)
