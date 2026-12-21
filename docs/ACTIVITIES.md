@@ -1,4 +1,4 @@
-# Beach Watch ZA 1.9.0 · Activities and dashboard cards
+# Beach Watch ZA 2.0.0 · Activities and dashboard cards
 
 Open **Activities** and choose any beach and activity. You can also open Activities from the beach guide or map. All 221 directory beaches include the 13 illustrated activities, tips and packing lists. These are general examples. Check access and local rules before you go.
 
@@ -14,9 +14,9 @@ For automatic updates, trips, sensors and alerts, an administrator can select **
 
 ### Beach Finder
 
-Open **Browse beaches → Beach Finder** or **Planner → For you → Beach Finder**. Choose an activity, date and time range in South African time. A blank or zero radius searches every distance. Other distances are straight-line kilometres from Home Assistant. Select any combination of facilities. Access information can include restrictions. Guard information cannot confirm who is on duty.
+Open **Browse beaches → Beach Finder** or **My Plans → For you → Beach Finder**. Choose an activity, date and time range in South African time. A blank or zero radius searches every distance. Other distances are straight-line kilometres from Home Assistant. Select any combination of facilities. Access information can include restrictions. Guard information cannot confirm who is on duty.
 
-**Find beaches** applies those filters to the directory. It checks matching favourites and temporary forecasts, then requests up to five additional beaches, nearest first. Check the counts above the results. Repeat the search to check more candidates, or narrow it by town or province. Only forecasts currently loaded are ranked. Temporary lookups use the same cache and limits as **Load forecast**.
+**Find beaches** applies those filters to the directory. It checks matching favourites and temporary forecasts, then requests up to five additional beaches, alternating between matching districts. Check the counts above the results. Repeat the search to check more candidates, or narrow it by town or province. Only forecasts currently loaded are ranked. Temporary lookups use the same cache and limits as **Load forecast**.
 
 The three suggestions use your minimum session length and activity limits. Preparation and travel allowances restrict the time available. Ranking accounts for travel time or distance and optional journal ratings. A missing drive time is labelled **Travel unset**. Review a session to open that exact interval in Activities. Saving a monitored trip requires a shared favourite.
 
@@ -34,7 +34,7 @@ The canvas shows an illustration over your beach panorama or local photo. Weathe
 
 ## How For you ranks beaches
 
-1. Open **Planner → For you** and pick one or more activities. The planner checks shared forecast beaches. **My saved beaches** limits results to your personal saves that also have a forecast.
+1. Open **My Plans → For you** and pick one or more activities. The planner checks shared forecast beaches. **My saved beaches** limits results to your personal saves that also have a forecast.
 2. For each activity, the planner finds continuous daylight intervals that meet your limits after travel. It compares intervals of your minimum duration using the average fit of the hourly forecasts they touch. Only scores of 50 or more qualify.
 3. Each beach gets one entry. The planner subtracts one ranking point per five minutes of one-way travel, up to 30 points. With no travel time set, it uses one point per five kilometres from home when available. The displayed fit percentage stays unchanged.
 4. The top three beaches appear with your suggested times in SAST. Leave and return estimates use the same travel time each way. **Plan trip** checks the chosen interval against the current forecast before booking.
@@ -43,7 +43,7 @@ The canvas shows an illustration over your beach panorama or local photo. Weathe
 
 ## Personal beach concierge
 
-Open **Planner → For you → Set prep time**. Select extra minutes for getting ready only if they are missing from your travel allowance. The planner checks which sessions you can still reach. The return estimate uses one-way travel only. Prep stays local until you choose a reminder when saving a trip. With a phone configured, set **Prep minutes** and tick **Get ready** for a reminder at that time before departure. Select **Time to leave** separately. Quiet hours apply. Existing trips keep their saved settings.
+Open **My Plans → For you → Set prep time**. Select extra minutes for getting ready only if they are missing from your travel allowance. The planner checks which sessions you can still reach. The return estimate uses one-way travel only. Prep stays local until you choose a reminder when saving a trip. With a phone configured, set **Prep minutes** and tick **Get ready** for a reminder at that time before departure. Select **Time to leave** separately. Quiet hours apply. Existing trips keep their saved settings.
 
 **Use journal ratings** is off by default. Enabling it lets your previous ratings for the same activity at the same beach influence close decisions. One visit can shift ranking by up to two points, two or more by up to four. The displayed fit and the qualifying limits stay unchanged. Record a visit in **Today → Journal**.
 
@@ -66,10 +66,14 @@ Dashboard settings offer Auto, High, Balanced, Lite and Off animation quality. B
 
 ## Optional dashboard cards
 
-These ten custom cards use the same frontend resource as the main dashboard. Open a session or review a trip to expand its card. Choose **Collapse** to return.
+These 14 companion cards use the same frontend resource as the main dashboard. Open a session or review a trip to expand its card. Choose **Collapse** to return.
 
 | Card type | View |
 |---|---|
+| `custom:beach-watch-za-hero` | Beach Watch Hero with the selected beach, animated conditions and a 12-hour strip |
+| `custom:beach-watch-za-briefing` | Beach Briefing with today, weekend and week options |
+| `custom:beach-watch-za-weather` | Coastal Weather with six layers and 48 hourly forecasts |
+| `custom:beach-watch-za-week` | Beach Week with seven days of activity matches and a group filter |
 | `custom:beach-watch-za-finder` | Three activity suggestions from shared favourites and a button to search all beaches |
 | `custom:beach-watch-za-day` | Next saved trip, countdown, packing progress and forecast changes |
 | `custom:beach-watch-za-cinema` | Animated panorama, full-day playback and optional rotation |
@@ -80,6 +84,22 @@ These ten custom cards use the same frontend resource as the main dashboard. Ope
 | `custom:beach-watch-za-screensaver` | Favourite beaches in 30-second rotation when motion is enabled |
 | `custom:beach-watch-za-best-activity` | Highest current qualifying activity |
 | `custom:beach-watch-za-conditions` | Current wind, sea temperature and swell |
+
+To see all four new cards in a single column, add a Manual card and paste this YAML. Change `big-bay` to a configured forecast favourite, or remove `start` to use the default.
+
+```yaml
+type: vertical-stack
+cards:
+  - type: custom:beach-watch-za-hero
+    start: big-bay
+  - type: custom:beach-watch-za-briefing
+    activity: surf
+  - type: custom:beach-watch-za-weather
+    activity: surf
+  - type: custom:beach-watch-za-week
+```
+
+The visual editor also accepts `travel_sensor` and `warning_sensor`. Choose a travel sensor reporting minutes for the opening beach and a binary sensor for a local warning. The travel value overrides the saved travel estimate for that beach while a reading from 0 to 240 minutes is available. The warning appears on Today, Beach Watch Hero and Beach Briefing. It does not change the activity score.
 
 ```yaml
 type: custom:beach-watch-za-finder
@@ -124,7 +144,7 @@ Open **Status** in Activities to check frontend and integration versions, tempor
 
 ## Rebuild the demo and HACS package
 
-Run `python -m tools.living_preview` for the 1.9.0 demo. **New cards** opens Beach Cinema, Beach Finder and Beach Day. The sample trip has a simulated change in wind gusts. Try **Review trip & alternatives** or open **Beach Finder** from the menu. The clock scene and planning time can be changed independently. The demo uses fictional visits and readings.
+Run `python -m tools.living_preview` for the 2.0.0 demo. The demo opens on **Desktop**. Choose **Mobile**, **Four new cards** or **Weather map**. **Cinema** opens Beach Cinema, Beach Finder and Beach Day. The sample trip has a simulated change in wind gusts. Try **Review trip & alternatives** or open **Beach Finder** from the menu. The clock scene and planning time can be changed independently. The demo uses fictional visits and readings.
 
 Run `python -m tools.activity_preview` from the repository root for a self-contained tour using 15 representative HD images and fictional conditions. Scene weather overrides in the tour are illustrative. Open planner to use the sample hourly forecast.
 

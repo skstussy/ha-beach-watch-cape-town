@@ -2,13 +2,13 @@
 
 [Installation](#installation) · [Dashboard](#dashboard) · [Automations](#automations) · [Sources](SOURCES.md)
 
-**Beach Watch ZA v1.9.0** · [Watch the walkthrough](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.9.0/Beach-Watch-ZA-1.9.0-Walkthrough.mp4) · [Try Beach Finder, Beach Day and Beach Cinema](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.9.0/Beach-Watch-ZA-1.9.0-Preview.html) · [Interactive activity tour](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.9.0/Beach-Watch-ZA-1.9.0-Activities.html) · [Dashboard demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.9.0/Beach-Watch-ZA-1.9.0.html) · [Map demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.9.0/Beach-Watch-ZA-1.9.0-Map.html)
+**Beach Watch ZA v2.0.0** · [Watch the walkthrough](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/2.0.0/Beach-Watch-ZA-2.0.0-Walkthrough.mp4) · [Try the new dashboard and cards](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/2.0.0/Beach-Watch-ZA-2.0.0-Preview.html) · [Interactive activity tour](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/2.0.0/Beach-Watch-ZA-2.0.0-Activities.html) · [Dashboard demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/2.0.0/Beach-Watch-ZA-2.0.0.html) · [Map demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/2.0.0/Beach-Watch-ZA-2.0.0-Map.html)
 
-Download a demo and open the HTML file in a browser. The interactive demo opens on **New cards**. Select **Play day** in Beach Cinema or jump straight to **Storm**. Try **Beach Finder → Photography → KwaZulu-Natal → Find beaches**. Under **Beach Day**, select **Review trip & alternatives** to reschedule a fictional trip. In the activity tour, select **Play all 13** for every animation.
+Download a demo and open the HTML file in a browser. The interactive demo opens on **Desktop**. Try **Mobile**, **Weather map**, **Beach Week** and **Four new cards**. Select **Cinema → Play day** or jump straight to **Storm**. Try **Beach Finder → Photography → KwaZulu-Natal → Find beaches**. Under **Beach Day**, select **Review trip & alternatives** to reschedule a fictional trip. In the activity tour, select **Play all 13** for every animation.
 
 The map demo starts on the national map. The dashboard demo starts on **Today** at Big Bay with fictional readings. Select **Waves**, **Sunrise**, **Sunset** or **Storm** above the card to change the sample conditions. Switch on **Wall display** to see the large layout. **Dark HA theme** simulates the host palette when the card follows Home Assistant. These demo controls appear only in the HTML file.
 
-[Read the five-minute planning tour](REVIEW-1.1.md). For the full directory on a map, choose **Explore → South Africa · National map**. Select a numbered group to zoom in or tap a beach in the list below the map.
+[Read the five-minute planning tour](REVIEW-1.1.md). For the full directory on a map, choose **Discover → South Africa · National map**. Select a numbered group to zoom in or tap a beach in the list below the map.
 
 The demo uses central Cape Town as its reference for distances. It runs offline and does not connect to Home Assistant. External links open their own websites.
 
@@ -20,7 +20,7 @@ Use [HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=skstussy
 
 HACS uses `ha_beach_watch_cape_town.zip`. This file opens directly inside the integration folder.
 
-For a manual installation, download [`ha-beach-watch-za-1.9.0.zip`](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/1.9.0/ha-beach-watch-za-1.9.0.zip). Extract into the Home Assistant configuration directory so the manifest is at `custom_components/ha_beach_watch_cape_town/manifest.json`. Restart Core. The optional HTML preview is a separate offline demo.
+For a manual installation, download [`ha-beach-watch-za-2.0.0.zip`](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/2.0.0/ha-beach-watch-za-2.0.0.zip). Extract into the Home Assistant configuration directory so the manifest is at `custom_components/ha_beach_watch_cape_town/manifest.json`. Restart Core. The optional HTML preview is a separate offline demo.
 
 1. Choose **Settings → Devices & services → Add integration** and search for **Beach Watch ZA**.
 2. Filter the list by region or continue without a filter. Choose one to 16 favourites. The defaults cover Tableview, Big Bay, Camps Bay Central, Muizenberg Surfers Corner, Fish Hoek Beach and Strand Lifesaving Club. Search by beach or region. Combine the Northern Cape, West Coast, Cape Town, Overberg, Garden Route, Eastern Cape, KwaZulu-Natal and KZN · Far North in any order. For example, type **Sodwana** to add Sodwana Bay. Save the settings and refresh the card. Previously saved non-beach locations are inactive. Reselect a beach if your old favourites contained only retired locations.
@@ -28,6 +28,14 @@ For a manual installation, download [`ha-beach-watch-za-1.9.0.zip`](https://gith
 4. Wait for the four sources to load. A source can be unavailable while the other views continue working.
 
 ## Dashboard
+
+Use **Today** for a personal briefing and a 12-hour forecast. Select an hour for the activity scene. **My Plans** opens the planner and **Discover** opens the map. **My Beaches** brings together your own saves, forecast favourites, collections and journal entries.
+
+- **Week** searches all shared forecast favourites. Expand a day for its best session per activity. Select multiple activities for a shared window at one beach. Each activity must fit for the longest minimum duration. The result shows the lowest fit. Open it to plan the first activity.
+- **Weather map** plays 48 hourly forecasts for favourites. Choose wind, swell, sea temperature, rain probability, cloud or activity fit. Use the beach selector when pins overlap. Open the beach thumbnail for its guide. Rain is modelled and the map has no radar feed.
+- **Cinema** includes an optional soundscape with volume control. Sound starts off. **Dashboard settings → Beach life** controls distant figures, and **Animation quality → High** adds WebGL reflections where supported.
+- **Edit dashboard → Add card → By card** lists the main dashboard and 14 separate companion cards. Search for **Beach Watch ZA**, choose the card, save it and select **Done**. Updates preserve your existing dashboard layout.
+
 
 **Dashboard settings** is the sliders icon beside the beach selector. Choose **Quick setup** to pick an opening location from your forecast favourites. Use **Essential** for a daily summary, **Explorer** for collapsible instruments or **Pro** for expanded charts. Drag the timeline by touching the plot or change the hour using its range control. Keyboard users can use the arrow keys, Home and End.
 
@@ -56,7 +64,7 @@ Choose **Dashboard layout** in the visual card editor. Responsive stacks the pan
 
 For three suggestions from your shared favourites, add **Beach Watch ZA · Beach Finder**. **Beach Day** tracks the next saved trip, your departure countdown and packing progress. **Beach Cinema** plays a full forecast day over the selected panorama.
 
-Add **Beach Watch ZA · Beach Outlook** for the next qualifying session, **Beach Watch ZA · Beach Concierge** for today’s trip countdown and a backup plan, or **Beach Watch ZA · Living Beach** for a weather scene and clock. [See the ten optional cards and YAML examples](ACTIVITIES.md#optional-dashboard-cards).
+Add **Beach Watch ZA · Beach Outlook** for the next qualifying session, **Beach Watch ZA · Beach Concierge** for today’s trip countdown and a backup plan, or **Beach Watch ZA · Living Beach** for a weather scene and clock. [See all 14 companion cards and YAML examples](ACTIVITIES.md#optional-dashboard-cards).
 
 ### Plan from Today
 
@@ -68,10 +76,10 @@ After a restart, **Forecast changes** shows the latest readings and an estimated
 
 ### Save a trip
 
-1. On **Today** select **Seven days**, or open **Planner → Seven days**. Choose an activity. Each score is the best matching daylight interval for that favourite in SAST. A dash means no match, a question mark means missing data and an exclamation mark flags a City notice. Tap any cell to see the hours or exclusions.
+1. On **Today** select **Seven days**, or open **My Plans → Seven days**. Choose an activity. Each score is the best matching daylight interval for that favourite in SAST. A dash means no match, a question mark means missing data and an exclamation mark flags a City notice. Tap any cell to see the hours or exclusions.
 2. In **Activities**, select **Plan a trip** for the window you want. You can shorten it within the displayed limits. Allow at least the activity minimum. Enter travel time in minutes. For example, a 09:00 start with 30 minutes of travel gives an 08:30 departure.
 3. **Save trip** works without a phone. **Suggest equipment** adds items to the editable packing list. Optional phone reminders include the prior evening, the trip morning and a 5–120 minute lead before departure. **Forecast shift** compares against the booking once per trip. With a reachable phone saved in **Phone alerts**, choose individual messages for departure, a score rising or falling by 10 points from the original, a lost match, a new City notice or another favourite scoring at least five points higher for the same time. Alternatives use your original filters and allow for saved travel and prep times. Confirm the journey yourself if no travel time is on file. Morning, preparation and departure messages include the latest activity fit and starting wind and swell when available.
-4. Find your next departure on **Today** or see all trips in **Planner → My trips**. **Current forecast** opens the beach and activity. Choose **Edit trip** to change the beach, date, hours, travel or reminders. The original stays in place if the new interval fails validation. **Duplicate** makes a separate plan and starts with alerts and automation sharing off. **Calendar** exports a single event in UTC for import into your preferred calendar.
+4. Find your next departure on **Today** or see all trips in **My Plans → My trips**. **Current forecast** opens the beach and activity. Choose **Edit trip** to change the beach, date, hours, travel or reminders. The original stays in place if the new interval fails validation. **Duplicate** makes a separate plan and starts with alerts and automation sharing off. **Calendar** exports a single event in UTC for import into your preferred calendar.
 
 ![Sample saved trip at Big Bay](trips-090.png)
 
@@ -91,7 +99,7 @@ On Today choose **Afrikaans** or **English** to change navigation and common das
 
 ### Forecast playback
 
-In **Explore**, choose Wind, Swell, Sea °C, UV, Activity or Kite. Drag the slider up to 48 hours ahead or press **Play**. With the slider focused, use the arrow keys for one-hour steps, Home for now and End for 48 hours ahead. The accessible value includes the selected date, time in SAST and daylight status. The caption uses the selected beach’s daylight hours. Choose **Now** to return to the current model hour. Arrows point in the direction of travel. The favourites strip compares that region at the same hour. Activity and Kite show the score of the matching session covering the chosen hour. A missing model has no score. **Samples** shows dated Cape Town results with age in days. It has no future mode. A grey marker may indicate a sample over seven days old or unavailable coverage.
+In **Discover**, choose Wind, Swell, Sea °C, UV, Activity or Kite. Drag the slider up to 48 hours ahead or press **Play**. With the slider focused, use the arrow keys for one-hour steps, Home for now and End for 48 hours ahead. The accessible value includes the selected date, time in SAST and daylight status. The caption uses the selected beach’s daylight hours. Choose **Now** to return to the current model hour. Arrows point in the direction of travel. The favourites strip compares that region at the same hour. Activity and Kite show the score of the matching session covering the chosen hour. A missing model has no score. **Samples** shows dated Cape Town results with age in days. It has no future mode. A grey marker may indicate a sample over seven days old or unavailable coverage.
 
 <p align="center"><img src="playback-090.png" width="335" alt="Sample wind map at Big Bay six hours ahead"></p>
 
@@ -108,7 +116,7 @@ Open **Forecast stability** on Today to see how much the model changed for the s
 1. Choose **Activities** and an activity. Open **Filters** and adjust the limits. Enter a name to save a copy, then select **Save preferences**. Choose a copy from **Saved profiles** and save again to activate it. Reusing a name replaces the copy. Each activity keeps the most recent 20 names in this browser for this HA user. Reset restores the active filters to defaults. Saved copies remain available.
 2. On **Today**, the top match considers the current activity and each activity with personalised filters. It compares all favourites for the rest of today and tries tomorrow if none match. The highest fit wins, with earlier starts breaking ties. A fit score describes your preferences only. Tap the result to open the matching beach, day and hour. If there is no match, tap the message to open the session planner and review the filters and exclusions. Check the name because the pick can differ from the beach above it.
 3. In **Edit card**, set **Travel allowance** to the number of minutes you need, including preparation. A 30-minute allowance for a 14:00 window gives a 13:30 departure. The same allowance applies across favourites. It does not use routing, traffic or GPS. Zero leaves the allowance off.
-4. Open **Planner → Side by side** to compare today's remaining windows, current readings, samples and listed facilities. Deselect a beach to free a column, then pick a replacement. Tap a column heading to open the activity. To put a single favourite on a separate dashboard, add the same card again, choose **Opening beach** and switch on **Favourite beach mini widget**. Tap the artwork to expand.
+4. Open **My Plans → Side by side** to compare today's remaining windows, current readings, samples and listed facilities. Deselect a beach to free a column, then pick a replacement. Tap a column heading to open the activity. To put a single favourite on a separate dashboard, add the same card again, choose **Opening beach** and switch on **Favourite beach mini widget**. Tap the artwork to expand.
 
 ![Three beaches compared](side-by-side.png)
 
@@ -120,7 +128,7 @@ Expand **Forecast changes** under Today. Each entry compares the same local hour
 
 ### Explore conditions
 
-Choose **Explore → Whole coast**, then **Wind**, **Swell**, **Sea °C** or **UV**. Arrows point in the direction of travel. Tap a forecast in the scrollable row to centre it. Values belong to forecast favourites only. **Pins** returns to the directory. The notices layer works in Cape Town. Toilets start hidden on forecast overlays unless explicitly enabled. A coral dot on a forecast pin indicates a notice for that same beach. Nearby notices have separate pins. Dashed lines connect shifted pins to their locations. On wide screens, full-screen mode puts readings and beach details beside the map. Select **Full screen**, then **Exit** or Escape to return.
+Choose **Discover → Whole coast**, then **Wind**, **Swell**, **Sea °C** or **UV**. Arrows point in the direction of travel. Tap a forecast in the scrollable row to centre it. Values belong to forecast favourites only. **Pins** returns to the directory. The notices layer works in Cape Town. Toilets start hidden on forecast overlays unless explicitly enabled. A coral dot on a forecast pin indicates a notice for that same beach. Nearby notices have separate pins. Dashed lines connect shifted pins to their locations. On wide screens, full-screen mode puts readings and beach details beside the map. Select **Full screen**, then **Exit** or Escape to return.
 
 ![Wind forecasts across Cape Town](map-conditions.png)
 
@@ -166,7 +174,7 @@ Choose an activity and select a day. After sunset, the planner starts on tomorro
 
 Choose **Play day** to watch the forecast from midnight. Tap the speed button for 0.5×, 1×, 2× or 4× playback. Pause and drag the slider to inspect an hour. **Beach Cinema** opens the scenery and weather without the activity figure. **Now** returns to the current hour. Reduced motion disables automatic playback.
 
-**Compare activities** ranks the same hour at the same beach and explains the result for each activity. **Full screen** expands the illustration. **What to pack** lists equipment suggestions for the selected hour. [Read about scoring, motion settings and ten optional dashboard cards](ACTIVITIES.md).
+**Compare activities** ranks the same hour at the same beach and explains the result for each activity. **Full screen** expands the illustration. **What to pack** lists equipment suggestions for the selected hour. [Read about scoring, motion settings and 14 companion cards](ACTIVITIES.md).
 
 - **Kitesurfing and windsurfing** show sustained wind and gusts in knots regardless of the Today unit. The orange dot is the wind source. The arrow shows where it blows. The teal half faces out to sea and the sand line approximates the shore. Spread is the difference between gust and sustained wind. Confirm actual conditions on site. The filter excludes unverified angles, offshore components and direct onshore winds. Candidates include Big Bay, Tableview, Melkbosstrand, Wilderness Main Beach, Hartenbos, Langebaan, Umdloti North and Kings Beach in Gqeberha. Northern Cape sites show forecasts without a verified wind sport area. No pin represents a launch site.
 - **Surfing, swimming, stand-up paddling, kayaking and snorkelling** use separate limits. Check swell and locally generated wind waves separately. Visibility is atmospheric. The current estimate is for the offshore grid and cannot detect rip currents. Swimming uses dated lifeguard schedules where available. Always confirm the flags and actual staffing.
@@ -187,7 +195,7 @@ Select any of the seven days. The gold indicator marks today's forecast hour. Ou
 
 Scroll the hourly list vertically or sideways on small displays. The distance above the table is from the beach reference point to the returned marine grid point. Two nearby beaches can share data. Tidal pools do not have separate temperature forecasts.
 
-### Planner
+### My Plans
 
 Open **For you** or choose **Where should I go?** on Today. **Choose activities** saves your selection for this user in the current browser. Each suggestion covers the minimum duration for that activity. Enter travel minutes to see departure and estimated return times in SAST. Use **Plan trip** to review the suggested interval or **Show full day** to see other times. [How the shortlist works](ACTIVITIES.md#how-for-you-ranks-beaches)
 
@@ -217,7 +225,7 @@ A good forecast match cannot confirm water quality, lifeguard presence or swimmi
 
 ![Example of the forecast picker](best.png)
 
-### Explore
+### Discover
 
 Choose **South Africa · National map** to browse all four coastal provinces. Tap a numbered group, search by name or choose a province. Open **Filters** and select everything you need. **Family** selects toilets, parking and lifeguard information. Select **Gallery** to browse the matching illustrations. With the Family filters active, beaches with access notes appear first. Tap any picture for its guide. **Clear filters** resets the list. Select **All coasts** and **Gallery** to see all 221 illustrated beaches.
 
@@ -250,9 +258,9 @@ Toilet locations there come from OpenStreetMap and may have restricted access. I
 **Plan your visit** distinguishes full Blue Flag awards from pilot sites. A distance opens a mapped location. A description such as **Main beach** opens a published listing when coordinates are unavailable. Maps and activities that require an exact toilet pin still use mapped records only. **Access information** includes partial access, boardwalks or accessible toilets. **Beach wheelchair** specifically identifies a listed programme. Distances are straight lines to mapped facilities. **Unknown** indicates a gap in the records. Expand **Sources and review dates** to check the listings. A review date records when a published source was checked. Older sources may have no recorded date. A lifeguard station is a mapped structure and a local link may only cover the municipality. Check duty flags at the beach. [Browse coverage by beach](COVERAGE.md). Use the dog-zone chart to check boundaries, dates and leash requirements. Parking opens a nearby search. Where a beach wheelchair is listed, ask lifeguards about availability and assistance. Missing coverage means the guide could not confirm a detail.
 
 
-The selector groups the rest of the directory by region. Selecting one opens its guide, or centres it in Explore. Add the site through **Configure** to see forecasts and sensors for it. Opening Today or Forecast from a guide-only site returns to the first favourite.
+The selector groups the rest of the directory by region. In **Activities**, switching beaches keeps the activity view open. Choose **Load forecast** for a temporary forecast, or add a shared favourite through **Configure** for automatic updates and sensors.
 
-Tap **Explore** to see the sampling location inside the card. This point can be in the water. Toilet links open individual facility positions on Google Maps. Cape Town guides show up to three City facilities within 1.2 km. Distances are straight lines. Entrances, walking paths, charges, accessibility and opening hours can vary. Follow the City links for updated local information.
+Tap **Discover** to see the sampling location inside the card. This point can be in the water. Toilet links open individual facility positions on Google Maps. Cape Town guides show up to three City facilities within 1.2 km. Distances are straight lines. Entrances, walking paths, charges, accessibility and opening hours can vary. Follow the City links for updated local information.
 
 **SOS** opens national contacts and includes City contacts for Cape Town only. Selecting a number hands it to your device's phone handler. The card does not dial automatically or transmit your location. Give responders your actual location, nearest landmark and any rescue buoy identifier. Check the [NSRI](https://www.nsri.org.za/rescue/) and [City](https://www.capetown.gov.za/general/contact-us/) for emergency details.
 
@@ -322,7 +330,13 @@ Home Assistant checks the cached forecasts each minute. A scheduled notification
 
 ## Automations
 
-For the seven new sensors, enable **Today → Rules → Household sensors** and share specific profiles or trips with household automations. The overview device shows the recommended beach, session, departure and remaining minutes from the best shared profile, plus the next shared trip’s readiness, score change and alternative. Shared sensor values can be recorded in Home Assistant history.
+For the eight household sensors, enable **My Beaches → Household sharing → Enable household sensors** and share specific profiles or trips with household automations. The overview device shows the recommended beach, session, departure and remaining minutes from the best shared profile, plus the next shared trip’s readiness, score change and alternative. The Weekend outlook sensor shows the best matching shared weekend session in the next seven days. Shared sensor values can be recorded in Home Assistant history.
+
+**Trip calendar.** Choose **My Beaches → Household sharing → Share trips with calendar**. Only trips with household sharing enabled appear in the read-only **Beach Watch ZA trips** calendar. People with calendar access can see the beach, activity and times. Private notes stay in your journal. Allow a minute for updates. Choose **Disable trip calendar** to stop sharing.
+
+**Voice.** Enable **Install visual automation blueprints** in the integration options. Create an automation from **Beach Watch ZA · Ask Assist** and select the Recommended beach, Best activity window and Weekend outlook sensors. Save it, then ask “What is my beach briefing?” or “What is my weekend beach outlook?” These answers require household sensors and a shared activity profile.
+
+**Device automations**
 
 1. Open **Settings → Automations & scenes → Create automation → Create new automation**.
 2. Choose **Add trigger → Device** and select the beach-specific Beach Watch device.
