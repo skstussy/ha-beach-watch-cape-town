@@ -2,9 +2,9 @@
 
 [Installation](#installation) · [Dashboard](#dashboard) · [Automations](#automations) · [Sources](SOURCES.md)
 
-**Beach Watch ZA v2.3.0** · [Watch the walkthrough](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/2.3.0/Beach-Watch-ZA-2.3.0-Dashboard.mp4) · [Try Beach Day](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/2.3.0/Beach-Watch-ZA-2.3.0-Review.html) · [Interactive activity tour](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/2.3.0/Beach-Watch-ZA-2.3.0-Activities.html) · [Dashboard demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/2.3.0/Beach-Watch-ZA-2.3.0.html) · [Map demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/2.3.0/Beach-Watch-ZA-2.3.0-Map.html)
+**Beach Watch ZA v2.4.0** · [Watch the walkthrough](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/2.4.0/Beach-Watch-ZA-2.4.0-Dashboard.mp4) · [Try Beach Day](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/2.4.0/Beach-Watch-ZA-2.4.0-Review.html) · [Interactive activity tour](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/2.4.0/Beach-Watch-ZA-2.4.0-Activities.html) · [Dashboard demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/2.4.0/Beach-Watch-ZA-2.4.0.html) · [Map demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/2.4.0/Beach-Watch-ZA-2.4.0-Map.html)
 
-Download a demo and open the HTML file in a browser. The interactive demo opens on **Desktop**. Try **Mobile**, **Weather map**, **Beach Week** and **Three new cards**. Select **Cinema → Play day** or jump straight to **Storm**. Try **Beach Finder → Photography → KwaZulu-Natal → Find beaches**. Under **Beach Day**, select **Review trip & alternatives** to reschedule a fictional trip. In the activity tour, select **Play all 13** for every animation.
+Download a demo and open the HTML file in a browser. In the Beach Day demo, try **Mobile**, **7 days**, **Forecast change**, **Weather map** and **Wall display**. In the full dashboard demo, try **Beach Week** and **Three new cards**. Select **Cinema → Play day** or jump straight to **Storm**. Try **Beach Finder → Photography → KwaZulu-Natal → Find beaches**. Under **Beach Day**, select **Review trip & alternatives** to reschedule a fictional trip. In the activity tour, select **Play all 13** for every animation.
 
 The map demo starts on the national map. The dashboard demo starts on **Today** at Big Bay with fictional readings. Select **Waves**, **Sunrise**, **Sunset** or **Storm** above the card to change the sample conditions. Switch on **Wall display** to see the large layout. **Dark HA theme** simulates the host palette when the card follows Home Assistant. These demo controls appear only in the HTML file.
 
@@ -30,6 +30,7 @@ The card editor supports the following optional settings. Substitute your own en
 
 ```yaml
 type: custom:beach-watch-za-now
+quick_switch: true
 wall_seconds: 30
 wall_presence: binary_sensor.lounge_occupied
 ```
@@ -40,7 +41,7 @@ Use [HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=skstussy
 
 HACS uses `ha_beach_watch_cape_town.zip`. This file opens directly inside the integration folder.
 
-For a manual installation, download [`ha-beach-watch-za-2.3.0.zip`](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/2.3.0/ha-beach-watch-za-2.3.0.zip). Extract into the Home Assistant configuration directory so the manifest is at `custom_components/ha_beach_watch_cape_town/manifest.json`. Restart Core. The optional HTML preview is a separate offline demo.
+For a manual installation, download [`ha-beach-watch-za-2.4.0.zip`](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/2.4.0/ha-beach-watch-za-2.4.0.zip). Extract into the Home Assistant configuration directory so the manifest is at `custom_components/ha_beach_watch_cape_town/manifest.json`. Restart Core. The optional HTML preview is a separate offline demo.
 
 1. Choose **Settings → Devices & services → Add integration** and search for **Beach Watch ZA**.
 2. Filter the list by region or continue without a filter. Choose one to 16 favourites. The defaults cover Tableview, Big Bay, Camps Bay Central, Muizenberg Surfers Corner, Fish Hoek Beach and Strand Lifesaving Club. Search by beach or region. Combine the Northern Cape, West Coast, Cape Town, Overberg, Garden Route, Eastern Cape, KwaZulu-Natal and KZN · Far North in any order. For example, type **Sodwana** to add Sodwana Bay. Save the settings and refresh the card. Previously saved non-beach locations are inactive. Reselect a beach if your old favourites contained only retired locations.
