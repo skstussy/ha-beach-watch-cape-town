@@ -53,7 +53,7 @@ aside{display:none}
 @media(max-width:630px){#cards{grid-template-columns:1fr}#tour button,#tour select{padding:8px 11px;font-size:12px}#tour h1{font-size:15px}#tour h1 small{font-size:10px;letter-spacing:0}#tour nav{flex-wrap:nowrap;overflow:auto;padding-bottom:8px}#tour nav button{flex:none}#caption{padding:12px}#caption small{font-size:12px}#step{font-size:13px}#options{margin:10px 0}}
 </style>
 <section id="tour">
-<h1>Beach Watch ZA <small>2.1.1 &nbsp; / &nbsp; Local preview</small></h1>
+<h1>Beach Watch ZA <small>2.2.0 &nbsp; / &nbsp; Local preview</small></h1>
 <div id="examples"><button id="recommend">Where should I go? ↓</button>
 <button id="familyExample">Family weekend ↓</button><button id="changeForecast">Simulate storm at top pick ↓</button>
 <span>Sample forecasts · No live conditions</span></div>
@@ -209,7 +209,7 @@ def preview():
 
 
 if __name__ == "__main__":
-    dest = ROOT / "dist" / "Beach-Watch-ZA-2.1.1-Activities.html"
+    dest = ROOT / "dist" / "Beach-Watch-ZA-2.2.0-Activities.html"
     dest.parent.mkdir(exist_ok=True)
     dest.write_text(preview(), encoding="utf8")
     print(dest, dest.stat().st_size)

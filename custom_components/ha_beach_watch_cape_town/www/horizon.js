@@ -148,13 +148,6 @@ activity: ${this.activity}</textarea>
   }
   shoreClick(cmd,id){
    switch(cmd){
-    case "quickPanel":{
-     if(!this.hasQuickSwitch||!["now","compare","departure"].includes(id))return false;
-     this.quickPanel=id;
-     this.draw();
-     this.el.querySelector(".quickSwitch [aria-pressed=true]")?.focus({preventScroll:true});
-     return true;
-    }
     case "reloadWatch":location.reload();return true;
     case "saveToday":{
      const f=new FormData(this.el.querySelector(".setToday")),pins=f.getAll("pins");
@@ -215,15 +208,7 @@ activity: ${this.activity}</textarea>
    return this.c.quick_switch===true&&["now","compare","departure"].includes(this.c.variant);
   }
   newCard(){
-   if(this.hasQuickSwitch){
-    const key=this.quickPanel||this.c.variant;
-    const choices=[["now","Now"],["compare","Compare"],["departure","Departure"]];
-    const tabs=choices.map(([id,label])=>btn("quickPanel:"+id,label,key===id)).join("");
-    const beach=key==="now"&&this.data.selected.length>1?`<select class="quickBeach" aria-label="Forecast favourite">${this.data.selected.map(k=>`<option value="${esc(k)}" ${k===this.slug?"selected":""}>${esc(this.data.sites[k].name)}</option>`).join("")}</select>`:"";
-    return `<div class="quickDay"><div class="quickSwitch" role="group" aria-label="Beach day">${tabs}</div>
-     ${beach}${this.singleCard(key)}
-     <div class="quickLinks">${btn("tab:coast","Open dashboard →")}</div></div>`;
-   }
+   if(this.hasQuickSwitch)return this.beachDayCard();
    return this.singleCard(this.c.variant);
   }
   singleCard(variant){
@@ -410,13 +395,8 @@ activity: ${this.activity}</textarea>
    el.querySelector("input").value=this.wxOffset;
   }
   bindHorizon(){
-   const beach=this.el.querySelector(".quickBeach");
-   if(beach)beach.onchange=()=>{
-    this.slug=beach.value;this.day=0;this.sessionSelection=this.chosenHour=this.outing=null;
-    this.draw();this.el.querySelector(".quickBeach")?.focus({preventScroll:true});
-   };
    const compare=this.el.querySelector(".compareActivity");
-   if(compare)compare.onchange=()=>{this.activeSport=compare.value;this.draw();this.el.querySelector(".compareActivity")?.focus({preventScroll:true})};
+   if(compare&&!this.el.querySelector(".quickDay"))compare.onchange=()=>{this.activeSport=compare.value;this.draw();this.el.querySelector(".compareActivity")?.focus({preventScroll:true})};
    const search=this.el.querySelector(".pinSearch"),card=this.el.querySelector(".tryCard");
    if(search)search.oninput=()=>{for(const l of this.el.querySelectorAll(".pinOptions label"))l.hidden=!l.textContent.toLowerCase().includes(search.value.trim().toLowerCase())};
    if(card){card.onchange=()=>{this.sampleCard=card.value;this.draw()};this.previewCard()}
@@ -432,10 +412,11 @@ activity: ${this.activity}</textarea>
    if(play)play.textContent=this.motionOff()?"Manual":"▶ Play";
   }
   clearHorizon(){
-   this.stopWeather();this.hPicks=[];this.stopAudio();
+   this.stopBeachDay();this.stopWeather();this.hPicks=[];this.stopAudio();
   }
   horizonClick(a){
    const [cmd,id]=a.split(":"),el=this.el.querySelector(".wxView");
+   if(this.hasQuickSwitch&&this.beachDayClick(cmd,id))return true;
    if(this.shoreClick(cmd,id))return true;
    switch(cmd){
     case "wxPlay":

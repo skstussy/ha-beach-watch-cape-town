@@ -464,6 +464,8 @@ const waterMasks={
   "za-voelklip": "/////+GAwAD/////+QGYQP/AAf/+g77g/wAA//QCn/T8YAc78AAf3P/P//+AAAAc/////7AAAA7//////7gwAP////////gg/////////97////////////////////////////////////////////////48P///////+DgP///////gMAf/////w/AwB//////DeAcD/f///oe8BgHAA==",
   "za-yzerfontein": "//////////////////////////////////////////////////////////////////////////////////////////////////////////D/////////wP////////gA////////8AD////////gAP///////8AA////////AAD///////AAAP//////AAAA///3//AAAAD//4f/4AAAAA=="
 };
+// Reuse a small set of decoded coastal masks while scrubbing or switching tabs.
+const recentMasks=new Map();
 class BeachWatchSurf extends HTMLElement {
   connectedCallback() {
     this.canvas = document.createElement("canvas");
@@ -483,12 +485,17 @@ class BeachWatchSurf extends HTMLElement {
     // The mask uses a tiny per-artwork binary grid. Upsampling it once
     // at CSS resolution feathers rocks and headlands without frame readbacks.
     if(this.zone&&this.localName==="bwza-surf"){
-      const bytes=atob(waterMasks[scene.dataset.art]);
+      const key=scene.dataset.art;
+      if(!recentMasks.has(key)){
+        const bytes=atob(waterMasks[key]);
       const mask=document.createElement("canvas");
       mask.width=64;mask.height=20;
       const brush=mask.getContext("2d");
       for(let i=0;i<1280;i++)if(bytes.charCodeAt(i>>3)&(128>>(i%8)))brush.fillRect(i%64,i>>6,1,1);
-      this.canvas.style.maskImage="url("+mask.toDataURL()+")";
+        if(recentMasks.size>=12)recentMasks.delete(recentMasks.keys().next().value);
+        recentMasks.set(key,"url("+mask.toDataURL()+")");
+      }
+      this.canvas.style.maskImage=recentMasks.get(key);
       this.canvas.style.maskSize="100% 100%";
     }
     this.setup();
@@ -520,18 +527,21 @@ class BeachWatchSurf extends HTMLElement {
     this.outline=Array.from({length:451},()=>({}));
   }
   disconnectedCallback() {
+    this.visible=false;
     this.visibility?.disconnect();
     this.resize?.disconnect();
     this.motion?.removeEventListener("change", this.update);
     document.removeEventListener("visibilitychange", this.update);
     cancelAnimationFrame(this.frame);
+    if(this.canvas)this.canvas.width=this.canvas.height=0;
   }
   update = () => {
     cancelAnimationFrame(this.frame);
     if (!this.isConnected || !this.visible || document.hidden || !this.clientWidth) return;
     const scale = Math.min(devicePixelRatio, this.lite?1:2, (this.lite?800:this.quality==="High"?3240:1800) / this.clientWidth);
-    this.canvas.width = Math.round(this.clientWidth * scale);
-    this.canvas.height = Math.round(this.clientHeight * scale);
+    const width=Math.round(this.clientWidth*scale),height=Math.round(this.clientHeight*scale);
+    if(this.canvas.width!==width)this.canvas.width=width;
+    if(this.canvas.height!==height)this.canvas.height=height;
     this.ctx.setTransform(this.canvas.width / 900, 0, 0, this.canvas.height / this.heightUnits, 0, 0);
     const animate = !this.motion.matches && !this.closest(".still");
     this.paint(animate ? performance.now()/1000 : 0);
@@ -578,11 +588,12 @@ class BeachWatchSurf extends HTMLElement {
       for(let j=0;j<110;j++){
         const [pos,v,size,phase]=this.spray[j];
         const ripple=t*(1.2+breeze+size)+phase*18;
-        const x=cx+(pos-.5)*(46+158*v);
+        const bend=(6+14*energy)*sin(v*12+t*.68)+4*sin(v*28-t*.88);
+        const x=cx+bend+(pos-.5)*(36+158*v);
         const y=21+v*113+sin(ripple)*1.3;
         const falloff=sin(v*PI)*(1-Math.abs(pos-.5)*2);
         g.globalAlpha=falloff*(warm?.32:.16)*(.5+.5*cos(ripple))**2;
-        g.drawImage(this.spark,x-6,y-2,5+size*9,2+size*3);
+        g.drawImage(this.spark,x-4,y-2,4+size*6,3+size*3);
       }
       g.globalAlpha=1;
     }
@@ -701,7 +712,7 @@ class BeachWatchSurf extends HTMLElement {
         const drift=-flow*(1+14*breeze)*u;
         const drop=sin(PI*u)*height*froth*(.11+.32*breeze)*life;
         g.globalAlpha=opacity*froth*(1-u);
-        g.fillRect(x-drift,top-drop+size*3,1+size*2,1.1);
+        g.drawImage(this.spark,x-drift,top-drop+size*3,2+size*3,2+size);
         g.drawImage(this.spark,x+drift,top+u*u*height*life,2+size*4,1.5+size);
       }
     }
@@ -709,7 +720,18 @@ class BeachWatchSurf extends HTMLElement {
     if(!this.lite){
       const tide=Number(this.dataset.tide)||0;
       const cycle=(advance*.64)%1;
-      const run=cycle<.32?sin(cycle/.32*PI/2):cos((cycle-.32)/.68*PI/2);
+      const run=cycle<.32?sin(cycle/.32*PI/2)**2:cos((cycle-.32)/.68*PI/2)**2;
+      // Water drains along short eddies. Let patches of foam stretch, break
+      // apart and fade before the next surge arrives in the masked shallows.
+      const drain=Math.max(0,(cycle-.32)/.68);
+      if(drain>0)for(let j=0;j<185;j++){
+        const [u,v,size,seed]=this.spray[315+j];
+        const eddy=sin(20*u+advance+v*.75);
+        const x=900*u+(eddy*17+flow*13)*drain;
+        const y=141+10*tide-21*u+7*eddy-v*11-drain*(21+seed*19);
+        g.globalAlpha=sin(PI*drain)*sin(PI*u)*(.12+energy*.24)*(.6+.4*eddy);
+        g.drawImage(this.spark,x,y,4+size*6,3+drain*size*7);
+      }
       // Lace from the previous breaker disperses as the water drains.
       for(let i=0;i<290;i++){
         const [u,v,size,seed]=this.spray[i],x=u*900;

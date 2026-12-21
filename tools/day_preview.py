@@ -1,0 +1,130 @@
+"""Build an offline review of the actual Beach Day card with synthetic readings."""
+
+import json
+
+from tools.activity_preview import BEACHES, tour_data
+from tools.preview import ROOT, render, with_hd
+
+CONTROLS = """
+<style>
+body{padding:0 10px 24px;background:#061624;color:#e5f7ff}
+aside{font-size:12px;color:#aac8d8;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;padding:14px 0}
+aside strong{color:#89ede1;letter-spacing:1px}
+aside button,aside select{font:600 13px system-ui;padding:8px 12px;border-radius:20px;border:1px solid #365d74;background:#102b40;color:#def5fa;cursor:pointer;max-width:100%}
+aside button[aria-pressed=true],aside button:hover{background:#8beadc;color:#052736}
+#frame{margin:auto}#frame.phone{max-width:390px}
+beach-watch-za-now{display:block}
+#caption{width:100%}
+</style>
+<aside><strong>BEACH WATCH ZA · 2.2.0</strong>
+<button id="desktop" aria-pressed="true">Desktop</button><button id="phone" aria-pressed="false">Mobile</button>
+<button id="theme">Light theme</button>
+<select id="weather" aria-label="Weather scene"></select><button id="film">▶ Scenes</button>
+<select id="sport" aria-label="Animated activity"></select><button id="tour">▶ All 13</button>
+<div id="caption">Offline sample · Fictional conditions and trips · External links and dialler remain active</div></aside>
+"""
+SCRIPT = """
+const byId=id=>document.getElementById(id);
+const beaches=BEACH_LIST,ids=Object.keys(sports),scenes=[
+ ["Sunrise",6,0],["Daylight",10,1],["Coastal mist",9,45],["Rain",13,63],
+ ["Thunderstorm",14,95],["Sunset",19,0],["Moonlight",22,0]];
+const day=mock.now.slice(0,10),original=structuredClone(mock.air);
+let timer;
+function stop(){
+ clearInterval(timer);timer=null;
+ byId("film").textContent="▶ Scenes";byId("tour").textContent="▶ All 13";
+}
+function show(mode,i){
+ const isSport=mode==="sport",k=isSport?beaches[i]:"big-bay";
+ const [label,h,code]=isSport?[sports[ids[i]],i===10?18:10,1]:scenes[i];
+ const stamp=day+"T"+String(h).padStart(2,"0")+":00";
+ mock.air=structuredClone(original);mock.now=stamp+":00+02:00";
+ const r=mock.air[k].hours[stamp];
+ r.weather_code=code;
+ if(code===95)Object.assign(r,{wind_speed_10m:48,wind_gusts_10m:73});
+ card.data.air=mock.air;card.data.now=mock.now;
+ card.expanded=false;card.slug=k;card.quickPanel=isSport?"sports":"now";
+ card.dayOffset=0;card.sessionSelection=null;
+ if(isSport)card.activeSport=ids[i];
+ const old=card.el.querySelector(".bdHero .panorama");
+ card.draw();
+ if(!isSport)card.fadeScene(card.el.querySelector(".bdHero .actionStage"),old,1150);
+ byId("sport").selectedIndex=isSport?i+1:0;
+ byId("weather").selectedIndex=isSport?0:i+1;
+ byId("caption").textContent=(i+1)+" / "+(isSport?13:scenes.length)+"  ·  "+label+"  ·  "+mock.sites[k].name+"  ·  Simulated conditions"+(isSport&&ids[i]==="whale"?" · Seasonal animation example":"");
+}
+function play(mode){
+ if(timer){stop();return;}
+ const sport=mode==="sport",n=sport?13:scenes.length;
+ let i=0;show(mode,i);
+ byId(sport?"tour":"film").textContent="Ⅱ Stop";
+ timer=setInterval(()=>{if(!document.hidden){if(++i>=n)stop();else show(mode,i)}},sport?5800:5100);
+}
+function begin(){
+ if(!card.data)return requestAnimationFrame(begin);
+ Object.assign(card.look,{theme:"Midnight",motion:"High",dayCompact:false,interests:["kite","surf","swim"]});
+ const plan=card.ruleFor("big-bay","kite");
+ mock.book.trips=[{...plan,site:"big-bay",id:"sample",start:960,end:1080,day,prep:15,travel:26,alerts:[],score:84,initial:87,
+ pack:["Water","Sunscreen","Kite","Harness","Towel"].map((text,i)=>({text,done:i<3}))}];
+ card.data.book=mock.book;
+ card.draw();
+ for(const [id,items] of [["sport",ids.map(k=>sports[k])],["weather",scenes.map(a=>a[0])]]){
+  const el=byId(id);
+  el.add(new Option(id==="sport"?"Activities":"Weather"));
+  for(const item of items)el.add(new Option(item));
+  el.onchange=()=>{stop();if(el.selectedIndex)show(id,el.selectedIndex-1);else location.reload();};
+ }
+ for(const id of ["desktop","phone"])byId(id).onclick=()=>{
+  byId("frame").classList.toggle("phone",id==="phone");
+  for(const b of ["desktop","phone"])byId(b).setAttribute("aria-pressed",b===id);
+ };
+ byId("theme").onclick=()=>{
+  const dark=card.look.theme!=="Midnight";card.look.theme=dark?"Midnight":"Light";
+  byId("theme").textContent=dark?"Light theme":"Midnight";card.draw();
+ };
+ byId("tour").onclick=()=>play("sport");byId("film").onclick=()=>play("weather");
+ card.addEventListener("pointerdown",stop);
+ window.ready=true;
+}
+begin();
+"""
+
+
+def preview(hd=True):
+    data = tour_data()
+    data["book"]["home_view"] = {
+        "layout": "Standard",
+        "sports": ["kite", "surf", "swim"],
+        "pins": data["selected"][:3],
+    }
+    html = render(data)
+    if hd:
+        html = with_hd(html, data["selected"])
+    # Only the animation gallery demonstrates a seasonal whale in December.
+    html = html.replace('data-season="${season}"', "data-season=\"${season||id==='whale'}\"")
+    html = html[: html.index("<aside>")] + CONTROLS + html.split("</aside>", 1)[1]
+    return (
+        html.replace(
+            "<beach-watch-cape-town></beach-watch-cape-town>",
+            '<div id="frame"><beach-watch-za-now></beach-watch-za-now></div>',
+        )
+        .replace(
+            'document.querySelector("beach-watch-cape-town")',
+            'document.querySelector("beach-watch-za-now")',
+        )
+        .replace(
+            'tab:"activities",start:"big-bay",activity:"kite"',
+            'quick_switch:true,start:"big-bay",activity:"kite"',
+        )
+        .replace(
+            "</script></html>",
+            SCRIPT.replace("BEACH_LIST", json.dumps(BEACHES)) + "</script></html>",
+        )
+    )
+
+
+if __name__ == "__main__":
+    dest = ROOT / "dist" / "Beach-Watch-ZA-2.2.0-Review.html"
+    dest.parent.mkdir(exist_ok=True)
+    dest.write_text(preview(), encoding="utf8")
+    print(dest, dest.stat().st_size)

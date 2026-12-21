@@ -342,6 +342,7 @@ export function panorama(art, now, sun, reading = {}) {
       data-sky="${sky}" style="--amber:${twilight*.5};--moon-dx:${(hour>12?hour-24:hour)*14}px;--elevation:${top}%;--haze:${haze};--flight:${wind > 25 ? 13 : 21}s;--drift:${(42/(1+speed/14)).toFixed(1)}s;--flow:${east>=0?"normal":"reverse"};--slant:${lean*6}px;--fall:${(1.3-speed*.009).toFixed(2)}s">
     <div class="coastFrame">
       ${landscape(art,true)}
+      ${now&&!fog&&light!=="unknown"&&(golden||cloudy||code>0)?'<div class="coastShade"></div>':""}
       ${golden || wet || sky==="cloudy" ? '<div class="weatherSky"></div>' : ""}
       ${now&&!fog&&light!=="unknown"?`<div class="highCirrus"></div><div class="cloudBank"></div>`:""}
       ${sky==="storm"?'<div class="stormGlow"></div>':""}

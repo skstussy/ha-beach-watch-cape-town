@@ -163,7 +163,8 @@ def render(data=None):
         + (WEB / "explore.js").read_text("utf8").replace("export ", "")
         + (WEB / "experience.js").read_text("utf8").replace("export ", "")
         + (WEB / "horizon.js").read_text("utf8").replace("export ", "")
-        + js.split(";", 10)[10]
+        + (WEB / "beach-day.js").read_text("utf8").replace("export ", "")
+        + js.split(";", 11)[11]
     )
     js = js.replace(
         "const embeddedLine = null;",
@@ -229,7 +230,7 @@ for(const [name,raw] of Object.entries(demoSheets)){
         .replace("${root}garden-relief.webp", uri("garden-relief.webp", "webp"))
         .replace("${root}icon.png", uri("icon.png", "png"))
         .replace(
-            '<link rel="stylesheet" href="${root}beach.css?v=2.1.1">', "<style>" + css + "</style>"
+            '<link rel="stylesheet" href="${root}beach.css?v=2.2.0">', "<style>" + css + "</style>"
         )
     )
     if (WEB / "shore.json").exists():
@@ -278,7 +279,7 @@ def map_preview():
         .replace('tab:"activities"', 'tab:"atlas",national:true')
         .replace(
             "Offline preview · Sample data only · Links open external sites or your phone dialler",
-            "Beach Watch ZA 2.1.1 · Offline preview · Sample forecasts",
+            "Beach Watch ZA 2.2.0 · Offline preview · Sample forecasts",
         )
     )
 
@@ -382,7 +383,7 @@ beach-watch-cape-town.darkSample {
     --primary-text-color:#f4eef5;--secondary-text-color:#c4b9d2;--card-background-color:#191525;
     --secondary-background-color:#282134;--primary-color:#aa77ff;--divider-color:#524c60
 }</style>
-<div id="previewTours" role="group" aria-label="Explore v2.1.1">
+<div id="previewTours" role="group" aria-label="Explore v2.2.0">
 <button data-tour="today">Best beach today</button>
 <button data-tour="map">Map filters</button>
 <button data-tour="family">Family beaches</button>
@@ -478,7 +479,7 @@ else [...tours].find(b=>b.dataset.tour===location.hash.slice(1))?.click();
     return (
         render(sample)
         .replace('tab:"activities"', 'tab:"coast"')
-        .replace("Offline preview · Sample data only", "Beach Watch ZA v2.1.1 · Sample data")
+        .replace("Offline preview · Sample data only", "Beach Watch ZA v2.2.0 · Sample data")
         .replace("</aside>", controls + "</aside>")
         .replace("</html>", script + "</html>")
     )
@@ -490,8 +491,8 @@ if __name__ == "__main__":
     dest = ROOT / "dist"
     dest.mkdir(exist_ok=True)
     (ROOT / "docs").mkdir(exist_ok=True)
-    (dest / "Beach-Watch-ZA-2.1.1-Map.html").write_text(with_hd(map_preview()), encoding="utf8")
-    f = dest / "Beach-Watch-ZA-2.1.1.html"
+    (dest / "Beach-Watch-ZA-2.2.0-Map.html").write_text(with_hd(map_preview()), encoding="utf8")
+    f = dest / "Beach-Watch-ZA-2.2.0.html"
     f.write_text(
         with_hd(review_preview()),
         encoding="utf8",

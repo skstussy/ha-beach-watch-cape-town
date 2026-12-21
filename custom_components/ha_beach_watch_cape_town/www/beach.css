@@ -4491,3 +4491,103 @@ ha-card[data-home=Compact] .horizonHome :is(.sunline,.hHours,.hBrief>p,.coastDoc
 .pairTiles b{font-size:12px;line-height:1.25;height:auto}
 
 .compareActivity{width:100%;padding:8px 10px;margin:8px 0 0;border:1px solid var(--edge);border-radius:12px;background:var(--plate);color:inherit}
+
+/* Beach Day */
+ha-card:is(:fullscreen,.bdScreen){overflow:auto;border:0;border-radius:0}
+ha-card.bdScreen{position:fixed;inset:0;z-index:9999}
+ha-card:is(:fullscreen,.bdScreen) .quickDay{max-width:1440px;margin:auto}
+.quickDay{padding:clamp(10px,2cqw,22px);gap:12px}
+.quickSwitch{grid-template-columns:repeat(5,minmax(0,1fr))}
+.quickSwitch button,.bdLine,.bdPick,.bdWeather,.bdTicks,.dayStatus summary,.bdReason,.bdReview,.bdPick small,.bdFit button{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.quickSwitch button{justify-content:center}
+.bdTop>b{font-size:19px;letter-spacing:-.5px;white-space:nowrap}
+.bdTop>span,.bdTop>select{flex:1}
+.quickDay .quickBeach{margin:0 auto 0 5px;max-width:400px;font-weight:600}
+.bdTop button,.bdRail button,.bdReason button,.bdFit button,.dayStatus button,.bdNoPick button,.bdArrival button{background:transparent;color:var(--teal);border:0;font-size:13px;font-weight:600;min-height:36px;padding:4px}
+.bdTop [data-a=bdFull]{font:24px system-ui;padding:0 8px}
+.bdHero{border-radius:17px;overflow:hidden;position:relative;touch-action:pan-y pinch-zoom;color:white;isolation:isolate;background:#203d55}
+.bdHero .actionStage{margin:0;min-height:206px;aspect-ratio:3}
+.bdHero:not(.bdActive):after{content:"";position:absolute;inset:0;background:linear-gradient(20deg,#001327ad,transparent 50%);pointer-events:none}
+.bdWeather{position:absolute;top:15px;left:16px;background:#061d30bd;border:1px solid #ffffff36;border-radius:24px;padding:7px 13px;font-size:13px;font-weight:550}
+.bdHeading{position:absolute;bottom:6%;left:3%;right:3%;z-index:1;text-shadow:0 1px 12px #04162677}
+.bdHeading small,.bdPick small{letter-spacing:1.6px;font-size:11px;font-weight:650;text-transform:uppercase;color:inherit}
+.bdHeading h2{font-size:clamp(24px,4cqw,48px);font-weight:650;line-height:1.08;letter-spacing:-.035em;margin:3px 0;color:white}
+.bdMetrics{display:grid;grid-template-columns:repeat(4,1fr);padding:15px 0}
+.bdMetrics>div{display:grid;grid-template-columns:auto 1fr;justify-content:center;align-items:center;column-gap:8px;padding-left:4cqw}
+.bdMetrics>div+div{border-left:1px solid var(--edge)}
+.bdMetrics svg{color:var(--teal)}.bdMetrics span,.bdReason,.bdFit span,.dayStatus summary span,.dayStatus .bdLine span{color:var(--muted);font-size:13px}
+.bdMetrics b{grid-column:1/-1;font-size:clamp(14px,2.1cqw,22px);font-weight:600}
+.bdFit{border-block:1px solid var(--edge);padding:4px}
+.bdFit :is(button,b){flex:none}
+.bdFit b,.bdPick small,.bdReview strong,.dayStatus summary svg{color:var(--teal)}
+.bdFit span{flex:1}
+.bdAdvice,.bdArrival{background:linear-gradient(115deg,color-mix(in srgb,var(--teal) 9%,var(--plate)),var(--plate));padding:14px 18px;border-radius:16px;border:1px solid var(--edge)}
+.bdPick small{justify-content:start}
+.bdPick b{display:block;font-size:clamp(16px,2cqw,21px);margin:4px 0}
+.bdPick span{font-size:13px}
+.bdReview{border:1px solid var(--edge);background:var(--plate);border-radius:14px;padding:10px 14px;font-size:13px;flex:none}
+.bdReview strong{font-size:23px}
+.bdReason{margin-top:5px;line-height:1.45}
+.bdReason button{flex:none;text-align:right}
+.bdRail .compareActivity{flex:1;max-width:260px;margin-right:auto}
+.quickDay .compareActivity{border:1px solid var(--edge);background:var(--plate);color:inherit;border-radius:12px;padding:7px;font-size:14px}
+.bdRail{padding:0 5px}
+.bdTrack{position:relative;height:43px;margin-top:4px}
+.bdTrack div{display:flex;align-items:end;gap:3px;position:absolute;inset:3px 5px}
+.bdTrack i{background:var(--muted);border-radius:4px 4px 0 0;flex:1;opacity:.5}
+.bdTrack i.match{background:var(--teal);opacity:.83}.bdTrack i.dark{opacity:.18}
+.quickDay .bdRail .bdTrack input.bdRange{position:absolute;margin:0;inset:0;width:100%;height:100%;appearance:none;background:transparent;cursor:ew-resize}
+.bdRange::-webkit-slider-thumb{appearance:none;width:10px;height:42px;border:2px solid var(--plate);border-radius:10px;background:var(--text);box-shadow:0 0 5px #0005}
+.bdRange::-moz-range-thumb{width:8px;height:38px;border:2px solid var(--plate);border-radius:10px;background:var(--text)}
+.bdTicks button{font-size:12px;color:var(--muted);min-width:35px;padding:0}
+.bdTicks button[aria-pressed=true]{color:var(--teal)}
+.dayStatus{border:1px solid var(--edge);border-radius:14px;padding:0 14px}
+.dayStatus summary{cursor:pointer;min-height:46px;font-weight:600}
+.dayStatus summary span{margin-left:auto;font-weight:400;text-align:right}
+.dayStatus summary:after{content:"＋";color:var(--teal)}.dayStatus[open] summary:after{content:"−"}
+.dayStatus .bdLine{margin:6px 0}
+.bdCompact .bdHero .actionStage{min-height:130px;aspect-ratio:5}
+.bdCompact .bdHero.bdActive .actionStage{aspect-ratio:3}
+.bdCompact .bdMetrics{padding:7px 0}
+.bdCompact .bdTicks{display:none}
+.bdCompact .bdTrack{height:36px}
+@container(max-width:680px){
+ .quickSwitch button{flex-direction:column;gap:3px;font-size:clamp(10px,3cqw,13px);letter-spacing:-.2px}
+ .quickDay{gap:9px}.bdTop{gap:3px}.bdTop>b{font-size:15px}
+ .quickDay .quickBeach{font-size:13px;padding:9px 4px}
+ .bdTop button{font-size:12px}.bdTop [data-a=bdFull]{padding:0 4px}
+ .bdWeather{font-size:11px;left:9px;top:9px;padding:5px 8px;gap:5px}
+ .bdActive .actionStage{min-height:0;aspect-ratio:2.3}
+ .bdActive bwza-action{width:130.43%;left:-15.22%}
+ .bdActive .bdWeather{position:static;justify-content:center;border:0;border-radius:0;background:var(--plate);color:var(--text)}
+ .bdMetrics>div{padding:0;justify-items:center;justify-content:center;column-gap:4px;grid-template-columns:auto auto}
+ .bdMetrics span,.bdFit span,.bdReason,.dayStatus summary span,.bdFit button,.bdRail button{font-size:12px}
+ .bdMetrics svg{width:14px}.bdMetrics{padding:11px 0}
+ .bdAdvice{padding:12px}.bdPick small{letter-spacing:1px;font-size:10px}
+ .bdReview{display:block;padding:7px;font-size:12px}.bdReview strong{display:block;font-size:20px}
+ .bdReason{display:block;margin-top:8px}.bdReason button{display:block;text-align:left;padding:0}
+ .bdTrack div{gap:2px}.bdRail{padding:0 2px}.bdRail b{white-space:nowrap;font-size:13px}
+ .dayStatus{padding-inline:9px}.dayStatus summary{gap:5px;font-size:13px}
+ .bdCompact .bdHero.bdActive .actionStage{aspect-ratio:2.3;min-height:0}
+}
+@container(max-width:360px){
+ .quickDay{padding:6px}.bdTop>b{display:none}.bdMetrics b{font-size:13px}
+ .quickSwitch{padding:2px}.quickSwitch button{padding-inline:0}.bdLine{gap:4px}
+}
+
+/* Broad, feathered shadows cross the sky and water in the wind direction. */
+.coastShade{position:absolute;inset:0 -40%;pointer-events:none;opacity:.65;
+ background:radial-gradient(ellipse 29% 54% at 28% 56%,#061e354d,transparent 95%),
+ radial-gradient(ellipse 24% 46% at 71% 36%,#18395633,transparent)}
+:is([data-sky=sunset],[data-sky=sunrise]) .coastShade{
+ background:radial-gradient(ellipse 19% 56% at 64% 56%,#ffb2584a,transparent),
+ radial-gradient(ellipse 25% 50% at 29% 75%,#58294048,transparent)}
+[data-sky=storm] .coastShade{background:radial-gradient(ellipse 41% 65% at 36% 36%,#000f268f,transparent)}
+@keyframes coastalShadow{
+ from{transform:translate3d(18%,0,0);opacity:.45}
+ 48%{opacity:1}
+ to{transform:translate3d(-18%,0,0);opacity:.58}
+}
+@media(prefers-reduced-motion:no-preference){
+ ha-card:not(.still,[data-motion=Lite]) .coastShade{animation:coastalShadow var(--drift) ease-in-out infinite alternate}
+}
