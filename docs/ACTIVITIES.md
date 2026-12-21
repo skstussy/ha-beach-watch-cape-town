@@ -1,4 +1,4 @@
-# Beach Watch ZA 2.0.0 · Activities and dashboard cards
+# Beach Watch ZA 2.1.0 · Activities and dashboard cards
 
 Open **Activities** and choose any beach and activity. You can also open Activities from the beach guide or map. All 221 directory beaches include the 13 illustrated activities, tips and packing lists. These are general examples. Check access and local rules before you go.
 
@@ -62,14 +62,21 @@ Opt-in morning, preparation and departure messages include the latest fit and st
 
 ## Display
 
-Dashboard settings offer Auto, High, Balanced, Lite and Off animation quality. Balanced is the default. Auto uses Lite when the browser reports data saving, four or fewer logical cores, or at most 4 GB device memory. Artwork quality is separate. Lite artwork caps animation speed as well. Reduce motion and the device motion preference take precedence. The Home Assistant theme remains the default and Midnight remains available.
+Dashboard settings offer Auto, High, Balanced, Lite and Off animation quality. Auto is the default. Auto uses Lite when the browser reports data saving, four or fewer logical cores, or at most 4 GB device memory. Artwork quality is separate. Lite artwork caps animation speed as well. Reduce motion and the device motion preference take precedence. The Home Assistant theme remains the default and Midnight remains available.
 
 ## Optional dashboard cards
 
-These 14 companion cards use the same frontend resource as the main dashboard. Open a session or review a trip to expand its card. Choose **Collapse** to return.
+Open **Today → Card gallery** to preview a card with your current beach and activity. Choose **Copy YAML** and paste into **Edit dashboard → Add card → Manual**. Save each card separately. If your browser blocks clipboard access, select the text in the YAML box and copy it.
+
+<p align="center"><img src="gallery-210.png" width="350" alt="Beach Now in the card gallery with its YAML configuration"></p>
+
+These 17 companion cards use the same frontend resource as the main dashboard. Open a session or review a trip to expand its card. Choose **Collapse** to return.
 
 | Card type | View |
 |---|---|
+| `custom:beach-watch-za-now` | Beach Now shows current conditions and the next match for your interests |
+| `custom:beach-watch-za-compare` | Beach Compare lets you choose an activity and up to three forecast favourites |
+| `custom:beach-watch-za-departure` | Beach Departure shows the next trip, travel time, packing progress and a link to Trip mode |
 | `custom:beach-watch-za-hero` | Beach Watch Hero with the selected beach, animated conditions and a 12-hour strip |
 | `custom:beach-watch-za-briefing` | Beach Briefing with today, weekend and week options |
 | `custom:beach-watch-za-weather` | Coastal Weather with six layers and 48 hourly forecasts |
@@ -85,7 +92,19 @@ These 14 companion cards use the same frontend resource as the main dashboard. O
 | `custom:beach-watch-za-best-activity` | Highest current qualifying activity |
 | `custom:beach-watch-za-conditions` | Current wind, sea temperature and swell |
 
-To see all four new cards in a single column, add a Manual card and paste this YAML. Change `big-bay` to a configured forecast favourite, or remove `start` to use the default.
+Try the three new companion cards in a vertical stack.
+
+```yaml
+type: vertical-stack
+cards:
+  - type: custom:beach-watch-za-now
+    activity: kite
+  - type: custom:beach-watch-za-compare
+    activity: run
+  - type: custom:beach-watch-za-departure
+```
+
+To stack Hero, Briefing, Coastal Weather and Beach Week, add a Manual card and paste this YAML. Change `big-bay` to a configured forecast favourite, or remove `start` to use the default.
 
 ```yaml
 type: vertical-stack
@@ -144,7 +163,7 @@ Open **Status** in Activities to check frontend and integration versions, tempor
 
 ## Rebuild the demo and HACS package
 
-Run `python -m tools.living_preview` for the 2.0.0 demo. The demo opens on **Desktop**. Choose **Mobile**, **Four new cards** or **Weather map**. **Cinema** opens Beach Cinema, Beach Finder and Beach Day. The sample trip has a simulated change in wind gusts. Try **Review trip & alternatives** or open **Beach Finder** from the menu. The clock scene and planning time can be changed independently. The demo uses fictional visits and readings.
+Run `python -m tools.living_preview` for the 2.1.0 demo. The demo opens on **Desktop**. Choose **Mobile**, **Three new cards** or **Weather map**. **Cinema** opens Beach Cinema, Beach Finder and Beach Day. The sample trip has a simulated change in wind gusts. Try **Review trip & alternatives** or open **Beach Finder** from the menu. The clock scene and planning time can be changed independently. The demo uses fictional visits and readings.
 
 Run `python -m tools.activity_preview` from the repository root for a self-contained tour using 15 representative HD images and fictional conditions. Scene weather overrides in the tour are illustrative. Open planner to use the sample hourly forecast.
 
