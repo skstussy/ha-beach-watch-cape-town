@@ -4406,3 +4406,78 @@ main:has(>.wxView)>.picker{display:none}
  .wxView>.line>b{width:100%;font-size:17px}
  .wxView>.line button{padding:4px 10px;font-size:12px}
 }
+
+/* Today, trip mode and companion cards */
+.homeShelf,.pinRail,.conciergeTitle,.wxPair{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.homeShelf{margin:2px 0 9px;justify-content:space-between}
+.homeShelf .hBar{margin:0}
+.homeShelf button,.pinRail button,.wxPair button,.setToday button,.shorePanel button,.conciergeTitle button,.crewBrief button{min-height:36px;font-size:13px;padding:7px 12px;border-radius:16px;background:var(--plate);border:1px solid var(--edge);color:inherit}
+.pinRail button,.conciergeTitle button{color:var(--teal)}
+.pinRail{flex-wrap:nowrap;max-width:100%;overflow:auto;padding:2px;scrollbar-width:thin}
+.pinRail button{white-space:nowrap;flex:0 0 auto;min-width:max-content}
+.conciergeTitle,.wxPair{justify-content:space-between;margin:0 0 6px}
+.conciergeTitle b{font-size:18px;letter-spacing:-.4px}
+.crewBrief{margin:5px 0}
+.setToday,.shorePanel{padding:clamp(12px,2cqw,22px);background:var(--plate);border-radius:19px;overflow-wrap:anywhere;min-width:0}
+.shorePanel small,.setToday small{display:block;line-height:1.55;color:var(--muted)}
+.setToday :is(select,textarea,input[type=search]){width:100%;box-sizing:border-box;margin:8px 0;padding:10px;background:var(--plate);color:inherit;border:1px solid var(--edge);border-radius:12px}
+.setToday textarea{min-height:78px}
+.setToday .check,.layoutTile{display:flex;align-items:center;gap:10px;padding:8px 4px;font-size:14px;cursor:pointer}
+.setToday [hidden]{display:none}
+.layoutTile{margin:6px 0;border:1px solid var(--edge);border-radius:14px;padding:11px}
+.layoutTile:has(:checked){border-color:var(--teal);background:color-mix(in srgb,var(--teal) 8%,transparent)}
+.setToday input{accent-color:var(--teal)}
+.pinOptions{overflow:auto;max-height:165px}
+.crewOptions,.pinOptions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr))}
+.tryHere>*{display:block}
+.tryHere{max-height:48vh;overflow:auto}
+.pairTiles,.turnLine{display:flex;gap:6px;margin:10px 0;flex-wrap:wrap}
+.pairTiles button{display:grid;align-content:start;gap:7px;flex:1 1 82px;min-width:0;padding:5px 5px 12px;line-height:1.35;overflow-wrap:anywhere}
+.pairTiles b{font-size:13px;height:2.8em;overflow:auto}
+.pairTiles strong,.journey strong{color:var(--teal);font-size:19px}
+.pairTiles .findArt,.journey .findArt{border-radius:12px}
+.pairTiles .findArt{height:auto;aspect-ratio:1.5}
+.turnLine span{border-radius:16px;padding:6px 9px;background:color-mix(in srgb,var(--teal) 12%,transparent);font-size:13px}
+.journey h2,.journey h3,.instant .line{margin:10px 0}
+.journey progress,.packItem{width:100%;accent-color:var(--teal);margin:4px 0}
+.packItem{text-align:left}
+.packItem[aria-pressed=true]{text-decoration:line-through;color:var(--muted)}
+.instant .hero{min-height:245px;justify-content:end;padding:16px}
+.instant .hero h2{font-size:27px}
+.instant .hero .temp{font-size:32px}
+.instant .hero .line,.instant .sunline,.instant .hero .tag{font-size:12px}
+.instant .hero .seaOverlay{top:9px;right:9px}
+.shorePanel .hero button{background:#061a2ccc;color:#fff}
+.wxScene{position:relative;aspect-ratio:2;min-height:72px}
+.wxScene .panorama{z-index:0}
+ha-card[data-home=Cinematic]:not([data-layout=wall]) .horizonHome{display:block}
+ha-card[data-home=Cinematic] .horizonHome .hero{min-height:clamp(340px,40cqw,680px)}
+ha-card[data-home=Compact] .horizonHome .hero{min-height:218px;padding:12px;justify-content:end}
+ha-card[data-home=Compact] .horizonHome .hero h2{font-size:24px}
+ha-card[data-home=Compact] .horizonHome .hero .temp{font-size:36px}
+ha-card[data-home=Compact] .horizonHome :is(.sunline,.hHours,.hBrief>p,.coastDock){display:none}
+@container (max-width:460px){
+ .homeShelf .hBar{gap:4px}
+ .homeShelf button{padding:6px 8px;font-size:12px}
+ .pairTiles small{font-size:11px}
+ .shorePanel .pairTiles button{flex-basis:70px}
+}
+
+/* Atmospheric layers stay inside the panorama. */
+.solarVeil,.starDust,.rainDrape{position:absolute;inset:0;pointer-events:none}
+.solarVeil{background:radial-gradient(ellipse at 78% var(--elevation),#ffedab80,transparent 27%),conic-gradient(from 105deg at 78% var(--elevation),transparent 7%,#ffd89028 13%,transparent 16%,#ffe59819 20%,transparent 27%,#ffc07927 31%,transparent 40%);mix-blend-mode:screen}
+.starDust{background:radial-gradient(ellipse 48% 17% at 46% 0%,#9ea9ed33,transparent),radial-gradient(ellipse at 75% 12%,#98c9fb1c,transparent 25%);mix-blend-mode:screen}
+.rainDrape{inset:0 -14% 17%;background:radial-gradient(ellipse 10% 71% at 61% 26%,#d4e9f339,transparent),radial-gradient(ellipse 21% 76% at 42% 13%,#0c1c3677,transparent),radial-gradient(ellipse 8% 50% at 72% 19%,#afc0de44,transparent);mask-image:linear-gradient(transparent,#000 20%,#000 54%,transparent)}
+@media(prefers-reduced-motion:no-preference){
+ ha-card:not(.still,[data-motion=Lite]) .solarVeil{animation:lowLight 12s ease-in-out infinite alternate}
+ ha-card:not(.still,[data-motion=Lite]) .rainDrape{animation:squallPass 19s var(--flow) ease-in-out infinite}
+ ha-card:not(.still,[data-motion=Lite]) .starDust{animation:lowLight 24s ease-in-out infinite alternate}
+}
+@keyframes lowLight{from{opacity:.38;transform:translate(-1.3%,.6%)}to{opacity:.91;transform:translate(1%,-.2%)}}
+@keyframes squallPass{0%{opacity:0;transform:translateX(-22%) skewX(-5deg)}25%,72%{opacity:.92}100%{opacity:0;transform:translateX(22%) skewX(-8deg)}}
+.pairTiles .findArt{width:100%;aspect-ratio:1.65}
+.pairTiles .landscape img,.journey .landscape img{width:100%;height:100%;object-fit:cover}
+.pairTiles button{grid-template-rows:auto 3.1em auto auto;grid-template-columns:minmax(0,1fr)}
+.pairTiles b{font-size:12px;line-height:1.25;height:auto}
+
+.compareActivity{width:100%;padding:8px 10px;margin:8px 0 0;border:1px solid var(--edge);border-radius:12px;background:var(--plate);color:inherit}

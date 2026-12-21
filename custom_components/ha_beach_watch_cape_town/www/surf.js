@@ -566,7 +566,9 @@ class BeachWatchSurf extends HTMLElement {
     // Light is anchored in the masked water layer. A soft pool flickers in
     // place as wavelets pass, without moving a fixed pattern over the coast.
     if((warm || light==="night")&&!this.lite){
-      const cx=warm?654:625;
+      // The celestial body is in panorama space, the reflections in local water space.
+      const source=warm?675:662;
+      const cx=this.zone?Math.max(42,Math.min(858,(source-this.zone[0]*10)*90/(this.zone[1]-this.zone[0]))):source;
       const tint=warm?"255,193,119":"182,213,245";
       const pool=g.createRadialGradient(cx,68,0,cx,68,81);
       pool.addColorStop(0,`rgba(${tint},${warm?.16:.085})`);
@@ -606,7 +608,7 @@ class BeachWatchSurf extends HTMLElement {
       if (depth <= 0 || depth > 1.2) continue;
       const seed = row - Math.floor(advance);
       const y = 12 + 142 * depth ** 1.55;
-      const height = (7 + 32*energy + 5*breeze + (light==="storm"?10:0)) * depth;
+      const height = (1+.14*sin(seed*1.67)+.07*cos(seed*.81))*(7 + 32*energy + 5*breeze + (light==="storm"?10:0)) * depth;
       const breaking=sin(Math.max(0,Math.min(1,(depth-.31)/.69))*PI);
       const breakAt = 435 + 92 * sin(seed*4.9) - 148 * (depth-.5)+flow*38*breaking;
       const a = seed * 7.28 + t*.72;
@@ -705,8 +707,18 @@ class BeachWatchSurf extends HTMLElement {
     }
     // Shoreward run-up is quicker than the draining backwash.
     if(!this.lite){
+      const tide=Number(this.dataset.tide)||0;
       const cycle=(advance*.64)%1;
       const run=cycle<.32?sin(cycle/.32*PI/2):cos((cycle-.32)/.68*PI/2);
+      // Lace from the previous breaker disperses as the water drains.
+      for(let i=0;i<290;i++){
+        const [u,v,size,seed]=this.spray[i],x=u*900;
+        const lag=(cycle+.14*seed)%1,age=lag*lag;
+        const crest=120+10*tide-21*u+5*sin(14*u+t*.55)+3*sin(31*u+seed);
+        const y=crest+23*sin(PI*lag)-age*(27+19*v);
+        g.globalAlpha=sin(PI*lag)*sin(PI*u)*(.09+energy*.22)*(1-age);
+        g.drawImage(this.spark,x+flow*age*14,y,3+size*8,2+size*3);
+      }
       // A shallow, coloured sheet remains on the sand as foam drains away.
       const sheet=g.createLinearGradient(0,97,0,150);
       sheet.addColorStop(0,"transparent");sheet.addColorStop(.65,dim?"#649abb":"#a5ebde");
@@ -715,13 +727,13 @@ class BeachWatchSurf extends HTMLElement {
       g.moveTo(0,91);
       for(let x=0;x<=900;x+=4){
         const u=x/900;
-        const edge=118+27*run-21*u+6*sin(12*u+advance)+4*sin(47*u-advance*2);
+        const edge=116+10*tide+27*run-21*u+6*sin(12*u+advance)+4*sin(47*u-advance*2);
         g.lineTo(x,edge+1.6*sin(x*.15+t));
       }
       g.lineTo(900,91);g.closePath();g.fill();
       for(let i=0;i<410;i++){
         const [u,v,size,phase]=this.spray[i],x=u*900;
-        const edge=118+27*run-21*u+6*sin(12*u+advance)+4*sin(47*u-advance*2);
+        const edge=116+10*tide+27*run-21*u+6*sin(12*u+advance)+4*sin(47*u-advance*2);
         const y=edge-(5+14*(1-run))*v;
         g.globalAlpha=(.05+.26*run)*sin(PI*u)*(.5+.5*cos(phase*8+t*1.6));
         g.drawImage(this.spark,x,y,3+size*12,1.2+size*3);

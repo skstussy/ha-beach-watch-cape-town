@@ -286,7 +286,7 @@ export function hdImage(key) {
 
 export function landscape(art, large=false) {
   const src=art.photo || (large && !art.lite && hdImage(art.key));
-  return `<div class="landscape">${src ? `<img alt="" decoding="async" src="${src}">` : ""}</div>`;
+  return `<div class="landscape">${src ? `<img alt="" loading="lazy" decoding="async" src="${src}">` : ""}</div>`;
 }
 
 // Approximate phase using the same reference new moon as the tide panel.
@@ -325,7 +325,7 @@ export function panorama(art, now, sun, reading = {}) {
   const lean=Math.round(-east*speed/10);
   const surf = now && Number.isFinite(reading.swell_wave_height)
     ? `<bwza-surf data-swell="${number(reading.swell_wave_height,0)}" data-wind="${number(wind,0)}"
-       data-period="${number(reading.swell_wave_period,11)}" data-light="${waveLight}" data-drift="${-east}" data-lite="${!!art.lite}"></bwza-surf>` : "";
+       data-tide="${Number.isFinite(reading.sea_level_height_msl)?Math.tanh(reading.sea_level_height_msl):0}" data-period="${number(reading.swell_wave_period,11)}" data-light="${waveLight}" data-drift="${-east}" data-lite="${!!art.lite}"></bwza-surf>` : "";
   const wet = (code >= 51 && code <= 67) || (code >= 80 && code <= 82) || code >= 95;
   const fog = code === 45 || code === 48;
   const cloudy = code >= 3 || light === "unknown";
@@ -347,7 +347,9 @@ export function panorama(art, now, sun, reading = {}) {
       ${sky==="storm"?'<div class="stormGlow"></div>':""}
       ${now&&(fog||cloudy||golden||code===1||code===2)?`<div class="${fog?"seaMist":"cloudVeil"}"></div>`:""}
       ${twilight>0&&!cloudy?'<div class="dayBreak"></div>':""}
-      ${golden ? '<div class="sunDisc"></div>' : ""}
+      ${golden ? '<div class="solarVeil"></div><div class="sunDisc"></div>' : ""}
+      ${stars?'<div class="starDust"></div>':""}
+      ${sky==="storm"?'<div class="rainDrape"></div>':""}
       ${sky==="storm"?'<div class="rainShelf"></div><div class="rollingFront"></div>':""}
       <svg viewBox="0 0 810 270" xmlns="http://www.w3.org/2000/svg">
         ${sky === "storm" ? `<g class="sheetBolt" stroke="#e6eaff" fill="none" stroke-linejoin="round">

@@ -99,7 +99,7 @@ body>header nav button{padding:9px 12px}
 header nav{margin-left:0}
 #weatherChips>.label{margin:0 9px 0 0}
 @media(max-width:720px){#showcase{grid-template-columns:1fr}header{gap:7px}nav button{padding:7px 10px}}
-#four{display:grid;gap:22px;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+#four{display:grid;gap:22px;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
 #four .label{margin:0 0 10px}
 #four:has(.expanded){display:block}
 #four:has(.expanded)>:not(.expanded){display:none}
@@ -115,9 +115,9 @@ body>header>nav [data-mode=overview],body>header>nav [data-mode=timeline],body>h
 <path d="M4 19a16 16 0 0 1 32 0Q27 11 19 18T4 19" fill="#ffbd79"/>
 <path d="M3 21Q9 28 19 21T37 21M7 28Q12 34 22 28T35 27" stroke="#74e7d5" stroke-width="3"/></svg>
 <b>Beach Watch ZA</b>
-<nav><button data-mode="desktop">Desktop</button><button data-mode="mobile">Mobile</button><button data-mode="weather">Weather map</button><button data-mode="week">Beach Week</button><button data-mode="new">Cinema</button><button data-mode="four">Four new cards</button><button data-mode="finder">Beach Finder</button><button data-mode="overview">Overview</button><button data-mode="living">Living beach</button>
+<nav><button data-mode="desktop">Desktop</button><button data-mode="mobile">Mobile</button><button data-mode="weather">Weather map</button><button data-mode="week">Beach Week</button><button data-mode="new">Cinema</button><button data-mode="four">Three new cards</button><button data-mode="finder">Beach Finder</button><button data-mode="overview">Overview</button><button data-mode="living">Living beach</button>
 <button data-mode="browser">Beach browser</button><button data-mode="timeline">Timeline</button><button data-mode="card">Cards</button><button data-mode="planner">Concierge</button><button data-mode="activities">Activities</button></nav>
-<small>2.0.0 &nbsp;·&nbsp; Offline preview &nbsp;·&nbsp; Sample data</small>
+<small>2.1.0 &nbsp;·&nbsp; Offline preview &nbsp;·&nbsp; Sample data</small>
 </header>
 <section id="four" hidden></section>
 <section id="showcase" hidden>
@@ -291,10 +291,10 @@ for(const [label,h] of [["Sunrise",6],["Daylight",11],["Rain",14],["Storm",15],[
  b.onclick=()=>{movie.stopDay();movie.setFilmHour(h)};
  el("weatherChips").append(b);
 }
-const newCards=Object.entries({hero:"Beach Watch Hero",briefing:"Beach Briefing",weather:"Coastal Weather",week:"Beach Week"}).map(([type,title])=>{
+const newCards=Object.entries({now:"Beach Now",compare:"Beach Compare",departure:"Beach Departure"}).map(([type,title])=>{
  const panel=document.createElement("div"),c=document.createElement("beach-watch-za-"+type);
  panel.innerHTML='<p class="label">'+title+'</p>';panel.append(c);el("four").append(panel);
- c.setConfig({start:"big-bay",activity:"kite"});c.hass=card.h;
+ c.setConfig({start:"big-bay",activity:type==="compare"?"run":"kite"});c.hass=card.h;
  new MutationObserver(()=>panel.classList.toggle("expanded",c.expanded)).observe(c.el,{childList:true});
  return c;
 });
@@ -310,6 +310,11 @@ function begin(){
  dayDemo.trends={...dayDemo.trends,[k]:{level:1,trail:[]}};
  for(const stamp of ["16:00","17:00"])dayDemo.air[k].hours[day+"T"+stamp].wind_gusts_10m=67;
  dayDemo.book.trips[0].score=-1;
+ mock.book.trips=structuredClone(dayDemo.book.trips);
+ mock.book.trips[0].score=84;mock.book.trips[0].travel=26;
+ mock.book.home_view={layout:"Standard",sports:["kite","surf","swim"],pins:mock.selected.slice(0,3)};
+ mock.crew=[["swim","surf"]];
+ mock.daily={"big-bay":{"2026-12-16":{sea:17.6,swell:1.7}}};
  movie.reelHour=6;scene("Sunset");switchMode("desktop");
 }
 begin();
@@ -347,7 +352,7 @@ def preview():
 
 
 if __name__ == "__main__":
-    dest = ROOT / "dist" / "Beach-Watch-ZA-2.0.0-Preview.html"
+    dest = ROOT / "dist" / "Beach-Watch-ZA-2.1.0-Preview.html"
     dest.parent.mkdir(exist_ok=True)
     dest.write_text(preview(), encoding="utf8")
     print(dest, dest.stat().st_size)

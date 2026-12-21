@@ -96,7 +96,7 @@ def test_map_preview(tmp_path):
             ("guard", 62),
             ("shower", 41),
             ("parking", 168),
-            ("access", 36),
+            ("access", 37),
         ]:
             click("feature/" + f)
             assert count() == n

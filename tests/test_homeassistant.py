@@ -118,7 +118,14 @@ async def test_install(hass, hass_ws_client, hass_admin_user):
         assert await request(3, "test", phone=phone.entry_id)
         assert not await request(4, "test", phone=phone.entry_id)
         assert await request(
-            5, "save", phone=phone.entry_id, events=["notice", "shark"], beaches=["tableview"]
+            5,
+            "save",
+            phone=phone.entry_id,
+            events=["notice", "shark", "rising"],
+            beaches=["tableview"],
+            plan={"grouped": True, "important": True},
+            path="/beach-watch/main",
+            actions=True,
         )
         feed = entry.runtime_data.feeds["alerts"]
         row = dict(sites=["tableview"], title="Shark sighting")
@@ -126,6 +133,15 @@ async def test_install(hass, hass_ws_client, hass_admin_user):
         feed.async_set_updated_data([row])
         await hass.async_block_till_done(wait_background_tasks=True)
         assert len(received) == 2 and "Shark sighting" in received[-1]["message"]
+        assert received[-1]["data"]["group"] == "beach-watch-tableview"
+        assert (
+            received[-1]["data"]["actions"][0]["uri"]
+            == "/beach-watch/main?bw_beach=tableview&bw_view=tides"
+        )
+        from custom_components.ha_beach_watch_cape_town.dashboard import send
+
+        await send(hass, entry.runtime_data, [("tableview", "rising", {})])
+        assert len(received) == 2
         await client.send_json({"type": DOMAIN + "/dashboard", "id": 6})
         saved = (await client.receive_json())["result"]
         assert saved["log"][0]["status"] == "Submitted"
@@ -253,6 +269,26 @@ async def test_install(hass, hass_ws_client, hass_admin_user):
         assert set(one["updated"]) == {"air", "marine"}
         assert entry.runtime_data.selected == ["tableview"]
         assert "kzn-margate" not in entry.runtime_data.snap
+        view = dict(
+            op="home_view",
+            layout="Compact",
+            pins=["tableview"],
+            sports=["surf"],
+            sync=True,
+            share=False,
+        )
+        nav = dict(op="resume", site="tableview", tab="activities")
+        assert not await request(31, "planner", edit=nav)
+        assert await request(32, "planner", edit=view)
+        assert await request(33, "planner", edit=nav)
+        await client.send_json({"type": DOMAIN + "/dashboard", "id": 34})
+        saved = (await client.receive_json())["result"]
+        assert saved["book"]["resume"] == {"site": "tableview", "tab": "activities"}
+        assert saved["book"]["home_view"]["pins"] == ["tableview"]
+        assert saved["crew"] == []
+        assert not await request(35, "planner", edit=dict(view, pins=["invalid"]))
+        assert await request(36, "planner", edit=dict(view, sync=False))
+        assert not await request(37, "planner", edit=nav)
         assert await entries.async_unload(entry.entry_id)
 
 

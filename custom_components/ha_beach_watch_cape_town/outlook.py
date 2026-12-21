@@ -59,6 +59,9 @@ def valid_plan(plan):
         return True
     if plan.keys() - {
         "outage",
+        "grouped",
+        "important",
+        "rest_day",
         "daily",
         "weekend",
         "tomorrow",
@@ -77,13 +80,16 @@ def valid_plan(plan):
     def clock(value):
         return isinstance(value, str) and bool(re.fullmatch(r"(?:[01]\d|2[0-3]):[0-5]\d", value))
 
+    if "rest_day" in plan and "daily" not in plan:
+        return False
     q = plan.get("quiet", [])
     if not isinstance(q, list) or (q and (len(q) != 2 or not all(map(clock, q)) or q[0] == q[1])):
         return False
-    if any(k in plan and not clock(plan[k]) for k in ("daily", "weekend", "tomorrow")):
+    if any(k in plan and not clock(plan[k]) for k in ("daily", "weekend", "tomorrow", "rest_day")):
         return False
     if any(
-        type(plan.get(k, False)) is not bool for k in ("changes", "decline", "sessions", "outage")
+        type(plan.get(k, False)) is not bool
+        for k in ("changes", "decline", "sessions", "outage", "grouped", "important")
     ):
         return False
     if not all(bounded(plan.get(k, 30), 0, 180) for k in ("lead", "advance")):
@@ -478,7 +484,8 @@ def notifications(data, pref, now, home):
         for i in range(0, max(1, len(lines)), 7):
             text = "\n".join(lines[i : i + 7]) or "No matching windows available"
             result.append((title, text + "\nSAST · Forecast fit only. Check local notices."))
-    if keys and plan.get("daily") == clock and "daily" not in sent:
+    delivery = plan.get("rest_day", plan.get("daily")) if day.weekday() >= 5 else plan.get("daily")
+    if keys and delivery == clock and "daily" not in sent:
         sent["daily"] = today
         if not muted:
             rows = briefing(data, keys, profiles, now, home)
@@ -592,7 +599,8 @@ def notifications(data, pref, now, home):
                     if muted:
                         continue
                     body = f"{SPORTS[sport]} · {span(w)} SAST · {w['score']}/100\n{conditions(w['row'])}\n{context(data, k, now)} · Check local notices."
-                    result.append((data["sites"][k]["name"], body))
+                    if not plan.get("important"):
+                        result.append((data["sites"][k]["name"], body))
                     if plan.get("changes") or plan.get("decline"):
                         watching[key] = dict(
                             site=k,

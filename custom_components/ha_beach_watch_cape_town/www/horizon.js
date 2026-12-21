@@ -1,11 +1,191 @@
 // SAST, using only the planner's current snapshot.
-export function horizon(Base,{sports,fmt,esc,date,icon,landscape,root,project,reliefBounds,compass}){
+export function horizon(Base,{sports,fmt,esc,date,icon,landscape,root,project,reliefBounds,compass,panorama}){
  const pad=n=>String(n).padStart(2,"0"),hm=m=>pad(Math.floor(m/60))+":"+pad(m%60);
  const shift=(stamp,h)=>new Date(Date.parse(stamp.slice(0,13)+":00Z")+3600000*h).toISOString().slice(0,16);
  const stamp=(now,i)=>shift(now,24*i).slice(0,10);
  const btn=(a,text,on)=>`<button type="button" data-a="${a}" ${on==null?"":`aria-pressed="${!!on}"`}>${text}</button>`;
  const layers={wind:"Wind",waves:"Swell",sea:"Sea °C",rain:"Rain",clouds:"Cloud",fit:"Activity fit"};
  return class Horizon extends Base{
+  get homePrefs(){return this.book.home_view||{}}
+  get pinList(){return (this.homePrefs.pins||[]).filter(k=>this.data.sites[k])}
+  get homeMode(){return this.homePrefs.layout||"Standard"}
+  get mainPanel(){return !this.c.variant&&!this.c.compact&&!this.c.widget}
+  applyHome(){
+   if(!this.mainPanel||this.homeLoaded)return;
+   this.homeLoaded=true;
+   const p=this.homePrefs,last=p.sync&&this.book.resume;
+   if(last&&this.data.sites[last.site]&&!this.c.start&&!this.c.tab){
+    this.slug=last.site;this.tab=last.tab;
+   }
+   this.lastLocation=[this.slug||this.data.selected[0],this.tab].join("/");
+  }
+  syncView(){
+   if(!this.mainPanel||this.c.start||this.c.tab||!this.homePrefs.sync||this.data.demo||!this.homeLoaded||this.dialog)return;
+   const site=this.slug,tab=this.tab,key=site+"/"+tab;
+   if(this.lastLocation===key)return;
+   clearTimeout(this.homeTimer);
+   const user=this.user;
+   this.homeTimer=setTimeout(async()=>{
+    if(!this.isConnected||user!==this.user||!this.homePrefs.sync||this.tab!==tab||this.slug!==site)return;
+    try{
+     await this.h.callWS({type:"ha_beach_watch_cape_town/dashboard",action:"planner",edit:{op:"resume",site,tab}});
+     if(this.user===user)this.lastLocation=key;
+    }catch{if(this.user===user)this.lastLocation=null}
+   },550);
+  }
+  homeShelf(){
+   const pins=this.pinList,ids=this.homePrefs.sports||[];
+   return `<div class="homeShelf"><div class="hBar">${btn("dialog:arrange",icon("tune",15)+" Set up Today")}${btn("dialog:gallery","Card gallery")}${this.trips.length?btn("openJourney","Trip mode"):""}</div>
+   ${pins.length||ids.length?`<div class="pinRail">${pins.map(k=>btn("site:"+k,icon("star",13)+" "+esc(this.data.sites[k].name),k===this.slug)).join("")}${ids.map(id=>btn("pinSport:"+id,sports[id])).join("")}</div>`:""}</div>`;
+  }
+  arrange(){
+   const check=(name,k,label,on)=>`<label class="check"><input name="${name}" type="checkbox" value="${esc(k)}" ${on?"checked":""}>${esc(label)}</label>`;
+   const p=this.homePrefs,keys=[...new Set([...this.pinList,this.slug,...this.myBeaches,...this.data.selected,...Object.keys(this.data.sites).sort((a,b)=>this.data.sites[a].name.localeCompare(this.data.sites[b].name))])];
+   return `<form class="setToday"><h4>1 · Pick a layout</h4>
+    ${Object.entries({Compact:"Concierge and essentials",Standard:"Panorama and daily briefing",Cinematic:"Full-width scene with hourly forecasts"}).map(([k,v])=>`<label class="layoutTile"><input type="radio" name="layout" value="${k}" ${this.homeMode===k?"checked":""}><span><b>${k}</b><small>${v}</small></span></label>`).join("")}
+    <h4>2 · Pin up to six beaches</h4><input type="search" placeholder="Filter by name" aria-label="Filter beach pins" class="pinSearch">
+    <div class="pinOptions">${keys.filter(k=>this.data.sites[k]).map(k=>check("pins",k,this.data.sites[k].name,this.pinList.includes(k))).join("")}</div>
+    <h4>3 · Pin activities</h4><div class="crewOptions">${Object.entries(sports).map(([k,v])=>check("sports",k,v,p.sports?.includes(k))).join("")}</div>
+    <p>Layout and pins follow your Home Assistant account. Concierge uses your pinned activities first.</p>
+    ${check("sync","yes","Resume my beach and tab across devices on cards without a configured start or tab",p.sync)}
+    ${check("share","yes","Share my pinned activity list with other Beach Watch users on this Home Assistant for group suggestions",p.share)}
+    <output class="bookStatus"></output><div class="hBar">${btn("saveToday","Save layout")}${btn("dialog:custom","Reorder or hide sections")}</div></form>`;
+  }
+  gallery(){
+   const cards=window.customCards.filter(c=>c.type.startsWith("beach-watch-za-"));
+   const card=cards.find(c=>c.type==="beach-watch-za-"+this.sampleCard)||cards.find(c=>c.type.endsWith("-now"));
+   this.sampleCard=card.type.slice("beach-watch-za-".length);
+   return `<div class="setToday"><small>${cards.length} dashboard cards · Preview one at a time</small>
+    <select aria-label="Preview card" class="tryCard">${cards.map(c=>`<option value="${c.type.slice(15)}" ${c===card?"selected":""}>${esc(c.name.split(" · ").pop())}</option>`).join("")}</select>
+    <p>${esc(card.description)}</p><div class="tryHere"></div>
+    <p>Try Concierge beside Departure on desktop, or stack Beach Now and Beach Compare on your phone.</p>
+    <small>Home Assistant → Edit dashboard → Add card → Manual</small>
+    <textarea aria-label="Card YAML" readonly>type: custom:${card.type}
+activity: ${this.activity}</textarea>
+    <div class="hBar">${btn("yamlCopy","Copy YAML")}</div></div>`;
+  }
+  previewCard(){
+   const mount=this.el.querySelector(".tryHere");if(!mount)return;
+   const c=document.createElement("beach-watch-za-"+this.sampleCard);
+   c.setConfig({activity:this.activity});
+   c.h=this.h;c.user=this.user;c.look={...this.look};c.personal=this.personal;
+   c.data={...this.data,demo:true,now:this.now,book:structuredClone(this.book)};c.slug=this.slug;
+   mount.replaceChildren(c);c.draw();
+  }
+  crewBrief(){
+   const crew=[this.homePrefs.sports||[],...(this.data.crew||[])].filter(a=>a.length);
+   if(crew.length<2)return "";
+   const ids=[...new Set(crew.flat())];
+   const common=ids.filter(id=>crew.every(a=>a.includes(id)));
+   const options=common.length?this.dayChoices(0,common):[];
+   return `<details class="crewBrief"><summary>Plan together · ${crew.length} activity lists</summary>
+    <small>${common.length?"Shared interests · "+common.map(id=>sports[id]).join(", "):"Different interests · Try a joint time in Beach Week."} Uses your own forecast limits.</small>
+    ${options.length?this.sessionLink(options[0]):""}${btn("crewWeek","Check group times →")}</details>`;
+  }
+  changeNote(p){
+   const yesterday=this.data.daily?.[p.k]?.[stamp(this.now,-1)],now=this.data.snap[p.k];
+   if(!yesterday||!now)return "";
+   const delta=(v,old,unit)=>Number.isFinite(v)&&Number.isFinite(old)?((v-old)>=0?"+":"")+(v-old).toFixed(1)+unit:null;
+   const diff=[delta(now.sea_surface_temperature,yesterday.sea,"°C sea"),delta(now.swell_wave_height,yesterday.swell," m swell")].filter(Boolean);
+   return diff.length?`<small>Now vs yesterday’s mean at ${esc(p.plan.site.name)} · ${diff.join(" · ")}</small>`:"";
+  }
+  compareTiles(keys,t,map=false){
+   const day=t.slice(0,10),hour=+t.slice(11,13),at=t.slice(0,13)+":00";
+   return `<div class="pairTiles">${keys.map(k=>{
+    const m=this.data.marine?.[k]?.hours?.[at],r=this.data.air?.[k]?.hours?.[at],s=this.data.sites[k];
+    const {score:fit,label,reason}=this.matchAt(this.personalPlan(k,this.activity,day),hour);
+    return `<button data-a="${map?"wxSite":"hGuide"}:${k}"><div class="findArt" data-art="${this.artFor(k).key}">${landscape(this.artFor(k),true)}</div>
+     <b>${esc(s.name)}</b><strong>${Number.isFinite(fit)?fit+"%":label==="Poor"?"Poor":"N/A"}</strong>${fit==null?`<small>${esc(reason)}</small>`:""}<small>${this.wind(r?.wind_speed_10m)} wind<br>${fmt(m?.swell_wave_height," m")} swell<br>${fmt(m?.sea_surface_temperature,"°C")} sea</small></button>`;
+   }).join("")}</div>`;
+  }
+  comparePanel(){
+   const keys=this.compareKeys?.filter(k=>this.data.selected.includes(k))||[...new Set([this.slug,...this.pinList,...this.data.selected])].filter(k=>this.data.selected.includes(k)).slice(0,3);
+   this.compareKeys=keys;
+   return `<section class="shorePanel"><div class="line"><b>Beach Compare</b><small>Now · SAST</small></div>
+    <select class="compareActivity" aria-label="Compare activity">${Object.entries(sports).map(([id,title])=>`<option value="${id}" ${this.activity===id?"selected":""}>${title}</option>`).join("")}</select>${this.compareTiles(keys,this.now)}
+     <details><summary>Choose up to three</summary><div class="hBar">${this.data.selected.map(k=>btn("duo:"+k,esc(this.data.sites[k].name),keys.includes(k))).join("")}</div><small>Unselect a beach to make room for another.</small></details></section>`;
+  }
+  nowPanel(){
+   const p=this.dayChoices(0,this.interests,[this.slug])[0],best=this.bestNow();
+   return `<section class="shorePanel instant">${this.scene(this.now)}<div class="line"><b>Beach Now</b><small>${best?sports[best.id]+" · "+best.score+"% now":"No current match"}</small></div>
+    ${p?this.sessionLink(p):btn("tab:activities","Explore activities →")}</section>`;
+  }
+  journey(short=false){
+   const t=this.trips.find(t=>!short&&t.id===this.journeyId)||this.trips.sort((a,b)=>a.day.localeCompare(b.day)||a.start-b.start)[0];
+   if(!t)return `<section class="shorePanel"><h3>Beach Departure</h3><p>Save a trip to start your countdown.</p>${btn("planFirst","Plan a trip →")}</section>`;
+   const k=t.site,s=this.data.sites[k],car=s?.nearby?.parking,drive=this.routeMinutes(k)??t.travel;
+   const minutes=Math.ceil((Date.parse(t.day+"T00:00Z")-Date.parse(this.now.slice(0,16)+"Z"))/60000)+t.start-drive;
+   const leave=hm((t.start-drive+1440)%1440),pack=t.pack||[],done=pack.filter(x=>x.done).length;
+   const countdown=minutes>0?`Leave in ${Math.floor(minutes/60)?Math.floor(minutes/60)+"h ":""}${minutes%60} min`:minutes===0?"Time to leave":minutes+drive>0?"Departure time passed":"Session underway";
+   const sun=this.data.air?.[k]?.sun?.[t.day]?.[1]?.slice(11,16);
+   const turns=this.data.marine?.[k]?.turns?.filter(a=>a.time.startsWith(t.day))||[];
+   const fit=t.score==null||!this.data.selected.includes(k)?"Forecast unavailable":t.score<0?"No longer matches":t.score+"% fit"+(Number.isFinite(t.initial)&&t.score!==t.initial?` · ${t.score>t.initial?"+":""}${t.score-t.initial} points`:"");
+   const directions=Number.isFinite(car?.lat)&&Number.isFinite(car?.lon)?`<a class="btn" href="https://www.google.com/maps/dir/?api=1&destination=${car.lat},${car.lon}" rel="noopener" target="_blank">Navigate to parking ↗</a>`:"";
+   return `<section class="shorePanel journey"><div class="line"><b>Beach Departure</b><small>${done}/${pack.length} packed</small></div>
+    ${s?`<div class="findArt" data-art="${this.artFor(k).key}">${landscape(this.artFor(k),true)}</div>`:""}
+    <div class="tripSnapshot"><h3>${esc(s?.name||k)}</h3><small>${sports[t.sport]} · ${t.day} · ${hm(t.start)}–${hm(t.end)} SAST</small>
+    <h2 class="journeyTime">${countdown}</h2>
+    <p>${drive?`${leave}${t.start<drive?" previous day":""} · ${drive} min drive · ${this.routeMinutes(k)!=null?"Travel sensor":"Saved estimate"}`:"Start time only · Add travel minutes"}</p>
+    <strong>${fit}</strong>
+    ${!short?`<p>Sunset ${sun||"—"} · Estimated tides</p><div class="turnLine">${turns.map(a=>`<span>${a.kind} ${a.time.slice(11,16)}</span>`).join("")||"Unavailable"}</div>
+     <p>${directions||"No mapped car park"}</p>
+     <small>Listed facilities · ${[s?.wc?.length||s?.visitor?.toilets?"Toilets":"",car||s?.visitor?.parking?"Parking":"",s?.nearby?.shower||s?.visitor?.shower?"Showers":"",s?.visitor?.access?.text].filter(Boolean).map(esc).join(" · ")||"Check local signs"}</small>
+     <h4>Packing list</h4>${pack.map((item,i)=>`<button class="packItem" data-a="toggleGear:${i}" aria-pressed="${item.done}">${item.done?"✓":"○"} ${esc(item.text)}</button>`).join("")||"No items saved."}`:""}</div>
+    ${pack.length?`<progress max="${pack.length}" value="${done}"></progress>`:""}
+    <div class="hBar">${short?btn("openJourney:"+t.id,"Open trip mode →"):btn("tripReview21","Review alternatives")+btn("journal21:"+k,"Log visit")+btn("offline21","Save offline copy")}</div>
+    <output class="bookStatus"></output>${short?"":"<small>Offline copies include your packing list and forecast snapshot. Save privately and check conditions again before leaving.</small>"}</section>`;
+  }
+  saveSnapshot(){
+   const content=this.el.querySelector(".tripSnapshot").cloneNode(true);
+   content.querySelector("h2")?.remove();
+   content.querySelectorAll("button").forEach(b=>{
+    const p=document.createElement("p");p.textContent=b.textContent;b.replaceWith(p);
+   });
+   const html=`<!doctype html><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Beach Watch · Saved trip</title><style>body{max-width:540px;margin:6vh auto;padding:25px;background:#052235;color:#f2ffff;font:17px/1.5 system-ui}span{display:inline-block;margin-right:12px}a,strong,h3{color:#70e2d4}h3{font-size:28px}</style><b>BEACH WATCH ZA · OFFLINE</b><p>Saved ${esc(this.now.slice(0,16).replace("T"," "))} SAST · Forecast and packing snapshot only. Check for updates and local notices. Navigation requires maps.</p>${content.innerHTML}`;
+   const a=document.createElement("a");a.download="Beach-trip-"+this.now.slice(0,10)+".html";
+   a.href=URL.createObjectURL(new Blob([html],{type:"text/html"}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+  }
+  shoreClick(cmd,id){
+   switch(cmd){
+    case "reloadWatch":location.reload();return true;
+    case "saveToday":{
+     const f=new FormData(this.el.querySelector(".setToday")),pins=f.getAll("pins");
+     if(pins.length>6){this.el.querySelector(".setToday output").textContent="Choose at most six beaches.";return true}
+     this.editBook({op:"home_view",layout:f.get("layout"),pins,sports:f.getAll("sports"),sync:f.has("sync"),share:f.has("share")});return true;
+    }
+    case "crewWeek":this.hGroup=[...new Set([...(this.homePrefs.sports||[]),...(this.data.crew||[]).flat()])];this.expanded=true;this.tab="week";break;
+    case "pinSport":this.sessionSelection=null;this.activeSport=id;this.chosenHour=this.outing=null;this.tab="activities";break;
+    case "duo":{
+     const keys=this.compareKeys;
+     if(keys.includes(id)&&keys.length>1)keys.splice(keys.indexOf(id),1);
+     else if(!keys.includes(id)&&keys.length<3)keys.push(id);
+     this.draw();this.el.querySelector(".shorePanel details").open=true;return true;
+    }
+    case "yamlCopy":{
+     const text=this.el.querySelector(".setToday textarea"),b=this.el.querySelector('[data-a="yamlCopy"]');
+     text.select();
+     if(navigator.clipboard)navigator.clipboard.writeText(text.value).then(()=>b.textContent="Copied",()=>b.textContent="Select and copy");
+     else b.textContent="Select and copy";return true;
+    }
+    case "openJourney":this.expanded=true;this.journeyId=id||this.trips.sort((a,b)=>a.day.localeCompare(b.day)||a.start-b.start)[0]?.id;this.dialog="journey";break;
+    case "planFirst":this.expanded=true;this.click("compare:you");return true;
+    case "tripReview21":this.dialog=null;this.click("journeys");return true;
+    case "journal21":if(this.data.sites[id])this.slug=id;this.dialog="diary";break;
+    case "offline21":this.saveSnapshot();return true;
+    case "toggleGear":{
+     const t=this.trips.find(t=>t.id===this.journeyId);if(!t?.pack?.[+id])return true;
+     const pack=t.pack.map((x,i)=>({...x,done:i===+id?!x.done:x.done}));
+     this.editBook({op:"pack",id:t.id,pack},"openJourney:"+t.id);return true;
+    }
+    case "wxPair":{
+     const keys=this.wxPair??=[];
+     if(keys.includes(id))keys.splice(keys.indexOf(id),1);else if(keys.length<3)keys.push(id);
+     this.paintWeather();return true;
+    }
+    default:return false;
+   }
+   this.draw();return true;
+  }
   navigation(){
    const selected=({guide:"atlas",weatherMap:"atlas",week:"best",tides:"coast",cams:"coast"})[this.tab]||this.tab;
    const keys=[["coast","Today"],["atlas","Discover"],["activities","Activities"],["best","My Plans"],["mine","My Beaches"]];
@@ -25,6 +205,9 @@ export function horizon(Base,{sports,fmt,esc,date,icon,landscape,root,project,re
   }
   newCard(){
    switch(this.c.variant){
+    case "now":return this.nowPanel();
+    case "compare":return this.comparePanel();
+    case "departure":return this.journey(true);
     case "weather":return this.weatherMap();
     case "briefing":return this.localWarning()+this.briefing();
     case "week":return this.week();
@@ -70,10 +253,10 @@ export function horizon(Base,{sports,fmt,esc,date,icon,landscape,root,project,re
    const offsets=[0,1,2,3,4,5,6].filter(i=>period==="week"||(!i&&period==="today")||(period==="weekend"&&[0,6].includes(new Date(stamp(this.now,i)+"T12:00Z").getUTCDay())));
    const choices=offsets.flatMap(i=>this.dayChoices(i)).sort((a,b)=>b.rank-a.rank);
    const lead=choices[0],alt=choices.find(p=>p.k!==lead?.k),best=this.bestNow();
-   return `<div class="hBrief"><small class="hLabel">${icon("rise",16)} Good ${hour<12?"morning":hour<18?"afternoon":"evening"}${name?", "+esc(name):""}</small>
+   return `<div class="hBrief"><div class="conciergeTitle"><b>Beach Concierge</b>${btn("compare:you","Open →")}</div><small class="hLabel">${icon("rise",16)} Good ${hour<12?"morning":hour<18?"afternoon":"evening"}${name?", "+esc(name):""}</small>
      <div class="hBar">${["Today","Weekend","Week"].map(t=>btn("hPeriod:"+t.toLowerCase(),t,period===t.toLowerCase())).join("")}</div>
      ${lead?this.sessionLink(lead)+`<p>${this.briefText(lead)}</p>`+(alt?`<details><summary>Another beach · ${esc(alt.plan.site.name)}</summary>${this.sessionLink(alt)}<p>${this.forecastSentence(alt)}</p></details>`:""):'<p>No matching sessions for your interests. Try another day or check your limits.</p>'+(period==="today"?this.nextRecommendation():"")}
-     ${best?`<small>Best now at ${esc(this.s.name)} · ${sports[best.id]} ${best.score}%</small>`:""}
+     ${lead?this.changeNote(lead):""}${this.crewBrief()}${best?`<small>Best now at ${esc(this.s.name)} · ${sports[best.id]} ${best.score}%</small>`:""}
      <div class="hBar">${btn("tab:week","Beach Week →")}${btn("compare:you","Personalise")}</div>
      <small>Forecast fit · Check local flags and notices.${this.routeMinutes(this.slug)!=null?" Travel sensor · "+this.routeMinutes(this.slug)+" min":""}</small></div>`;
   }
@@ -144,6 +327,7 @@ export function horizon(Base,{sports,fmt,esc,date,icon,landscape,root,project,re
    const factor=2100/scale;
    const markers=[],labels=[],halos=[],placed=[];
    const items=this.data.selected.slice().sort((a,b)=>Number(b===this.wxSite)-Number(a===this.wxSite));
+   const sun=this.data.air?.[this.wxSite]?.sun?.[day],light=sun?.[0]&&sun?.[1]?Math.min(Date.parse(t+"Z")-Date.parse(sun[0]+"Z"),Date.parse(sun[1]+"Z")-Date.parse(t+"Z"))/60000:null;
    const moving=!this.motionOff(),lite=this.el.dataset.motion==="Lite";
    for(const k of items){
     const s=this.data.sites[k],r=this.data.air?.[k]?.hours?.[t]||{},m=this.data.marine?.[k]?.hours?.[t]||{};
@@ -159,7 +343,11 @@ export function horizon(Base,{sports,fmt,esc,date,icon,landscape,root,project,re
     const amount=ok?fmt(value,unit,layer==="waves"?1:0):"—";
     const title=esc(s.name)+" · "+amount;
     if(active){
-     el.querySelector(".wxDetails").innerHTML=`<button class="hPick" data-a="hGuide:${k}"><div class="findArt">${landscape(this.artFor(k))}</div><span><b>${esc(s.name)}</b><small>${layers[layer]} ${layer==="fit"?sports[this.activity]:""} · ${amount} ${Number.isFinite(dir)?"from "+compass(dir):""}</small></span>${icon("arrow")}</button>`;
+     const pair=this.wxPair=(this.wxPair||[]).filter(k=>this.data.selected.includes(k));
+     const art=this.artFor(k),stampLabel=light==null?"":light<0?"Night":light<60?"Low sun":"Daylight";
+     el.querySelector(".wxDetails").innerHTML=`<button class="hPick" data-a="hGuide:${k}"><div class="findArt wxScene">${panorama(art,t,sun,{...r,...m})}</div><span><b>${esc(s.name)}</b><small>${layers[layer]} ${layer==="fit"?sports[this.activity]:""} · ${amount} ${Number.isFinite(dir)?"from "+compass(dir):""}</small></span>${icon("arrow")}</button>
+      <div class="wxPair">${btn("wxPair:"+k,pair.includes(k)?"Remove from comparison":pair.length<3?"+ Compare":"3 selected · Remove one first",pair.includes(k))}<small>${stampLabel} · ${sports[this.activity]} · ${pair.length}/3</small></div>
+      ${this.compareTiles(pair,t,true)}`;
     }
     const near=placed.some(([a,b])=>Math.abs(a-u)<102&&Math.abs(b-v)<58);
     if(near){markers.unshift(`<circle data-a="wxSite:${k}" cx="${u}" cy="${v}" r="5" fill="${col}" stroke="#062237"/>`);continue}
@@ -190,7 +378,8 @@ export function horizon(Base,{sports,fmt,esc,date,icon,landscape,root,project,re
    }
    el.querySelector(".wxChart").innerHTML=`<svg viewBox="0 0 1000 575" aria-label="South Africa · ${layers[layer]}">
     <image href="${root}national-relief.webp" x="${(x-left)/factor}" y="${(y-top)/factor}" width="${width/factor}" height="${height/factor}" preserveAspectRatio="none"/>
-    <rect width="100%" height="100%" fill="#021b34" opacity=".33"/>
+    <rect width="100%" height="100%" fill="#021b34" opacity="${light==null?.33:Math.max(.23,Math.min(.68,.45-light/200))}"/>
+    ${light!=null&&Math.abs(light)<65?`<defs><linearGradient id="wxSun"><stop stop-color="#ff9844" stop-opacity=".48"/><stop offset="1" stop-color="#ff9844" stop-opacity="0"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#wxSun)" transform="${h<12?"translate(1000 0) scale(-1 1)":""}"/>`:""}
     <g style="display:${this.wxZoom?"none":"block"}" fill="#d2ece5" opacity=".8" letter-spacing="3"><text x="395" y="177">SOUTH AFRICA</text><text x="850" y="460">INDIAN OCEAN</text><text x="83" y="350">ATLANTIC</text></g>
     ${halos.join("")}${markers.join("")}${labels.join("")}</svg>`;
    el.querySelector("output").textContent=date(day)+" · "+t.slice(11);
@@ -198,6 +387,11 @@ export function horizon(Base,{sports,fmt,esc,date,icon,landscape,root,project,re
    el.querySelector("input").value=this.wxOffset;
   }
   bindHorizon(){
+   const compare=this.el.querySelector(".compareActivity");
+   if(compare)compare.onchange=()=>{this.activeSport=compare.value;this.draw();this.el.querySelector(".compareActivity")?.focus({preventScroll:true})};
+   const search=this.el.querySelector(".pinSearch"),card=this.el.querySelector(".tryCard");
+   if(search)search.oninput=()=>{for(const l of this.el.querySelectorAll(".pinOptions label"))l.hidden=!l.textContent.toLowerCase().includes(search.value.trim().toLowerCase())};
+   if(card){card.onchange=()=>{this.sampleCard=card.value;this.draw()};this.previewCard()}
    const el=this.el.querySelector(".wxView");
    if(!el)return;
    el.querySelector("input").oninput=e=>{this.stopWeather();this.wxOffset=+e.target.value;this.paintWeather()};
@@ -214,11 +408,12 @@ export function horizon(Base,{sports,fmt,esc,date,icon,landscape,root,project,re
   }
   horizonClick(a){
    const [cmd,id]=a.split(":"),el=this.el.querySelector(".wxView");
+   if(this.shoreClick(cmd,id))return true;
    switch(cmd){
     case "wxPlay":
      if(this.motionOff()||this.wxTimer){this.stopWeather();return true}
      el.querySelector('[data-a="wxPlay"]').textContent="Ⅱ Pause";
-     this.wxTimer=setInterval(()=>{if(!document.hidden&&this.isConnected&&el.getClientRects().length){this.wxOffset=(this.wxOffset+1)%48;this.paintWeather()}},1400);return true;
+     this.wxTimer=setInterval(()=>{if(!document.hidden&&this.visibleCard!==false&&this.isConnected&&el.getClientRects().length){this.wxOffset=(this.wxOffset+1)%48;this.paintWeather()}},1400);return true;
     case "wxZoom":
      this.wxZoom=!this.wxZoom;el.querySelector('[data-a="wxZoom"]').textContent=this.wxZoom?"All coasts":"Zoom in";
      this.paintWeather();return true;

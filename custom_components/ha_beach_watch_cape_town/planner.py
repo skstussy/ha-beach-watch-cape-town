@@ -8,6 +8,7 @@ from .const import city_site
 from .outlook import (
     CHAIRS,
     GUARDS,
+    SPORTS,
     WET,
     bounded,
     hhmm,
@@ -215,6 +216,8 @@ def public_book(book, now):
                 "scores",
                 "groups",
                 "saved_beaches",
+                "home_view",
+                "resume",
                 "visits",
                 "publish_plan",
                 "publish_calendar",
@@ -252,6 +255,54 @@ def update_book(book, request, d, now, home, route=None):
         return
     if op in ("activate", "choice", "remove", "reset"):
         book.pop("stamp", None)
+    if op == "home_view":
+        layout = request.get("layout")
+        pins = request.get("pins")
+        sports = request.get("sports")
+        if (
+            layout not in ("Compact", "Standard", "Cinematic")
+            or not isinstance(pins, list)
+            or len(pins) > 6
+            or not all(isinstance(k, str) and k in d["sites"] for k in pins)
+            or not isinstance(sports, list)
+            or len(sports) > 13
+            or not all(isinstance(k, str) and k in SPORTS for k in sports)
+            or not all(type(request.get(k)) is bool for k in ("sync", "share"))
+        ):
+            raise ValueError("Choose up to six beaches and a valid layout.")
+        book["home_view"] = dict(
+            layout=layout,
+            pins=list(dict.fromkeys(pins)),
+            sports=list(dict.fromkeys(sports)),
+            sync=request["sync"],
+            share=request["share"],
+        )
+        if not request["sync"]:
+            book.pop("resume", None)
+        return
+    if op == "resume":
+        key, tab = request.get("site"), request.get("tab")
+        if (
+            not book.get("home_view", {}).get("sync")
+            or not isinstance(key, str)
+            or key not in d["sites"]
+            or tab
+            not in (
+                "coast",
+                "atlas",
+                "mine",
+                "week",
+                "best",
+                "guide",
+                "activities",
+                "tides",
+                "weatherMap",
+                "cams",
+            )
+        ):
+            raise ValueError("Check dashboard sync settings.")
+        book["resume"] = dict(site=key, tab=tab)
+        return
     if op == "save_beach":
         key = request.get("site")
         if (

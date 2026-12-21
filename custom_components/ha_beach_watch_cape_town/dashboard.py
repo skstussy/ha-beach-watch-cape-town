@@ -126,7 +126,7 @@ async def submit(hass, user, pref, payload, slug):
                     url += "&bw_trip=" + payload["trip"]
                     links = [
                         ("Open trip", "trips"),
-                        ("Compare beaches", "alternatives"),
+                        ("Review alternative", "alternatives"),
                         links[1],
                     ]
                 payload = {key: value for key, value in payload.items() if key != "trip"}
@@ -135,6 +135,16 @@ async def submit(hass, user, pref, payload, slug):
                         {"action": "URI", "title": label, "uri": url + "&bw_view=" + view}
                         for label, view in links
                     ]
+                }
+            if pref.get("plan", {}).get("grouped") and (
+                phone.kind != "entity" or (url and phone.link_route)
+            ):
+                payload = {
+                    **payload,
+                    "data": {
+                        **payload.get("data", {}),
+                        "group": "beach-watch-" + (slug or "outlook"),
+                    },
                 }
             await phone.deliver(
                 hass, {key: value for key, value in payload.items() if key != "trip"}, url
@@ -166,6 +176,8 @@ async def send(hass, runtime, events):
         if quiet(plan, datetime.now(SAST).strftime("%H:%M")):
             continue
         for slug, kind, row in events:
+            if plan.get("important") and kind in ("rising", "falling", "better", "sample"):
+                continue
             if kind in plan.get("limits", {}):
                 continue
             if (
@@ -556,7 +568,9 @@ async def handle(hass, connection, msg):
         except ValueError as e:
             connection.send_error(msg["id"], "invalid_choice", str(e))
             return
-        if books.get(user.id, {}).get("publish_calendar") or book.get("publish_calendar"):
+        if msg.get("edit", {}).get("op") not in ("home_view", "resume") and (
+            books.get(user.id, {}).get("publish_calendar") or book.get("publish_calendar")
+        ):
             from homeassistant.helpers.dispatcher import async_dispatcher_send
 
             # Rebuild from authorised books on the next minute check.
@@ -652,6 +666,12 @@ async def handle(hass, connection, msg):
             "version": VERSION,
             "can_add": user.is_admin,
             "book": public_book(book, datetime.now(SAST)),
+            # Share only opted-in activity lists, never names, locations or trip details.
+            "crew": [
+                v["sports"]
+                for uid, b in books.items()
+                if uid != user.id and (v := b.get("home_view", {})).get("share") and v.get("sports")
+            ],
             "log": pref.get("log", []),
             "path": pref.get("path", ""),
             "nickname": pref.get("nickname", ""),

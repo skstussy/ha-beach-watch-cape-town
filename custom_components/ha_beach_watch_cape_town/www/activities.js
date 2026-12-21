@@ -500,6 +500,7 @@ export function buildSessions({
         if (data.demo) {
           book = structuredClone(this.book);
           this.demoExtras(book,edit);
+          if(edit.op==="home_view")book.home_view=edit;
           if (edit.op==="save_beach") {
             book.saved_beaches=(book.saved_beaches||[]).filter(k=>k!==edit.site);
             if(edit.saved)book.saved_beaches.unshift(edit.site);
@@ -633,7 +634,7 @@ export function buildSessions({
         const status=!valid || t.score==null?"Unavailable":t.score<0?"No longer matches":t.score+"/100";
         return `<article class="tripBanner" data-trip="${esc(t.id)}"><div class="tag">${date(t.day)} · ${sports[t.sport]}</div>
           <div class="line"><h2>${esc(this.data.sites[t.site]?.name||t.site)}</h2><b class="tripScore">${status}</b></div>
-          <b>${rangeText(t)} SAST</b><small>Leave ${date(shift(t.day,leave<0?-1:0))} · ${displayMinute((leave+1440)%1440)} · ${t.travel} min travel</small>
+          <button class="btn" data-a="openJourney:${t.id}">Trip mode →</button><b>${rangeText(t)} SAST</b><small>Leave ${date(shift(t.day,leave<0?-1:0))} · ${displayMinute((leave+1440)%1440)} · ${t.travel} min travel</small>
           ${short?"":`<small>Original fit ${t.initial}/100 · ${t.alerts.length} ${t.alerts.length===1?"alert":"alerts"} · ${t.share?"Automations on":"Private"}</small><div class="actions">
           ${valid?`<button class="btn" data-a="visit:${t.site}:${t.sport}:${day}:${Math.floor(t.start/60)}">Current forecast</button>`:""}
           <button class="btn" data-a="cancelTrip:${t.id}">Cancel trip</button></div>${this.tripTools(t)}`}</article>`;
@@ -974,7 +975,10 @@ export function buildSessions({
           'min="0" max="180" required',
         );
       return `<div class="advanced"><h4>Daily outlook · SAST</h4>
+ ${tick("grouped","Group notifications by beach on supported phones")}
+ ${tick("important","Significant changes only · Skip routine session openings, rising / falling tides, new sample and improvement messages. Keep scheduled reminders, thresholds, declines and notices.")}
  ${tick("daily", "Send a daily briefing")}<div class="fields">${field("brief", "Delivery", plan.daily || "06:00", "time", "required")}</div>
+ ${tick("rest_day","Separate weekend briefing time")}${field("satSun","Saturday and Sunday",plan.rest_day||"08:00","time","required")}
  <p>Watched beaches, next tides, conditions, available City updates and the strongest remaining match per activity.</p>
  ${tick("weekend", "Friday weekend outlook")} ${tick("tomorrow", "Tomorrow scores at least 5 points higher")}
  <div class="fields">${field("fri", "Friday delivery", plan.weekend || "15:00", "time", "required")}${field("tom", "Daily comparison", plan.tomorrow || "16:00", "time", "required")}</div>
@@ -1012,6 +1016,12 @@ export function buildSessions({
         plan = {},
         profiles = {},
         limits = {};
+      if(get("grouped"))plan.grouped=true;
+      if(get("important"))plan.important=true;
+      if(get("rest_day")){
+        if(!get("daily"))throw Error("Enable daily briefing for a separate weekend time.");
+        plan.rest_day=get("satSun");
+      }
       if (get("outage"))plan.outage=true;
       if (get("quiet")) {
         if (get("from") === get("until"))
@@ -1926,6 +1936,7 @@ ${id === "fish" ? this.fishing(plan) : ""}${this.advice()}`
         <p>${this.briefText(lead)}</p>${this.backupLine(backup)}</section>`;
     }
     get interests(){
+      if(this.homePrefs.sports?.length)return this.homePrefs.sports;
       const choices=Object.values(this.book.choices||{});
       const preferred=Object.keys(sports).filter(id=>Array.isArray(this.look?.interests)
         ? this.look.interests.includes(id)
@@ -1941,6 +1952,7 @@ ${id === "fish" ? this.fishing(plan) : ""}${this.advice()}`
         const next=new Set(this.interests);
         if(next.has(v)&&next.size===1)return;
         if(next.has(v))next.delete(v);else next.add(v);
+        if(this.homePrefs.sports?.length)return this.editBook({...this.homePrefs,op:"home_view",sports:[...next]});
         this.saveView({interests:[...next]});
       }
       if(cmd==="onlySaved")this.onlySaved=!this.onlySaved;

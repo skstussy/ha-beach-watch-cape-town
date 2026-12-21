@@ -68,9 +68,9 @@ export function explorer(Base,{esc,icon,fmt,sports,landscape,local,compass,areas
       if(this.r.wind_gusts_10m!=null)ideas.push("Use the gust sensor in a numeric state automation with your own wind limit.");
       if(this.r.uv_index!=null)ideas.push("Use a UV threshold to add a sun protection reminder.");
     }
-    return `<div class="installState"><b>Beach Watch ZA · Frontend 2.0.0</b>
+    return `<div class="installState"><b>Beach Watch ZA · Frontend 2.1.0</b>
       <small>Integration ${esc(d.version|| (d.demo?"offline demo":"version unknown"))} · ${d.selected.length}/16 favourites · ${this.temporary.size} temporary</small>
-      ${!d.demo&&d.version!=="2.0.0"?"<p>Check the installed version in HACS, restart Core and refresh the dashboard.</p>":""}
+      ${!d.demo&&d.version!=="2.1.0"?"<p>Check the installed version in HACS, restart Core and refresh the dashboard.</p><button data-a='reloadWatch'>Reload dashboard</button>":""}
       ${this.isTemporary()?`<p>On demand · ${this.stampFor(k)}</p>`:""}
       ${this.loadIssue.k?`<p>Last lookup · ${esc(this.loadIssue.text)}</p>`:""}
       <details><summary>Automation ideas</summary>${ideas.length?ideas.map(x=>`<p>${x}</p>`).join(""):"Add a forecast favourite for sensors and automations."}<small>Set up in Home Assistant → Automations. Nothing is enabled automatically.</small></details></div>`;

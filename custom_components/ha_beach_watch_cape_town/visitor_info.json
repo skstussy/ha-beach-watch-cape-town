@@ -105,7 +105,22 @@
     "alkantstrand-access": "https://www.lekkeslaap.co.za/attractions/alkantstrand",
     "palm-wc": "https://palmbeachconservancy.co.za/",
     "palm-parking": "https://southcoastexplore.co.za/palm-beach/",
-    "west-alfred": "https://beaches-searcher.com/en/beach/710201143/west-beach"
+    "west-alfred": "https://beaches-searcher.com/en/beach/710201143/west-beach",
+    "george-fire": "https://www.george.gov.za/notices/public-notice-beach-safety-and-lifeguard-services-this-summer/",
+    "herolds-local": "https://www.george.gov.za/notices/explore-georges-spectacular-beaches/",
+    "wilderness-food": "https://www.george.gov.za/notices/explore-georges-spectacular-beaches/",
+    "leentjies-braai": "https://www.george.gov.za/notices/explore-georges-spectacular-beaches/",
+    "klein-steps": "https://www.george.gov.za/wp-content/uploads/2024/04/George-Wilderness-Uniondale-Tourism-Digital-Brochure.pdf#page=102",
+    "buffalo-shop": "https://www.visitknysna.co.za/discover/buffalo-bay/",
+    "humewood-access": "https://nmbt.co.za/disabled.html",
+    "kings-visitor": "https://nmbt.co.za/coastal__beaches_port_elizabeth.html",
+    "sardinia-visitor": "https://www.nmbt.co.za/listing/sardinia_bay_nature_reserve.html",
+    "umdloti-north": "https://visitumdloti.com/umdloti-beach-parking",
+    "tmnp-boulders": "https://www.sanparks.org/wp-content/uploads/2024/02/boulders-brochure.pdf#page=1",
+    "boulders-gate": "https://www.capetown.travel/top-cape-town-beaches//",
+    "eden-bay": "https://www.capetown.travel/top-cape-town-beaches//",
+    "camps-strip": "https://www.capetown.travel/the-ultimate-cape-town-beach-guide-for-every-type-of-traveller/",
+    "fishhoek-galley": "https://www.capetown.travel/listing/the-galley-seafood-restaurant/"
   },
   "listings": [
     {
@@ -1154,6 +1169,143 @@
       "checked": "2026-12-20",
       "parking": "Beach parking reported in directory",
       "toilets": "Toilets reported in beach directory"
+    },
+    {
+      "source": "george-fire",
+      "beaches": [
+        "gr-wilderness",
+        "gr-herolds",
+        "gr-victoria",
+        "za-osm-n589028388"
+      ],
+      "checked": "2026-12-21",
+      "emergency": "George Fire and Rescue · 044 801 6311"
+    },
+    {
+      "source": "herolds-local",
+      "beaches": [
+        "gr-herolds"
+      ],
+      "checked": "2026-12-21",
+      "refreshments": "Local snack vendors listed. Availability varies.",
+      "pool_note": "Herolds Bay tidal pools · Follow local access signs."
+    },
+    {
+      "source": "wilderness-food",
+      "beaches": [
+        "gr-wilderness"
+      ],
+      "checked": "2026-12-21",
+      "refreshments": "Salina’s Beach Restaurant near the beach approach"
+    },
+    {
+      "source": "leentjies-braai",
+      "beaches": [
+        "za-osm-n589028388"
+      ],
+      "checked": "2026-12-21",
+      "picnic": "Braai area listed. Check current fire restrictions."
+    },
+    {
+      "source": "klein-steps",
+      "beaches": [
+        "gr-kleinkrantz"
+      ],
+      "checked": "2026-12-21",
+      "approach": "Stairway down to the beach",
+      "dogs": "Dogs listed. Check zone boundaries and lead requirements on arrival."
+    },
+    {
+      "source": "buffalo-shop",
+      "beaches": [
+        "gr-buffalo"
+      ],
+      "checked": "2026-12-21",
+      "refreshments": "Store and restaurant at the main beach"
+    },
+    {
+      "source": "humewood-access",
+      "beaches": [
+        "za-humewood"
+      ],
+      "checked": "2026-12-21",
+      "access": "Wheelchair-accessible ablution facilities listed"
+    },
+    {
+      "source": "kings-visitor",
+      "beaches": [
+        "za-kings"
+      ],
+      "checked": "2026-12-21",
+      "change": "Changing rooms listed",
+      "refreshments": "Snack bar listed"
+    },
+    {
+      "source": "sardinia-visitor",
+      "beaches": [
+        "za-sardinia"
+      ],
+      "checked": "2026-12-21",
+      "picnic": "Picnic area listed",
+      "approach": "Approach via Sardinia Bay Road"
+    },
+    {
+      "source": "umdloti-north",
+      "beaches": [
+        "kzn-umdloti"
+      ],
+      "checked": "2026-12-21",
+      "pool_note": "Use North Beach Road for the tidal pool."
+    },
+    {
+      "source": "tmnp-boulders",
+      "beaches": [
+        "boulders-beach"
+      ],
+      "checked": "2026-12-21",
+      "dogs": "No dogs on the beaches. Leashed dogs on Willis Walk only.",
+      "restriction": "No fishing, collecting marine life or approaching by kayak. High tide can cut off beach access."
+    },
+    {
+      "source": "boulders-gate",
+      "beaches": [
+        "boulders-beach"
+      ],
+      "checked": "2026-12-21",
+      "entry": "Conservation fee applies. Confirm rates and hours before visiting."
+    },
+    {
+      "source": "eden-bay",
+      "beaches": [
+        "big-bay"
+      ],
+      "checked": "2026-12-21",
+      "refreshments": "Restaurants at Eden on the Bay"
+    },
+    {
+      "source": "camps-strip",
+      "beaches": [
+        "camps-bay-central"
+      ],
+      "checked": "2026-12-21",
+      "refreshments": "Beachfront restaurants and ice cream shops",
+      "pool_note": "Tidal pool at the end of the beach"
+    },
+    {
+      "source": "fishhoek-galley",
+      "beaches": [
+        "fish-hoek-beach"
+      ],
+      "checked": "2026-12-21",
+      "refreshments": "The Galley and takeaway options on the beachfront"
+    },
+    {
+      "source": "camps-strip",
+      "beaches": [
+        "muizenberg-surfers-corner"
+      ],
+      "checked": "2026-12-21",
+      "rentals": "Board hire and surf lessons near Surfers Corner"
     }
   ]
 }

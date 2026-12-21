@@ -296,7 +296,7 @@ export function studio(Base,{esc,fmt,date,clock,icon,sports,compass,ext,cams,coa
       <div class="scrollHistory">${current.series.slice().reverse().filter(x=>x.sea!=null||x.wind!=null||x.fit!=null).map(x=>`<div>${date(x.day)} · ${fmt(x.sea,"°C")} · ${fmt(x.wind," km/h")} · ${fmt(x.swell," m")} · ${x.fit>=0?x.fit+"/100":"—"}</div>`).join("")}</div>`,this.historyOpen||this.view==="Pro");
     }
     todayContent(){
-      const essential=this.view==="Essential", pro=this.view==="Pro";
+      const essential=this.view==="Essential"||this.homeMode==="Compact", pro=this.view==="Pro";
       const parts={
         readings:()=>this.confidence(),
         recommend:()=>this.picks()+this.explain(),
@@ -315,12 +315,12 @@ export function studio(Base,{esc,fmt,date,clock,icon,sports,compass,ext,cams,coa
     customView(){
       const order=this.look.order||Object.keys(sections);
       const choose=(k,label,opts,def)=>`<label>${label}<select data-style="${k}">${selectOptions(Object.fromEntries(opts.map(o=>[o,o])),this.look[k]||def)}</select></label>`;
-      return `<div class="setupBody"><div class="studioBar">${views.map(x=>btn("modeView:"+x,x,this.view===x)).join("")}</div>
+      return `<div class="setupBody"><div class="hBar">${btn("dialog:arrange","Set up Today")}${btn("dialog:gallery","Card gallery")}</div><div class="studioBar">${views.map(x=>btn("modeView:"+x,x,this.view===x)).join("")}</div>
         <p>Essential keeps the daily summary. Explorer opens charts on demand. Pro expands charts and local history.</p>
         ${choose("theme","Theme",["Home Assistant","Midnight","Light","System"],"Home Assistant")}
         ${choose("screen","Display",["Automatic","Wall panel"],"Automatic")}
         ${choose("wildlife","Beach life",["Wildlife","Beachgoers","Off"],"Wildlife")}
-        ${choose("motion","Animation quality",["Auto","High","Balanced","Lite","Off"],"Balanced")}
+        ${choose("motion","Animation quality",["Auto","High","Balanced","Lite","Off"],"Auto")}
         ${choose("artQuality","Artwork quality",["Full HD","Lite"],"Full HD")}
         <small>Lite reuses the small illustrations and draws fewer wave frames. Open View artwork for full resolution.</small>
         <label class="check"><input type="checkbox" data-style="still" ${this.look.still?"checked":""}>Reduce motion</label>

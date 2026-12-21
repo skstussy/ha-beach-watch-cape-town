@@ -27,7 +27,7 @@ def test_activity_planner():
             if url.path == "/":
                 return route.fulfill(
                     content_type="text/html",
-                    body="""<beach-watch-cape-town></beach-watch-cape-town><script type="module" src="/ha_beach_watch_cape_town/beach-watch.js?v=2.0.0"></script>""",
+                    body="""<beach-watch-cape-town></beach-watch-cape-town><script type="module" src="/ha_beach_watch_cape_town/beach-watch.js?v=2.1.0"></script>""",
                 )
             asset = url.path.split("/")[-1]
             fetched.append(asset)
@@ -85,7 +85,8 @@ def test_activity_planner():
         assert "Cape Town" not in p.locator("dialog").inner_text()
         click("close")
         click("dialog:sos")
-        assert p.locator("dialog a[href^='tel:']").count() == 2
+        assert p.locator("dialog a[href^='tel:']").count() == 3
+        assert "George Fire and Rescue" in p.locator("dialog a[href='tel:0448016311']").inner_text()
         click("close")
         assert p.evaluate("""()=>{
            const k=card.slug, rows=Object.values(mock.air[k].hours), orig=structuredClone(rows)
