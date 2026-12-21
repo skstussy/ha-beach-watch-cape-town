@@ -63,6 +63,7 @@ class Runtime:
         self.snap = {}
         self.baseline = {}
         self.shared = {}
+        self.calendar_events = []
         self.revision = 0
         self.last_test = {}
         self.previous = {}
@@ -239,7 +240,7 @@ async def async_setup_entry(hass, entry):
             update_method=partial(rt.read, kind),
         )
         entry.async_on_unload(coord.async_add_listener(update))
-    await hass.config_entries.async_forward_entry_setups(entry, ["sensor"])
+    await hass.config_entries.async_forward_entry_setups(entry, ["sensor", "calendar"])
     _remove_stale_beaches(hass, entry, rt)
     entry.async_on_unload(
         async_track_time_change(hass, update, minute=list(range(0, 60, 10)), second=0)
@@ -266,7 +267,7 @@ async def async_setup_entry(hass, entry):
 
 async def async_unload_entry(hass, entry):
     rt = entry.runtime_data
-    unloaded = await hass.config_entries.async_unload_platforms(entry, ["sensor"])
+    unloaded = await hass.config_entries.async_unload_platforms(entry, ["sensor", "calendar"])
     if unloaded and rt.archive:
         await rt.archive_store.async_save(rt.archive)
     if unloaded and rt.samples:

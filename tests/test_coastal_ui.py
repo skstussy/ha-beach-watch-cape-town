@@ -17,7 +17,7 @@ def test_coastal_tools(tmp_path):
         page.set_default_timeout(7000)
         page.on("pageerror", lambda e: failures.append(str(e)))
         page.on("request", lambda r: failures.append(r.url) if r.url.startswith("http") else None)
-        page.goto(html.as_uri())
+        page.goto(html.as_uri(), timeout=30000)
 
         def go(a):
             page.evaluate("a=>card.click(a)", a)

@@ -33,6 +33,7 @@ FIELDS = {
 
 
 SHARED = {
+    "weekend": ("Weekend outlook", "calendar-weekend", None),
     "recommended": ("Recommended beach", "beach", None),
     "session": ("Best activity window", "calendar-clock", None),
     "departure": ("Recommended departure", "car-clock", None),

@@ -117,13 +117,17 @@ async def submit(hass, user, pref, payload, slug):
                 and pref.get("actions")
                 and (phone.kind != "entity" or phone.link_route)
             ):
-                links = [("View forecast", "tides"), ("Alert controls", "mute")]
+                links = [
+                    ("View forecast", "tides"),
+                    ("Alert controls", "mute"),
+                    ("Weather map", "weatherMap"),
+                ]
                 if "trip" in payload:
                     url += "&bw_trip=" + payload["trip"]
                     links = [
                         ("Open trip", "trips"),
                         ("Compare beaches", "alternatives"),
-                        *links[1:],
+                        links[1],
                     ]
                 payload = {key: value for key, value in payload.items() if key != "trip"}
                 payload["data"] = {
@@ -248,6 +252,8 @@ async def feed_messages(hass, runtime, user, pref, now):
 async def watch_trips(hass, runtime, now):
     from homeassistant.helpers.dispatcher import async_dispatcher_send
 
+    from .calendar import shared_events
+
     try:
         now = now.astimezone(SAST)
         store, books = hass.data[BOOKS]
@@ -255,6 +261,7 @@ async def watch_trips(hass, runtime, now):
         d = runtime.payload()
         home = (hass.config.latitude, hass.config.longitude)
         summaries = []
+        calendars = []
         for uid, book in list(books.items()):
             if not any(book.get(field) for field in ("trips", "choices", "past", "watches")):
                 continue
@@ -354,6 +361,8 @@ async def watch_trips(hass, runtime, now):
             summary, signals = household(book, d, now, home, available, matches)
             for site, kind in signals:
                 async_dispatcher_send(hass, DOMAIN + "_event", site, kind, {})
+            if book.get("publish_calendar"):
+                calendars.append((uid, book))
             if summary:
                 summaries.append((uid, book, summary))
             hits = watch_matches(book, d, now, home, pref, available, matches)
@@ -377,10 +386,25 @@ async def watch_trips(hass, runtime, now):
             for t, k, payload in queue:
                 if items.get(uid) is pref and t in books.get(uid, {}).get("trips", []):
                     await submit(hass, user, pref, payload, k)
+        events = sorted(
+            (
+                e
+                for uid, book in calendars
+                if books.get(uid) is book
+                for e in shared_events(book, runtime)
+            ),
+            key=lambda e: e.start,
+        )
+        if runtime.calendar_events != events:
+            runtime.calendar_events = events
+            async_dispatcher_send(hass, DOMAIN + "_calendar")
         shared = [s for user_id, b, s in summaries if books.get(user_id) is b]
         best = max(shared, key=lambda s: s.get("rank", -1), default={})
         next_trip = min((s for s in shared if "order" in s), key=lambda s: s["order"], default={})
         readings = {k: best.get(k) for k in ("recommended", "session", "remaining", "departure")}
+        readings["weekend"] = max(shared, key=lambda s: s.get("weekend_rank", -1), default={}).get(
+            "weekend"
+        )
         readings.update({k: next_trip.get(k) for k in ("readiness", "change", "alternative")})
         if readings != runtime.shared:
             runtime.shared = readings
@@ -532,6 +556,12 @@ async def handle(hass, connection, msg):
         except ValueError as e:
             connection.send_error(msg["id"], "invalid_choice", str(e))
             return
+        if books.get(user.id, {}).get("publish_calendar") or book.get("publish_calendar"):
+            from homeassistant.helpers.dispatcher import async_dispatcher_send
+
+            # Rebuild from authorised books on the next minute check.
+            rt.calendar_events = []
+            async_dispatcher_send(hass, DOMAIN + "_calendar")
         books[user.id] = book
         if msg.get("edit", {}).get("op") == "publish_plan" and not book["publish_plan"]:
             from homeassistant.helpers.dispatcher import async_dispatcher_send

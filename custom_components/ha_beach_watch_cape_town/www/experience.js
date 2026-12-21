@@ -11,7 +11,8 @@ export function experience(Base,{sports,fmt,esc,landscape,date,areas,icon}){
   finderForm(){
     const q=this.findQuery||{},days=Array.from({length:7},(_,i)=>dayAt(this.now,i));
     const hours=Array.from({length:25},(_,i)=>[i,hm(i*60)]);
-    return `<div class="finderControls">
+    return `<div class="hBar finderPresets">${Object.entries({family:"Family",sea:"Warmest sea",wind:"Least wind",surf:"Surf",sunset:"Sunset photos",dog:"Dog zones",access:"Access info",flag:"Blue Flag",near:"≤30 min saved",weekend:"Weekend",reset:"Clear"}).map(([id,label])=>`<button type="button" data-a="preset:${id}" aria-pressed="${q.preset===id}">${label}</button>`).join("")}</div>
+    <div class="finderControls">
       <label>Activity<select name="sport">${options(sports,q.sport||this.activity)}</select></label>
       <label>Date · SAST<select name="day">${options(Object.fromEntries(days.map((d,i)=>[d,i?date(d):"Today"])),days.includes(q.day)?q.day:days[this.sessionIndex]||days[0])}</select></label>
       <label>From<select name="start">${options(Object.fromEntries(hours.slice(0,-1)),q.start??5)}</select></label>
@@ -29,6 +30,8 @@ export function experience(Base,{sports,fmt,esc,landscape,date,areas,icon}){
     const d=this.data, words=q.term.toLowerCase().trim().split(/\s+/);
     return Object.keys(d.sites).filter(k=>{
       const s=d.sites[k],km=this.fromHome(k);
+      if(q.preset==="near"&&!(this.book.choices?.[k]?.travel>0&&this.book.choices[k].travel<=30))return false;
+      if(q.preset==="dog"&&(!areas[k]?.dog||areas[k].dog==="Dogs prohibited"))return false;
       return (!q.radius||km!=null&&km<=q.radius)&&(!q.province||region(s)===q.province)&&
         (q.scope==="all"||(q.scope==="saved"?this.myBeaches:d.selected).includes(k))&&
         q.needs.every(id=>this.zaFeature(s,k,id))&&
@@ -41,27 +44,34 @@ export function experience(Base,{sports,fmt,esc,landscape,date,areas,icon}){
       const rule=this.ruleFor(k,q.sport),travel=this.travelFor(k),km=this.fromHome(k);
       const ready=this.readyAt(k,this.prepMinutes),plan=this.computePlan(rule,k,q.day,ready);
       const windows=plan.windows.map(v=>({...v,start:Math.max(v.start,q.start*60),end:Math.min(v.end,q.end*60)}));
+      if(q.preset==="sunset")for(const w of windows){
+        w.start=Math.max(w.start,plan.set-120);w.end=Math.min(w.end,plan.set);
+      }
       const w=this.bestSlice({windows},rule.profile.duration);
       if(!w||w.score<50||ready.slice(0,10)>q.day){
         const why=ready.slice(0,10)>q.day?"Too late after travel":plan.reason||"No matching time within your limits";
         reasons.set(why,(reasons.get(why)||0)+1);continue;
       }
       const journal=this.journalMatch(k,q.sport),penalty=Math.min(30,(travel||km||0)/5);
-      matches.push({k,travel,km,w,day:q.day,sport:q.sport,rule,plan,suggested:true,finder:true,rank:w.score-penalty+(journal?.boost||0),journal});
+      const key=q.preset==="wind"?"wind":q.preset==="sea"?"sea_surface_temperature":null;
+      if(key&&w.rows.some(r=>!Number.isFinite(r[key])))continue;
+      const metric=key?w.rows.reduce((sum,r)=>sum+r[key],0)/w.rows.length:0;
+      matches.push({metric,k,travel,km,w,day:q.day,sport:q.sport,rule,plan,suggested:true,finder:true,rank:w.score-penalty+(journal?.boost||0),journal});
     }
-    return {matches:matches.sort((a,b)=>b.rank-a.rank||a.w.start-b.w.start),reasons};
+    return {matches:matches.sort((a,b)=>(q.preset==="wind"?a.metric-b.metric:b.metric-a.metric)||b.rank-a.rank||a.w.start-b.w.start),reasons};
   }
   modelSignal(k){
     const trend=this.data.trends?.[k];
     return ["Steady","Moderate change","Variable"][trend?.level]||"No history yet";
   }
   finderTiles(items,mini=false){
-    return items.slice(0,3).map(({k,w,plan,sport,travel,km,journal},i)=>{
+    return items.slice(0,3).map(({k,w,plan,sport,travel,km,journal,metric},i)=>{
       const s=plan.site,r=w.rows[0],art=this.artFor(k);
       const why=[travel?travel+" min drive":"Travel unset",km==null?"":fmt(km," km",0)].filter(Boolean);
+      if(!mini&&["sea","wind"].includes(this.findQuery?.preset))why.unshift(fmt(metric,this.findQuery.preset==="sea"?"°C sea":" kt wind"));
       return `<button class="finderPick" data-a="findVisit:${i}">
         <div class="findArt" data-art="${art.key}">${landscape(art)}<span>${w.score}% fit</span></div>
-        <div><b>${esc(s.name)}</b><strong>${hm(w.start)}–${hm(w.end)}</strong>
+        <div><b>${esc(s.name)}</b><strong>${date(plan.day)} · ${hm(w.start)}–${hm(w.end)}</strong>
         <small>${why.join(" · ")}</small>
         ${mini?"":`<small>${esc(this.activityMetric(sport,r))}</small>
         <small>${Object.entries(fields).filter(([key])=>this.zaFeature(s,k,key)).map(([,v])=>v).join(" · ")||"Facilities unconfirmed"}</small>
@@ -72,6 +82,7 @@ export function experience(Base,{sports,fmt,esc,landscape,date,areas,icon}){
     const box=this.el.querySelector(".finderPanel");
     if(!box||this.findBusy||!box.reportValidity())return;
     const info=new FormData(box),q=Object.fromEntries(info),out=box.querySelector(".finderResults");
+    q.preset=this.findQuery?.preset;
     q.needs=info.getAll("facility");
     for(const field of ["start","end","radius"])q[field]=Number(q[field]);
     if(q.start>=q.end){out.textContent="Choose an end time after the start.";return}
@@ -83,7 +94,19 @@ export function experience(Base,{sports,fmt,esc,landscape,date,areas,icon}){
       this.searchKey=searchKey;
       this.findTried=new Set();
     }
-    const pending=pool.filter(k=>!loaded(k)&&!this.findTried.has(k)).slice(0,5);
+    // Round-robin nearby towns for broad searches so that a dense group of
+    // adjacent sites cannot consume all five on-demand checks.
+    const buckets=new Map(),pending=[];
+    for(const k of pool){
+      if(loaded(k)||this.findTried.has(k))continue;
+      const site=d.sites[k],key=site.district||site.region||"Cape Town";
+      if(!buckets.has(key))buckets.set(key,[]);
+      buckets.get(key).push(k);
+    }
+    while(buckets.size&&pending.length<5)for(const [key,keys] of buckets){
+      pending.push(keys.shift());if(!keys.length)buckets.delete(key);
+      if(pending.length===5)break;
+    }
     this.findQuery=q;
     const valid=()=>box.isConnected&&this.dialog==="finder"&&this.findBusy===box;
     this.findBusy=box;
@@ -103,12 +126,17 @@ export function experience(Base,{sports,fmt,esc,landscape,date,areas,icon}){
       }
       if(pool.every(k=>loaded(k)||this.findTried.has(k)))this.findTried.clear();
       const checked=pool.filter(loaded),{matches,reasons}=this.fitFinder(q,checked);
+      if(q.preset==="weekend"){
+        const other=Array.from({length:7},(_,i)=>dayAt(this.now,i)).filter(d=>d!==q.day&&[0,6].includes(new Date(d+"T12:00Z").getUTCDay()));
+        for(const day of other)matches.push(...this.fitFinder({...q,day},checked).matches);
+        matches.sort((a,b)=>b.rank-a.rank);
+      }
       this.findResults=matches;
       out.innerHTML=`<div class="finderCount"><b>${matches.length? "Best matches · "+sports[q.sport]:"No matching session"}</b>
         <small>${pool.length} beaches in search · ${checked.length} checked · ${matches.length} matches</small></div>
         ${warnings.length?`<p role="alert">${esc(warnings.join(" / "))}</p>`:""}
         <div class="finderGrid">${this.finderTiles(matches)}</div>
-        <small>${!pool.length?"Try a wider radius or fewer facilities.":matches.length?"Ranked by fit, then adjusted for travel or distance and optional journal ratings. Check local conditions.":"Try another time or review your activity limits."}</small>
+        <small>${!pool.length?"Try a wider radius or fewer facilities.":matches.length&&q.preset==="dog"?"Read the beach’s posted zone and seasonal restrictions before taking a dog.":matches.length&&["sea","wind"].includes(q.preset)?"Ordered by mean conditions in each best matching session.":matches.length?"Ranked by fit, then adjusted for travel or distance and optional journal ratings. Check local conditions.":"Try another time or review your activity limits."}</small>
         ${reasons.size?`<details><summary>Why were beaches excluded?</summary>${[...reasons].map(([reason,n])=>`<p>${n} · ${esc(reason)}</p>`).join("")}</details>`:""}
         ${pool.length>checked.length?'<small>Showing checked forecasts only. Narrow the search by town or run again to check more beaches.</small>':""}`;
     }finally{
@@ -164,6 +192,7 @@ export function experience(Base,{sports,fmt,esc,landscape,date,areas,icon}){
     const plan=this.personalPlan(site,this.activity,day),r=plan.hours[h];
     const clock=hour==null?now.slice(11,16):hm(h*60);
     const wildlife=r.weather_code<45&&r.t>=plan.sun[0]&&r.t<plan.sun[1];
+    this.filmReading={...r,daylight:wildlife};
     const level=r.weather_code>=95?"Storm":r.weather_code>=51?"Rain":r.weather_code==null?"Missing weather":r.weather_code===45||r.weather_code===48?"Mist":"";
     const text=[level,fmt(r.temperature_2m,"°C",0),fmt(r.wind," kt",0),fmt(r.swell_wave_height," m swell"),r.tide].filter(Boolean);
     const time=hour==null?{...r,t:now}:r;
@@ -179,7 +208,7 @@ export function experience(Base,{sports,fmt,esc,landscape,date,areas,icon}){
       <button class="btn" data-a="resetDay">${theatre?"Now":"Start of day"}</button>
       ${theatre?`<button class="btn" data-a="nextCoast">Next beach →</button>
       <button class="btn" data-a="rotateCoast" aria-pressed="${!!this.autoCoast}">Rotate ${this.autoCoast?"on":"off"}</button>`:'<button class="btn" data-a="openCinema">Beach Cinema</button>'}
-      ${theatre?'<button class="btn" data-a="wideCoast">⛶ Full screen</button>':""}
+      ${theatre?'<button class="btn" data-a="hAudio">Sound off</button><input type="range" class="hVolume" aria-label="Ocean volume" min="0" max="100" value="22"><button class="btn" data-a="wideCoast">⛶ Full screen</button>':""}
       </div>`;
   }
   cinemaCard(){
@@ -276,6 +305,15 @@ export function experience(Base,{sports,fmt,esc,landscape,date,areas,icon}){
   experienceClick(a){
     const [cmd,id,k,start,end]=a.split(":");
     switch(cmd){
+      case "preset":{
+        if(this.findBusy)return true;
+        const q={preset:id,sport:({surf:"surf",family:"family",sunset:"photo",dog:"dog"})[id]||this.activity,day:this.now.slice(0,10),needs:({family:["wc","parking","guard"],access:["access"],flag:["flag"]})[id]||[]};
+        if(id==="weekend")q.day=Array.from({length:7},(_,i)=>dayAt(this.now,i)).find(d=>[0,6].includes(new Date(d+"T12:00Z").getUTCDay()));
+        this.findResults=[];this.findQuery=q;
+        const box=this.el.querySelector(".finderPanel");box.innerHTML=this.finderForm();
+        if(id==="weekend")box.elements.day.onchange=()=>{this.findQuery.preset=null;box.querySelector('[aria-pressed=true]')?.setAttribute("aria-pressed","false")};
+        return true;
+      }
       case "findNow":this.findNow();return true;
       case "openFinder":
         this.expanded=true;this.dialog="finder";this.draw();return true;
@@ -312,6 +350,7 @@ export function experience(Base,{sports,fmt,esc,landscape,date,areas,icon}){
       case "nextCoast":this.nextCoast();return true;
       case "rotateCoast":this.autoCoast=!this.autoCoast;this.bindCinema();return true;
       case "openCinema":
+        this.expanded=true;
         this.cinemaBeach=this.slug;this.pausedAt=null;this.reelDate=this.activityPlan().day;this.reelHour=this.chosenHour??this.sceneHour;
         this.dialog="theatre";this.draw();return true;
       case "wideCoast":{

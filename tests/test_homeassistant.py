@@ -71,6 +71,10 @@ async def test_install(hass, hass_ws_client, hass_admin_user):
         await hass.async_block_till_done(wait_background_tasks=True)
         assert entry.state == ConfigEntryState.LOADED
         assert entry.title == "Beach Watch ZA"
+        assert any(
+            s.entity_id.startswith("calendar.beach_watch_za")
+            for s in hass.states.async_all("calendar")
+        )
         devices = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
         beach = next(d for d in devices if (DOMAIN, "tableview") in d.identifiers)
         assert len(await device_trigger.async_get_triggers(hass, beach.id)) == len(
@@ -100,7 +104,7 @@ async def test_install(hass, hass_ws_client, hass_admin_user):
                     if s.entity_id.startswith("sensor.beach_watch")
                 ]
             )
-            == 40
+            == 41
         )
         assert data["phones"] == {phone.entry_id: "Test phone"}
 
@@ -292,3 +296,25 @@ async def test_phone_registry(hass, hass_admin_user):
     devices, details = phones(hass, hass_admin_user)
     assert entries[1].entry_id not in devices
     assert details[entries[1].entry_id]["route"] == "unavailable"
+
+
+async def test_shared_calendar_is_explicit_and_read_only(hass):
+    from types import SimpleNamespace
+
+    from custom_components.ha_beach_watch_cape_town.calendar import BeachCalendar, shared_events
+
+    rt = SimpleNamespace(selected=["a"], sites={"a": {"name": "Beach A"}})
+    trip = dict(
+        site="a", sport="swim", day="2026-12-20", start=540, end=600, share=True, notes="private"
+    )
+    book = dict(trips=[trip, dict(trip, share=False), dict(trip, site="b")])
+    assert shared_events(book, rt) == []
+    book["publish_calendar"] = True
+    rt.calendar_events = shared_events(book, rt)
+    assert len(rt.calendar_events) == 1
+    event = rt.calendar_events[0]
+    assert event.start == datetime(2026, 12, 20, 9, tzinfo=SAST)
+    assert event.summary == "Swimming · Beach A" and "private" not in str(event)
+    calendar = BeachCalendar(rt)
+    assert await calendar.async_get_events(hass, event.start, event.end) == [event]
+    assert not await calendar.async_get_events(hass, event.end, event.end.replace(hour=11))

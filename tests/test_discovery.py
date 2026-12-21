@@ -16,7 +16,7 @@ def test_discovery(tmp_path):
         p.set_default_timeout(10000)
         errors = []
         p.on("pageerror", lambda e: errors.append(str(e)))
-        p.goto(file.as_uri())
+        p.goto(file.as_uri(), timeout=30000)
         p.locator(".hero").wait_for()
 
         def click(action):

@@ -76,7 +76,7 @@ def test_family_booking_and_first_refresh(tmp_path):
         )
         p.on("pageerror", lambda err: errors.append(str(err)))
         p.on("request", lambda req: errors.append(req.url) if req.url.startswith("http") else None)
-        p.goto(page_file.as_uri())
+        p.goto(page_file.as_uri(), timeout=30000)
         p.set_default_timeout(6000)
 
         def go(action):

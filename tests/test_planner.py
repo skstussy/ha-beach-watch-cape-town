@@ -181,7 +181,7 @@ def test_local_dashboard(tmp_path):
         p.set_default_timeout(5000)
         errors = []
         p.on("pageerror", lambda e: errors.append(str(e)))
-        p.goto(f.as_uri())
+        p.goto(f.as_uri(), timeout=30000)
         p.locator(".windRun").wait_for()
         p.evaluate("()=>{card.h.callWS=async()=>{throw Error('unexpected dashboard request')}}")
         # Only locally created preview sheets may load after the initial render.

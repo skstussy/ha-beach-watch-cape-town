@@ -4300,3 +4300,109 @@ ha-card[data-theme] section.cinemaCard{margin:0;padding:0;border:0;background:#0
 @media(prefers-reduced-motion:no-preference){
  ha-card:not(.still,[data-motion=Lite]) .fronds{animation:swayFronds 3.8s ease-in-out infinite}
 }
+
+/* Today, shared card surfaces and weather playback */
+.hNav,.hMore{display:flex;gap:3px}
+.hNav button,.hMore button{display:flex;flex-flow:row nowrap;justify-content:center;white-space:nowrap;gap:7px;padding:6px 1px}
+.hMore{border:0;justify-content:center;padding:1px 6px;gap:1px;background:transparent}
+.hMore button{max-width:150px;font-size:12px;min-height:34px}
+.hNav button{min-height:48px;font-size:14px}
+.hBrief,.hWeek,.wxView,.hDestination,.hShelf>div{padding:clamp(14px,2cqw,24px);border-radius:19px;background:var(--plate);border:1px solid var(--edge);overflow-wrap:anywhere}
+.hBrief{background:linear-gradient(135deg,color-mix(in srgb,var(--teal) 12%,var(--plate)),var(--plate) 65%)}
+.hBrief>small,.hWeek small,.hPick small,.wxView small,.hShelf small{display:block;color:var(--muted);line-height:1.55}
+.hLabel,.hBrief .hLabel,.hWeek .hLabel{display:flex;align-items:center;gap:7px;font-weight:700;text-transform:uppercase;letter-spacing:1.7px;font-size:11px;color:var(--teal)}
+.hBar,.wxTime,.hHours,.hPick{display:flex;align-items:center;gap:7px;margin:10px 0}
+.hBar{flex-wrap:wrap}
+.hBar button,.wxTime button,.wxView .line button,.hShelf button+button{padding:7px 12px;min-height:36px;border-radius:18px;border:1px solid var(--edge);font-size:13px}
+.hBar button[aria-pressed=true]{background:var(--teal);color:var(--plate);font-weight:700}
+.hPick{width:100%;text-align:left;justify-content:space-between;padding:12px;border-radius:14px;background:color-mix(in srgb,var(--teal) 8%,transparent);border:1px solid color-mix(in srgb,var(--teal) 20%,transparent)}
+.hPick span{flex:1}
+.hPick b{font-size:16px}
+.hPick strong{font-size:21px;color:var(--teal)}
+.hDay{padding:10px 0;border-top:1px solid var(--edge)}
+.hDay>b{color:var(--teal)}
+.hBrief summary,.hDay summary,.hWeek summary{cursor:pointer;font-size:13px;padding:6px 0}
+.hBrief p,.hWeek p{line-height:1.6;margin:8px 0}
+.hShelf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:12px}
+.hShelf button:first-child{display:grid;text-align:left;width:100%;padding:0 0 12px}
+.hShelf .findArt,.wxDetails .findArt{border-radius:10px}
+.hDestination{margin:14px 0}
+.hSolo .hero,.horizonHome .hero{min-height:clamp(265px,33cqw,480px);justify-content:end;gap:3px}
+.horizonHome .hero h2,.hSolo .hero h2{font-size:clamp(26px,4.1cqw,57px);line-height:1.03;margin:7px 0}
+.hero .seaOverlay{position:absolute;top:14px;right:14px;display:flex;gap:5px;align-items:end;flex-direction:column;z-index:3}
+.seaOverlay span,.hero .seaOverlay button{display:flex;align-items:center;gap:5px;padding:6px 10px;background:#051e32ae;color:white;backdrop-filter:blur(7px);border-radius:20px;border:1px solid #ffffff30;font:600 12px system-ui}
+.hero bwza-action{pointer-events:none;z-index:-1}
+.hHours{overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin;gap:4px;align-items:stretch;padding:0 0 5px}
+.hHours button{flex:1 0 63px;scroll-snap-align:start;display:grid;text-align:center;justify-content:center;gap:3px;background:var(--plate);border-radius:13px;padding:10px 2px;font-size:16px}
+.hHours button:first-child{border:1px solid var(--teal)}
+.hHours small{font-size:11px;color:var(--muted)}
+.hSolo .hHours{margin:8px}
+.hBrief,.wxView,.hWeek{margin-bottom:10px}
+ha-card[data-layout=wall] .hAside{display:contents}
+ha-card[data-layout=wall] .hAside>.hBrief{grid-column:1/-1}
+.wxView:fullscreen,.wxView.wideFallback{background:var(--plate);overflow:auto;border-radius:0}
+.wxView.wideFallback{position:fixed;inset:0;z-index:1000}
+.wxChart{background:#0a3046;overflow:hidden;border-radius:16px}
+.wxChart svg{display:block;width:100%;max-height:58vh;font:bold 17px system-ui;text-anchor:middle}
+.wxChart [data-a]{cursor:pointer}
+.wxTime input{flex:1;accent-color:var(--teal)}
+.wxTime output{font-size:12px}
+.wxView select{width:100%;margin:4px 0}
+.wxDetails .findArt{width:30%}
+.reelDock .hVolume{max-width:80px}
+@container (min-width:860px){
+ ha-card:not([data-layout=wall]) .horizonHome{display:grid;grid-template-columns:minmax(0,1.84fr) minmax(305px,1fr);gap:18px}
+ .horizonHome .hBrief{padding:17px}
+}
+@container (max-width:700px){
+ .hNav button{flex-flow:column;gap:4px;font-size:11px;min-height:54px}
+ .hNav,.hMore{padding:3px;gap:1px}
+ .hMore button{font-size:11px;min-height:32px;flex:1 1 auto}
+ .hHours button{flex-basis:56px}
+ .hero .seaOverlay{top:10px;right:9px}
+ .hero .seaOverlay span{font-size:10px;padding:4px 7px}
+ .hero:has(.seaOverlay) h2{max-width:70%}
+ .wxTime{gap:5px}
+ .wxTime button{padding:5px 8px}
+ .wxView{padding:10px}
+ .hPick{padding:9px}
+ .hPick b{font-size:14px}
+}
+@container (max-width:375px){
+ .hNav button,.hMore button{font-size:10px;letter-spacing:-.25px}
+ .hNav button:last-child{flex:1.53}
+ .hNav button{white-space:normal;line-height:1.08}
+ .hMore button{white-space:normal;line-height:1.12}
+}
+
+.forkFlash{opacity:0}
+.rollingFront{position:absolute;inset:-15% -25% 48%;background:radial-gradient(ellipse at 48% 30%,#020b1bba 3%,#121e35a8 34%,transparent 62%),radial-gradient(ellipse at 72% 26%,#404b65e6,transparent 50%);pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+ ha-card:not(.still,[data-motion=Lite]) .rollingFront{animation:frontPass 19s ease-in-out infinite alternate}
+ ha-card:not(.still,[data-motion=Lite]) .forkFlash{animation:branchPulse 12s infinite}
+}
+@keyframes frontPass{from{transform:translate(-16%,-3%)}to{transform:translate(16%,5%)}}
+@keyframes branchPulse{0%,48%,51%,100%{opacity:0}49%{opacity:.83}50%{opacity:.35}}
+
+main:has(>.wxView)>.picker{display:none}
+@container (max-width:859px){
+ .hNav button:last-child{flex-direction:column}
+ ha-card:not([data-layout=wall]) .horizonHome{display:flex;flex-direction:column;gap:9px}
+ ha-card:not([data-layout=wall]) .horizonHome>div{display:contents}
+ .horizonHome .hero{order:-3}
+ .horizonHome .hHours{order:-2;margin:0}
+ .horizonHome .hBrief{order:-1;margin:0}
+ .horizonHome .hPick{margin-bottom:6px}
+ .horizonHome .hBrief p{font-size:13px}
+}
+@container(max-width:490px){
+ .wxView>.hBar{display:grid;grid-template-columns:repeat(3,1fr)}
+ .wxView>.hBar button{font-size:12px;padding:6px 3px}
+ .wxTime output{font-size:11px}
+}
+
+@container(max-width:440px){
+ .wxView>.line{flex-wrap:wrap;justify-content:flex-start}
+ .wxView>.line>b{width:100%;font-size:17px}
+ .wxView>.line button{padding:4px 10px;font-size:12px}
+}

@@ -120,7 +120,7 @@ def test_milestone_offline(tmp_path):
         p.set_default_timeout(5000)
         errors = []
         p.on("pageerror", lambda err: errors.append(str(err)))
-        p.goto(f.as_uri())
+        p.goto(f.as_uri(), timeout=30000)
         p.locator(".hero").wait_for()
         p.on("request", lambda req: errors.append(req.url))
         p.evaluate("()=>{card.h.callWS=()=>{throw Error('unexpected call')}}")

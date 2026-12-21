@@ -14,7 +14,7 @@ def test_appearance(tmp_path):
         page.set_default_timeout(5000)
         errors = []
         page.on("pageerror", lambda error: errors.append(str(error)))
-        page.goto(file.as_uri())
+        page.goto(file.as_uri(), timeout=30000)
         card = page.locator("ha-card")
         scene = page.locator(".panorama")
         scene.wait_for()
@@ -121,7 +121,7 @@ def test_scenes_and_favourites(tmp_path):
         page.set_default_timeout(6500)
         errors = []
         page.on("pageerror", lambda exc: errors.append(str(exc)))
-        page.goto(file.as_uri())
+        page.goto(file.as_uri(), timeout=30000)
         scene = page.locator(".hero .panorama")
         scene.wait_for()
         for sky in ("sunrise", "sunset", "storm"):

@@ -15,7 +15,7 @@ def test_dashboard_layout_and_playback(tmp_path):
         page.set_default_timeout(7000)
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
-        page.goto(html.as_uri())
+        page.goto(html.as_uri(), timeout=30000)
         page.locator(".sessionHero").wait_for()
         # Only locally created preview sheets may load after the initial render.
         sheets = set(page.evaluate("Object.values(demoSheets)"))

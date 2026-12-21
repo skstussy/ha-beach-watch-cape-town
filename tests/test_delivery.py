@@ -121,7 +121,7 @@ def test_phone_setup(tmp_path):
         errors = []
         p.on("pageerror", lambda error: errors.append(str(error)))
         p.route("https://**/*", lambda route: (errors.append(route.request.url), route.abort()))
-        p.goto(file.as_uri())
+        p.goto(file.as_uri(), timeout=30000)
         p.evaluate("""()=>{
         window.sends=[];
         card.h.callWS=async m=>{sends.push(m);

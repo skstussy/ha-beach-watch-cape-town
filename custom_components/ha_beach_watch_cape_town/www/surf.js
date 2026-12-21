@@ -559,6 +559,7 @@ class BeachWatchSurf extends HTMLElement {
     const foam = warm ? "#fff0cc" : dim ? "#bcddf0" : "#e7ffff";
     const {sin,cos,PI} = Math;
     g.clearRect(0,0,900,150);
+    if(t&&this.zone&&!this.lite&&this.quality==="High")waterLight(g,t,energy,breeze,light);
     // Perspective spacing increases towards the shore. The swell period sets
     // the interval between crests, while wind creates short, irregular chop.
     const flow=Number(this.dataset.drift)||0;
@@ -730,3 +731,56 @@ class BeachWatchSurf extends HTMLElement {
   }
 }
 if (!customElements.get("bwza-surf")) customElements.define("bwza-surf", BeachWatchSurf);
+
+// One bounded offscreen renderer shared by High quality cards. The composited
+// image inherits the same artwork water mask as the Canvas breakers.
+let reflectionRenderer;
+function waterLight(brush,t,energy,breeze,light){
+ if(reflectionRenderer===undefined){
+  reflectionRenderer=null;
+  try{
+   const c=document.createElement("canvas");c.width=896;c.height=148;
+   const gl=c.getContext("webgl",{antialias:false,depth:false,failIfMajorPerformanceCaveat:true});
+   if(!gl)return;
+   const program=gl.createProgram();
+   const compile=(type,src)=>{
+    const sh=gl.createShader(type);gl.shaderSource(sh,src);gl.compileShader(sh);
+    gl.attachShader(program,sh);gl.deleteShader(sh);
+   };
+   compile(gl.VERTEX_SHADER,"attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}");
+   compile(gl.FRAGMENT_SHADER,`precision highp float;
+   uniform vec4 sea;
+   float hash(vec2 p){return fract(sin(dot(p,vec2(23.37,78.29)))*4532.17);}
+   float noise(vec2 p){
+    vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+    return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);
+   }
+   void main(){
+    vec2 uv=gl_FragCoord.xy/vec2(896.,148.);
+    vec2 p=uv*vec2(40.,48.)/(1.45-.47*uv.y);
+    float t=sea.x;
+    float a=noise(p+vec2(-t*.6,t*(1.+sea.y)));
+    float b=noise(p*1.75+vec2(t*1.23,a*2.+t*sea.z));
+    float d=noise(p*.45+vec2(t*.17,t*.51));
+    float glint=smoothstep(.56,.96,a*.4+b*.42+d*.18);
+    float edge=smoothstep(0.,.2,uv.y)*smoothstep(0.,.25,1.-uv.y);
+    float glow=exp(-45.*pow(abs(uv.x-.71+.1*(d-.5)),2.));
+    float alpha=edge*glint*(.12+.39*glow)*abs(sea.w);
+    gl_FragColor=vec4((sea.w<0.?vec3(1.,.78,.46):vec3(.76,.94,1.))*alpha,alpha);
+   }`);
+   gl.linkProgram(program);
+   if(!gl.getProgramParameter(program,gl.LINK_STATUS))return;
+   gl.useProgram(program);
+   gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+   gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+   const pos=gl.getAttribLocation(program,"p"),sea=gl.getUniformLocation(program,"sea");
+   gl.enableVertexAttribArray(pos);gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0);
+   c.addEventListener("webglcontextlost",()=>{reflectionRenderer=null});
+   reflectionRenderer=(g,time,swell,wind,sun)=>{
+    gl.uniform4f(sea,time%4096,swell,wind,/night|storm/.test(sun)?.24:/sunset|sunrise/.test(sun)?-1:.69);
+    gl.drawArrays(gl.TRIANGLES,0,3);g.drawImage(c,0,0,900,150);
+   };
+  }catch{return}
+ }
+ reflectionRenderer?.(brush,t,energy,breeze,light);
+}

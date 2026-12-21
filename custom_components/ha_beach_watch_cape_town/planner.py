@@ -217,6 +217,7 @@ def public_book(book, now):
                 "saved_beaches",
                 "visits",
                 "publish_plan",
+                "publish_calendar",
             )
             if key in book
         },

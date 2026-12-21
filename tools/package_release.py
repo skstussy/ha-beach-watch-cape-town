@@ -68,7 +68,9 @@ def verify(target, prefix, paths, manifest):
         if json.loads(z.read(prefix + "manifest.json")) != manifest:
             raise ValueError("Incorrect manifest")
         hd = [name for name in paths if name.startswith(HD) and name.endswith(".webp")]
-        if len(hd) != 229 or "www/motion.js" not in paths:
+        if len(hd) != 229 or any(
+            name not in paths for name in ("www/motion.js", "www/horizon.js", "calendar.py")
+        ):
             raise ValueError("Missing artwork or activity code")
         for name in hd:
             with z.open(prefix + name) as file:

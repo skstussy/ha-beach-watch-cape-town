@@ -306,11 +306,11 @@ export function studio(Base,{esc,fmt,date,clock,icon,sports,compass,ext,cams,coa
         insights:()=>'<div class="insights">'+this.outlookHistory()+this.changesPanel()+this.waterLog()+"</div>",
       };
       const order=this.look.order||Object.keys(sections);
-      return `<div class="coastGrid"><div>${this.hero()}</div><div class="coastUpdates">
+      return `<div class="coastGrid horizonHome"><div>${this.hero()}</div><div class="hAside">${this.briefing()}<div class="coastUpdates">
         <div class="tripLinks"><button data-a="compare:you">Where should I go? ${icon("arrow",16)}</button><button data-a="compare:today">Best beach today ${icon("arrow",16)}</button><button data-a="za:discover">Explore beaches ${icon("atlas",16)}</button></div>
         ${this.coastDock()}<div class="coastAdvice">${this.advice()}</div>${this.tripList(true)}
         ${order.map(k=>(essential&&!["recommend","readings"].includes(k))||this.look.hidden?.includes(k)?"":parts[k]?.()).join("")}
-        ${this.shortcuts()}</div></div>`;
+        ${this.shortcuts()}</div></div></div>`;
     }
     customView(){
       const order=this.look.order||Object.keys(sections);
@@ -319,6 +319,7 @@ export function studio(Base,{esc,fmt,date,clock,icon,sports,compass,ext,cams,coa
         <p>Essential keeps the daily summary. Explorer opens charts on demand. Pro expands charts and local history.</p>
         ${choose("theme","Theme",["Home Assistant","Midnight","Light","System"],"Home Assistant")}
         ${choose("screen","Display",["Automatic","Wall panel"],"Automatic")}
+        ${choose("wildlife","Beach life",["Wildlife","Beachgoers","Off"],"Wildlife")}
         ${choose("motion","Animation quality",["Auto","High","Balanced","Lite","Off"],"Balanced")}
         ${choose("artQuality","Artwork quality",["Full HD","Lite"],"Full HD")}
         <small>Lite reuses the small illustrations and draws fewer wave frames. Open View artwork for full resolution.</small>
@@ -507,6 +508,14 @@ export function studio(Base,{esc,fmt,date,clock,icon,sports,compass,ext,cams,coa
 
 // Interface copy only. Do not translate names or provider content.
 export const afCopy = {
+  "My Beaches":"My strande","My Plans":"My planne","Discover":"Ontdek",
+  "Beach Week":"Strandweek","Weather map":"Weerkaart","Coastal Weather":"Kusweer",
+  "Beach life":"Strandlewe","Beachgoers":"Strandgangers","Wildlife":"Wildlewe",
+  "Sound on":"Klank aan","Sound off":"Klank af","Ocean volume":"Seevolume",
+  "Zoom in":"Zoem in","Good morning":"Goeiemôre","Good evening":"Goeienaand",
+  "Good afternoon":"Goeiemiddag","Household sharing":"Deel met huisgenote",
+  "Share trips with calendar":"Deel uitstappies met kalender",
+  "Disable trip calendar":"Skakel uitstappiekalender af",
   "Beach concierge":"Strandgids",
   "Set prep time":"Stel voorbereidingstyd",
   "Use journal ratings":"Gebruik dagboekgraderings",

@@ -483,7 +483,7 @@ export function buildSessions({
         t.day + "T" + displayMinute(t.end) > this.now);
     }
     travelFor(k) {
-      return this.book.choices?.[k]?.travel ?? limits(+this.c.travel || 0, 0, 240);
+      return this.routeMinutes(k) ?? this.book.choices?.[k]?.travel ?? limits(+this.c.travel || 0, 0, 240);
     }
     ruleFor(k, sport = this.activity) {
       const saved = this.book.choices?.[k];
@@ -574,7 +574,7 @@ export function buildSessions({
         ${code && (!d.demo||d.simulatedPhone) ? `<p>Saved phone · ${esc(code)} · Quiet hours apply. Only for this trip.</p>
         ${this.prepField()}${this.leadSelect()}${Object.entries(options).map(([k,label])=>`<label class="check"><input type="checkbox" name="alerts" value="${k}">${label}</label>`).join("")}` :
         "<p>Save a phone in Phone alerts to enable trip messages. You can still save a trip without messages.</p>"}
-        <label class="check"><input type="checkbox" name="share">Enable trip events for household automations</label>
+        <label class="check"><input type="checkbox" name="share">Share with household automations and opted-in calendar</label>
         <small>Expires at the end of this session. A fit score is a preference match only.</small>
         <output class="bookStatus" role="status"></output><button type="button" class="primary" data-a="bookTrip">Save trip</button></form>`;
     }
@@ -1617,8 +1617,8 @@ ${finite(dir) ? `<g class="needle" style="--angle:${dir}deg"><path d="M90 139 75
       const pause=!finite(code)||!finite(r.wind)||!finite(plan.rise)||!finite(plan.set)?"Forecast unavailable":
         code>=95?"Storm":r.t<plan.sun[0]||r.t>=plan.sun[1]?"Night":"";
       return `<div class="actionStage">${panorama(art,r.t,plan.sun,r)}
-        ${!id?"":pause?`<small class="sceneNote">${pause} · Activity paused</small>`:
-          `<bwza-action aria-hidden="true" data-sport="${id}" data-season="${season}" data-light="${light}" data-wind="${r.wind}" data-swell="${r.swell_wave_height||0}" data-lite="${!!art.lite}"></bwza-action>`}
+        ${!id||id==="living"&&this.look?.wildlife==="Off"?"":pause?`<small class="sceneNote">${pause} · Activity paused</small>`:
+          `<bwza-action aria-hidden="true" data-sport="${id}" data-people="${this.look?.wildlife==="Beachgoers"}" data-season="${season}" data-light="${light}" data-wind="${r.wind}" data-swell="${r.swell_wave_height||0}" data-lite="${!!art.lite}"></bwza-action>`}
         </div>`;
     }
     hourRail(hour) {
@@ -1904,7 +1904,7 @@ ${id === "fish" ? this.fishing(plan) : ""}${this.advice()}`
       const {picks,backup}=this.suggestions(0),p=picks[0];
       const open=`<button class="briefOpen" data-a="compare:you">For you ${icon("arrow",16)}</button>`;
       if(!p)return `<section class="smallActivity briefCard"><div class="briefBody"><div class="tag">Beach concierge</div>
-        <h3>No matching time today</h3><p>Review activities, travel time or the weekend forecast.</p>${open}</div></section>`;
+        <h3>No matching time today</h3>${this.nextRecommendation()}<p>Review activities, travel time or the weekend forecast.</p>${open}</div></section>`;
       return `<section class="smallActivity briefCard">
         <div class="briefCover">${this.activityScene(p.plan,{...p.w.rows[0],t:p.day+"T"+displayMinute(p.w.start)},p.sport)}
           <span>${p.w.score}% fit</span></div>

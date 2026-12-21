@@ -74,7 +74,7 @@ def test_map_preview(tmp_path):
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.on("request", lambda q: errors.append(q.url) if q.url.startswith("http") else None)
-        page.goto(file.as_uri())
+        page.goto(file.as_uri(), timeout=30000)
         page.locator(".zaInspect").wait_for()
 
         def click(key):

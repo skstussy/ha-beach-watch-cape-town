@@ -348,12 +348,12 @@ export function panorama(art, now, sun, reading = {}) {
       ${now&&(fog||cloudy||golden||code===1||code===2)?`<div class="${fog?"seaMist":"cloudVeil"}"></div>`:""}
       ${twilight>0&&!cloudy?'<div class="dayBreak"></div>':""}
       ${golden ? '<div class="sunDisc"></div>' : ""}
-      ${sky==="storm"?'<div class="rainShelf"></div>':""}
+      ${sky==="storm"?'<div class="rainShelf"></div><div class="rollingFront"></div>':""}
       <svg viewBox="0 0 810 270" xmlns="http://www.w3.org/2000/svg">
         ${sky === "storm" ? `<g class="sheetBolt" stroke="#e6eaff" fill="none" stroke-linejoin="round">
           <path stroke-width="1.8" d="M645 10l-8 19 4 5-16 13 5 11-22 14 9-1-5 13 6 5-24 32"/>
           <path stroke-width=".8" d="M630 58l-16 4-8 11-10 1-15 16m31-6 13 1 10 13 16 9"/>
-        </g>` : ""}
+        </g><g class="forkFlash" stroke="#d1e6ff" stroke-width="1" fill="none"><path d="M283 4l11 24-8 9 13 18-4 7 15 20-8 2 10 28-4 9 14 22M295 62l-11 8-3 8-13 8-6 13M309 99l7-8 9 2 17-15m-58-8-13-8-6 4-12-11"/></g>` : ""}
         ${stars ? `<g class="stars" fill="#fff">${starField}</g>
           <g class="moonTrack">${moonDisc(now)}</g>${litCoasts.has(art.key)&&!art.photo?`<g class="townLights" fill="#ffd594">${townLights}</g>`:""}` : ""}
         ${birds ? `<g class="gulls" fill="#092c46">

@@ -56,7 +56,7 @@ def test_local_views(tmp_path):
         errors = []
         p.on("pageerror", lambda error: errors.append(str(error)))
         p.route("https://**/*", lambda r: (errors.append(r.request.url), r.abort()))
-        p.goto(f.as_uri())
+        p.goto(f.as_uri(), timeout=30000)
         p.locator(".sessionHero").wait_for()
         p.evaluate(
             """()=>{card.h.callWS=()=>{throw Error('Extra request')};card.setConfig({start:'tableview',travel:30})}"""

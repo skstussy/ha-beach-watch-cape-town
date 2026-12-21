@@ -70,10 +70,10 @@ def text_value(s, limit):
 
 def update_extra(book, req, d, now, route, valid_choice):
     op = req.get("op")
-    if op == "publish_plan":
+    if op in ("publish_plan", "publish_calendar"):
         if type(req.get("enabled")) is not bool:
             raise ValueError("Choose whether to share.")
-        book["publish_plan"] = req["enabled"]
+        book[op] = req["enabled"]
         book.pop("plan_state", None)
         return True
     if op not in (
@@ -247,11 +247,19 @@ def household(book, d, now, home, available, matches):
         return {}, []
     minute = now.hour * 60 + now.minute
     picks = []
+    weekend = []
     events = []
     state = book.setdefault("plan_state", {})
     for k, p in book.get("choices", {}).items():
         if not p["share"] or k not in d["selected"] or not available(d, k, p["sport"]):
             continue
+        for offset in range(7):
+            day = now.date() + timedelta(days=offset)
+            if day.weekday() < 5:
+                continue
+            for w in matches(d, k, p, day, home):
+                if offset or minute + p["travel"] <= w["start"]:
+                    weekend.append((w["score"], -offset, -w["start"], k, w["end"]))
         windows = matches(d, k, p, now.date(), home)
         for w in windows:
             if w["start"] <= minute < w["end"] or minute + p["travel"] <= w["start"]:
@@ -263,6 +271,14 @@ def household(book, d, now, home, available, matches):
                     state[k] = [*seen[-23:], token]
                     events.append((k, "hour_ahead"))
     summary = {}
+    if weekend:
+        _, neg_day, neg_start, k, end = max(weekend)
+        day = now.date() - timedelta(days=neg_day)
+        activity = SPORTS[book["choices"][k]["sport"]]
+        summary["weekend"] = (
+            f"{day:%a %d %b} · {activity} at {d['sites'][k]['name']} · {hhmm(-neg_start)}–{hhmm(end)} SAST"
+        )
+        summary["weekend_rank"] = max(weekend)[0]
     if picks:
         fit, neg, k, end, travel = max(picks)
         start = -neg

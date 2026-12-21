@@ -241,6 +241,8 @@ export function coastal(Base,{esc,fmt,icon,sports,compass,date,clock,areas}) {
     }
     houseView(){
       return `<p>Only include profiles and trips with household sharing enabled. Other Home Assistant users can see the recommended beach, window, departure, minutes remaining, trip changes and readiness. Journal entries and phones stay private.</p>
+        <p>The optional household calendar shares times, activity and beach for trips with household automations enabled. Everyone with calendar access can see those details.</p>
+        ${button("publishCalendar",this.book.publish_calendar?"Disable trip calendar":"Share trips with calendar",!!this.book.publish_calendar)}
         ${button("publishPlan",this.book.publish_plan?"Disable household sensors":"Enable household sensors",!!this.book.publish_plan)}${feedback}`;
     }
     ruleView(){
@@ -383,7 +385,7 @@ export function coastal(Base,{esc,fmt,icon,sports,compass,date,clock,areas}) {
     }
     demoExtras(book,e){
       const {op,id,site}=e,uid=String(Date.now());
-      if(op==="publish_plan")book.publish_plan=e.enabled;
+      if(["publish_plan","publish_calendar"].includes(op))book[op]=e.enabled;
       if(op==="visit")(book.visits??=[]).unshift({...e,id:uid,model:e.at.slice(0,10)===this.coastDay?this.frameStats(site,this.coastDay,minute(e.at),minute(e.at)+1):{}});
       if(op==="collection"){
         if(!e.sites.length||!e.name)throw Error("Choose a name and beaches");
@@ -440,6 +442,7 @@ export function coastal(Base,{esc,fmt,icon,sports,compass,date,clock,areas}) {
           if(window.confirm(this.book.language==="af"?"Verwyder hierdie item?":"Remove this item?"))this.editBook({op:cmd,id},"dialog:"+this.dialog);return true;
         case "previewRule":case "saveRule":this.checkRule(cmd==="saveRule");return true;
         case "pauseRule":this.editBook({op:"watch_pause",id,hours:+arg},"dialog:rules");return true;
+        case "publishCalendar":this.editBook({op:"publish_calendar",enabled:!this.book.publish_calendar},"dialog:house");return true;
         case "publishPlan":this.editBook({op:"publish_plan",enabled:!this.book.publish_plan},"dialog:house");return true;
         case "suggestGear":this.suggestGear();return true;
         case "moveSlot":this.click("editTrip:"+id);this.click("fillSlot:"+arg+":"+x);return true;

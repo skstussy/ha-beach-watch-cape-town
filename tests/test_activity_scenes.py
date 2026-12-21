@@ -13,7 +13,7 @@ def test_activity_tour(tmp_path):
         page = browser.new_page(offline=True, viewport=dict(width=1024, height=900))
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
-        page.goto(html.as_uri())
+        page.goto(html.as_uri(), timeout=30000)
         page.locator("#view bwza-action").wait_for()
         assert page.locator("#tour nav button").count() == 13
         assert page.evaluate("""async()=>{

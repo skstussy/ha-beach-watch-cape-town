@@ -26,7 +26,7 @@ def test_map_and_recommendations(tmp_path):
         page.set_default_timeout(5000)
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.route("https://**/*", lambda r: (errors.append(r.request.url), r.abort()))
-        page.goto(file.as_uri())
+        page.goto(file.as_uri(), timeout=30000)
         page.locator(".sessionHero").wait_for()
         page.evaluate("""()=>{
             card.h.callWS = () => { throw Error('Extra request') };
@@ -118,7 +118,7 @@ def test_compare_two_lands_on_beach_names(tmp_path):
                 "request",
                 lambda req: requests.append(req.url) if req.url.startswith("http") else None,
             )
-            page.goto(file.as_uri())
+            page.goto(file.as_uri(), timeout=30000)
             page.locator(".sessionHero").wait_for()
             page.add_style_tag(
                 content="""

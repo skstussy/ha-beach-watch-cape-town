@@ -15,6 +15,8 @@ def test_experience(tmp_path):
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.goto(file.as_uri(), timeout=90000)
         page.set_default_timeout(12000)
+        page.locator(".horizonHome").wait_for()
+        page.click('[data-mode="new"]')
         page.locator("#movie .cinemaCard").wait_for()
         assert page.locator("#quickFind .finderPick").count() == 3
         assert "3 of 5 packed" in page.locator("#dayTrip").locator(".dayCard").inner_text()

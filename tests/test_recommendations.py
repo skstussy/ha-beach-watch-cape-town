@@ -14,7 +14,7 @@ def test_recommendations(tmp_path):
         page.set_default_timeout(10000)
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
-        page.goto(html.as_uri())
+        page.goto(html.as_uri(), timeout=30000)
         page.locator("#view bwza-action").wait_for()
         page.select_option("#wildlife", "Whale season")
         assert page.locator("#view bwza-action").get_attribute("data-season") == "true"

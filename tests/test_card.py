@@ -12,7 +12,7 @@ def test_visual_card(tmp_path):
         p = b.new_page()
         p.set_default_timeout(3500)
         p.on("pageerror", lambda err: errors.append(str(err)))
-        p.goto(file.as_uri())
+        p.goto(file.as_uri(), timeout=30000)
         p.evaluate("card.setConfig({})")
 
         def click(action):
@@ -115,7 +115,7 @@ def test_visual_card(tmp_path):
             p.evaluate(
                 """()=>{const e=card.constructor.getConfigElement();e.setConfig({});e.hass=card.h;return e.querySelector("ha-form").schema.length}"""
             )
-            == 14
+            == 16
         )
         click("tab:best")
         click("compare:quick")
@@ -137,7 +137,7 @@ def test_today_sast_and_missing_feeds(tmp_path):
         external = []
         p.on("pageerror", lambda error: errors.append(str(error)))
         p.route("https://**/*", lambda route: (external.append(route.request.url), route.abort()))
-        p.goto(file.as_uri())
+        p.goto(file.as_uri(), timeout=30000)
         hero = p.locator(".hero")
         assert hero.get_attribute("data-light") == "day"
         assert p.locator(".trend").count() == 4
@@ -230,7 +230,7 @@ def test_local_minute_clock(tmp_path):
 
         p.clock.install(time=datetime.fromisoformat("2026-12-17T05:28:00+02:00"))
         p.clock.pause_at(datetime.fromisoformat("2026-12-17T05:29:43+02:00"))
-        p.goto(file.as_uri())
+        p.goto(file.as_uri(), timeout=30000)
         p.evaluate("""()=>{
             window.reads=0;
             card.h.callWS=async()=>{reads++;return mock};

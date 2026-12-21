@@ -99,16 +99,27 @@ body>header nav button{padding:9px 12px}
 header nav{margin-left:0}
 #weatherChips>.label{margin:0 9px 0 0}
 @media(max-width:720px){#showcase{grid-template-columns:1fr}header{gap:7px}nav button{padding:7px 10px}}
+#four{display:grid;gap:22px;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+#four .label{margin:0 0 10px}
+#four:has(.expanded){display:block}
+#four:has(.expanded)>:not(.expanded){display:none}
+@media(max-width:760px){#four{grid-template-columns:1fr}}
+body>header>nav{order:3;margin:0;gap:5px;display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;max-width:100%;padding-bottom:4px}
+body>header>nav button{white-space:nowrap;flex-shrink:0}
+body>header>nav button{font-size:12px;padding:8px 8px}
+body>header small{width:auto}
+body>header>nav [data-mode=overview],body>header>nav [data-mode=timeline],body>header>nav [data-mode=browser],body>header>nav [data-mode=card]{order:1}
 </style>
 <header>
 <svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#112d40"/>
 <path d="M4 19a16 16 0 0 1 32 0Q27 11 19 18T4 19" fill="#ffbd79"/>
 <path d="M3 21Q9 28 19 21T37 21M7 28Q12 34 22 28T35 27" stroke="#74e7d5" stroke-width="3"/></svg>
 <b>Beach Watch ZA</b>
-<nav><button data-mode="new">New cards</button><button data-mode="finder">Beach Finder</button><button data-mode="overview">Overview</button><button data-mode="living">Living beach</button>
+<nav><button data-mode="desktop">Desktop</button><button data-mode="mobile">Mobile</button><button data-mode="weather">Weather map</button><button data-mode="week">Beach Week</button><button data-mode="new">Cinema</button><button data-mode="four">Four new cards</button><button data-mode="finder">Beach Finder</button><button data-mode="overview">Overview</button><button data-mode="living">Living beach</button>
 <button data-mode="browser">Beach browser</button><button data-mode="timeline">Timeline</button><button data-mode="card">Cards</button><button data-mode="planner">Concierge</button><button data-mode="activities">Activities</button></nav>
-<small>1.9.0 &nbsp;·&nbsp; Offline preview &nbsp;·&nbsp; Sample data</small>
+<small>2.0.0 &nbsp;·&nbsp; Offline preview &nbsp;·&nbsp; Sample data</small>
 </header>
+<section id="four" hidden></section>
 <section id="showcase" hidden>
 <div><p class="label">Beach Cinema</p><beach-watch-za-cinema id="movie"></beach-watch-za-cinema></div>
 <div class="rail" id="weatherChips"><span class="label">Jump to</span></div>
@@ -191,16 +202,23 @@ function update(){
  }
 }
 function switchMode(mode,period="today"){
- stop();card.clearCinema();el("movie").stopDay();
+ stop();card.clearCinema();card.clearHorizon();el("movie").stopDay();el("movie").stopAudio();
+ const dashboard=["desktop","mobile","weather","week"].includes(mode);
+ el("four").hidden=mode!=="four";
+ for(const c of newCards){c.stopWeather();if(mode==="four"){c.expanded=false;c.draw()}}
+ card.style.maxWidth=mode==="mobile"?"390px":"100%";card.style.margin="0 auto";
  const planner=mode==="planner",activities=["activities","browser","timeline","finder"].includes(mode);
  el("showcase").hidden=mode!=="new";
  if(mode==="new"){
    for(const id of ["movie","quickFind","dayTrip"]){const c=el(id);c.expanded=false;c.dialog=null;c.draw()}
  }
- el("stage").hidden=planner||activities||mode==="new";el("stage").dataset.view=mode;
- card.style.display=planner||activities?"block":"none";el("plannerRail").hidden=!planner;
+ el("stage").hidden=dashboard||mode==="four"||planner||activities||mode==="new";el("stage").dataset.view=mode;
+ card.style.display=dashboard||planner||activities?"block":"none";el("plannerRail").hidden=!planner;
  document.querySelectorAll("nav [data-mode]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===mode));
- if(activities){
+ if(dashboard){
+   Object.assign(card,{slug:"big-bay",expanded:true,dialog:null,forYou:false,activeSport:"kite",hPeriod:"today"});
+   card.click("tab:"+({weather:"weatherMap",week:"week"}[mode]||"coast"));
+ }else if(activities){
    card.dialog=null;card.forYou=false;card.expanded=true;card.tab="activities";card.browse.sport="";
    if(mode==="browser")Object.assign(card.browse,{side:false,group:"all",province:"",term:""});
    card.choose(mode==="activities"?"tableview":"big-bay");
@@ -273,7 +291,16 @@ for(const [label,h] of [["Sunrise",6],["Daylight",11],["Rain",14],["Storm",15],[
  b.onclick=()=>{movie.stopDay();movie.setFilmHour(h)};
  el("weatherChips").append(b);
 }
+const newCards=Object.entries({hero:"Beach Watch Hero",briefing:"Beach Briefing",weather:"Coastal Weather",week:"Beach Week"}).map(([type,title])=>{
+ const panel=document.createElement("div"),c=document.createElement("beach-watch-za-"+type);
+ panel.innerHTML='<p class="label">'+title+'</p>';panel.append(c);el("four").append(panel);
+ c.setConfig({start:"big-bay",activity:"kite"});c.hass=card.h;
+ new MutationObserver(()=>panel.classList.toggle("expanded",c.expanded)).observe(c.el,{childList:true});
+ return c;
+});
 function begin(){
+ if(newCards.some(c=>!c.data))return requestAnimationFrame(begin);
+ for(const c of newCards)Object.assign(c.look,{theme:"Midnight",interests:["kite","surf","swim"],prepare:15});
  if(!movie.data||!el("quickFind").data||!el("dayTrip").data||!living.data||!compact.data||!card.data||!el("outlook").data||!el("miniLiving").data)return requestAnimationFrame(begin);
  for(const c of [card,compact,living])Object.assign(c.look,{interests:["kite","surf","swim"],theme:"Midnight",prepare:15,useJournal:false});
  const trip=el("dayTrip"),k="big-bay",day=mock.now.slice(0,10);
@@ -283,7 +310,7 @@ function begin(){
  dayDemo.trends={...dayDemo.trends,[k]:{level:1,trail:[]}};
  for(const stamp of ["16:00","17:00"])dayDemo.air[k].hours[day+"T"+stamp].wind_gusts_10m=67;
  dayDemo.book.trips[0].score=-1;
- movie.reelHour=6;scene("Sunset");switchMode("new");
+ movie.reelHour=6;scene("Sunset");switchMode("desktop");
 }
 begin();
 """
@@ -320,7 +347,7 @@ def preview():
 
 
 if __name__ == "__main__":
-    dest = ROOT / "dist" / "Beach-Watch-ZA-1.9.0-Preview.html"
+    dest = ROOT / "dist" / "Beach-Watch-ZA-2.0.0-Preview.html"
     dest.parent.mkdir(exist_ok=True)
     dest.write_text(preview(), encoding="utf8")
     print(dest, dest.stat().st_size)

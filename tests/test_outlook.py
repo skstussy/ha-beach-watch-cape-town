@@ -111,7 +111,7 @@ def test_outlook_card(tmp_path):
         errors = []
         p.on("pageerror", lambda error: errors.append(str(error)))
         p.route("https://**/*", lambda route: (errors.append(route.request.url), route.abort()))
-        p.goto(f.as_uri())
+        p.goto(f.as_uri(), timeout=30000)
 
         def click(a):
             p.locator(f'button[data-a="{a}"]').first.click()

@@ -15,6 +15,8 @@ def test_concierge_and_living_card(tmp_path):
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.goto(file.as_uri(), timeout=60000)
         page.set_default_timeout(12000)
+        page.locator(".horizonHome").wait_for()
+        page.click('[data-mode="new"]')
         page.locator("#movie .cinemaCard").wait_for()
         page.click('[data-mode="overview"]')
         page.locator("#compact .briefCard").wait_for()
