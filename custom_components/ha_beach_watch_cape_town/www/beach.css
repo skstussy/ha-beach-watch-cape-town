@@ -4605,7 +4605,10 @@ ha-card:has(.quickDay):not(:fullscreen,.bdScreen){overflow:clip}
 .dayBriefTop b{display:flex;align-items:center;gap:6px;color:var(--teal);font-size:14px}
 .quickDay summary{cursor:pointer}
 .dayPrefs summary{color:var(--teal);font-weight:600;font-size:13px;padding:6px 2px}
-.dayPrefs[open] .dayForm{position:absolute;z-index:5;inset:47px 0 auto;background:var(--plate);border:1px solid var(--edge);box-shadow:0 10px 36px #00132055;border-radius:18px;padding:16px;max-height:65vh;overflow:auto}
+.dayBriefTop:has(.dayPrefs[open]){display:block}
+.dayPrefs[open] summary{margin:5px 0}
+.dayPrefs[open] .dayForm{background:var(--plate);border:1px solid var(--edge);border-radius:14px;padding:12px;margin-bottom:14px}
+.quickDay:has(.dayPrefs[open])>.bdRail{align-self:start}
 .dayFields,.daySports,.dayAmenities{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:10px auto}
 .dayFields label,.daySports label,.dayForm small,.dayIdeas small,.dayFacilities small,.dayEvents small{font-size:12px;color:var(--muted);display:block}
 .dayFields :is(input,select),.quickDay .dayLayer select{width:100%;border:1px solid var(--edge);border-radius:10px;padding:8px;background:var(--plate);color:var(--text);font-size:14px}

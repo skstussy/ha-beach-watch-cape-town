@@ -107,6 +107,17 @@ def test_concierge_trips_and_tours(tmp_path):
             assert js("card.dayLayer") == layer.input_value()
             assert "NaN" not in page.locator("ha-card").inner_text()
         page.click(".dayPrefs summary")
+        # An absolutely positioned form was clipped by the card on tall displays.
+        for width in (320, 1080):
+            page.set_viewport_size({"width": width, "height": 2060})
+            assert js("""() => {
+                const q = s => card.el.querySelector(s).getBoundingClientRect();
+                const box = q('.bdAdvice'), form = q('.dayForm');
+                return form.bottom <= box.bottom && form.right <= box.right &&
+                    q('[data-a=bdApply]').bottom <= box.bottom &&
+                    card.el.scrollWidth <= card.el.clientWidth + 1;
+            }""")
+        page.set_viewport_size({"width": 390, "height": 840})
         page.fill('.dayPrefs [name="radius"]', "100")
         tap("bdApply")
         assert js("card.look.dayPrefs.radius") == 100
