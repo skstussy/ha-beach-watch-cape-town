@@ -54,7 +54,16 @@ def test_appearance(tmp_path):
         assert scene.evaluate("e=>!e.getAnimations({subtree:true}).length")
         click("dialog:custom")
         page.locator("[data-style=still]").uncheck()
+        # Auto selects Lite on small runners. Exercise both rendering budgets.
+        motion = page.locator("[data-style=motion]")
+        motion.select_option("Lite")
         click("close")
+        assert card.get_attribute("data-motion") == "Lite"
+        assert scene.evaluate("e=>e.getAnimations({subtree:true}).length") >= 1
+        click("dialog:custom")
+        motion.select_option("Balanced")
+        click("close")
+        assert card.get_attribute("data-motion") == "Balanced"
         assert scene.evaluate("e=>e.getAnimations({subtree:true}).length") >= 2
         page.emulate_media(reduced_motion="reduce")
         assert scene.evaluate("e=>!e.getAnimations({subtree:true}).length")
