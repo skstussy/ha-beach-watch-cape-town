@@ -311,6 +311,7 @@ class Editor extends HTMLElement {
           compact: "Compact conditions",
           travel: "Travel allowance for top match (minutes)",
           widget: "Favourite beach mini widget",
+          quick_switch: "Show Now, Compare and Departure together",
           layout: "Dashboard layout",
           reduce_motion: "Reduce motion",
           activity: "Opening activity",
@@ -344,6 +345,7 @@ class Editor extends HTMLElement {
       },
     });
     this.form.schema = [
+      ...(/^custom:beach-watch-za-(now|compare|departure)$/.test(this.c.type)?[{name:"quick_switch",selector:{boolean:{}}}]:[]),
       { name: "title", selector: { text: {} } },
       { name: "tab", selector: dropdown(names) },
       {
@@ -1907,6 +1909,7 @@ class Beach extends coastal(studio(buildNational(explorer(experience(horizon(Pla
   }
   setConfig(c) {
     this.c = c;
+    this.quickPanel=null;
     this.wxSite=null;
     this.nationalView=c.national===true;
     this.resetDiscovery();
@@ -1941,7 +1944,7 @@ class Beach extends coastal(studio(buildNational(explorer(experience(horizon(Pla
     this.h = h;
     this.el.classList.toggle("haDark", !!h.themes?.darkMode);
     if (this.profileUser !== (h.user?.id || "demo")) {
-      this.homeLoaded=false;this.wxPair=this.compareKeys=this.journeyId=null;clearTimeout(this.homeTimer);
+      this.homeLoaded=false;this.wxPair=this.compareKeys=this.journeyId=this.quickPanel=null;clearTimeout(this.homeTimer);
       this.hGroup=[];this.wxSite=this.hPeriod=null;
       this.profileUser = h.user?.id || "demo";
       this.resetDiscovery();
@@ -2953,7 +2956,7 @@ ${ext(secret, "Full guide · Secret Cape Town", "row")}`
       ok = applicable.filter((k) => this.sourceAvailable(k)).length;
     const titles={arrange:"Set up Today",gallery:"Card gallery",journey:"Trip mode",finder:"Beach Finder",theatre:"Beach Cinema",browser:"Browse beaches",...this.coastTitles,cinema:sports[this.activity],move:"Reschedule trip",wizard:"Quick setup",custom:"Dashboard settings",art:"Coastal illustrations",timeline:"24-hour timeline",mute:"Alert controls",trip:"Plan a trip",choice:"Beach preferences",prefs:"Activity preferences",bell:"Phone alerts",sos:"Sea rescue",graph:"Forecast charts"};
     const title=titles[this.dialog]||"Data sources";
-    this.el.innerHTML = `<header><img alt="" src="${root}icon.png"><div><strong>${esc(this.c.title || "Beach Watch ZA")}</strong><small>${esc(this.tab==="atlas" && this.nationalView ? "SOUTH AFRICA" : this.s.region?.toUpperCase() || "CAPE TOWN")}</small></div><button class="feeds ${ok === total ? "" : "warn"}" data-a="dialog:feeds" aria-label="Data sources"><i></i>${ok}/${total}</button><button class="bell ${d.phone ? "on" : ""}" aria-label="Phone alerts" data-a="dialog:bell">${icon("bell")}</button><button class="help" data-a="dialog:sos">${icon("sos", 17)} SOS</button></header>
+    this.el.innerHTML = `${this.hasQuickSwitch?'<div class="quickLinks"><button data-a="compact">← Back to Beach Day</button></div>':""}<header><img alt="" src="${root}icon.png"><div><strong>${esc(this.c.title || "Beach Watch ZA")}</strong><small>${esc(this.tab==="atlas" && this.nationalView ? "SOUTH AFRICA" : this.s.region?.toUpperCase() || "CAPE TOWN")}</small></div><button class="feeds ${ok === total ? "" : "warn"}" data-a="dialog:feeds" aria-label="Data sources"><i></i>${ok}/${total}</button><button class="bell ${d.phone ? "on" : ""}" aria-label="Phone alerts" data-a="dialog:bell">${icon("bell")}</button><button class="help" data-a="dialog:sos">${icon("sos", 17)} SOS</button></header>
 ${
   compact
     ? ""

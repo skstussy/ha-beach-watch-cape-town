@@ -94,5 +94,25 @@ def test_personal_dashboard(tmp_path):
             click("wxSite:" + k)
             click("wxPair:" + k)
         assert page.locator(".wxDetails .pairTiles button").count() == 3
+        page.evaluate("""()=>{
+          const quick=document.createElement("beach-watch-za-now");
+          document.body.replaceChildren(quick);
+          quick.setConfig({quick_switch:true,start:"big-bay",activity:"run"});
+          quick.hass=card.h;
+        }""")
+        panel = page.locator(".quickSwitch")
+        panel.wait_for()
+        page.locator(".quickBeach").select_option("camps-bay-central")
+        assert page.locator(".quickBeach").input_value() == "camps-bay-central"
+        panel.get_by_text("Compare", exact=True).click()
+        assert page.locator(".pairTiles button").count() == 3
+        page.locator(".compareActivity").select_option("surf")
+        panel.get_by_text("Departure", exact=True).click()
+        assert page.locator(".shorePanel").count() == 1
+        page.locator('.quickLinks [data-a="tab:coast"]').click()
+        page.locator('.quickLinks [data-a="compact"]').click()
+        assert panel.locator('[aria-pressed="true"]').inner_text() == "Departure"
+        panel.get_by_text("Compare", exact=True).click()
+        assert page.locator(".compareActivity").input_value() == "surf"
         assert not errors
         browser.close()

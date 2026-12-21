@@ -107,8 +107,9 @@ activity: ${this.activity}</textarea>
   }
   nowPanel(){
    const p=this.dayChoices(0,this.interests,[this.slug])[0],best=this.bestNow();
+   const notice=!this.s.region&&this.data.alerts?.some(n=>!n.sites.length||n.unresolved||n.sites.includes(this.slug));
    return `<section class="shorePanel instant">${this.scene(this.now)}<div class="line"><b>Beach Now</b><small>${best?sports[best.id]+" · "+best.score+"% now":"No current match"}</small></div>
-    ${p?this.sessionLink(p):btn("tab:activities","Explore activities →")}</section>`;
+    ${notice?btn("hGuide:"+this.slug,"Review City notice →"):p?this.sessionLink(p):btn("tab:activities","Explore activities →")}</section>`;
   }
   journey(short=false){
    const t=this.trips.find(t=>!short&&t.id===this.journeyId)||this.trips.sort((a,b)=>a.day.localeCompare(b.day)||a.start-b.start)[0];
@@ -147,6 +148,13 @@ activity: ${this.activity}</textarea>
   }
   shoreClick(cmd,id){
    switch(cmd){
+    case "quickPanel":{
+     if(!this.hasQuickSwitch||!["now","compare","departure"].includes(id))return false;
+     this.quickPanel=id;
+     this.draw();
+     this.el.querySelector(".quickSwitch [aria-pressed=true]")?.focus({preventScroll:true});
+     return true;
+    }
     case "reloadWatch":location.reload();return true;
     case "saveToday":{
      const f=new FormData(this.el.querySelector(".setToday")),pins=f.getAll("pins");
@@ -203,8 +211,23 @@ activity: ${this.activity}</textarea>
    const signal=this.h.states[this.c.warning_sensor];
    return signal?.state==="off"?"":`<div class="strip warn" role="status">${esc(signal?.attributes?.friendly_name||"Local weather warning")} · ${signal?.state==="on"?"Active · Check the local advisory":"Status unavailable"}</div>`;
   }
+  get hasQuickSwitch(){
+   return this.c.quick_switch===true&&["now","compare","departure"].includes(this.c.variant);
+  }
   newCard(){
-   switch(this.c.variant){
+   if(this.hasQuickSwitch){
+    const key=this.quickPanel||this.c.variant;
+    const choices=[["now","Now"],["compare","Compare"],["departure","Departure"]];
+    const tabs=choices.map(([id,label])=>btn("quickPanel:"+id,label,key===id)).join("");
+    const beach=key==="now"&&this.data.selected.length>1?`<select class="quickBeach" aria-label="Forecast favourite">${this.data.selected.map(k=>`<option value="${esc(k)}" ${k===this.slug?"selected":""}>${esc(this.data.sites[k].name)}</option>`).join("")}</select>`:"";
+    return `<div class="quickDay"><div class="quickSwitch" role="group" aria-label="Beach day">${tabs}</div>
+     ${beach}${this.singleCard(key)}
+     <div class="quickLinks">${btn("tab:coast","Open dashboard →")}</div></div>`;
+   }
+   return this.singleCard(this.c.variant);
+  }
+  singleCard(variant){
+   switch(variant){
     case "now":return this.nowPanel();
     case "compare":return this.comparePanel();
     case "departure":return this.journey(true);
@@ -387,6 +410,11 @@ activity: ${this.activity}</textarea>
    el.querySelector("input").value=this.wxOffset;
   }
   bindHorizon(){
+   const beach=this.el.querySelector(".quickBeach");
+   if(beach)beach.onchange=()=>{
+    this.slug=beach.value;this.day=0;this.sessionSelection=this.chosenHour=this.outing=null;
+    this.draw();this.el.querySelector(".quickBeach")?.focus({preventScroll:true});
+   };
    const compare=this.el.querySelector(".compareActivity");
    if(compare)compare.onchange=()=>{this.activeSport=compare.value;this.draw();this.el.querySelector(".compareActivity")?.focus({preventScroll:true})};
    const search=this.el.querySelector(".pinSearch"),card=this.el.querySelector(".tryCard");

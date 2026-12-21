@@ -4408,6 +4408,16 @@ main:has(>.wxView)>.picker{display:none}
 }
 
 /* Today, trip mode and companion cards */
+.quickDay{padding:12px;display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.quickSwitch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-radius:18px;background:var(--plate);padding:4px;border:1px solid var(--edge)}
+.quickSwitch button,.quickLinks button{font-size:14px;font-weight:600;min-height:44px;color:var(--text);padding:6px 2px;border:0;border-radius:14px;background:transparent}
+.quickSwitch button[aria-pressed=true]{background:var(--teal);color:var(--plate)}
+.quickLinks{text-align:center}
+.quickLinks button{color:var(--teal);padding-inline:12px}
+.quickDay .quickBeach{width:100%;min-width:0;box-sizing:border-box;border-radius:12px;border:1px solid var(--edge);background:var(--plate);color:inherit;font-size:15px;padding:10px}
+.quickDay .shorePanel{border:1px solid var(--edge)}
+@container(max-width:360px){.quickSwitch button{font-size:12px}.quickDay{padding:7px}}
+
 .homeShelf,.pinRail,.conciergeTitle,.wxPair{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .homeShelf{margin:2px 0 9px;justify-content:space-between}
 .homeShelf .hBar{margin:0}
