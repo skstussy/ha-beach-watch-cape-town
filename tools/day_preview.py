@@ -16,13 +16,13 @@ aside button[aria-pressed=true],aside button:hover{background:#8beadc;color:#052
 beach-watch-za-now{display:block}
 #caption{width:100%}
 </style>
-<aside><strong>BEACH WATCH ZA · 2.4.0</strong>
+<aside><strong>BEACH WATCH ZA · 2.5.0</strong>
 <button id="desktop" aria-pressed="true">Desktop</button><button id="phone" aria-pressed="false">Mobile</button>
 <button id="theme">Light theme</button>
 <select id="weather" aria-label="Weather scene"></select><button id="film">▶ Scenes</button>
 <select id="sport" aria-label="Animated activity"></select><button id="tour">▶ All 13</button>
 <button id="mapTour">Weather map</button><button id="wallTour">Wall display</button>
-<button id="weekTour">7 days</button><button id="shiftTour">Forecast change</button>
+<button id="shoreTour">Beach life</button><button id="weekTour">7 days</button><button id="shiftTour">Forecast change</button>
 <button id="hazardTour">Notice example</button><button id="resetDay">Reset demo</button>
 <div id="caption">Offline sample · Fictional conditions and trips · External links and dialler remain active</div></aside>
 """
@@ -33,7 +33,7 @@ const beaches=BEACH_LIST,ids=Object.keys(sports),scenes=[
  ["Thunderstorm",14,95],["Sunset",19,0],["Moonlight",22,0]];
 const initialTime=mock.now,day=mock.now.slice(0,10),original=structuredClone(mock.air),originalAlerts=mock.alerts;
 function demoBase(){
- stop();mock.air=structuredClone(original);mock.now=initialTime;card.data.air=mock.air;card.data.now=initialTime;card.wallSite=null;card.daySpan="today";if(mock.book.trips?.[0]?.id==="sample")mock.book.trips[0].score=90;card.expanded=false;card.dialog=null;card.sessionSelection=null;
+ stop();mock.air=structuredClone(original);mock.now=initialTime;card.data.air=mock.air;card.data.now=initialTime;card.wallSite=null;card.dayTool=null;card.daySpan="today";if(mock.book.trips?.[0]?.id==="sample")mock.book.trips[0].score=90;card.expanded=false;card.dialog=null;card.sessionSelection=null;
  mock.alerts=originalAlerts;card.data.alerts=mock.alerts;
  byId("sport").selectedIndex=0;byId("weather").selectedIndex=0;
 }
@@ -44,7 +44,7 @@ function stop(){
  byId("film").textContent="▶ Scenes";byId("tour").textContent="▶ All 13";
 }
 function show(mode,i){
- card.wallSite=null;card.daySpan="today";if(mock.book.trips?.[0]?.id==="sample")mock.book.trips[0].score=90;card.dialog=null;mock.alerts=originalAlerts;card.data.alerts=mock.alerts;
+ card.wallSite=null;card.dayTool=null;card.daySpan="today";if(mock.book.trips?.[0]?.id==="sample")mock.book.trips[0].score=90;card.dialog=null;mock.alerts=originalAlerts;card.data.alerts=mock.alerts;
  const isSport=mode==="sport",k=isSport?beaches[i]:"big-bay";
  const [label,h,code]=isSport?[sports[ids[i]],i===10?18:10,1]:scenes[i];
  const stamp=day+"T"+String(h).padStart(2,"0")+":00";
@@ -72,9 +72,9 @@ function play(mode){
 }
 function begin(){
  if(!card.data)return requestAnimationFrame(begin);
- Object.assign(card.look,{theme:"Midnight",motion:"High",dayCompact:false,dayCinema:false,dayPrefs:{},interests:["kite","surf","swim"]});
+ Object.assign(card.look,{theme:"Midnight",motion:"High",wildlife:"Beachgoers",crowd:"Busy",dayCompact:false,dayCinema:false,dayPrefs:{},interests:["kite","surf","swim"]});
  card.data.runs=Object.fromEntries(mock.selected.map(k=>[k,[0,1].map(i=>
-  Object.fromEntries(Object.entries(original[k].hours).map(([stamp,r])=>[stamp,{wind_speed_10m:r.wind_speed_10m+(i?1:-.5)}])))]));
+  Object.fromEntries(Object.entries(original[k].hours).map(([stamp,r])=>[stamp,{wind_speed_10m:r.wind_speed_10m+(i?1:-2),wind_gusts_10m:r.wind_gusts_10m+(i?1:3),temperature_2m:r.temperature_2m-.7}])))]));
  const plan=card.ruleFor("big-bay","kite");
  mock.book.trips=[{...plan,site:"big-bay",id:"sample",start:960,end:1080,day,prep:15,travel:26,alerts:[],score:90,initial:90,
  pack:["Water","Sunscreen","Kite","Harness","Towel"].map((text,i)=>({text,done:i<3}))}];
@@ -96,13 +96,21 @@ function begin(){
  };
  byId("tour").onclick=()=>play("sport");byId("film").onclick=()=>play("weather");
  byId("mapTour").onclick=()=>{
-  demoBase();card.quickPanel="map";card.wxOffset=0;card.wxSite="big-bay";card.wxLayer="wind";card.wxZoom=false;
+  demoBase();card.quickPanel="map";card.wxOffset=0;card.wxSite="big-bay";card.wxLayer="wind";card.wxZoom=false;card.wxPair=["big-bay","camps-bay-central","gr-wilderness"];
   card.draw();if(!card.motionOff())card.horizonClick("wxPlay");
   byId("caption").textContent="48-hour simulated forecast · Switch layers or select a station to see its HD scene";
  };
  byId("wallTour").onclick=()=>{
   demoBase();card.quickPanel="now";card.dayOffset=0;card.draw();card.beachDayClick("bdWall");
   byId("caption").textContent="Wall display · Select the scene to return · Simulated conditions";
+ };
+ byId("shoreTour").onclick=()=>{
+  demoBase();show("weather",1);card.slug="za-langebaan";
+  Object.assign(card.look,{wildlife:"Beachgoers",crowd:"Busy"});
+  const r=mock.air[card.slug].hours[mock.now.slice(0,16)];
+  Object.assign(r,{weather_code:1,wind_speed_10m:13,wind_gusts_10m:20});
+  card.dayTool="life";card.draw();
+  byId("caption").textContent="Langebaan · Select Quiet or Busy to compare beach life · Simulated scene";
  };
  byId("weekTour").onclick=()=>{
   demoBase();card.quickPanel="departure";card.daySpan="week";card.draw();
@@ -171,7 +179,7 @@ def preview(hd=True):
 
 
 if __name__ == "__main__":
-    dest = ROOT / "dist" / "Beach-Watch-ZA-2.4.0-Review.html"
+    dest = ROOT / "dist" / "Beach-Watch-ZA-2.5.0-Review.html"
     dest.parent.mkdir(exist_ok=True)
     dest.write_text(preview(), encoding="utf8")
     print(dest, dest.stat().st_size)

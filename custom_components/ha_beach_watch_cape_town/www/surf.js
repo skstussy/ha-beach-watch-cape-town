@@ -716,6 +716,20 @@ class BeachWatchSurf extends HTMLElement {
           g.drawImage(this.spark,x+age*flow*15,edge.top+(9+y*height)*retreat+age*7,3+size*6,2+size);
         }
       }
+      // The breaking point sweeps along the wave. A second foam front
+      // overtakes the first at the lip, then spreads across the face.
+      if(!this.lite&&breaking>.05){
+        const centre=breakAt+105*sin(PI*depth+seed*.6);
+        for(let n=0;n<80;n++){
+          const [u,v,r,l]=this.spray[420+n],age=(v+advance*1.72)%1;
+          const x=centre+(u-.5)*248+age*flow*14;
+          const edge=outline[Math.round(x/2)];
+          if(!edge)continue;
+          const drop=height*(age*age*.77-.23*sin(PI*age));
+          g.globalAlpha=opacity*breaking*sin(PI*u)*sin(PI*age)*.49;
+          g.drawImage(this.spark,x,edge.top+drop+4*l,5+6*r,4+age*6);
+        }
+      }
       g.fillStyle=feather;
       // Dissipating lace behind the crest, broken into short foam streaks.
       for(let i=0;i<outline.length;i+=this.lite?4:2){
@@ -748,6 +762,17 @@ class BeachWatchSurf extends HTMLElement {
       // Water drains along short eddies. Let patches of foam stretch, break
       // apart and fade before the next surge arrives in the masked shallows.
       const drain=Math.max(0,(cycle-.32)/.68);
+      // Soft reflected sky lingers in the wash while the foam draws back.
+      if(drain>0){
+        const sheen=g.createLinearGradient(0,111,0,156);
+        sheen.addColorStop(0,"transparent");sheen.addColorStop(.58,warm?"#ffce87":dim?"#98bbdf":"#b9f4ff");sheen.addColorStop(1,"transparent");
+        g.fillStyle=sheen;g.globalAlpha=.19*sin(PI*drain);g.beginPath();
+        for(let i=0;i<=90;i++){
+          const x=i*10;
+          g.lineTo(x,133+10*tide-16*i/90+7*sin(i*.18+advance)-drain*10);
+        }
+        g.lineTo(900,150);g.lineTo(0,150);g.fill();
+      }
       if(drain>0)for(let j=0;j<185;j++){
         const [u,v,size,seed]=this.spray[315+j];
         const eddy=sin(20*u+advance+v*.75);

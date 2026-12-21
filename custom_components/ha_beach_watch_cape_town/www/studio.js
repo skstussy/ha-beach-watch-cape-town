@@ -320,6 +320,7 @@ export function studio(Base,{esc,fmt,date,clock,icon,sports,compass,ext,cams,coa
         ${choose("theme","Theme",["Home Assistant","Midnight","Light","System"],"Home Assistant")}
         ${choose("screen","Display",["Automatic","Wall panel"],"Automatic")}
         ${choose("wildlife","Beach life",["Wildlife","Beachgoers","Off"],"Wildlife")}
+        ${choose("crowd","Beachgoer density",["Quiet","Busy"],"Quiet")}
         ${choose("motion","Animation quality",["Auto","High","Balanced","Lite","Off"],"Auto")}
         ${choose("artQuality","Artwork quality",["Full HD","Lite"],"Full HD")}
         <small>Lite reuses the small illustrations and draws fewer wave frames. Open View artwork for full resolution.</small>

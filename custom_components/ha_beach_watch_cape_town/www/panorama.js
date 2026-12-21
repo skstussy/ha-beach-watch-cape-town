@@ -345,6 +345,7 @@ export function panorama(art, now, sun, reading = {}) {
       ${now&&!fog&&light!=="unknown"&&(golden||cloudy||code>0)?'<div class="coastShade"></div>':""}
       ${golden || wet || sky==="cloudy" ? '<div class="weatherSky"></div>' : ""}
       ${now&&!fog&&light!=="unknown"?`<div class="highCirrus"></div><div class="cloudBank"></div>`:""}
+      ${now&&!fog&&light!=="unknown"&&!art.photo?`<div class="skyPass" style="--veil:${(.16+.58*cover).toFixed(2)}"></div>${light!=="night"&&!wet&&(golden||cover<.72)?'<div class="sunFan"></div><div class="seaShade"></div>':""}`:""}
       ${sky==="storm"?'<div class="stormGlow"></div><div class="farLightning"></div>':""}
       ${now&&light!=="unknown"&&!art.photo?`<div class="lightVeil ${fog?"lowMist":golden?"corona":stars?"moonwash":wet?"squall":"cloudPatch"}"></div>`:""}
       ${now&&(fog||cloudy||golden||code===1||code===2)?`<div class="${fog?"seaMist":"cloudVeil"}"></div>`:""}
@@ -356,6 +357,7 @@ export function panorama(art, now, sun, reading = {}) {
       <svg viewBox="0 0 810 270" xmlns="http://www.w3.org/2000/svg">
         ${sky === "storm" ? `<g class="sheetBolt" stroke="#e6eaff" fill="none" stroke-linejoin="round">
           <path stroke-width="1.8" d="M645 10l-8 19 4 5-16 13 5 11-22 14 9-1-5 13 6 5-24 32"/>
+          <path stroke-width=".55" opacity=".76" d="M641 11l-16 7 -2 8 -23 6 -8 7 -12 3 M614 67l-16 -4 -11 5 -13 -3 M611 87l22 13 -3 6 13 6 8 10 M598 105l-10 -1 -9 6"/>
           <path stroke-width=".8" d="M630 58l-16 4-8 11-10 1-15 16m31-6 13 1 10 13 16 9"/>
         </g><g class="forkFlash" stroke="#d1e6ff" stroke-width="1" fill="none"><path d="M283 4l11 24-8 9 13 18-4 7 15 20-8 2 10 28-4 9 14 22M295 62l-11 8-3 8-13 8-6 13M309 99l7-8 9 2 17-15m-58-8-13-8-6 4-12-11"/></g>` : ""}
         ${stars ? `<g class="stars" fill="#fff">${starField}</g>

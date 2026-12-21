@@ -18,7 +18,17 @@ The demo uses central Cape Town as its reference for distances. It runs offline 
 
 [Add the all-in-one card](../README.md#add-beach-day-to-your-dashboard) to switch between Now, Compare, Activities, Map and Trips. In **Now**, select **Personalise** to set Concierge limits on this device. **Save trip** adds a packing list with alerts off. Open **Trips → Departure reminders** to opt in with a saved phone. Choose **Wall** for a rotating clock and tap the scene to return. Swipe the scene to change favourites. Drag the 48-hour timeline to review a forecast, then open **Details**. **Open full Beach Watch** brings up the planner. Use **Back to Beach Day** to return.
 
-### Planning in Beach Day 2.4
+### Beach Day 2.5 preview
+
+Open **Now** in the full-size card. If you are in Compact mode, expand the card to see these tools.
+
+- Swipe through **Beach Explorer** to see today's activity matches, HD artwork and listed facilities for your configured forecast beaches. Select a beach to view its forecast.
+- Try **What if?** to change your departure day, time, driving minutes or activity. The result shows when you arrive and the best matching session after arrival. Enter zero if you are already there. Trying a time leaves saved trips and reminders unchanged.
+- Open **Beach life** to choose **Off**, **Wildlife**, **Quiet** or **Busy**. Try Langebaan for a sandy foreground. The figures and animals are illustrations. They do not report crowds or sightings.
+
+Expand the forecast history under **Beach Concierge** for changes since the previous refresh. In **Map**, choose a thumbnail and tap **+ Compare** for up to three beaches. Change layers or play the forecast to see readings for the same hour. **Wall** rotates activity suggestions as it cycles through the beaches and dims at night.
+
+### Planning in Beach Day
 
 - In **Now**, read the Concierge briefing and open **Why here?** for the wind angle, swell direction and travel trade-offs. These can change the order of eligible beaches. The fit percentage still comes from your activity limits. The south-easter shelter adjustment applies to land activities at [Clifton Second and Fourth beaches](https://www.capetown.travel/clifton/). Unknown angles get no adjustment.
 - Open **Consistent**, **Changing** or **Building history** to see how often the same hours matched your current rules across up to three weather and marine refreshes. Only matching forecast grids are compared. History builds again after Core restarts. This indicator cannot predict forecast accuracy.

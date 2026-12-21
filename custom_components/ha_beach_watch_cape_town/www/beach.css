@@ -4068,7 +4068,7 @@ ha-card[data-theme] dialog.cinema[open]>.line>b{color:#f5ffff;font-size:inherit}
 .lunarDisc,.townLights{filter:drop-shadow(0 0 2px #ffe4a88a)}
 .lunarDisc{filter:drop-shadow(0 0 8px #fff3c672)}
 @media(prefers-reduced-motion:no-preference){
- ha-card:not(.still,[data-motion=Lite]) .cloudBank{animation:cloudPass var(--drift) linear infinite alternate;animation-direction:var(--flow)}
+ ha-card:not(.still,[data-motion=Lite]) .cloudBank{animation:cloudPass var(--drift) linear infinite alternate}
  ha-card:not(.still,[data-motion=Lite]) .highCirrus{animation:cloudPass calc(var(--drift)*1.9) ease-in-out infinite alternate-reverse}
  ha-card:not(.still) .stormGlow{animation:stormPulse 6s -.6s ease-out infinite}
  ha-card:not(.still) .townLights{animation:twinkle 3.8s ease-in-out infinite alternate}
@@ -4806,3 +4806,64 @@ ha-card.scenePaused *{animation-play-state:paused!important}
 
 .bdPeak{font-size:12px;color:var(--muted);margin:2px 0 6px}
 .bdPeak button{font-size:12px;font-weight:600;letter-spacing:.02em;background:color-mix(in srgb,var(--teal) 9%,var(--plate));color:var(--teal);border-radius:10px;min-height:34px;padding:6px 10px;border:none}
+
+/* Moving light and cloud layers are clipped by each artwork's frame. */
+.skyPass,.seaShade,.sunFan{position:absolute;pointer-events:none;z-index:2;inset:0}
+.skyPass{inset:-8% -24% 48%;opacity:var(--veil);background:radial-gradient(ellipse 13% 16% at 25% 46%,#fffbefb3,transparent),radial-gradient(ellipse 22% 24% at 37% 41%,#fff9e882,transparent),radial-gradient(ellipse 13% 25% at 50% 39%,#fff8ed5e,transparent),radial-gradient(ellipse 20% 18% at 77% 52%,#d1e7f98c,transparent);mix-blend-mode:screen}
+.panorama:is([data-light=night],[data-sky=storm]) .skyPass{filter:brightness(.36);opacity:.32}
+.sunFan{background:conic-gradient(from 0deg at 74% 14%,transparent 181deg,#ffe9af47 185deg,transparent 189deg 197deg,#fff1c850 202deg,transparent 209deg 218deg,#fff7dc40 222deg,transparent 230deg);mask-image:linear-gradient(transparent 16%,#0009 43%,transparent 86%);mix-blend-mode:screen;opacity:.54}
+.seaShade{background:radial-gradient(ellipse 32% 12% at 42% 72%,#07284928,transparent);mix-blend-mode:multiply}
+@keyframes skyPass25{from{transform:translateX(-16%)}to{transform:translateX(17%)}}
+@keyframes sunPass25{from{transform:rotate(-3deg);opacity:.18}to{transform:rotate(5deg);opacity:.82}}
+@keyframes wallCopy25{from{opacity:0;transform:translateY(.46em)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:no-preference){
+ ha-card:not(.still,[data-motion=Lite]) .skyPass{animation:skyPass25 calc(var(--drift)*1.6) ease-in-out infinite alternate}
+ ha-card:not(.still,[data-motion=Lite]) .seaShade{animation:skyPass25 var(--drift) ease-in-out infinite alternate}
+ ha-card:not(.still,[data-motion=Lite]) .sunFan{transform-origin:74% 14%;animation:sunPass25 13s ease-in-out infinite alternate}
+ ha-card:not(.still,[data-motion=Lite]) .wallBeach{animation:wallCopy25 1.15s ease-out both}
+}
+.wallTime b{font-variant-numeric:tabular-nums;font-weight:450}
+.wallNight .wallTime{text-align:right;top:9%;color:#dee9ff}
+.wallNight .wallTime b{font-size:clamp(34px,min(9cqw,14vh),152px)}
+.wallNight .wallBeach{color:#dbe6fc}
+.wallSequence{display:flex;position:absolute;bottom:2.6%;left:5%;z-index:3;gap:4px;width:min(42%,380px)}
+.wallSequence i{flex:1;height:3px;max-width:28px;border-radius:3px;background:#ffffff57}
+.wallSequence i.current{background:#9affeb;flex:2}
+@media(max-height:530px){.wallSequence{display:none}.wallNight .wallTime{top:3%}.wallNight .wallTime b{font-size:10vh}}
+
+/* Beach Day tools */
+.bdToolbar,.lifeModes{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.quickDay .bdToolbar{margin:-2px 0}
+.bdToolbar button,.lifeModes button,.dayLab .bdLine button{border-radius:20px;background:var(--plate);color:var(--text);border:1px solid var(--edge);padding:8px 14px;font:inherit;font-size:13px;min-height:36px;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}
+.bdToolbar button:first-child{margin-right:auto}
+.dayLab .bdLine button{margin:2px;padding:6px 12px}
+.bdToolbar button[aria-pressed=true],.lifeModes button[aria-pressed=true]{color:var(--teal);border-color:var(--teal);background:color-mix(in srgb,var(--teal) 10%,var(--plate))}
+.dayLab{background:var(--plate);border:1px solid var(--edge);border-radius:18px;padding:12px 16px;min-width:0}
+.dayLab>.bdLine{flex-wrap:wrap;gap:4px;margin-bottom:8px}
+.dayLab>small{display:block;margin:8px 0 2px;line-height:1.45}
+.trialGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.trialGrid label{display:grid;gap:5px;font-size:13px;min-width:0}
+.trialGrid :is(input,select){font:inherit;font-size:15px;color:var(--text);background:var(--plate);border:1px solid var(--edge);padding:8px;min-height:42px;border-radius:10px;width:100%;min-width:0;box-sizing:border-box}
+.trialResult,.bdChanges{display:block;padding:12px 14px;line-height:1.56;margin:12px 0 4px;background:color-mix(in srgb,var(--teal) 8%,var(--plate));border-radius:14px}
+.trialResult strong,.trialResult b,.bdChanges>b{display:block;color:var(--teal)}
+.bdChanges p{margin:4px 0}
+.beachReel{display:flex;gap:10px;overflow-x:auto;padding:3px 3px 10px;scroll-snap-type:x mandatory;scrollbar-width:thin}
+.dayLab .beachReel button{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;white-space:normal;scroll-snap-align:start;position:relative;flex:0 0 clamp(188px,25%,260px);overflow:hidden;border:1px solid var(--edge);background:var(--plate);border-radius:14px;color:var(--text);text-align:left;font:inherit;padding:0 0 10px;cursor:pointer}
+.beachReel button[aria-pressed=true]{border-color:var(--teal)}
+.beachReel :is(b,small,span){display:block;margin:6px 10px 0;line-height:1.36}
+.beachReel b{font-size:15px}.beachReel span{font-size:13px}
+.beachReel .findArt{width:100%;height:108px;aspect-ratio:auto;position:relative;overflow:hidden}
+.beachReel strong{position:absolute;bottom:8px;left:8px;background:#052032e8;color:#ecffff;border-radius:18px;padding:4px 9px;font-size:12px}
+@container(max-width:640px){
+ .trialGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .bdToolbar button{font-size:12px;gap:4px;padding:6px 9px}
+ .dayLab{padding:10px}
+}
+@container(max-width:405px){.bdToolbar button svg{display:none}.bdToolbar button{padding-inline:7px}.bdToolbar{gap:4px}}
+
+.wxReadings:not(:empty){margin:8px 0 3px;line-height:1.35}
+.wxReadings>div{display:flex;gap:6px;margin:7px 0}
+.wxReadings section{flex:1;min-width:0;background:color-mix(in srgb,var(--teal) 7%,var(--plate));border-radius:12px;padding:10px;overflow-wrap:anywhere}
+.wxReadings b{display:block;font-size:clamp(15px,2.3cqw,23px);color:var(--teal);margin:3px 0}
+.wxReadings small{display:block;font-size:12px}
+@container(max-width:460px){.wxReadings section{padding:7px}.wxReadings small{font-size:11px}}

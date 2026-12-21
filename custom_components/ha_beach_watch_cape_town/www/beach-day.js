@@ -25,7 +25,7 @@ export function dayCardUI(Base,{sports,icon,esc,fmt,date,skyAt,panorama,areas,la
  };
  return class DayCard extends Base{
   resetBeachDay(){
-   this.dayOffset=0;this.dayManual=false;this.dayPeriod=0;this.dayOpen=false;this.daySlot="any";this.daySpan="today";this.wallIdle=false;this.dayWhy=false;this.showReminders=false;this.wallSite=null;this.dayLayer="fit";
+   this.dayOffset=0;this.dayManual=false;this.dayPeriod=0;this.dayOpen=false;this.daySlot="any";this.daySpan="today";this.wallIdle=false;this.dayTool=null;this.dayTrial=null;this.dayWhy=false;this.showReminders=false;this.wallSite=null;this.dayLayer="fit";
    this.stopBeachDay();
   }
   stopBeachDay(){
@@ -67,19 +67,19 @@ export function dayCardUI(Base,{sports,icon,esc,fmt,date,skyAt,panorama,areas,la
     ${btn("hGuide:"+k,"Beach guide & facilities →")}</div></details>`;
   }
   // Keep discovery preferences separate from the saved activity and trip rules.
-  dayMatches(offset,period="any",onlySport=null){
+  dayMatches(offset,period="any",onlySport=null,trial=null){
    const key=offset+period+(onlySport||"");
    const cache=this.dayRanks??=new Map();
-   if(cache.has(key))return cache.get(key);
+   if(!trial&&cache.has(key))return cache.get(key);
    const prefs=this.look.dayPrefs||{},day=when(this.now,offset*24).slice(0,10);
    const wd=new Date(day+"T12:00Z").getUTCDay(),weekend=wd===0||wd===6;
    if(prefs.days==="weekend"&&!weekend||prefs.days==="weekday"&&weekend)return [];
    const ids=onlySport?[onlySport]:prefs.sports?.length?prefs.sports:this.interests;
    const rows=[],start=Math.max(prefs.from??0,period==="pm"?12:0),end=Math.min(prefs.to??24,period==="am"?12:24);
-   for(const k of this.data.selected){
-    const travel=this.travelFor(k),km=this.fromHome(k);
-    if(prefs.drive&&(!travel||travel>prefs.drive)||prefs.radius&&(km==null||km>prefs.radius))continue;
-    const ready=this.readyAt(k,this.prepMinutes);
+   for(const k of trial?[trial.k]:this.data.selected){
+    const travel=trial?trial.drive:this.travelFor(k),km=this.fromHome(k);
+    if(prefs.drive&&((!trial&&!travel)||travel>prefs.drive)||prefs.radius&&(km==null||km>prefs.radius))continue;
+    const ready=trial?trial.arrival:this.readyAt(k,this.prepMinutes);
     if(ready.slice(0,10)>day)continue;
     for(const sport of ids){
      const rule=this.ruleFor(k,sport),plan=this.computePlan(rule,k,day,ready);
@@ -101,7 +101,7 @@ export function dayCardUI(Base,{sports,icon,esc,fmt,date,skyAt,panorama,areas,la
     }
    }
    rows.sort((a,b)=>b.rank-a.rank||a.w.start-b.w.start);
-   cache.set(key,rows);return rows;
+   if(!trial)cache.set(key,rows);return rows;
   }
   dayWithin(r){
    const p=this.look.dayPrefs||{};
@@ -137,7 +137,7 @@ export function dayCardUI(Base,{sports,icon,esc,fmt,date,skyAt,panorama,areas,la
     return feed?.stale||feed?.error||!d[key]?.[k]?"Unavailable":!finite(age)?"Age unknown":age<=0?"just now":age<60?age+"m ago":Math.floor(age/60)+"h ago";
    });
    const age="Weather "+ages[0]+" · Marine "+ages[1];
-   let total=1,matched=1;
+   let total=1,matched=1,change="";
    for(const patch of past.slice(0,2)){
     if(!w.rows.every(r=>patch[r.t]))continue;
     const source={...d};
@@ -156,12 +156,34 @@ export function dayCardUI(Base,{sports,icon,esc,fmt,date,skyAt,panorama,areas,la
     const old=this.computePlan(rule,k,day,this.readyAt(k,this.prepMinutes),source);
     const rows=w.rows.map(r=>old.hours[r.h]);
     if(rows.some(r=>r.reason==="Incomplete forecast"))continue;
+    if(patch===past[0]){
+     const values=[];
+     // Compare each metric at the same hour. Show the biggest shift during the session.
+     for(const [field,name,unit,precision] of [["wind_speed_10m","Wind"," km/h",0],["wind_gusts_10m","Gusts"," km/h",0],
+       ["swell_wave_height","Swell"," m",1],["temperature_2m","Air","°C",1],["sea_surface_temperature","Sea","°C",1],
+       ["precipitation_probability","Rain","%",0],["uv_index","UV","",1]]){
+      let biggest=0,text="";
+      rows.forEach((r,i)=>{
+       const a=r[field],b=w.rows[i][field];
+       if(!finite(a)||!finite(b))return;
+       const delta=Math.abs(+a.toFixed(precision)- +b.toFixed(precision));
+       if(delta>biggest){
+        biggest=delta;
+        text=`<div class="bdLine"><span>${name} · ${r.t.slice(11,16)}</span><b>${a.toFixed(precision)} → ${b.toFixed(precision)}${unit}</b></div>`;
+       }
+      });
+      if(text)values.push(text);
+     }
+     const before=rows.every(r=>finite(r.score)&&this.dayWithin(r))?Math.round(rows.reduce((s,r)=>s+r.score,0)/rows.length):null;
+     const fit=before==null?"Outside limits → "+w.score+"% fit":before===w.score?"Fit unchanged at "+w.score+"%":"Fit "+before+"% → "+w.score+"%";
+     change=`<section class="bdChanges"><b>Since the previous refresh</b><p>${fit} · Same session</p>${values.join("")||"No change in the displayed readings."}</section>`;
+    }
     total++;
     if(rows.every(r=>finite(r.score)&&this.dayWithin(r))&&rows.reduce((s,r)=>s+r.score,0)/rows.length>=49.5)matched++;
    }
    const label=ages.includes("Unavailable")?"Check feeds":total===1?"Building history":matched===total?"Consistent":"Changing";
    const detail=total===1?"Waiting for another comparable weather and marine refresh.":`${matched} of ${total} forecast pairs matched this session under current limits and notices.`;
-   return `<details class="bdConfidence"><summary><span class="signalDots">${"●".repeat(matched)}${"○".repeat(total-matched)}</span> ${label} <small>${age}</small></summary><p>${detail} This compares the same hours and grid over the latest refreshes. It measures consistency, not the chance of good conditions.</p></details>`;
+   return `<details class="bdConfidence"><summary><span class="signalDots">${"●".repeat(matched)}${"○".repeat(total-matched)}</span> ${label} <small>${age}</small></summary>${change}<p>${detail} This compares the same hours and grid over the latest refreshes. It measures consistency, not the chance of good conditions.</p></details>`;
   }
   dayContrast(a,b){
    const diff=a.w.score-b.w.score,mins=a.travel&&b.travel?a.travel-b.travel:null;
@@ -176,7 +198,12 @@ export function dayCardUI(Base,{sports,icon,esc,fmt,date,skyAt,panorama,areas,la
    const diff=last.wind_speed_10m-r.wind_speed_10m;
    const trend=!finite(diff)||Math.abs(diff)<3?"":diff>0?", picking up":", easing";
    const depart=travel?` Leave at ${this.departure(p).leave} for a ${travel}-minute drive.`:" Travel time unset.";
-   const line=`${offset?"Tomorrow":"Today"}, ${esc(plan.site.name)} is your best match for ${sports[sport].toLowerCase()}. Expect ${fmt(r.temperature_2m,"°C")} and winds around ${this.wind(r.wind_speed_10m)}${trend}.${depart}`;
+   const light=plan.sun?.[1],end=light?+light.slice(11,13)*60+ +light.slice(14,16)-w.end:null;
+   const water=["swim","sup","surf","snorkel","kayak","kite","sail"].includes(sport);
+   const feel=water&&finite(r.sea_surface_temperature)?` Water around ${fmt(r.sea_surface_temperature,"°C")}, with ${fmt(r.swell_wave_height," m")} swell.`:"";
+   const timing=end!=null&&end>=0&&end<=45?` ${end?"Only "+end+" min until sunset after this session.":"This session ends at sunset."}`:"";
+   const prep=travel&&this.prepMinutes?` Start getting ready at ${this.departure(p).pack}.`:"";
+   const line=`For ${sports[sport].toLowerCase()} ${offset?"tomorrow":"today"}, try ${esc(plan.site.name)} at ${clock(w.start)}. Expect ${fmt(r.temperature_2m,"°C")} air and ${this.wind(r.wind_speed_10m)} wind${trend}.${feel}${prep}${depart}${timing}`;
    return `<div class="dayWords">${line}</div>${this.daySignal(p)}`;
   }
   dayAlternatives(){
@@ -227,6 +254,61 @@ export function dayCardUI(Base,{sports,icon,esc,fmt,date,skyAt,panorama,areas,la
     <div class="daySports">${Object.entries(sports).map(([id,n])=>`<label><input type="checkbox" name="sports" value="${id}" ${p.sports?.includes(id)?"checked":""}>${n}</label>`).join("")}</div>
     <small>Leave activities blank to use your usual interests.</small>
     <div class="hBar">${btn("bdApply","Save preferences")}${btn("bdReset","Reset")}</div><output role="status"></output></div></details>`;
+  }
+  dayTools(){
+   const toolbar=`<div class="bdToolbar">${[["explore","Beach Explorer","coast"],["trial","What if?","clock"],["life","Beach life","activities"]].map(([key,name,symbol])=>btn("bdTool:"+key,icon(symbol,16)+name,this.dayTool===key)).join("")}</div>`;
+   if(!this.dayTool)return toolbar;
+   const close=btn("bdTool:close","Close");
+   if(this.dayTool==="life"){
+    const level=this.look.wildlife==="Beachgoers"?this.look.crowd||"Quiet":this.look.wildlife||"Wildlife";
+    return toolbar+`<section class="dayLab"><div class="bdLine"><b>Beach life</b>${close}</div>
+     <div class="lifeModes">${["Off","Wildlife","Quiet","Busy"].map(v=>btn("bdLife:"+v,v,v===level)).join("")}</div>
+     <small>Quiet adds walkers. Busy adds runners, umbrellas and swimmers in suitable scenes. Illustrations only. Lite and reduced motion pause the animations.</small></section>`;
+   }
+   const keys=this.data.selected;
+   if(this.dayTool==="explore"){
+    const picks=this.dayMatches(0,"any",this.activity);
+    return toolbar+`<section class="dayLab"><div class="bdLine"><b>${sports[this.activity]} · Today</b>
+     <span>${btn("bdScroll:prev","←") }${btn("bdScroll:next","→")}${close}</span></div>
+     <div class="beachReel" aria-label="Browse forecast favourites">${keys.map(k=>{
+      const s=this.data.sites[k],p=picks.find(q=>q.k===k),a=this.artFor(k),r=this.data.air?.[k]?.hours?.[when(this.now,0)];
+      const facilities=[s.wc?.length||s.visitor?.toilets?"Toilets":"",s.nearby?.parking||s.visitor?.parking?"Parking":"",s.visitor?.shower||s.nearby?.shower?"Showers":""].filter(Boolean);
+      const notices=this.dayNotices(k);
+      const status=notices?.length?"Review notice":!r?"Forecast missing":p?clock(p.w.start)+" · "+p.w.score+"% fit":"No match today";
+      return btn("bdExplore:"+k,`<div class="findArt">${landscape(a,true)}<strong>${status}</strong></div>
+       <b>${this.myBeaches.includes(k)?"♥ ":""}${esc(s.name)}</b><span>${fmt(r?.temperature_2m,"°C")} · ${this.wind(r?.wind_speed_10m)} wind</span>
+       <small>${facilities.join(" · ")||"Check facilities"}</small>`,k===this.slug);
+     }).join("")}</div><small>Swipe or choose a beach to open its forecast. Facility listings do not confirm availability.</small></section>`;
+   }
+   const k=this.slug,s=this.data.sites[k],lead=this.dayMatches(0,"any",this.activity).find(p=>p.k===k);
+   const now=+this.now.slice(11,13)*60+ +this.now.slice(14,16);
+   const earliest=now+this.prepMinutes;
+   const initial=lead?Math.max(earliest,lead.w.start-lead.travel):earliest;
+   const v=this.dayTrial?.k===k?this.dayTrial:{sport:this.activity,drive:this.travelFor(k)||0,leave:clock(initial%1440),offset:initial>=1440?1:0};
+   return toolbar+`<section class="dayLab"><div class="bdLine"><b>What if I leave later? · ${esc(s.name)}</b>${close}</div>
+    <div class="trialGrid"><label>Day<select name="offset"><option value="0" ${!v.offset?"selected":""}>Today</option><option value="1" ${v.offset?"selected":""}>Tomorrow</option></select></label>
+    <label>Leave · SAST<input name="leave" type="time" value="${esc(v.leave)}" required></label>
+    <label>Drive · min<input name="drive" type="number" min="0" max="240" step="1" value="${v.drive}" required></label>
+    <label>Activity<select name="sport">${Object.entries(sports).map(([id,n])=>`<option value="${id}" ${v.sport===id?"selected":""}>${n}</option>`).join("")}</select></label></div>
+    <output class="trialResult" aria-live="polite"></output>
+    <small>Preview only · Uses your limits. Enter 0 for no drive. Saved plans and reminders stay unchanged.</small></section>`;
+  }
+  tryDeparture(grid){
+   const q=n=>grid.querySelector(`[name="${n}"]`),out=grid.nextElementSibling;
+   if([...grid.querySelectorAll("input")].some(node=>!node.validity.valid)){
+    out.textContent="Enter a departure time and a drive of 0 to 240 minutes.";return;
+   }
+   const [leave,sport]=[q("leave").value,q("sport").value],drive=+q("drive").value,offset=+q("offset").value,k=this.slug;
+   const start=when(this.now,24*offset).slice(0,10)+"T"+leave;
+   this.dayTrial={k,leave,drive,sport,offset};
+   if(start<this.now){out.textContent="Choose a future departure time.";return}
+   const arrival=new Date(Date.parse(start+"Z")+drive*60000).toISOString().slice(0,16);
+   const day=arrival.slice(0,10),minute=+arrival.slice(11,13)*60+ +arrival.slice(14);
+   const p=this.dayMatches(this.daysFromNow(day),"any",sport,{k,drive,arrival})[0];
+   const prep=Date.parse(start+"Z")-this.prepMinutes*60000<Date.parse(this.now+"Z")?"Less preparation time than usual. ":"";
+   const detail=!this.data.air?.[k]?.sun?.[day]||!this.data.marine?.[k]?"Forecast unavailable.":!p?"No matching session after arrival. Try an earlier time or a different activity.":
+     `<b>${clock(p.w.start)}–${clock(p.w.end)} · ${p.w.score}% fit</b>${p.w.start>minute?"Starts "+(p.w.start-minute)+" min after arrival.":"Matches on arrival."} ${esc(this.forecastSentence(p))}`;
+   out.innerHTML=`<strong>Arrive ${date(day)} · ${arrival.slice(11)}</strong>${prep}${detail}${this.noticeCaption(k)}`;
   }
   dayBrief(){
    const slot=this.daySlot||"any",today=this.dayMatches(0,slot),tomorrow=this.dayMatches(1,slot);
@@ -380,7 +462,9 @@ export function dayCardUI(Base,{sports,icon,esc,fmt,date,skyAt,panorama,areas,la
    if(this.wallIdle)return `<div class="wallScene wallIdle" ${shell}><span class="wallHint">Paused · No presence detected · Tap to return</span></div>`;
    const k=this.wallSite,s=this.data.sites[k],time=this.now;
    const plan=this.personalPlan(k,this.activity,time.slice(0,10)),r=plan.hours[+time.slice(11,13)];
-   const pick=this.dayMatches(0).find(p=>p.k===k);
+   const options=this.dayMatches(0).filter(p=>p.k===k);
+   if(!options.length)options.push(...this.dayMatches(1).filter(p=>p.k===k));
+   const pick=options[(this.wallRound||0)%Math.max(1,options.length)];
    const notes=this.dayNotices(k),night=plan.sun?.[0]&&(time<plan.sun[0]||time>=plan.sun[1]);
    const notice=!notes?"City notices unavailable":notes.map(n=>n.title).join(" · ");
    return `<div class="wallScene ${night?"wallNight":""}" ${shell}>
@@ -388,8 +472,9 @@ export function dayCardUI(Base,{sports,icon,esc,fmt,date,skyAt,panorama,areas,la
     <div class="wallTime"><small>${date(plan.day)} · SAST</small><b>${time.slice(11)}</b><span class="wallTrip"></span></div>
     <div class="wallBeach"><small>${esc(s.region||"Cape Town")} · ${status({...r,t:time},plan.sun)[1]}</small>
      <h2>${esc(s.name)}</h2><div>${fmt(r.temperature_2m,"°C")} air &nbsp; ${fmt(r.sea_surface_temperature,"°C")} sea &nbsp; ${this.wind(r.wind_speed_10m)} wind &nbsp; ${fmt(r.swell_wave_height," m")} swell</div>
-     <p>${pick? sports[pick.sport]+" · "+clock(pick.w.start)+"–"+clock(pick.w.end)+" · "+pick.w.score+"% fit":"No matching session today"}</p>
+     <p>${pick?(pick.offset?"Tomorrow · ":"Today · ")+sports[pick.sport]+" · "+clock(pick.w.start)+"–"+clock(pick.w.end)+" · "+pick.w.score+"% fit":"No matching session today"}</p>
      ${notice?`<strong>${esc(notice.length>130?notice.slice(0,126)+"…":notice)}</strong>`:""}</div>
+    <div class="wallSequence" aria-hidden="true">${this.data.selected.map(key=>`<i class="${key===k?"current":""}"></i>`).join("")}</div>
     <span class="wallHint">Tap to return</span></div>`;
   }
   bindWall(){
@@ -404,8 +489,10 @@ export function dayCardUI(Base,{sports,icon,esc,fmt,date,skyAt,panorama,areas,la
    this.wallTimer=setInterval(()=>{
     if(document.hidden||this.visibleCard===false||this.motionOff())return;
     const keys=this.data.selected;
-    if(keys.length<2)return;
-    this.wallSite=keys[(keys.indexOf(this.wallSite)+1)%keys.length];
+    if(!keys.length)return;
+    const next=(keys.indexOf(this.wallSite)+1)%keys.length;
+    if(!next)this.wallRound=(this.wallRound||0)+1;
+    this.wallSite=keys[next];
     this.draw();
    },this.wallSeconds()*1000);
   }
@@ -415,7 +502,7 @@ export function dayCardUI(Base,{sports,icon,esc,fmt,date,skyAt,panorama,areas,la
    old.querySelectorAll("bwza-action,bwza-surf").forEach(x=>x.remove());
    old.setAttribute("aria-hidden","true");old.style.animation="none";
    fresh.after(old);
-   const fade=old.animate([{opacity:1},{opacity:0}],{duration:1700,easing:"ease-in-out",fill:"forwards"});
+   const fade=old.animate([{opacity:1,transform:"scale(1)"},{opacity:0,transform:"scale(1.028)"}],{duration:1950,easing:"ease-in-out",fill:"forwards"});
    fade.onfinish=()=>old.remove();
   }
   beachSheet(){
@@ -499,7 +586,7 @@ export function dayCardUI(Base,{sports,icon,esc,fmt,date,skyAt,panorama,areas,la
    const panel=this.beachPanel,d=this.data,compact=this.look.dayCompact;
    if(this.wallSite&&d.selected.includes(this.wallSite))return this.dayWall();
    this.wallSite=null;
-   const old=!d.demo&&d.version&&d.version!=="2.4.0";
+   const old=!d.demo&&d.version&&d.version!=="2.5.0";
    const scene=panel==="now"||panel==="sports";
    const beach=panel!=="departure"&&panel!=="map";
    return `<div class="quickDay ${compact?"bdCompact":this.look.dayCinema?"bdCinema":""}">
@@ -509,8 +596,9 @@ export function dayCardUI(Base,{sports,icon,esc,fmt,date,skyAt,panorama,areas,la
     ${btn("bdWall","Wall")}
     <button data-a="bdFull" aria-label="Toggle full screen" title="Full screen">⛶</button></div>
     <div class="quickSwitch">${tabs.map(([id,title,key])=>btn("quickPanel:"+id,icon(key,17)+`<span>${title}</span>`,panel===id)).join("")}</div>
-    ${old?`<div class="strip warn">Card 2.4.0 · Integration ${esc(d.version)}. After restarting Core, ${btn("bdReload","refresh the dashboard")}.</div>`:""}
+    ${old?`<div class="strip warn">Card 2.5.0 · Integration ${esc(d.version)}. After restarting Core, ${btn("bdReload","refresh the dashboard")}.</div>`:""}
     ${this.localWarning()}
+    ${panel==="now"&&!compact?this.dayTools():""}
     ${scene?`<div class="bdFrame">${this.dayStage()}</div><button class="bdGrip" data-a="bdSheet" aria-label="Open beach details">⌃ &nbsp; Beach details</button>
       ${panel==="now"&&!compact?`<div class="bdAdvice">${this.dayBrief()}</div>`:""}
       ${this.beachDayTimeline()}${this.dayDetails()}${this.dayFacilities()}`:
@@ -521,10 +609,20 @@ export function dayCardUI(Base,{sports,icon,esc,fmt,date,skyAt,panorama,areas,la
   beachDayClick(cmd,id){
    if(this.expanded)return false;
    switch(cmd){
+    case "bdTool":this.dayTool=id==="close"||this.dayTool===id?null:id;break;
+    case "bdLife":
+     this.saveView(["Off","Wildlife"].includes(id)?{wildlife:id}:{wildlife:"Beachgoers",crowd:id});break;
+    case "bdScroll":{
+     const rail=this.el.querySelector(".beachReel");
+     rail?.scrollBy({left:(id==="next"?1:-1)*rail.clientWidth*.82,behavior:this.motionOff()?"instant":"smooth"});return true;
+    }
+    case "bdExplore":
+     if(!this.data.selected.includes(id))return true;
+     this.slug=id;this.rememberBeach(id);this.dayOffset=0;this.sessionSelection=null;this.dayTool=null;break;
     case "bdSheet":this.beachSheet();return true;
     case "bdDismiss":this.el.querySelector(".beachSheet")?.close();return true;
     case "bdWall":
-     this.wallSite=this.slug;this.wallFocus=true;
+     this.wallSite=this.slug;this.wallRound=0;this.wallFocus=true;
      this.wallOwnsScreen=!this.shadowRoot.fullscreenElement&&!this.el.classList.contains("bdScreen");
      if(this.wallOwnsScreen)this.beachDayClick("bdFull");
      break;
@@ -570,7 +668,7 @@ export function dayCardUI(Base,{sports,icon,esc,fmt,date,skyAt,panorama,areas,la
     }
     case "quickPanel":
      if(this.beachPanel==="map"&&this.wxSite){this.slug=this.wxSite;this.dayOffset=this.wxOffset||0;}
-     this.showReminders=false;this.quickPanel=id;this.daySpan="today";
+     this.dayTool=null;this.showReminders=false;this.quickPanel=id;this.daySpan="today";
      if(id==="map"){this.wxSite=this.slug;this.wxOffset=this.dayOffset;}
      this.draw();this.el.querySelector(".quickSwitch [aria-pressed=true]")?.focus({preventScroll:true});return true;
     case "bdCompact":this.saveView({dayCompact:!this.look.dayCompact});break;
@@ -620,6 +718,8 @@ export function dayCardUI(Base,{sports,icon,esc,fmt,date,skyAt,panorama,areas,la
   bindBeachDay(){
    if(this.el.querySelector(".wallScene"))return this.bindWall();
    const q=sel=>this.el.querySelector(".quickDay "+sel),select=q(".quickBeach");
+   const trial=q(".trialGrid");
+   if(trial){trial.oninput=()=>this.tryDeparture(trial);this.tryDeparture(trial)}
    const speed=q(".wallOptions select");
    if(speed)speed.onchange=()=>{this.saveView({wallSeconds:+speed.value});this.draw();this.el.querySelector(".wallOptions").open=true;};
    const grip=q(".bdGrip");

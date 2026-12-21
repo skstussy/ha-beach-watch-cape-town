@@ -1635,7 +1635,7 @@ ${finite(dir) ? `<g class="needle" style="--angle:${dir}deg"><path d="M90 139 75
         code>=95?"Storm":r.t<plan.sun[0]||r.t>=plan.sun[1]?"Night":"";
       return `<div class="actionStage">${panorama(art,r.t,plan.sun,r)}
         ${!id||id==="living"&&this.look?.wildlife==="Off"?"":pause?`<small class="sceneNote">${pause} · Activity paused</small>`:
-          `<bwza-action aria-hidden="true" data-sport="${id}" data-period="${finite(r.swell_wave_period)?r.swell_wave_period:11}" data-gust="${finite(r.wind_gusts_10m)?r.wind_gusts_10m:0}" data-people="${this.look?.wildlife==="Beachgoers"}" data-season="${season}" data-light="${light}" data-wind="${r.wind}" data-swell="${r.swell_wave_height||0}" data-lite="${!!art.lite}"></bwza-action>`}
+          `<bwza-action aria-hidden="true" data-sport="${id}" data-period="${finite(r.swell_wave_period)?r.swell_wave_period:11}" data-gust="${finite(r.wind_gusts_10m)?r.wind_gusts_10m:0}" data-people="${this.look?.wildlife==="Beachgoers"}" data-density="${this.look?.crowd==="Busy"?"busy":"quiet"}" data-season="${season}" data-light="${light}" data-wind="${r.wind}" data-swell="${r.swell_wave_height||0}" data-lite="${!!art.lite}"></bwza-action>`}
         </div>`;
     }
     hourRail(hour) {
