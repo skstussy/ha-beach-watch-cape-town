@@ -2,7 +2,7 @@
 
 [Installation](#installation) · [Dashboard](#dashboard) · [Automations](#automations) · [Sources](SOURCES.md)
 
-**Beach Watch ZA v2.2.0** · [Watch the walkthrough](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/2.2.0/Beach-Watch-ZA-2.2.0-Dashboard.mp4) · [Try Beach Day](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/2.2.0/Beach-Watch-ZA-2.2.0-Review.html) · [Interactive activity tour](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/2.2.0/Beach-Watch-ZA-2.2.0-Activities.html) · [Dashboard demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/2.2.0/Beach-Watch-ZA-2.2.0.html) · [Map demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/2.2.0/Beach-Watch-ZA-2.2.0-Map.html)
+**Beach Watch ZA v2.3.0** · [Watch the walkthrough](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/2.3.0/Beach-Watch-ZA-2.3.0-Dashboard.mp4) · [Try Beach Day](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/2.3.0/Beach-Watch-ZA-2.3.0-Review.html) · [Interactive activity tour](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/2.3.0/Beach-Watch-ZA-2.3.0-Activities.html) · [Dashboard demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/2.3.0/Beach-Watch-ZA-2.3.0.html) · [Map demo](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/2.3.0/Beach-Watch-ZA-2.3.0-Map.html)
 
 Download a demo and open the HTML file in a browser. The interactive demo opens on **Desktop**. Try **Mobile**, **Weather map**, **Beach Week** and **Three new cards**. Select **Cinema → Play day** or jump straight to **Storm**. Try **Beach Finder → Photography → KwaZulu-Natal → Find beaches**. Under **Beach Day**, select **Review trip & alternatives** to reschedule a fictional trip. In the activity tour, select **Play all 13** for every animation.
 
@@ -16,7 +16,7 @@ The demo uses central Cape Town as its reference for distances. It runs offline 
 
 ## Beach Day
 
-[Add the all-in-one card](../README.md#add-beach-day-to-your-dashboard) to switch between Now, Compare, Activities, Map and Departure. Swipe the scene to change favourites. Drag the 48-hour timeline to review a forecast, then open **Details**. **Open full Beach Watch** brings up the planner. Use **Back to Beach Day** to return.
+[Add the all-in-one card](../README.md#add-beach-day-to-your-dashboard) to switch between Now, Compare, Activities, Map and Trips. In **Now**, select **Personalise** to set Concierge limits on this device. **Save trip** adds a packing list with alerts off. Open **Trips → Departure reminders** to opt in with a saved phone. Choose **Wall** for a rotating clock and tap the scene to return. Swipe the scene to change favourites. Drag the 48-hour timeline to review a forecast, then open **Details**. **Open full Beach Watch** brings up the planner. Use **Back to Beach Day** to return.
 
 ## Installation
 
@@ -24,7 +24,7 @@ Use [HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=skstussy
 
 HACS uses `ha_beach_watch_cape_town.zip`. This file opens directly inside the integration folder.
 
-For a manual installation, download [`ha-beach-watch-za-2.2.0.zip`](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/2.2.0/ha-beach-watch-za-2.2.0.zip). Extract into the Home Assistant configuration directory so the manifest is at `custom_components/ha_beach_watch_cape_town/manifest.json`. Restart Core. The optional HTML preview is a separate offline demo.
+For a manual installation, download [`ha-beach-watch-za-2.3.0.zip`](https://github.com/skstussy/ha-beach-watch-cape-town/releases/download/2.3.0/ha-beach-watch-za-2.3.0.zip). Extract into the Home Assistant configuration directory so the manifest is at `custom_components/ha_beach_watch_cape_town/manifest.json`. Restart Core. The optional HTML preview is a separate offline demo.
 
 1. Choose **Settings → Devices & services → Add integration** and search for **Beach Watch ZA**.
 2. Filter the list by region or continue without a filter. Choose one to 16 favourites. The defaults cover Tableview, Big Bay, Camps Bay Central, Muizenberg Surfers Corner, Fish Hoek Beach and Strand Lifesaving Club. Search by beach or region. Combine the Northern Cape, West Coast, Cape Town, Overberg, Garden Route, Eastern Cape, KwaZulu-Natal and KZN · Far North in any order. For example, type **Sodwana** to add Sodwana Bay. Save the settings and refresh the card. Previously saved non-beach locations are inactive. Reselect a beach if your old favourites contained only retired locations.
@@ -233,7 +233,7 @@ Open **Weekend** to compare Saturday and Sunday for the current activity. The to
 
 **Regional information** — Open **Guide** for local sources and nearby mapped toilets. For eThekwini, the municipal water results open in your browser. Check the sample date and exact beach there. KZN cameras open their hosts in **Live**. Northern Cape and park locations are approximate reference points. Confirm access locally before travelling.
 
-**Session planner** compares all forecast favourites for the active day and activity. Tap a result for its hourly detail. Results show continuous daylight windows in SAST, starting no earlier than the latest card snapshot. A score out of 100 measures preference fit. Different activities weigh wind, gusts, waves, light and weather differently. Missing required forecasts and thunderstorm hours are excluded. A matching Cape Town notice or unavailable notices block matches there. Water activities also need a green City sample there, which may be old. Results outside Cape Town use weather and marine data only. Confirm local notices, water quality, flags and access independently.
+**Session planner** compares all forecast favourites for the active day and activity. Tap a result for its hourly detail. Results show continuous daylight windows in SAST, starting no earlier than the latest card snapshot. A score out of 100 measures preference fit. Different activities weigh wind, gusts, waves, light and weather differently. Missing required forecasts and thunderstorm hours are excluded. Unavailable City notices pause City-linked scores. A matching notice normally pauses all scores at that beach. A recognised water advisory or the Table View wreck marker can leave running, dog walking and photography scores available. Review the original notice before going. Water activities also need a green City sample there, which may be old. Results outside Cape Town use weather and marine data only. Confirm local notices, water quality, flags and access independently.
 
 **Quick comparison** retains the Cape Town one-hour ranking.
 

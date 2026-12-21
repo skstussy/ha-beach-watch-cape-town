@@ -1,4 +1,4 @@
-# Beach Watch ZA 2.2.0 · Activities and dashboard cards
+# Beach Watch ZA 2.3.0 · Activities and dashboard cards
 
 Open **Activities** and choose any beach and activity. You can also open Activities from the beach guide or map. All 221 directory beaches include the 13 illustrated activities, tips and packing lists. These are general examples. Check access and local rules before you go.
 
@@ -66,7 +66,7 @@ Dashboard settings offer Auto, High, Balanced, Lite and Off animation quality. A
 
 ## Optional dashboard cards
 
-For a single card with **Now**, **Compare**, **Activities**, **Map** and **Departure**, add **Beach Watch ZA · Beach Now** and enable **Beach Day**. Or paste this into a Manual card.
+For a single card with **Now**, **Compare**, **Activities**, **Map** and **Trips**, add **Beach Watch ZA · Beach Now** and enable **Beach Day**. Or paste this into a Manual card.
 
 ```yaml
 type: custom:beach-watch-za-now
@@ -172,7 +172,7 @@ Open **Status** in Activities to check frontend and integration versions, tempor
 
 ## Rebuild the demo and HACS package
 
-Run `python -m tools.day_preview` for the five-view Beach Day card and its weather and activity tours. Run `python -m tools.living_preview` for the 2.2.0 demo. The demo opens on **Desktop**. Choose **Mobile**, **Three new cards** or **Weather map**. **Cinema** opens Beach Cinema, Beach Finder and Beach Day. The sample trip has a simulated change in wind gusts. Try **Review trip & alternatives** or open **Beach Finder** from the menu. The clock scene and planning time can be changed independently. The demo uses fictional visits and readings.
+Run `python -m tools.day_preview` for the five-view Beach Day card and its weather, activity, map, wall display and City notice tours. Run `python -m tools.living_preview` for the 2.3.0 demo. The demo opens on **Desktop**. Choose **Mobile**, **Three new cards** or **Weather map**. **Cinema** opens Beach Cinema, Beach Finder and Beach Day. The sample trip has a simulated change in wind gusts. Try **Review trip & alternatives** or open **Beach Finder** from the menu. The clock scene and planning time can be changed independently. The demo uses fictional visits and readings.
 
 Run `python -m tools.activity_preview` from the repository root for a self-contained tour using 15 representative HD images and fictional conditions. Scene weather overrides in the tour are illustrative. Open planner to use the sample hourly forecast.
 
