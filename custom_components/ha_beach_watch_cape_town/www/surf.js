@@ -602,7 +602,12 @@ class BeachWatchSurf extends HTMLElement {
       }
       g.globalAlpha=1;
     }
-    const advance = t * (1 + .25*breeze) / (Math.max(4, Math.min(20, +period)) * .51);
+    // Uneven sets travel through the beach mask. A shared group modulates
+    // crest height and run-up without time-dependent jumps in phase.
+    const waveTime = t * (1 + .25*breeze) / (Math.max(4, Math.min(20, +period)) * .51);
+    const advance=waveTime+.045*sin(waveTime*1.9)+.033*sin(waveTime*.83);
+    const group=.88+.17*sin(advance*1.61)+.11*cos(advance*.93);
+    const oblique=Number(this.dataset.cross)||0;
     const phase = advance % 1;
     // Smaller secondary peaks with independent speed trail each swell.
     if(!this.lite){
@@ -624,18 +629,19 @@ class BeachWatchSurf extends HTMLElement {
       if (depth <= 0 || depth > 1.2) continue;
       const seed = row - Math.floor(advance);
       const y = 12 + 142 * depth ** 1.55+sin(seed*.61)*4*depth;
-      const height = (1+.14*sin(seed*1.67)+.07*cos(seed*.81))*(7 + 32*energy + 5*breeze + (light==="storm"?10:0)) * depth;
+      const height = group*(1+.14*sin(seed*1.67)+.07*cos(seed*.81))*(7 + 32*energy + 5*breeze + (light==="storm"?10:0)) * depth;
       const breaking=sin(Math.max(0,Math.min(1,(depth-.31)/.69))*PI);
-      const breakAt = 435 + 92 * sin(seed*4.9) - 148 * (depth-.5)+flow*38*breaking;
+      const breakAt = 435 + 92 * sin(seed*4.9) - (148-90*oblique) * (depth-.5)+flow*38*breaking;
       const a = seed * 7.28 + t*.72;
       const outline = this.outline;
       for (let x=0; x<=900; x+=2) {
-        const spread = (x-breakAt)/155;
-        const curl = Math.exp(-spread*spread);
+        const spread = (x-breakAt)/(120+37*group+14*cos(a));
+        const shoulder=spread+(seed%2?1:-1)*1.42;
+        const curl = Math.exp(-spread*spread)+.21*Math.exp(-shoulder*shoulder*3)*breaking;
         const chop = sin(x*.115+a*3) + .55*cos(x*.29-a*3.5) + .3*sin(x*.51+a*6);
         const ripple = (.65+breeze*2)*chop;
         const top = y + depth*(8*sin(x*.014+a) + 3*cos(x*.031-a) + ripple)
-          - height*curl + (x-breakAt)*sin(seed+1)*.046;
+          - height*curl + (x-breakAt)*(sin(seed+1)*.034+oblique*.024);
         const point=outline[x/2];
         point.x=x;point.top=top;point.curl=curl;point.chop=chop;
       }
@@ -672,6 +678,17 @@ class BeachWatchSurf extends HTMLElement {
         g.fill();
       }
       if(!this.lite){
+        // The shallow leading edge slows. Fragments of the previous crest
+        // spread out behind it, instead of travelling as a single white line.
+        if(breaking>.12)for(let i=0;i<92;i++){
+          const [u,v,scale,seed]=this.spray[98+i];
+          const life=(seed+advance*.73)%1;
+          const x=breakAt+(u-.5)*(218+94*life)+life*flow*18;
+          const pt=outline[Math.max(0,Math.min(450,Math.round(x/2)))];
+          const y=pt.top+pt.curl*height*(.2+life*(.63+v*.39));
+          g.globalAlpha=opacity*breaking*pt.curl*sin(life*PI)*.38;
+          g.drawImage(this.spark,x,y,3+scale*9,2+life*2.7);
+        }
         // The tip folds forward and spills onto the face at peak steepness.
         const crest=outline[Math.round(breakAt/2)];
         const roll=Math.max(0,sin((depth-.23)*PI*1.6));
@@ -747,6 +764,21 @@ class BeachWatchSurf extends HTMLElement {
         g.drawImage(this.spark,x+flow*age*14,y,3+size*8,2+size*3);
       }
       // A shallow, coloured sheet remains on the sand as foam drains away.
+      const shoreline=u=>{
+        const local=(cycle+1+.036*sin(18*u+advance)+.058*oblique*u)%1;
+        const water=local<.32?sin(local/.32*PI/2)**2:cos((local-.32)/.68*PI/2)**2;
+        return 116+10*tide+(19+14*energy*group+5*sin(17*u+advance))*water-21*u+6*sin(12*u+advance)+4*sin(47*u-advance*2);
+      };
+      if(drain>0){
+        // Residual light in wet sand dims as the backwash retreats.
+        const sheen=g.createLinearGradient(0,94,0,150);
+        sheen.addColorStop(0,"transparent");sheen.addColorStop(.65,warm?"#ffc78f":dim?"#b4cff8":"#ddf4ff");sheen.addColorStop(1,"transparent");
+        g.globalAlpha=.20*sin(drain*PI);g.fillStyle=sheen;
+        g.beginPath();
+        for(let x=0;x<=900;x+=6)g.lineTo(x,shoreline(x/900));
+        for(let x=900;x>=0;x-=6)g.lineTo(x,shoreline(x/900)+drain*(15+7*sin(x*.071+advance)));
+        g.closePath();g.fill();
+      }
       const sheet=g.createLinearGradient(0,97,0,150);
       sheet.addColorStop(0,"transparent");sheet.addColorStop(.65,dim?"#649abb":"#a5ebde");
       sheet.addColorStop(1,foam);
@@ -754,13 +786,13 @@ class BeachWatchSurf extends HTMLElement {
       g.moveTo(0,91);
       for(let x=0;x<=900;x+=4){
         const u=x/900;
-        const edge=116+10*tide+(19+14*energy+5*sin(17*u+advance))*run-21*u+6*sin(12*u+advance)+4*sin(47*u-advance*2);
+        const edge=shoreline(u);
         g.lineTo(x,edge+1.6*sin(x*.15+t));
       }
       g.lineTo(900,91);g.closePath();g.fill();
       for(let i=0;i<410;i++){
         const [u,v,size,phase]=this.spray[i],x=u*900;
-        const edge=116+10*tide+(19+14*energy+5*sin(17*u+advance))*run-21*u+6*sin(12*u+advance)+4*sin(47*u-advance*2);
+        const edge=shoreline(u);
         const pocket=sin(17*u-advance*1.6)+cos(45*u+advance);
         const y=edge-(6+15*(1-run))*v+3*pocket;
         if(phase<.42){

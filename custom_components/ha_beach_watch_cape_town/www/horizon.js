@@ -111,13 +111,16 @@ activity: ${this.activity}</textarea>
    return `<section class="shorePanel instant">${this.scene(this.now)}<div class="line"><b>Beach Now</b><small>${best?sports[best.id]+" · "+best.score+"% now":"No current match"}</small></div>
     ${notice?btn("hGuide:"+this.slug,"Review City notice →"):p?this.sessionLink(p):btn("tab:activities","Explore activities →")}</section>`;
   }
+  needsTripReview(t){
+   return !this.data.selected.includes(t.site)||!Number.isFinite(t.score)||t.score<0;
+  }
   journey(short=false){
    const t=this.trips.find(t=>!short&&t.id===this.journeyId)||this.trips.sort((a,b)=>a.day.localeCompare(b.day)||a.start-b.start)[0];
    if(!t)return `<section class="shorePanel"><h3>Beach Departure</h3><p>Save a trip to start your countdown.</p>${btn("planFirst","Plan a trip →")}</section>`;
    const k=t.site,s=this.data.sites[k],car=s?.nearby?.parking,drive=this.routeMinutes(k)??t.travel;
    const minutes=Math.ceil((Date.parse(t.day+"T00:00Z")-Date.parse(this.now.slice(0,16)+"Z"))/60000)+t.start-drive;
    const leave=hm((t.start-drive+1440)%1440),pack=t.pack||[],done=pack.filter(x=>x.done).length;
-   const countdown=minutes>0?`Leave in ${Math.floor(minutes/60)?Math.floor(minutes/60)+"h ":""}${minutes%60} min`:minutes===0?"Time to leave":minutes+drive>0?"Departure time passed":"Session underway";
+   const countdown=this.needsTripReview(t)?"Recheck before leaving":minutes>0?`Leave in ${Math.floor(minutes/60)?Math.floor(minutes/60)+"h ":""}${minutes%60} min`:minutes===0?"Time to leave":minutes+drive>0?"Departure time passed":"Session underway";
    const sun=this.data.air?.[k]?.sun?.[t.day]?.[1]?.slice(11,16);
    const turns=this.data.marine?.[k]?.turns?.filter(a=>a.time.startsWith(t.day))||[];
    const fit=t.score==null||!this.data.selected.includes(k)?"Forecast unavailable":t.score<0?"No longer matches":t.score+"% fit"+(Number.isFinite(t.initial)&&t.score!==t.initial?` · ${t.score>t.initial?"+":""}${t.score-t.initial} points`:"");
@@ -324,7 +327,9 @@ activity: ${this.activity}</textarea>
    return `<div class="wxView"><div class="line"><b>Coastal Weather</b>${btn("wxZoom",this.wxZoom?"All coasts":"Zoom in")}${btn("wxWide","⛶ Full screen")}</div>
     <div class="hBar">${Object.entries(layers).map(([k,n])=>btn("wxLayer:"+k,n,this.wxLayer===k)).join("")}</div>
     <div class="wxChart"></div><div class="wxKey"></div><div class="wxTime">${btn("wxPlay",this.motionOff()?"Manual":"▶ Play")}<input aria-label="Forecast hour" type="range" min="0" max="47" value="${this.wxOffset}"><output></output></div>
+    <div class="wxSunTrack" aria-hidden="true"></div><div class="wxClock"></div>
     <select aria-label="Weather station">${this.data.selected.map(k=>`<option value="${k}" ${k===this.wxSite?"selected":""}>${esc(this.data.sites[k].name)}</option>`).join("")}</select>
+    <div class="wxFilm" aria-label="Choose a forecast beach">${this.data.selected.map(k=>btn("wxSite:"+k,`<div class="findArt">${landscape(this.artFor(k),true)}</div><span>${esc(this.data.sites[k].name)}</span>`,k===this.wxSite)).join("")}</div>
     <div class="wxDetails"></div><small>48 hourly forecasts · SAST · Open-Meteo · Copernicus Marine. Colours cover sampled points only. Rain shows probability, not radar. Arrows show movement.</small></div>`;
   }
   paintWeather(){
@@ -339,6 +344,19 @@ activity: ${this.activity}</textarea>
    const items=this.data.selected.slice().sort((a,b)=>Number(b===this.wxSite)-Number(a===this.wxSite));
    const sun=this.data.air?.[this.wxSite]?.sun?.[day],light=sun?.[0]&&sun?.[1]?Math.min(Date.parse(t+"Z")-Date.parse(sun[0]+"Z"),Date.parse(sun[1]+"Z")-Date.parse(t+"Z"))/60000:null;
    const moving=!this.motionOff()&&!document.hidden&&this.visibleCard!==false,lite=this.el.dataset.motion==="Lite";
+   const skyKey=this.wxSite+this.now.slice(0,13);
+   const rail=el.querySelector(".wxSunTrack");
+   if(rail.dataset.beach!==skyKey){
+    rail.dataset.beach=skyKey;
+    rail.innerHTML=Array.from({length:48},(_,i)=>{
+     const stamp=shift(this.now,i),s=this.data.air?.[this.wxSite]?.sun?.[stamp.slice(0,10)];
+     const event=s?.some(v=>v?.slice(0,13)===stamp.slice(0,13));
+     return `<i class="${event?"gold":!s?.[0]?"missing":stamp>=s[0]&&stamp<s[1]?"day":"night"}"></i>`;
+    }).join("");
+   }
+   rail.style.setProperty("--hour",(this.wxOffset+.5)/48*100+"%");
+   el.querySelector(".wxClock").innerHTML=`<span>${sun?.[0]?"☀ "+sun[0].slice(11,16)+" · ◐ "+sun[1].slice(11,16):"Sun times unknown"}</span>${btn("wxStep:-1","−1h")}${btn("wxStep:now","Now")}${btn("wxStep:1","+1h")}`;
+   for(const card of el.querySelectorAll(".wxFilm button"))card.setAttribute("aria-pressed",card.dataset.a==="wxSite:"+this.wxSite);
    const key={wind:"0–60 km/h",waves:"0–5 m",sea:"10–28°C",clouds:"0–100% cover",rain:"0–100% probability",fit:"0–100% match"};
    el.querySelector(".wxKey").innerHTML=`<span class="wxGradient ${layer}"></span>${key[layer]} <small>${layer==="rain"?"Forecast · Not radar":"Forecast points · SAST"}</small>`;
    for(const k of items){
@@ -370,31 +388,36 @@ activity: ${this.activity}</textarea>
     let trails="";
     if(ok&&Number.isFinite(dir)&&value>0){
      for(let j=0;j<(lite?6:22);j++){
-      const sway=Math.sin(j*73)*64,phase=j*0.231;
+      const sway=Math.sin(j*73)*64,phase=j*0.231+u*.023;
       trails+=`<path d="${layer==="waves"?"M-7 0 Q0 -4 7 0":"M0 0v"+(4+f*12)}" stroke="${col}" stroke-width="2" fill="none" opacity=".7" transform="translate(${sway} ${60-(j*37%120)})">${moving?`<animateTransform attributeName="transform" type="translate" from="${sway} 68" to="${sway} -68" dur="${4-2.6*f}s" begin="-${phase}s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;.92;.82;0" dur="${4-2.6*f}s" begin="-${phase}s" repeatCount="indefinite"/>`:""}</path>`;
      }
      trails=`<g transform="rotate(${dir+180})">${trails}<path d="M0 -13V-36m-7 8 7-8 7 8" fill="none" stroke="white" stroke-width="3"/></g>`;
     }
     if(ok&&moving&&!lite&&layer==="wind"&&Number.isFinite(dir)&&value>0){
      // Separate station plumes. Never interpolate a forecast between beaches.
-     const ribbons=Array.from({length:13},(_,j)=>{
-      const x=Math.sin(j*23)*42,d=4.8-f*3,delay=j*.35;
+     const ribbons=Array.from({length:lite?6:24},(_,j)=>{
+      const x=Math.sin(j*23+v)*59,d=5-f*3.5+.25*Math.sin(j),delay=j*.39+.008*u;
       return `<circle r="${1.1+j%3*.55}" fill="white"><animateMotion path="M${x} 82 q${j%2?15:-12} -40 0 -81 t0 -83" begin="-${delay}s" dur="${d}s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;.95;.65;0" begin="-${delay}s" dur="${d}s" repeatCount="indefinite"/></circle>`;
      });
      trails+=`<g transform="rotate(${dir+180})">${ribbons.join("")}</g>`;
     }
     if(ok&&moving&&!lite&&layer==="waves"&&Number.isFinite(dir)&&value>0){
      const interval=Math.max(2,Math.min(6,(m.swell_wave_period||10)/3));
-     trails+=`<g transform="rotate(${dir+180})">${[0,1,2].map(j=>`<path d="M-37 0 Q-6 -15 36 2" fill="none" stroke="#e4ffff" stroke-width="${1+2*f}"><animateTransform attributeName="transform" type="translate" from="0 56" to="0 -68" dur="${interval}s" begin="-${j*interval/3}s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;.9;0" dur="${interval}s" begin="-${j*interval/3}s" repeatCount="indefinite"/></path>`).join("")}</g>`;
+     trails+=`<g transform="rotate(${dir+180})">${[0,1,2].map(j=>`<path d="M-55 4 Q-33 -7 -12 -6 T21 -1 T54 3" fill="none" stroke="#e4ffff" stroke-width="${1+2*f}"><animateTransform attributeName="transform" type="translate" from="0 56" to="0 -68" dur="${interval}s" begin="-${j*interval/3}s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;.9;0" dur="${interval}s" begin="-${j*interval/3}s" repeatCount="indefinite"/></path>`).join("")}</g>`;
     }
     if(ok&&moving&&!lite&&layer==="rain"){
-     for(let i=0;i<Math.round(32*f);i++){
+     const drift=Number.isFinite(r.wind_direction_10m)?-Math.sin(r.wind_direction_10m*Math.PI/180)*Math.min(28,(r.wind_speed_10m||0)*.8):0;
+     for(let i=0;i<Math.round(48*f);i++){
       const dx=48*Math.sin(i*23.1),delay=(i*.132)%1;
-      trails+=`<path d="M${dx} 0l-4 9" stroke="#d8f5ff" stroke-width="1.5"><animateTransform attributeName="transform" type="translate" values="14 -40;-14 40" dur="1s" begin="-${delay}s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;.9;0" dur="1s" begin="-${delay}s" repeatCount="indefinite"/></path>`;
+      trails+=`<path d="M${dx} 0l${drift*.17} 8" stroke="#d8f5ff" stroke-width="1.5"><animateTransform attributeName="transform" type="translate" values="${-drift} -48;${drift} 44" dur="1s" begin="-${delay}s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;.9;0" dur="1s" begin="-${delay}s" repeatCount="indefinite"/></path>`;
      }
     }
-    if(ok&&layer==="clouds"&&f>0){
-     trails=`<g fill="#dce8fc" opacity="${.64*f}"><ellipse cx="5" cy="-17" rx="34" ry="11"/><ellipse cy="-25" rx="18" ry="14"/>${moving?'<animateTransform attributeName="transform" type="translate" values="-16 0;16 0;-16 0" dur="12s" repeatCount="indefinite"/>':""}</g>`;
+    if(ok&&(layer==="clouds"||layer==="rain")&&f>0){
+     const dx=Number.isFinite(r.wind_direction_10m)?-Math.sin(r.wind_direction_10m*Math.PI/180)*24:0;
+     trails+=Array.from({length:lite?1:4},(_,j)=>{
+      const x=12*j-19,y=-35+6*Math.sin(j*11),d=6+j;
+      return `<g fill="#dae6fe" opacity="${(.11+.28*f)*(layer==="rain"?.5:1)}"><ellipse cx="${x}" cy="${y}" rx="${17+17*f}" ry="10"/><ellipse cx="${x+4}" cy="${y-8}" rx="16" ry="10"/>${moving?`<animateTransform attributeName="transform" type="translate" values="${-dx} 0;${dx} 0" dur="${d}s" begin="-${1+j*2}s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;${.12+.26*f};0" dur="${d}s" begin="-${1+j*2}s" repeatCount="indefinite"/>`:""}</g>`;
+     }).join("");
     }
     if(ok){
      const rad=layer==="rain"||layer==="clouds"?24+f*84:76;
@@ -403,12 +426,25 @@ activity: ${this.activity}</textarea>
     markers.push(`<g data-a="wxSite:${k}" transform="translate(${u} ${v})"><title>${title}</title><circle r="21" fill="transparent"/><circle r="${active?11:8}" stroke="${active?"white":"#092238"}" stroke-width="3" fill="${col}"/></g>`);
     labels.push(`<g data-a="wxSite:${k}" transform="translate(${u} ${v+29})"><rect x="-43" y="-15" rx="10" width="86" height="28" fill="${active?"#ecffff":"#031b2ee6"}"/><text y="5" fill="${active?"#063048":"white"}">${amount}</text>${this.myBeaches.includes(k)?'<text x="0" y="-49" fill="#fff2be">♥</text>':""}</g>`);
    }
-   el.querySelector(".wxChart").innerHTML=`<svg viewBox="0 0 1000 575" aria-label="South Africa · ${layers[layer]}">
+   const chart=el.querySelector(".wxChart"),previous=chart.querySelector("svg");
+   chart.innerHTML=`<svg viewBox="0 0 1000 575" aria-label="South Africa · ${layers[layer]}">
     <image href="${root}national-relief.webp" x="${(x-left)/factor}" y="${(y-top)/factor}" width="${width/factor}" height="${height/factor}" preserveAspectRatio="none"/>
     <rect width="100%" height="100%" fill="#021b34" opacity="${light==null?.33:Math.max(.23,Math.min(.68,.45-light/200))}"/>
     ${light!=null&&Math.abs(light)<65?`<defs><linearGradient id="wxSun"><stop stop-color="#ff9844" stop-opacity=".48"/><stop offset="1" stop-color="#ff9844" stop-opacity="0"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#wxSun)" transform="${h<12?"translate(1000 0) scale(-1 1)":""}"/>`:""}
     <g style="display:${this.wxZoom?"none":"block"}" fill="#d2ece5" opacity=".8" letter-spacing="3"><text x="395" y="177">SOUTH AFRICA</text><text x="850" y="460">INDIAN OCEAN</text><text x="83" y="350">ATLANTIC</text></g>
     ${halos.join("")}${markers.join("")}${labels.join("")}</svg>`;
+   const map=chart.querySelector("svg");
+   if(moving&&!lite){
+    // Keep the wind field moving continuously as the next forecast frame arrives.
+    map.setCurrentTime?.((performance.now()/1000)%3600);
+    if(previous&&this.wxTimer){
+     previous.classList.add("wxGhost");previous.setAttribute("aria-hidden","true");
+     previous.querySelectorAll("defs").forEach(e=>e.remove());previous.querySelectorAll("[data-a]").forEach(e=>e.removeAttribute("data-a"));
+     chart.append(previous);
+     const fade=previous.animate([{opacity:.9},{opacity:0}],{duration:590,fill:"forwards"});
+     fade.onfinish=()=>previous.remove();
+    }
+   }
    el.querySelector("output").textContent=date(day)+" · "+t.slice(11);
    el.querySelector("select").value=this.wxSite;
    el.querySelector("input").value=this.wxOffset;
@@ -438,6 +474,9 @@ activity: ${this.activity}</textarea>
    if(this.hasQuickSwitch&&this.beachDayClick(cmd,id))return true;
    if(this.shoreClick(cmd,id))return true;
    switch(cmd){
+    case "wxStep":
+     this.stopWeather();this.wxOffset=id==="now"?0:Math.min(47,Math.max(0,this.wxOffset+Number(id)));
+     this.paintWeather();el.querySelector(`[data-a="wxStep:${id}"]`)?.focus({preventScroll:true});return true;
     case "wxPlay":
      if(this.motionOff()||this.wxTimer){this.stopWeather();return true}
      el.querySelector('[data-a="wxPlay"]').textContent="Ⅱ Pause";

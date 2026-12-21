@@ -25,7 +25,7 @@ export function dayCardUI(Base,{sports,icon,esc,fmt,date,skyAt,panorama,areas,la
  };
  return class DayCard extends Base{
   resetBeachDay(){
-   this.dayOffset=0;this.dayManual=false;this.dayPeriod=0;this.dayOpen=false;this.daySlot="any";this.dayWhy=false;this.showReminders=false;this.wallSite=null;this.dayLayer="fit";
+   this.dayOffset=0;this.dayManual=false;this.dayPeriod=0;this.dayOpen=false;this.daySlot="any";this.daySpan="today";this.wallIdle=false;this.dayWhy=false;this.showReminders=false;this.wallSite=null;this.dayLayer="fit";
    this.stopBeachDay();
   }
   stopBeachDay(){
@@ -88,22 +88,131 @@ export function dayCardUI(Base,{sports,icon,esc,fmt,date,skyAt,panorama,areas,la
       let window=null;
       for(const r of session.rows){
        const a=Math.max(r.start,start*60),b=Math.min(r.end,end*60);
-       if(b<=a||prefs.temp!=null&&(!finite(r.temperature_2m)||r.temperature_2m<prefs.temp)||
-        prefs.maxTemp!=null&&(!finite(r.temperature_2m)||r.temperature_2m>prefs.maxTemp)||
-        prefs.wind&&(!finite(r.wind)||r.wind>prefs.wind)){window=null;continue}
+       if(b<=a||!this.dayWithin(r)){window=null;continue}
        if(!window||window.end!==a){window={start:a,end:b,rows:[]};windows.push(window)}
        window.rows.push({...r,start:a,end:b});window.end=b;
       }
      }
      const w=this.bestSlice({windows},rule.profile.duration);
      if(!w||w.score<50)continue;
-     const journal=this.journalMatch(k,sport);
-     rows.push({k,w,day,sport,rule,plan,travel,km,offset,journal,suggested:true,finder:true,
-      rank:w.score-Math.min(30,(travel||km||0)/5)+(journal?.boost||0)});
+     const journal=this.journalMatch(k,sport),coast=this.exposure(k,sport,w.rows);
+     rows.push({k,w,day,sport,rule,plan,travel,km,offset,journal,coast,suggested:true,finder:true,
+      rank:w.score+coast.adjust-Math.min(30,(travel||km||0)/5)+(journal?.boost||0)});
     }
    }
    rows.sort((a,b)=>b.rank-a.rank||a.w.start-b.w.start);
    cache.set(key,rows);return rows;
+  }
+  dayWithin(r){
+   const p=this.look.dayPrefs||{};
+   return (p.temp==null||finite(r.temperature_2m)&&r.temperature_2m>=p.temp)
+    &&(p.maxTemp==null||finite(r.temperature_2m)&&r.temperature_2m<=p.maxTemp)
+    &&(!p.wind||finite(r.wind)&&r.wind<=p.wind);
+  }
+  // Tie-break only after a session clears the activity and notice filters.
+  exposure(k,sport,rows){
+   const face=this.data.sites[k].facing,first=rows[0];
+   const angle=(a,b)=>Math.abs((a-b+540)%360-180);
+   const direct=r=>finite(face)&&finite(r.swell_wave_direction)?angle(face,r.swell_wave_direction):null;
+   const lee=r=>["clifton-second-beach","clifton-fourth-beach"].includes(k)&&finite(r.wind_direction_10m)&&angle(r.wind_direction_10m,135)<=22.5;
+   const dry=["dog","run","photo","family"].includes(sport);
+   let adjust=0;
+   for(const r of rows){
+    const a=direct(r),head=r.shore?.delta;
+    if(head!=null&&finite(r.wind)&&dry&&head<60)adjust-=Math.min(2,r.wind/9);
+    if(dry&&lee(r)&&r.wind>5)adjust+=2;
+    if(a!=null&&a<=55&&finite(r.swell_wave_height)){
+     if(["family","swim","sup","kayak","snorkel"].includes(sport))adjust-=Math.min(3,2*r.swell_wave_height);
+     if(sport==="surf"&&r.swell_wave_height>=.5)adjust+=1;
+    }
+   }
+   const a=direct(first),label=first.shore?.delta==null?"Wind angle unknown":first.shore.label+" wind";
+   return {adjust:adjust/rows.length,label:label+(a==null?" · Swell direction unknown":a<=55?" · Swell faces beach":a<=90?" · Angled swell":" · Indirect swell angle"),lee:dry&&lee(first)};
+  }
+  daySignal(p){
+   const {k,w,rule,day}=p,d=this.data,past=d.runs?.[k]||[];
+   const feeds=["air","marine"],now=Date.parse(d.demo?d.now:new Date().toISOString());
+   const ages=feeds.map(key=>{
+    const feed=d.health?.[key],age=Math.max(0,Math.floor((now-Date.parse(feed?.last))/60000));
+    return feed?.stale||feed?.error||!d[key]?.[k]?"Unavailable":!finite(age)?"Age unknown":age<=0?"just now":age<60?age+"m ago":Math.floor(age/60)+"h ago";
+   });
+   const age="Weather "+ages[0]+" · Marine "+ages[1];
+   let total=1,matched=1;
+   for(const patch of past.slice(0,2)){
+    if(!w.rows.every(r=>patch[r.t]))continue;
+    const source={...d};
+    for(const feed of feeds){
+     const batch=d[feed][k],hours={...batch.hours};
+     for(const [stamp,values] of Object.entries(patch)){
+      const row=hours[stamp];
+      if(!row)continue;
+      for(const [key,v] of Object.entries(values)){
+       const marine=/^(sea_|swell_|wind_wave_)/.test(key);
+       if(marine===(feed==="marine"))hours[stamp]={...hours[stamp],[key]:v};
+      }
+     }
+     source[feed]={[k]:{...batch,hours}};
+    }
+    const old=this.computePlan(rule,k,day,this.readyAt(k,this.prepMinutes),source);
+    const rows=w.rows.map(r=>old.hours[r.h]);
+    if(rows.some(r=>r.reason==="Incomplete forecast"))continue;
+    total++;
+    if(rows.every(r=>finite(r.score)&&this.dayWithin(r))&&rows.reduce((s,r)=>s+r.score,0)/rows.length>=49.5)matched++;
+   }
+   const label=ages.includes("Unavailable")?"Check feeds":total===1?"Building history":matched===total?"Consistent":"Changing";
+   const detail=total===1?"Waiting for another comparable weather and marine refresh.":`${matched} of ${total} forecast pairs matched this session under current limits and notices.`;
+   return `<details class="bdConfidence"><summary><span class="signalDots">${"●".repeat(matched)}${"○".repeat(total-matched)}</span> ${label} <small>${age}</small></summary><p>${detail} This compares the same hours and grid over the latest refreshes. It measures consistency, not the chance of good conditions.</p></details>`;
+  }
+  dayContrast(a,b){
+   const diff=a.w.score-b.w.score,mins=a.travel&&b.travel?a.travel-b.travel:null;
+   const wind=a.w.rows[0].wind_speed_10m-b.w.rows[0].wind_speed_10m;
+   const facts=[diff?Math.abs(diff)+" fit points "+(diff>0?"higher":"lower"):"Equal fit"];
+   if(mins)facts.push(Math.abs(mins)+" min "+(mins>0?"more":"less")+" travel");
+   if(finite(wind)&&Math.abs(wind)>1)facts.push(this.wind(Math.abs(wind))+(wind>0?" stronger":" lighter")+" wind");
+   return facts.join(" · ")+" vs "+esc(b.plan.site.name);
+  }
+  daySummary(p){
+   const {w,travel,plan,sport,offset}=p,r=w.rows[0],last=w.rows.at(-1);
+   const diff=last.wind_speed_10m-r.wind_speed_10m;
+   const trend=!finite(diff)||Math.abs(diff)<3?"":diff>0?", picking up":", easing";
+   const depart=travel?` Leave at ${this.departure(p).leave} for a ${travel}-minute drive.`:" Travel time unset.";
+   const line=`${offset?"Tomorrow":"Today"}, ${esc(plan.site.name)} is your best match for ${sports[sport].toLowerCase()}. Expect ${fmt(r.temperature_2m,"°C")} and winds around ${this.wind(r.wind_speed_10m)}${trend}.${depart}`;
+   return `<div class="dayWords">${line}</div>${this.daySignal(p)}`;
+  }
+  dayAlternatives(){
+   const t=[...this.trips].sort((a,b)=>a.day.localeCompare(b.day)||a.start-b.start)[0];
+   if(!t||!this.data.selected.includes(t.site))return "";
+   const offset=this.daysFromNow(t.day);
+   if(offset<0||offset>6||t.day+"T"+clock(t.start)<=this.now)return "";
+   const plan=this.computePlan(t,t.site,t.day,this.now);
+   const current=plan.windows.find(w=>w.start<=t.start&&w.end>=t.end);
+   const rows=plan.hours.filter(r=>r.h*60<t.end&&(r.h+1)*60>t.start);
+   const score=current?Math.round(rows.reduce((v,r)=>v+r.score,0)/rows.length):null;
+   const drop=(t.initial??t.score)-score;
+   if(current&&drop<5)return "";
+   const why=current?"Fit down "+drop+" points":rows.find(r=>r.reason)?.reason||plan.reason||"Timing no longer matches";
+   const options=this.dayMatches(offset,"any",t.sport).filter(p=>p.k!==t.site||p.w.end<=t.start||p.w.start>=t.end);
+   const list=[options.find(p=>p.k!==t.site),options.find(p=>p.k===t.site),
+    this.dayMatches(offset).find(p=>p.sport!==t.sport&&p.k===t.site),
+    offset<6?this.dayMatches(offset+1,"any",t.sport)[0]:null].filter(p=>p&&(!current||p.w.score>score));
+   return `<section class="coastSwap"><b>Recheck ${esc(plan.site.name)} · ${esc(why)}</b>
+    <p>${list.length?"Other matches for your preferences. Your trip stays unchanged.":"No better matching session found. Review your trip before leaving."}</p>
+    ${list.slice(0,3).map(p=>this.sessionLink(p," · "+(p.day!==t.day?"Next day":p.k!==t.site?"Different beach":p.sport!==t.sport?"Different activity":"Different time"))+this.noticeCaption(p.k)).join("")}</section>`;
+  }
+  dayWeek(){
+   const span=this.daySpan||"today";
+   const head=`<div class="dayPeriods weekChoice">${[["today","Next trips"],["weekend","Weekend"],["week","7 days"]].map(([k,n])=>btn("bdSpan:"+k,n,span===k)).join("")}</div>`;
+   if(span==="today")return head;
+   const rows=[];
+   for(let i=0;i<7;i++){
+    const day=when(this.now,24*i).slice(0,10),wd=new Date(day+"T12:00Z").getUTCDay();
+    if(span==="weekend"&&wd!==0&&wd!==6)continue;
+    const p=this.dayMatches(i)[0],label=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][wd];
+    const known=this.data.selected.some(k=>this.data.air?.[k]?.sun?.[day]);
+    const saved=p&&this.trips.some(t=>t.day===day&&t.site===p.k&&t.start===p.w.start&&t.sport===p.sport);
+    rows.push(`<div class="coastDate"><b>${label}<small>${date(day)}</small></b>${p?`<div>${this.sessionLink(p)}${this.noticeCaption(p.k)}</div>${saved?'<span class="coastSaved">✓ Saved</span>':btn("bdSave:"+(this.hPicks.length-1),"Save trip")}`:`<small>${known?"No match within your limits":"Awaiting forecast"}</small>`}</div>`);
+   }
+   return head+`<section class="coastWeek"><b>${span==="week"?"Best session each day":"Weekend sessions"} · SAST</b><small>Next seven days · Concierge preferences apply</small>${rows.join("")}</section>`;
   }
   dayPrefsPanel(){
    const p=this.look.dayPrefs||{};
@@ -126,15 +235,15 @@ export function dayCardUI(Base,{sports,icon,esc,fmt,date,skyAt,panorama,areas,la
    const head=`<div class="bdLine dayBriefTop"><b>${icon("best",16)} Beach Concierge</b>${this.dayPrefsPanel()}</div>
     <div class="dayPeriods">${[["any","Best time"],["am","Morning"],["pm","Afternoon"]].map(([id,name])=>btn("bdSlot:"+id,name,slot===id)).join("")}</div>`;
    if(!lead)return head+`<p>No match today or tomorrow for this time. Try another period or check your preferences.</p>${btn("tab:week","Check the week →")}`;
-   const i=this.hPicks.push(lead)-1,r=lead.w.rows[0],travel=lead.travel?"Leave "+this.departure(lead).leave:"Travel time unset";
+   const i=this.hPicks.push(lead)-1;
    const second=tomorrow[0],diff=second?.w.score-lead.w.score;
    const saved=this.trips.find(t=>t.site===lead.k&&t.sport===lead.sport&&t.day===lead.day&&t.start===lead.w.start);
    return head+`<div class="bdPick"><div><small>${lead.offset?"TOMORROW":"TODAY"} · ${clock(lead.w.start)}–${clock(lead.w.end)}</small>
-    <b>${esc(lead.plan.site.name)} · ${sports[lead.sport]}</b><span>${travel} · ${fmt(r.temperature_2m,"°C")} · ${this.wind(r.wind_speed_10m)}</span></div>
+    <b>${esc(lead.plan.site.name)} · ${sports[lead.sport]}</b></div>
     ${btn("hPick:"+i,`<strong>${lead.w.score}%</strong> Review ${icon("arrow",13)}`,null,"bdReview")}</div>
-    ${this.noticeCaption(lead.k)}
+    ${this.daySummary(lead)}${this.noticeCaption(lead.k)}
     <div class="dayActions">${saved?btn("quickPanel:departure","View trips →"):btn("bdSave:"+i,"Save trip")}${btn("bdWhy","Why here?",!!this.dayWhy)}${saved?btn("bdExisting:"+saved.id,"Reminders"):btn("bdRemind:"+i,"Reminders")}</div>
-    ${this.dayWhy?`<p class="dayExplain">${esc(this.forecastSentence(lead))} ${lead.travel?lead.travel+" min travel.":finite(lead.km)?fmt(lead.km," km",0)+" from home.":""} Ranked by activity fit and travel or distance${lead.journal?.boost?" with your journal preferences":""}. Scores show forecast fit only.</p>`:""}
+    ${this.dayWhy?`<p class="dayExplain">${esc(this.forecastSentence(lead))} ${lead.travel?lead.travel+" min travel.":finite(lead.km)?fmt(lead.km," km",0)+" from home.":""} Ranked by activity fit, coast exposure and travel or distance${lead.journal?.boost?" with your journal preferences":""}. ${lead.coast.label}. ${lead.coast.lee?'<a href="https://www.capetown.travel/clifton/" target="_blank" rel="noopener noreferrer">Clifton has some shelter from SE wind</a>. ':""}Forecast fit only.${other?"<br>"+this.dayContrast(lead,other):""}</p>`:""}
     <div class="bdReason">${!lead.offset&&second?`Tomorrow · ${esc(second.plan.site.name)} ${second.w.score}%${diff>0?" (+"+diff+" points)":""}`:esc(this.forecastSentence(lead))}
     ${other?btn("hPick:"+(this.hPicks.push(other)-1),"Also "+esc(other.plan.site.name)+" · "+other.w.score+"% →"):btn("quickPanel:compare","Compare →")}</div>`;
   }
@@ -193,6 +302,7 @@ export function dayCardUI(Base,{sports,icon,esc,fmt,date,skyAt,panorama,areas,la
    const values=hours.map(h=>this.dayLayerValue(h)).filter(finite);
    const low=Math.min(...values,0),high=["fit","precipitation_probability"].includes(key)?100:Math.max(...values,1);
    const peak=Math.max(...hours.map(h=>h.fit.score??-1));
+   const best=hours.findIndex(h=>h.fit.score===peak);
    const cells=hours.map(hour=>{
     const {r,plan,fit}=hour,v=this.dayLayerValue(hour);
     const height=finite(v)?Math.max(10,100*(v-low)/(high-low)):7;
@@ -208,6 +318,7 @@ export function dayCardUI(Base,{sports,icon,esc,fmt,date,skyAt,panorama,areas,la
     <div class="bdTrack"><div aria-hidden="true">${cells.join("")}</div>
      <input class="bdRange" type="range" aria-label="Forecast hour" min="0" max="47" step="1" value="${this.dayOffset}"></div>
     <div class="bdTicks">${[0,12,24,36,47].map(i=>btn("bdJump:"+i,i?"+"+i+"h":"Now",this.dayOffset===i)).join("")}</div>
+    <div class="bdPeak">${best<0?"No matching hours in this forecast":btn("bdPeak:"+best,"Best hour · "+date(hours[best].day)+" "+hours[best].r.t.slice(11,16)+" · "+peak+"% ↗")}</div>
     <details class="dayEvents">${this.dayEvents(hours[this.dayOffset])}</details></div>`;
   }
   dayEvents(selected){
@@ -235,33 +346,95 @@ export function dayCardUI(Base,{sports,icon,esc,fmt,date,skyAt,panorama,areas,la
    const show=!this.motionOff()&&this.el.dataset.motion!=="Lite"&&r.weather_code<3&&r.t>=plan.sun?.[0]&&r.t<plan.sun?.[1]&&finite(r.wind);
    return show?this.activityScene(plan,r,"living"):`<div class="actionStage">${panorama(this.artFor(plan.k),r.t,plan.sun,r)}</div>`;
   }
+  wallSleeping(){
+   return !!this.c.wall_presence&&this.h?.states?.[this.c.wall_presence]?.state==="off";
+  }
+  updateWallTrip(){
+   const box=this.el.querySelector(".wallTrip");
+   if(!box)return;
+   const t=this.trips.filter(t=>this.data.selected.includes(t.site)).sort((a,b)=>a.day.localeCompare(b.day)||a.start-b.start)[0];
+   if(!t){box.textContent="";return}
+   if(this.needsTripReview(t)){
+    box.textContent=this.data.sites[t.site].name+" · Recheck before leaving";
+    return;
+   }
+   const mins=this.daysFromNow(t.day)*1440+t.start-(+this.now.slice(11,13)*60 + +this.now.slice(14,16));
+   const travel=this.routeMinutes(t.site)??t.travel??0,left=mins-travel;
+   const label=mins<=0?"In progress":!travel?"Starts in":left<=0?"Time to leave":"Leave in";
+   const n=travel?left:mins;
+   box.textContent=`${this.data.sites[t.site].name} · ${label}${n>0?" "+(n>=60?Math.floor(n/60)+"h ":"")+(n%60)+"m":""}`;
+  }
+  wallSeconds(){
+   const speed=Number(this.look.wallSeconds||this.c.wall_seconds);
+   return speed>=10&&speed<=300?speed:this.el.dataset.motion==="Lite"?60:24;
+  }
+  wallOptions(){
+   const s=this.look.wallSeconds;
+   return `<details class="wallOptions"><summary>Wall settings</summary><label>Seconds per beach
+    <select aria-label="Wall rotation">${[0,10,20,30,60,120,300].map(n=>`<option value="${n}" ${Number(s||0)===n?"selected":""}>${n||"Default"}</option>`).join("")}</select></label>
+    <small>Dims after sunset. ${this.motionOff()?"Automatic rotation is off with reduced motion.":"Rotates every "+this.wallSeconds()+" seconds."} ${this.c.wall_presence?"Presence sensor enabled.":"Optional presence sensor in the Home Assistant card editor."}</small></details>`;
+  }
   dayWall(){
+   this.wallIdle=this.wallSleeping();
+   const shell='role="button" tabindex="0" aria-label="Return to Beach Day" data-a="bdExit"';
+   if(this.wallIdle)return `<div class="wallScene wallIdle" ${shell}><span class="wallHint">Paused · No presence detected · Tap to return</span></div>`;
    const k=this.wallSite,s=this.data.sites[k],time=this.now;
    const plan=this.personalPlan(k,this.activity,time.slice(0,10)),r=plan.hours[+time.slice(11,13)];
    const pick=this.dayMatches(0).find(p=>p.k===k);
-   const notes=this.dayNotices(k);
-   return `<div class="wallScene" role="button" tabindex="0" aria-label="Return to Beach Day" data-a="bdExit">
+   const notes=this.dayNotices(k),night=plan.sun?.[0]&&(time<plan.sun[0]||time>=plan.sun[1]);
+   const notice=!notes?"City notices unavailable":notes.map(n=>n.title).join(" · ");
+   return `<div class="wallScene ${night?"wallNight":""}" ${shell}>
     ${this.livingFrame(plan,{...r,t:time})}
-    <div class="wallTime"><small>${date(plan.day)} · SAST</small><b>${time.slice(11)}</b></div>
+    <div class="wallTime"><small>${date(plan.day)} · SAST</small><b>${time.slice(11)}</b><span class="wallTrip"></span></div>
     <div class="wallBeach"><small>${esc(s.region||"Cape Town")} · ${status({...r,t:time},plan.sun)[1]}</small>
      <h2>${esc(s.name)}</h2><div>${fmt(r.temperature_2m,"°C")} air &nbsp; ${fmt(r.sea_surface_temperature,"°C")} sea &nbsp; ${this.wind(r.wind_speed_10m)} wind &nbsp; ${fmt(r.swell_wave_height," m")} swell</div>
      <p>${pick? sports[pick.sport]+" · "+clock(pick.w.start)+"–"+clock(pick.w.end)+" · "+pick.w.score+"% fit":"No matching session today"}</p>
-     ${!notes||notes.length?'<strong>Check City notices before going</strong>':""}</div>
+     ${notice?`<strong>${esc(notice.length>130?notice.slice(0,126)+"…":notice)}</strong>`:""}</div>
     <span class="wallHint">Tap to return</span></div>`;
   }
   bindWall(){
    const scene=this.el.querySelector(".wallScene");
    scene.onkeydown=e=>{if(["Enter"," ","Escape"].includes(e.key)){e.preventDefault();this.beachDayClick("bdExit")}};
+   if(this.wallFocus){scene.focus({preventScroll:true});this.wallFocus=false;}
+   if(this.wallIdle)return;
+   this.updateWallTrip();
    scene.onpointermove=()=>{scene.classList.add("awake");clearTimeout(this.wallHint);this.wallHint=setTimeout(()=>scene.classList.remove("awake"),2500)};
    scene.onpointermove();
-   if(this.wallFocus){scene.focus({preventScroll:true});this.wallFocus=false;}
+   if(this.motionOff())return;
    this.wallTimer=setInterval(()=>{
     if(document.hidden||this.visibleCard===false||this.motionOff())return;
     const keys=this.data.selected;
     if(keys.length<2)return;
     this.wallSite=keys[(keys.indexOf(this.wallSite)+1)%keys.length];
     this.draw();
-   },this.el.dataset.motion==="Lite"?60000:24000);
+   },this.wallSeconds()*1000);
+  }
+  blendWall(old){
+   const fresh=this.el.querySelector(".wallScene:not(.wallIdle) .actionStage");
+   if(!fresh||!old||this.motionOff()||this.el.dataset.motion==="Lite")return;
+   old.querySelectorAll("bwza-action,bwza-surf").forEach(x=>x.remove());
+   old.setAttribute("aria-hidden","true");old.style.animation="none";
+   fresh.after(old);
+   const fade=old.animate([{opacity:1},{opacity:0}],{duration:1700,easing:"ease-in-out",fill:"forwards"});
+   fade.onfinish=()=>old.remove();
+  }
+  beachSheet(){
+   const card=this.el.querySelector(".quickDay");
+   if(!card||card.querySelector(".beachSheet"))return;
+   if(this.dayTimer)this.beachDayClick("bdPlay");
+   const sheet=document.createElement("dialog"),hour=this.dayHour(this.dayOffset);
+   sheet.className="beachSheet";sheet.setAttribute("aria-label","Beach details");
+   sheet.innerHTML=`<div class="sheetGrip"><div class="bdLine"><b>${esc(this.s.name)}</b>${btn("bdDismiss","Close")}</div>
+     <small>${date(hour.day)} · ${hour.r.t.slice(11)} SAST · ${hour.sky[1]}</small></div>
+     <div class="sheetNumbers">${[["Air",fmt(hour.r.temperature_2m,"°C")],["Sea",fmt(hour.r.sea_surface_temperature,"°C")],["Wind",this.wind(hour.r.wind_speed_10m)],["Swell",fmt(hour.r.swell_wave_height," m")],["UV",fmt(hour.r.uv_index,"")],["Rain",fmt(hour.r.precipitation_probability,"%")]].map(([n,v])=>`<div>${n}<b>${v}</b></div>`).join("")}</div>
+     ${this.noticeCaption(this.slug)}<details class="dayEvents" open>${this.dayEvents(hour)}</details>
+     ${this.dayDetails()}${this.dayFacilities()}`;
+   card.append(sheet);sheet.querySelector(".dayFacilities").open=true;
+   const grip=sheet.querySelector(".sheetGrip");let start;
+   grip.ontouchstart=e=>{start=e.touches[0].clientY};
+   grip.ontouchend=e=>{if(e.changedTouches[0].clientY-start>45)sheet.close()};
+   sheet.onclose=()=>sheet.remove();
+   sheet.showModal();
   }
   dayStage(){
    const {r,plan,sky,fit,day}=this.dayHour(this.dayOffset);
@@ -282,7 +455,7 @@ export function dayCardUI(Base,{sports,icon,esc,fmt,date,skyAt,panorama,areas,la
   }
   dayCompare(){
    const offset=this.dayPeriod;
-   const ranked=this.dayChoices(offset,[this.activity]),win=ranked[0];
+   const ranked=this.dayMatches(offset,"any",this.activity),win=ranked[0];
    const manual=this.dayManual;
    const keys=this.data.selected;
    this.compareKeys=(this.compareKeys||[]).filter(k=>keys.includes(k));
@@ -298,8 +471,9 @@ export function dayCardUI(Base,{sports,icon,esc,fmt,date,skyAt,panorama,areas,la
       ${this.compareKeys.length?this.compareTiles(this.compareKeys,this.now):"<p>Select a beach below.</p>"}
       <div class="hBar">${keys.map(k=>btn("bdPair:"+k,esc(this.data.sites[k].name),this.compareKeys.includes(k))).join("")}</div>
       <small>Unselect a beach to make room for another.</small>`:win?`<h3>Top pick · ${esc(win.plan.site.name)}</h3>
+      <div class="coastEdge">${ranked[1]?this.dayContrast(win,ranked[1]):"Only matching beach"} · ${win.coast.label}</div>
       <p>${esc(this.forecastSentence(win))} ${win.travel?"Leave at "+this.departure(win).leave+".":""}</p>
-      <div class="pairTiles">${rows}</div><small>Best matching sessions across ${keys.length} favourites. Ranking accounts for fit, travel or distance and any journal preferences. Select a beach to review the session.</small>`:
+      <div class="pairTiles">${rows}</div><small>Best matching sessions across ${keys.length} favourites. Ranking accounts for fit, coast exposure, travel or distance and any journal preferences. Select a beach to review the session.</small>`:
       `<p>No matching sessions for ${sports[this.activity].toLowerCase()}. Check the reasons below or try another day.</p>`}
     ${!manual?`<details><summary>Other forecast favourites</summary>${keys.filter(k=>!ranked.slice(0,3).some(p=>p.k===k)).map(k=>{
      const day=when(this.now,offset*24).slice(0,10);
@@ -325,7 +499,7 @@ export function dayCardUI(Base,{sports,icon,esc,fmt,date,skyAt,panorama,areas,la
    const panel=this.beachPanel,d=this.data,compact=this.look.dayCompact;
    if(this.wallSite&&d.selected.includes(this.wallSite))return this.dayWall();
    this.wallSite=null;
-   const old=!d.demo&&d.version&&d.version!=="2.3.0";
+   const old=!d.demo&&d.version&&d.version!=="2.4.0";
    const scene=panel==="now"||panel==="sports";
    const beach=panel!=="departure"&&panel!=="map";
    return `<div class="quickDay ${compact?"bdCompact":this.look.dayCinema?"bdCinema":""}">
@@ -335,18 +509,20 @@ export function dayCardUI(Base,{sports,icon,esc,fmt,date,skyAt,panorama,areas,la
     ${btn("bdWall","Wall")}
     <button data-a="bdFull" aria-label="Toggle full screen" title="Full screen">⛶</button></div>
     <div class="quickSwitch">${tabs.map(([id,title,key])=>btn("quickPanel:"+id,icon(key,17)+`<span>${title}</span>`,panel===id)).join("")}</div>
-    ${old?`<div class="strip warn">Card 2.3.0 · Integration ${esc(d.version)}. After restarting Core, ${btn("bdReload","refresh the dashboard")}.</div>`:""}
+    ${old?`<div class="strip warn">Card 2.4.0 · Integration ${esc(d.version)}. After restarting Core, ${btn("bdReload","refresh the dashboard")}.</div>`:""}
     ${this.localWarning()}
-    ${scene?`<div class="bdFrame">${this.dayStage()}</div>
+    ${scene?`<div class="bdFrame">${this.dayStage()}</div><button class="bdGrip" data-a="bdSheet" aria-label="Open beach details">⌃ &nbsp; Beach details</button>
       ${panel==="now"&&!compact?`<div class="bdAdvice">${this.dayBrief()}</div>`:""}
       ${this.beachDayTimeline()}${this.dayDetails()}${this.dayFacilities()}`:
-     panel==="compare"?this.dayCompare():panel==="map"?this.weatherMap():this.dayReminders()+this.dayDeparture()+this.dayTripIdeas()}
+     panel==="compare"?this.dayCompare():panel==="map"?this.weatherMap():this.dayWeek()+(this.daySpan&&this.daySpan!=="today"?"":this.dayAlternatives()+this.dayReminders()+this.dayDeparture()+this.dayTripIdeas())}
     <output class="bookStatus" role="status"></output>
-    <div class="quickLinks">${btn("bdCinema",this.look.dayCinema&&!compact?"Standard layout":"Cinematic layout")}${btn("tab:coast","Open full Beach Watch →")}</div></div>`;
+    <div class="quickLinks">${this.wallOptions()}${btn("bdCinema",this.look.dayCinema&&!compact?"Standard layout":"Cinematic layout")}${btn("tab:coast","Open full Beach Watch →")}</div></div>`;
   }
   beachDayClick(cmd,id){
    if(this.expanded)return false;
    switch(cmd){
+    case "bdSheet":this.beachSheet();return true;
+    case "bdDismiss":this.el.querySelector(".beachSheet")?.close();return true;
     case "bdWall":
      this.wallSite=this.slug;this.wallFocus=true;
      this.wallOwnsScreen=!this.shadowRoot.fullscreenElement&&!this.el.classList.contains("bdScreen");
@@ -359,6 +535,7 @@ export function dayCardUI(Base,{sports,icon,esc,fmt,date,skyAt,panorama,areas,la
       this.el.classList.remove("bdScreen");
      }
      break;
+    case "bdSpan":this.daySpan=id;break;
     case "bdSlot":this.daySlot=id;break;
     case "bdCinema":this.saveView({dayCompact:false,dayCinema:this.look.dayCompact||!this.look.dayCinema});break;
     case "bdWhy":this.dayWhy=!this.dayWhy;break;
@@ -378,7 +555,7 @@ export function dayCardUI(Base,{sports,icon,esc,fmt,date,skyAt,panorama,areas,la
     case "bdManage":this.expanded=true;this.click("journeys");return true;
     case "bdPhone":case "bdCalendar":
      this.expanded=true;this.dialog=cmd==="bdPhone"?"bell":"house";break;
-    case "bdExisting":this.quickPanel="departure";this.showReminders=true;break;
+    case "bdExisting":this.daySpan="today";this.quickPanel="departure";this.showReminders=true;break;
     case "bdAlert":{
      const t=this.trips.find(t=>t.id===id);
      this.showReminders=true;
@@ -393,7 +570,7 @@ export function dayCardUI(Base,{sports,icon,esc,fmt,date,skyAt,panorama,areas,la
     }
     case "quickPanel":
      if(this.beachPanel==="map"&&this.wxSite){this.slug=this.wxSite;this.dayOffset=this.wxOffset||0;}
-     this.showReminders=false;this.quickPanel=id;
+     this.showReminders=false;this.quickPanel=id;this.daySpan="today";
      if(id==="map"){this.wxSite=this.slug;this.wxOffset=this.dayOffset;}
      this.draw();this.el.querySelector(".quickSwitch [aria-pressed=true]")?.focus({preventScroll:true});return true;
     case "bdCompact":this.saveView({dayCompact:!this.look.dayCompact});break;
@@ -409,7 +586,7 @@ export function dayCardUI(Base,{sports,icon,esc,fmt,date,skyAt,panorama,areas,la
      else if(this.compareKeys.length<3)this.compareKeys.push(id);
      break;
     case "bdHour":return this.horizonClick("hHour:"+this.dayOffset);
-    case "bdJump":if(this.dayTimer)this.beachDayClick("bdPlay");this.showDayHour(+id);return true;
+    case "bdPeak":case "bdJump":if(this.dayTimer)this.beachDayClick("bdPlay");this.showDayHour(+id);return true;
     case "bdPlay":{
      const b=this.el.querySelector('[data-a="bdPlay"]');
      if(this.dayTimer){clearInterval(this.dayTimer);this.dayTimer=null;b.textContent="▶ Play";}
@@ -443,6 +620,14 @@ export function dayCardUI(Base,{sports,icon,esc,fmt,date,skyAt,panorama,areas,la
   bindBeachDay(){
    if(this.el.querySelector(".wallScene"))return this.bindWall();
    const q=sel=>this.el.querySelector(".quickDay "+sel),select=q(".quickBeach");
+   const speed=q(".wallOptions select");
+   if(speed)speed.onchange=()=>{this.saveView({wallSeconds:+speed.value});this.draw();this.el.querySelector(".wallOptions").open=true;};
+   const grip=q(".bdGrip");
+   if(grip){
+    let y;
+    grip.ontouchstart=e=>{y=e.touches[0].clientY};
+    grip.ontouchend=e=>{if(y-e.changedTouches[0].clientY>32){e.preventDefault();this.beachSheet()}};
+   }
    const change=k=>{
     this.slug=k;this.sessionSelection=null;this.rememberBeach(k);this.draw();
    };

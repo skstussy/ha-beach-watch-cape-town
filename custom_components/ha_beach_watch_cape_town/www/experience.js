@@ -177,7 +177,7 @@ export function experience(Base,{sports,fmt,esc,landscape,date,areas,icon}){
     const t=this.trips.sort((a,b)=>a.day.localeCompare(b.day)||a.start-b.start)[0];
     if(!t)return `<section class="smallActivity dayCard"><b>Beach Day</b><p>No upcoming trips. Pick a shared favourite and save a session to see your countdown and packing list.</p><button class="btn" data-a="compare:you">Plan an outing →</button></section>`;
     const left=minutes(t.day,t.start-t.travel,this.now),pack=t.pack||[],done=pack.filter(x=>x.done).length;
-    const due=left>0?(left<=t.prep?"Get ready · ":"")+"Leave in "+(left>=60?Math.floor(left/60)+" h ":"")+left%60+" min":left===0?"Departure time":left+t.travel>0?"Departure time passed":"Session underway";
+    const due=this.needsTripReview(t)?"Recheck before leaving":left>0?(left<=t.prep?"Get ready · ":"")+"Leave in "+(left>=60?Math.floor(left/60)+" h ":"")+left%60+" min":left===0?"Departure time":left+t.travel>0?"Departure time passed":"Session underway";
     const score=t.score==null?"No forecast":t.score<0?"Forecast changed · Review needed":t.score+"% fit"+(t.initial!=null&&t.score!==t.initial?" · "+(t.score>t.initial?"+":"")+(t.score-t.initial)+" points":"");
     return `<section class="smallActivity dayCard"><div class="finderCount"><b>Beach Day</b><small>${date(t.day)} · ${hm(t.start)}–${hm(t.end)}</small></div>
       ${this.data.sites[t.site]?`<div class="findArt" data-art="${this.artFor(t.site).key}">${landscape(this.artFor(t.site))}<span>${sports[t.sport]}</span></div>`:""}

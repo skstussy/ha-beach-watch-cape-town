@@ -14,7 +14,7 @@ DIST = ROOT / "dist"
 
 
 # Marketplace also checks the sum of the uncompressed member sizes.
-LIMIT = 100 * 1024 * 1024
+LIMIT = 95 * 1024 * 1024
 HD = "www/hd/"
 
 
@@ -53,7 +53,7 @@ def pack_image(path):
 
 def check_sizes(download, extracted):
     """Leave both sizes strictly below the Marketplace ceiling."""
-    for label, size in (("download", download), ("extracted", extracted)):
+    for label, size in (("extracted", extracted), ("download", download)):
         if size >= LIMIT:
             raise ValueError(f"{label} size {size} must be below {LIMIT} bytes")
 

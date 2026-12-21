@@ -409,7 +409,7 @@ export function buildNational(Base,{esc,fmt,icon,ext,root,project,clamp,reliefBo
     const svg=this.el.querySelector(".zaCanvas>svg");
     if(!svg)return;
     if(!nationalLine && !this.zaError){
-      lineRequest??=fetch(root+"shoreline.json?v=2.3.0").then(r=>{
+      lineRequest??=fetch(root+"shoreline.json?v=2.4.0").then(r=>{
         if(!r.ok)throw Error();
         return r.json();
       });

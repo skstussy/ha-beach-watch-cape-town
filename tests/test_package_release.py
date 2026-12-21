@@ -7,7 +7,7 @@ from tools.package_release import LIMIT, check_sizes
 
 @pytest.mark.parametrize("size", [LIMIT, LIMIT + 1])
 def test_package_ceiling(size):
-    assert LIMIT == 100 * 1024 * 1024
+    assert LIMIT == 95 * 1024 * 1024
     check_sizes(LIMIT - 1, LIMIT - 1)
     with pytest.raises(ValueError, match="download"):
         check_sizes(size, 1)

@@ -7,7 +7,7 @@ from pathlib import Path
 
 from .archive import summary, update_archive
 from .const import DOMAIN, INTERVALS, NAME, VERSION, catalogue
-from .history import remember, revisions
+from .history import forecast_runs, remember, revisions
 from .model import SAST, changes, current
 from .providers import Client, Down
 from .records import check_health, rollup, statistics
@@ -66,6 +66,7 @@ class Runtime:
         self.calendar_events = []
         self.revision = 0
         self.last_test = {}
+        self.older = {}
         self.previous = {}
         self.latest = {}
         self.samples = {}
@@ -99,6 +100,7 @@ class Runtime:
         ):
             self.sample_store.async_delay_save(lambda: self.samples, 10)
         if kind in ("air", "marine") and self.health[kind].get("last") != stamp.isoformat():
+            self.older[kind] = self.previous.get(kind, {})
             self.previous[kind] = self.latest.get(kind, {})
             self.latest[kind] = result
         self.health[kind].update(last=stamp.isoformat(), error=None)
@@ -162,6 +164,9 @@ class Runtime:
                     samples={k: self.samples[k] for k in self.selected if k in self.samples},
                     trends=summary(self.archive, self.selected, datetime.now(SAST)),
                     timeline=self.archive.get("timeline", []),
+                    runs=forecast_runs(
+                        (self.previous, self.older), self.data(), datetime.now(SAST)
+                    ),
                     revisions=revisions(self.previous, self.data(), datetime.now(SAST)),
                 )
                 if dashboard

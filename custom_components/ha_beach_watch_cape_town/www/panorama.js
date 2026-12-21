@@ -324,7 +324,7 @@ export function panorama(art, now, sun, reading = {}) {
   const east=Math.sin(number(reading.wind_direction_10m,90)*Math.PI/180);
   const lean=Math.round(-east*speed/10);
   const surf = now && Number.isFinite(reading.swell_wave_height)
-    ? `<bwza-surf data-swell="${number(reading.swell_wave_height,0)}" data-wind="${number(wind,0)}"
+    ? `<bwza-surf data-swell="${number(reading.swell_wave_height,0)}" data-cross="${Number.isFinite(reading.swell_wave_direction)?Math.sin(reading.swell_wave_direction*Math.PI/180):0}" data-wind="${number(wind,0)}"
        data-tide="${Number.isFinite(reading.sea_level_height_msl)?Math.tanh(reading.sea_level_height_msl):0}" data-period="${number(reading.swell_wave_period,11)}" data-light="${waveLight}" data-drift="${-east}" data-lite="${!!art.lite}"></bwza-surf>` : "";
   const wet = (code >= 51 && code <= 67) || (code >= 80 && code <= 82) || code >= 95;
   const fog = code === 45 || code === 48;
@@ -339,13 +339,14 @@ export function panorama(art, now, sun, reading = {}) {
   const twilight=now&&sun?.[0]&&sun?.[1]?Math.max(0,1-Math.min(...sun.slice(0,2).map(v=>Math.abs(Date.parse(now.slice(0,16)+"Z")-Date.parse(v.slice(0,16)+"Z"))))/6000000):0;
   const haze=sky==="storm"?1:golden?.36:light==="night"?.18:cover*.86;
   return `<div class="panorama" aria-hidden="true" data-art="${art.key}" ${art.photo?"data-photo":""} data-light="${light}"
-      data-sky="${sky}" style="--gust-time:${(5.9-speed*.049).toFixed(1)}s;--amber:${twilight*.5};--moon-dx:${(hour>12?hour-24:hour)*14}px;--elevation:${top}%;--haze:${haze};--flight:${wind > 25 ? 13 : 21}s;--drift:${(42/(1+speed/14)).toFixed(1)}s;--flow:${east>=0?"normal":"reverse"};--slant:${lean*6}px;--fall:${(1.3-speed*.009).toFixed(2)}s">
+      data-sky="${sky}" style="--sun-glow:${twilight};--bank-dir:${east<0?1:-1};--gust-time:${(5.9-speed*.049).toFixed(1)}s;--amber:${twilight*.5};--moon-dx:${(hour>12?hour-24:hour)*14}px;--elevation:${top}%;--haze:${haze};--flight:${wind > 25 ? 13 : 21}s;--drift:${(42/(1+speed/14)).toFixed(1)}s;--flow:${east>=0?"normal":"reverse"};--slant:${lean*6}px;--fall:${(1.3-speed*.009).toFixed(2)}s">
     <div class="coastFrame">
       ${landscape(art,true)}
       ${now&&!fog&&light!=="unknown"&&(golden||cloudy||code>0)?'<div class="coastShade"></div>':""}
       ${golden || wet || sky==="cloudy" ? '<div class="weatherSky"></div>' : ""}
       ${now&&!fog&&light!=="unknown"?`<div class="highCirrus"></div><div class="cloudBank"></div>`:""}
-      ${sky==="storm"?'<div class="stormGlow"></div>':""}
+      ${sky==="storm"?'<div class="stormGlow"></div><div class="farLightning"></div>':""}
+      ${now&&light!=="unknown"&&!art.photo?`<div class="lightVeil ${fog?"lowMist":golden?"corona":stars?"moonwash":wet?"squall":"cloudPatch"}"></div>`:""}
       ${now&&(fog||cloudy||golden||code===1||code===2)?`<div class="${fog?"seaMist":"cloudVeil"}"></div>`:""}
       ${twilight>0&&!cloudy?'<div class="dayBreak"></div>':""}
       ${golden ? '<div class="solarVeil"></div><div class="sunDisc"></div>' : ""}

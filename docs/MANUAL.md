@@ -18,6 +18,22 @@ The demo uses central Cape Town as its reference for distances. It runs offline 
 
 [Add the all-in-one card](../README.md#add-beach-day-to-your-dashboard) to switch between Now, Compare, Activities, Map and Trips. In **Now**, select **Personalise** to set Concierge limits on this device. **Save trip** adds a packing list with alerts off. Open **Trips → Departure reminders** to opt in with a saved phone. Choose **Wall** for a rotating clock and tap the scene to return. Swipe the scene to change favourites. Drag the 48-hour timeline to review a forecast, then open **Details**. **Open full Beach Watch** brings up the planner. Use **Back to Beach Day** to return.
 
+### Planning in Beach Day 2.4
+
+- In **Now**, read the Concierge briefing and open **Why here?** for the wind angle, swell direction and travel trade-offs. These can change the order of eligible beaches. The fit percentage still comes from your activity limits. The south-easter shelter adjustment applies to land activities at [Clifton Second and Fourth beaches](https://www.capetown.travel/clifton/). Unknown angles get no adjustment.
+- Open **Consistent**, **Changing** or **Building history** to see how often the same hours matched your current rules across up to three weather and marine refreshes. Only matching forecast grids are compared. History builds again after Core restarts. This indicator cannot predict forecast accuracy.
+- In **Trips**, choose **Weekend** or **7 days** for the best session on each date within the next seven days. Times use SAST. Select a session to review it. **Next trips** offers alternatives when the first upcoming session stops matching or drops by at least five fit points. Your saved plan stays in place until you change it.
+- On a phone, tap or swipe up on **Beach details** below the artwork. Swipe down on the sheet heading to dismiss it. In **Map**, select a beach thumbnail and step through individual forecast hours. The coloured strip shows daylight at the selected beach. Each point is a forecast for one beach.
+- Choose **Wall settings** to set the rotation interval on this device. The default uses the card setting or 24 seconds (60 in Lite). Reduced motion pauses rotation. An optional presence sensor pauses the scene when it reports off. Tap the scene to return.
+
+The card editor supports the following optional settings. Substitute your own entity ID or omit the sensor.
+
+```yaml
+type: custom:beach-watch-za-now
+wall_seconds: 30
+wall_presence: binary_sensor.lounge_occupied
+```
+
 ## Installation
 
 Use [HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=skstussy&repository=ha-beach-watch-cape-town&category=integration). If HACS cannot find the project, open its three-dot menu, choose **Custom repositories**, paste `https://github.com/skstussy/ha-beach-watch-cape-town` and select **Integration**. Download the current release, restart Core, then refresh your dashboard.
