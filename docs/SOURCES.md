@@ -64,7 +64,15 @@ Personal filters live in browser storage keyed by HA user. The optional home rad
 
 Site names, codes, public sampling coordinates, enterococci readings and classifications come from [City of Cape Town Beach Alerts](https://beachalerts.capetown.gov.za/). Read the [water-quality guidelines](https://beachalerts.capetown.gov.za/water-quality-guidelines) and [important information](https://beachalerts.capetown.gov.za/important-information). A single sample and a 365-day classification cover different periods. Do not treat any result as current swimming clearance.
 
-The dashboard reads public City alert titles and their site links. An unmatched title is shown for review without attributing it to a specific site. The City can change its page structure or update reports after conditions change. Parsing errors are marked unavailable. Always check the [full advisory page](https://beachalerts.capetown.gov.za/alerts-dashboard/).
+The dashboard uses the links in each City notice to identify affected beaches. It never guesses from the headline or distance. The following monitoring points share a beach listing for notices only.
+
+| City monitoring point | Beach Watch listing |
+|---|---|
+| Strand Pipe Surfing | Strand Beach |
+| Camps Bay North and Camps Bay South | Camps Bay Beach |
+| Fish Hoek Beach Jager Walk | Fish Hoek Beach |
+
+The notice keeps the monitoring point name. Each water sample stays at its original station. Missing or unrecognised locations keep the general warning active for City-linked beaches, even when the notice also names a known beach. Only confirmed matches count toward that beach’s notice sensor. The City can change its page structure or update reports after conditions change. Parsing errors are marked unavailable. Always check the [full advisory page](https://beachalerts.capetown.gov.za/alerts-dashboard/).
 
 Facility data comes from the [City of Cape Town Recreation and Parks public toilets layer](https://citymaps.capetown.gov.za/agsext/rest/services/Theme_Based/Community_Services/MapServer/23). The directory uses rounded positions, excludes records labelled demolished, closed, vandalised or out of use, and limits distances and counts. Verify availability with the [City directory](https://www.capetown.gov.za/local-and-communities/see-all-city-facilities/our-service-facilities/public-toilets/). For a new snapshot, save the City's public beaches JSON as dist/bindex.txt and the layer's WGS84 GeoJSON feature collection as dist/wc.txt. Run tools/directory.py and review the results and tests. The generated catalogue ships with the integration. No routine toilet requests are needed.
 

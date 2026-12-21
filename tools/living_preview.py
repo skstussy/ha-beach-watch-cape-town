@@ -117,7 +117,7 @@ body>header>nav [data-mode=overview],body>header>nav [data-mode=timeline],body>h
 <b>Beach Watch ZA</b>
 <nav><button data-mode="desktop">Desktop</button><button data-mode="mobile">Mobile</button><button data-mode="weather">Weather map</button><button data-mode="week">Beach Week</button><button data-mode="new">Cinema</button><button data-mode="four">Three new cards</button><button data-mode="finder">Beach Finder</button><button data-mode="overview">Overview</button><button data-mode="living">Living beach</button>
 <button data-mode="browser">Beach browser</button><button data-mode="timeline">Timeline</button><button data-mode="card">Cards</button><button data-mode="planner">Concierge</button><button data-mode="activities">Activities</button></nav>
-<small>2.1.0 &nbsp;·&nbsp; Offline preview &nbsp;·&nbsp; Sample data</small>
+<small>2.1.1 &nbsp;·&nbsp; Offline preview &nbsp;·&nbsp; Sample data</small>
 </header>
 <section id="four" hidden></section>
 <section id="showcase" hidden>
@@ -352,7 +352,7 @@ def preview():
 
 
 if __name__ == "__main__":
-    dest = ROOT / "dist" / "Beach-Watch-ZA-2.1.0-Preview.html"
+    dest = ROOT / "dist" / "Beach-Watch-ZA-2.1.1-Preview.html"
     dest.parent.mkdir(exist_ok=True)
     dest.write_text(preview(), encoding="utf8")
     print(dest, dest.stat().st_size)

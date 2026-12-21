@@ -4,6 +4,8 @@ import math
 import re
 from datetime import date, timedelta
 
+from .const import city_site
+
 SPORTS = dict(
     kite="Kitesurfing",
     surf="Surfing",
@@ -257,7 +259,13 @@ def score(sport, p, r, site, sun, month, h):
 
 
 def notices(data, k):
-    return [n["title"] for n in data.get("alerts") or [] if not n["sites"] or k in n["sites"]]
+    if not city_site(k):
+        return []
+    return [
+        n["title"]
+        for n in data.get("alerts") or []
+        if not n["sites"] or n.get("unresolved") or k in n["sites"]
+    ]
 
 
 def windows(data, k, sport, p, day, home, after=0, *, family_limits=None):

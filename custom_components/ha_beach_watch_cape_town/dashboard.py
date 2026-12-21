@@ -356,7 +356,9 @@ async def watch_trips(hass, runtime, now):
                         event == "notice"
                         and k in pref["beaches"]
                         and "notice" in pref["events"]
-                        and not any(not n["sites"] for n in d.get("alerts") or [])
+                        and not any(
+                            not n["sites"] or n.get("unresolved") for n in d.get("alerts") or []
+                        )
                     ):
                         continue
                     if event in ("leave", "prepare"):

@@ -238,7 +238,7 @@ export function studio(Base,{esc,fmt,date,clock,icon,sports,compass,ext,cams,coa
       const age=Math.max(0,Math.floor((Date.parse(this.now+":00+02:00")-Math.min(...entries))/60000));
       const wind=r.wind_speed_10m/1.852, gust=r.wind_gusts_10m/1.852;
       const level=d.trends?.[k]?.level;
-      const notes=d.alerts?.filter(x=>!x.sites.length||x.sites.includes(k));
+      const notes=d.alerts?.filter(x=>!x.sites.length||x.unresolved||x.sites.includes(k));
       const row=(title,value,bad)=>`<div data-tone="${bad==null?"muted":bad?"amber":"teal"}"><small>${title}</small><b>${value}</b></div>`;
       const range=(name,v,ok)=>row(name,v==null?"Unavailable":ok?"Within limits":"Outside limits",v==null?null:!ok);
       return `<div class="confidence" aria-label="Conditions and coverage">

@@ -5,7 +5,7 @@ import re
 from datetime import date, datetime, timedelta, timezone
 from html import unescape
 
-from .const import FIELDS, city_site
+from .const import BASE, FIELDS, city_site
 
 SAST = timezone(timedelta(hours=2))
 
@@ -108,6 +108,43 @@ def samples(raw, sites):
     return results
 
 
+# Only explicit City links to sectors of an existing beach belong here.
+# Never reuse a sector's sample, infer scope from a headline, or match by distance.
+NOTICE_SECTORS = {
+    "strand-pipe-surfing": ("strand-lifesaving-club", "Strand Pipe Surfing"),
+    "camps-bay-north": ("camps-bay-central", "Camps Bay North"),
+    "camps-bay-south": ("camps-bay-central", "Camps Bay South"),
+    "fish-hoek-beach-jager-walk": ("fish-hoek-beach", "Fish Hoek Beach Jager Walk"),
+}
+
+
+def _notice_scope(article, sites):
+    """Keep confirmed matches even if other affected locations need review."""
+    links = set(re.findall(r"""<a\b[^>]*?\shref\s*=\s*["']([^"']*)["']""", article, re.I))
+    matched, sectors, resolved = set(), set(), set()
+    incomplete = False
+    for link in links:
+        path = (
+            link.removeprefix(BASE + "/") if link.startswith(BASE + "/") else link.removeprefix("/")
+        )
+        match = re.fullmatch(r"([a-z0-9-]+)/?(?:[?#].*)?", path)
+        if not match:
+            incomplete = True
+            continue
+        slug = match[1]
+        beach, label = NOTICE_SECTORS.get(slug, (slug, None))
+        if beach not in sites or not city_site(beach):
+            incomplete = True
+            continue
+        matched.add(beach)
+        resolved.add(slug)
+        if label:
+            sectors.add(label)
+    names = re.findall(r"""class=["']alert-card__beach-name["']""", article)
+    # A missing link or an unknown second location must not lift a warning.
+    return sorted(matched), sorted(sectors), incomplete or len(resolved) < len(names)
+
+
 def notices(page, sites):
     """Fail visibly if the City's public alert count and article structure diverge."""
     counter = re.search(r'class="alerts-page__count">\s*(\d+)\s*<', page)
@@ -119,12 +156,16 @@ def notices(page, sites):
         title = re.search(r'<h3 class="alert-card__title"[^>]*>(.*?)</h3>', article, re.S)
         if not title:
             raise ValueError("Missing advisory title")
-        links = set(re.findall(r'href="/([a-z0-9-]+)/?"', article))
-        matched = sorted(k for k in links.intersection(sites) if city_site(k))
+        matched, sectors, incomplete = _notice_scope(article, sites)
         text = " ".join(unescape(re.sub("<[^>]*>", " ", title[1])).split())[:240]
         if not text:
             raise ValueError("Missing advisory title")
-        out.append({"title": text, "sites": matched})
+        if sectors:
+            text = (", ".join(sectors) + " · " + text)[:240]
+        notice = {"title": text, "sites": matched}
+        if matched and incomplete:
+            notice["unresolved"] = True
+        out.append(notice)
     return out
 
 

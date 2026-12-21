@@ -305,7 +305,7 @@ export function calculate(d, k, id, p, day, areas, home) {
   const sampled = d.quality?.[k],
     notes = regional
       ? []
-      : d.alerts?.filter((n) => !n.sites.length || n.sites.includes(k));
+      : d.alerts?.filter((n) => !n.sites.length || n.unresolved || n.sites.includes(k));
   const now = d.now.slice(0, 16),
     today = now.slice(0, 10);
   const rain24 = rainfall(air, today, +now.slice(11, 13));

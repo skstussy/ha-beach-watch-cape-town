@@ -237,6 +237,8 @@ Choose **Light wind**, **Warm water** or **Breezy**. Tap **Tomorrow** to plan ah
 
 Each row shows the closest daylight forecast hour for one favourite. Tap a ranked row to open its hourly table. Breezy favours wind near 25 km/h. Light wind favours calmer conditions and Warm water gives sea temperature extra weight. Lower rain probability, swell and UV help in all modes. Storm codes, missing inputs and hours outside your limits are skipped. A matching City notice, an unmapped notice, unavailable notices or a missing or non-green City sample can remove a beach from the ranking. Tap an excluded row to check its guide.
 
+**Why does a beach say “Review City notice”?** A notice for Strand Pipe Surfing appears under Strand Beach and pauses its activity scores. Big Bay can still show a score when its own conditions allow. If the City leaves a location unclear, scores stay on hold across City-linked beaches. Open the [City alerts page](https://beachalerts.capetown.gov.za/alerts-dashboard/) for the affected area and current instructions. [See how monitoring points map to beaches](SOURCES.md).
+
 A good forecast match cannot confirm water quality, lifeguard presence or swimming safety. Review local guidance, especially if your chosen time falls outside the roster.
 
 ![Example of the forecast picker](best.png)

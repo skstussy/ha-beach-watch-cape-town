@@ -1,13 +1,13 @@
-import { buildSessions, sports } from "./activities.js?v=2.1.0";
-import "./surf.js?v=2.1.0";
-import "./motion.js?v=2.1.0";
-import { lightAt, panorama, skyAt, coastArt, beachScenes, landscape, hdImage } from "./panorama.js?v=2.1.0";
-import {studio,afCopy} from "./studio.js?v=2.1.0";
-import {coastal} from "./coastal.js?v=2.1.0";
-import {buildNational, municipalReport} from "./national-map.js?v=2.1.0";
-import {experience} from "./experience.js?v=2.1.0";
-import {explorer} from "./explore.js?v=2.1.0";
-import {horizon} from "./horizon.js?v=2.1.0";
+import { buildSessions, sports } from "./activities.js?v=2.1.1";
+import "./surf.js?v=2.1.1";
+import "./motion.js?v=2.1.1";
+import { lightAt, panorama, skyAt, coastArt, beachScenes, landscape, hdImage } from "./panorama.js?v=2.1.1";
+import {studio,afCopy} from "./studio.js?v=2.1.1";
+import {coastal} from "./coastal.js?v=2.1.1";
+import {buildNational, municipalReport} from "./national-map.js?v=2.1.1";
+import {experience} from "./experience.js?v=2.1.1";
+import {explorer} from "./explore.js?v=2.1.1";
+import {horizon} from "./horizon.js?v=2.1.1";
 const root = "/ha_beach_watch_cape_town/",
   city = "https://beachalerts.capetown.gov.za",
   secret = "https://secretcapetown.co.za/cape-town-webcams/",
@@ -838,7 +838,7 @@ ${[
           reason;
         if (d.sites[k].region) reason = "Use weather-only session planner";
         else if (!d.alerts) reason = "City notices unavailable";
-        else if (d.alerts.some((n) => !n.sites.length || n.sites.includes(k)))
+        else if (d.alerts.some((n) => !n.sites.length || n.unresolved || n.sites.includes(k)))
           reason = "Review City notice";
         else if (q?.flag !== "Green") reason = "Check City sample";
         else if (!sun?.[0] || !sun[1] || !m?.hours)
@@ -1704,7 +1704,7 @@ ${rows.map(({ k, pick: r, reason }, i) => `<button data-a="${r ? "forecast" : "d
     ${members.length > 1 ? `<h4>Zoomed group · Choose a location</h4>${members.map((p) => `<button class="row" data-a="locate:${p.id}">${esc(p.name)}${icon("guide")}</button>`).join("")}` : ""}
     ${regional ? "" : toggles}
     ${a.has("wc") ? `<h4>Toilets near ${esc(this.s.name)}</h4>${nearby.map((p) => `<div class="facility"><button data-a="locate:${p.id}"><b>WC</b><span>${esc(p.name)}<small>≈ ${p.dist} m straight line · Show on map</small></span></button>${ext(map(p.lat, p.lon), "Pin", "btn")}</div>`).join("") || "<p>No mapped toilet listed within 1.2 km.</p>"}` : ""}
-    ${!gr && a.has("alert") && (!d.alerts || d.alerts.some((n) => !n.sites.length)) ? ext(city + "/alerts-dashboard/", "Check unavailable or unmapped notices", "strip warn") : ""}
+    ${!gr && a.has("alert") && (!d.alerts || d.alerts.some((n) => !n.sites.length || n.unresolved)) ? ext(city + "/alerts-dashboard/", "Check unavailable or unmapped notices", "strip warn") : ""}
     <p>${this.zoom === -6 ? "Zoom in to pan." : "Drag to pan."} Tap a group to zoom. The selected beach stays visible with layers off. ${this.slug.startsWith("za-osm-") || (this.slug.startsWith("za-geo-") || this.s.kind==="custom") ? "Coastal reference only. Local street and facility detail may be missing. Check access locally." : gr ? "Coastal points are approximate. Check access locally." : "Sampling points can be offshore. Check access locally. Blue Flag includes pilots."}</p>${split ? "</div></div>" : ""}`;
   }
   pan() {
@@ -1713,7 +1713,7 @@ ${rows.map(({ k, pick: r, reason }, i) => `<button data-a="${r ? "forecast" : "d
     const key = mapKey(this.s);
     if (!maps[key] && !this.streetError && !this.loadingShore) {
       this.loadingShore = true;
-      pendingMaps[key] ??= fetch(root + key + ".json?v=2.1.0")
+      pendingMaps[key] ??= fetch(root + key + ".json?v=2.1.1")
         .then((r) => {
           if (!r.ok) throw Error("Map unavailable");
           return r.json();
@@ -1783,7 +1783,7 @@ class Beach extends coastal(studio(buildNational(explorer(experience(horizon(Pla
   constructor() {
     super();
     this.attachShadow({ mode: "open" });
-    this.shadowRoot.innerHTML = `<link rel="stylesheet" href="${root}beach.css?v=2.1.0"><ha-card></ha-card>`;
+    this.shadowRoot.innerHTML = `<link rel="stylesheet" href="${root}beach.css?v=2.1.1"><ha-card></ha-card>`;
     this.el = this.shadowRoot.querySelector("ha-card");
     this.bindStudio();
     this.bindCoastal();
@@ -2553,9 +2553,9 @@ class Beach extends coastal(studio(buildNational(explorer(experience(horizon(Pla
     let d = this.data,
       q = d.quality?.[this.slug],
       notes = d.alerts?.filter(
-        (a) => a.sites.includes(this.slug) || !a.sites.length,
+        (a) => a.sites.includes(this.slug) || !a.sites.length || a.unresolved,
       );
-    return `${notes?.map((n) => ext(city + "/alerts-dashboard/", icon("alert") + `<span><b>${shark(n.title) ? "Shark notice · City" : n.sites.length ? "City coastal notice" : "City notice · Check affected sites"}</b><small>${esc(n.title)}</small></span>`, "strip warn")).join("") || ""}
+    return `${notes?.map((n) => ext(city + "/alerts-dashboard/", icon("alert") + `<span><b>${shark(n.title) ? "Shark notice · City" : n.sites.includes(this.slug) ? "City coastal notice" : "City notice · Check affected sites"}</b><small>${esc(n.title)}</small></span>`, "strip warn")).join("") || ""}
 ${!notes ? ext(city + "/alerts-dashboard/", "City notices unavailable · Check City alerts", "strip warn") : ""}
 ${ext(city + "/" + this.slug + "/", icon("water") + `<span><b>Water sample · ${date(q?.date)} ${q?.date?.slice(0, 4) || ""}</b>${this.sampleAge(q)}<small>${q ? fmt(q.count, " cfu/100 ml", 0) + " · 365 days " + esc(q.annual || "unrated") : "Results unavailable"}</small></span><strong class="flag ${["Green", "Red", "Amber"].includes(q?.flag) ? q.flag : ""}">${esc(q?.flag || "Unknown")}</strong>`, "strip")}
 <p class="fine">Samples describe past conditions. Check ${ext(city + "/alerts-dashboard/", "City alerts")} and beach flags before entering the water.</p>`;

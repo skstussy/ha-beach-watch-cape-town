@@ -11,7 +11,10 @@ def update_archive(history, kind, result, stamp):
     worsened = []
     if kind == "alerts":
         records = history.setdefault("timeline", [])
-        rows = {(row["title"], tuple(sorted(row["sites"]))) for row in result}
+        rows = {
+            (row["title"], tuple(sorted(row["sites"])) if not row.get("unresolved") else ())
+            for row in result
+        }
         for old in records:
             if not old.get("until") and (old["title"], tuple(old["sites"])) not in rows:
                 old["until"] = at

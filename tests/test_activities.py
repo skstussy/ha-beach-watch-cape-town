@@ -4,6 +4,7 @@ from urllib.parse import urlsplit
 
 from playwright.sync_api import sync_playwright
 
+from custom_components.ha_beach_watch_cape_town.model import notices
 from tools.preview import WEB, demo
 
 
@@ -27,7 +28,7 @@ def test_activity_planner():
             if url.path == "/":
                 return route.fulfill(
                     content_type="text/html",
-                    body="""<beach-watch-cape-town></beach-watch-cape-town><script type="module" src="/ha_beach_watch_cape_town/beach-watch.js?v=2.1.0"></script>""",
+                    body="""<beach-watch-cape-town></beach-watch-cape-town><script type="module" src="/ha_beach_watch_cape_town/beach-watch.js?v=2.1.1"></script>""",
                 )
             asset = url.path.split("/")[-1]
             fetched.append(asset)
@@ -56,6 +57,28 @@ def test_activity_planner():
         assert p.locator(".window").count() == 1
         assert p.locator(".windBars button").count() == 12
         assert p.locator(".sport option").count() == 13
+        # Run the actual City parser output through the browser planner.
+        page = (
+            '<span class="alerts-page__count">1</span><article class="alert-card">'
+            '<h3 class="alert-card__title">Local notice</h3>'
+            '<a href="/strand-pipe-surfing/"></a></article>'
+        )
+        alerts = notices(page, sample["sites"])
+        check = """data=>{
+            const old=card.data;
+            card.data=data;
+            const reasons=["big-bay","strand-lifesaving-club","gr-wilderness"].map(
+                k=>card.personalPlan(k,"run",card.now.slice(0,10)).reason
+            );
+            card.data=old;
+            return reasons;
+        }"""
+        review = "Review City notice"
+        assert p.evaluate(check, dict(demo(), alerts=alerts)) == ["", review, ""]
+        mixed = notices(
+            page.replace("</article>", '<a href="/unknown/"></a></article>'), sample["sites"]
+        )
+        assert p.evaluate(check, dict(demo(), alerts=mixed)) == [review, review, ""]
         click("sessionDay:6")
         click("slot:14")
         assert "23 Dec" in p.locator(".sessionTitle").inner_text()

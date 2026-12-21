@@ -8,7 +8,7 @@ from .guide import enrich
 
 DOMAIN = "ha_beach_watch_cape_town"
 NAME = "Beach Watch ZA"
-VERSION = "2.1.0"
+VERSION = "2.1.1"
 MAX_FAVOURITES = 16
 DEFAULT = [
     "tableview",
